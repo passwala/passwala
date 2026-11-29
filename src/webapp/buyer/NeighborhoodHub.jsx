@@ -155,6 +155,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: t('community'),
       subtitle: t('tagline'),
       image: "/neighbor.png",
+      imgPosition: 'center 30%',
       type: "peach",
       view: 'NEIGHBORS',
       tag: t('join_floor_chat')
@@ -164,6 +165,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: t('expert_services'),
       subtitle: t('verified_pros'),
       image: "/expert_services.png",
+      imgPosition: 'center 20%',
       type: "cream",
       view: 'EXPERT_SERVICES',
       tag: t('book_pro')
@@ -173,6 +175,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: t('near_shops'),
       subtitle: t('best_stores'),
       image: "/near_shops.png",
+      imgPosition: 'center 35%',
       type: "green",
       view: 'NEAR_SHOPS',
       tag: t('order_now')
@@ -182,6 +185,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: t('city_rides'),
       subtitle: t('city_rides_sub'),
       image: "/city_rides.png",
+      imgPosition: 'center 55%',
       type: "peach",
       view: 'CITY_RIDES',
       tag: t('book_ticket')
@@ -191,6 +195,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: t('event_tickets'),
       subtitle: t('event_tickets_sub'),
       image: "/event_tickets_trans_v3.png",
+      imgPosition: 'center top',
       type: "purple",
       view: 'EVENTS',
       tag: t('book_now_caps')
@@ -200,6 +205,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
       title: 'Sports Venues',
       subtitle: 'Book badminton turfs, box cricket, and pools',
       image: '/sports_card.png',
+      imgPosition: 'center center',
       type: "green",
       view: 'SPORTS',
       tag: 'BOOK VENUE'
@@ -412,8 +418,8 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
           </div>
           <div className="bms-subnav-links-right">
             <span onClick={() => handleSubnavClick('listyourshow')}>{t('list_your_show')}</span>
-            {/* <span onClick={() => handleSubnavClick('offers')}>{t('offers')}</span> */}
-            {/* <span onClick={() => handleSubnavClick('giftcards')}>{t('gift_cards')}</span> */}
+            <span onClick={() => handleSubnavClick('offers')}>{t('offers', 'Offers')}</span>
+            <span onClick={() => handleSubnavClick('giftcards')}>{t('gift_cards', 'Gift Cards')}</span>
           </div>
         </div>
       </div>
@@ -601,11 +607,7 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
               <motion.div
                 key={card.id}
                 onClick={() => {
-                  if (card.view === 'NEIGHBORS') {
-                    setShowComingSoon(true);
-                  } else {
-                    onNavigate(card.view);
-                  }
+                  onNavigate(card.view);
                 }}
                 whileHover={{ scale: 1.05, translateY: -10 }}
                 initial={{ opacity: 0, x: -20 }}
@@ -622,7 +624,11 @@ const NeighborhoodHub = ({ user, onNavigate, isProfileComplete, onboardingPrefs 
                   </div>
                 </div>
                 <div className="hub-card-image">
-                  <img src={card.image} alt={card.title} />
+                  <img 
+                    src={card.image} 
+                    alt={card.title} 
+                    style={{ objectPosition: card.imgPosition || 'center center' }}
+                  />
                 </div>
               </motion.div>
             );

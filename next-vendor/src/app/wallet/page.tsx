@@ -52,32 +52,18 @@ export default function WalletPage() {
     const fetchBalance = async () => {
       setLoading(true);
       try {
-        if (businessType === 'sports') {
-          const { data: bookings } = await supabase
-            .from('sports_bookings')
-            .select('*');
+        const phone = vendor?.phone || (typeof window !== 'undefined' ? localStorage.getItem('vPhone') : '') || '';
+        const res = await fetch(`/api/bookings?type=${businessType}&phone=${encodeURIComponent(phone)}`);
+        const resData = await res.json();
+        const bookings = (resData.success && Array.isArray(resData.bookings)) ? resData.bookings : [];
 
-          if (bookings && bookings.length > 0) {
-            const gross = bookings.reduce((sum, b) => sum + (parseFloat(b.total_amount) || 0), 0);
-            const net = Math.round(gross * 0.95);
-            const withdrawn = parseFloat(localStorage.getItem('vTotalWithdrawn') || '0');
-            setBalance(Math.max(0, net - withdrawn));
-          } else {
-            setBalance(0);
-          }
+        if (bookings && bookings.length > 0) {
+          const gross = bookings.reduce((sum: number, b: any) => sum + (parseFloat(b.total_amount) || 0), 0);
+          const net = Math.round(gross * 0.95);
+          const withdrawn = parseFloat(localStorage.getItem('vTotalWithdrawn') || '0');
+          setBalance(Math.max(0, net - withdrawn));
         } else {
-          const { data: bookings } = await supabase
-            .from('event_bookings')
-            .select('*');
-
-          if (bookings && bookings.length > 0) {
-            const gross = bookings.reduce((sum, b) => sum + (parseFloat(b.total_amount) || 0), 0);
-            const net = Math.round(gross * 0.95);
-            const withdrawn = parseFloat(localStorage.getItem('vTotalWithdrawn') || '0');
-            setBalance(Math.max(0, net - withdrawn));
-          } else {
-            setBalance(0);
-          }
+          setBalance(0);
         }
       } catch (err) {
         console.error('Error fetching wallet balance:', err);

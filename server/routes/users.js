@@ -148,7 +148,7 @@ export async function verifyFirebaseToken(token) {
     throw new Error('Token has expired');
   }
 
-  const projectId = process.env.FIREBASE_PROJECT_ID || 'passwala-75faa';
+  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'passwala-318ca';
   if (payload.iss !== `https://securetoken.google.com/${projectId}`) {
     throw new Error('Invalid issuer: ' + payload.iss);
   }

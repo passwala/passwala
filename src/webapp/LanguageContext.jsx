@@ -479,7 +479,6 @@ export const languages = {
       time_slot: 'Time Slot',
       duration: 'Duration',
       venue: 'Venue',
-      total_paid: 'Total Paid',
       total_paid_all: 'Total Paid (All Slots)',
       show_qr_entrance: 'Show this QR code at the venue entrance',
       book_another: 'Book Another',
@@ -522,7 +521,6 @@ export const languages = {
       // Onboarding
       welcome_passwala: 'Welcome to Passwala',
       get_started: 'Get Started',
-      next: 'Next',
       skip: 'Skip',
       finish: 'Finish',
 
@@ -1006,7 +1004,6 @@ export const languages = {
       time_slot: 'समय स्लॉट',
       duration: 'अवधि',
       venue: 'वेन्यू',
-      total_paid: 'कुल भुगतान',
       total_paid_all: 'कुल भुगतान (सभी स्लॉट)',
       show_qr_entrance: 'प्रवेश द्वार पर यह QR कोड दिखाएं',
       book_another: 'और बुक करें',
@@ -1041,7 +1038,6 @@ export const languages = {
       no_notifications_sub: 'आप सब की जानकारी हैं!',
       welcome_passwala: 'पासवाला में आपका स्वागत है',
       get_started: 'शुरू करें',
-      next: 'आगे',
       skip: 'छोड़ें',
       finish: 'समाप्त',
       detecting_location: 'आपका स्थान ढूंढा जा रहा है...',

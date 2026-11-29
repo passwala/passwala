@@ -48,17 +48,23 @@ const generateSlotsForDate = async (venueId, date) => {
   } else if (closeH < openH) {
     closeH = 24;
   }
-  const dur    = venue.slot_duration_mins || 60;
+  const dur = Math.max(15, parseInt(venue.slot_duration_mins, 10) || 60);
   const sports = venue.sport_types || [];
   const prices = venue.price_per_hour || {};
 
   const slotsToInsert = [];
   for (const sport of sports) {
-    let h = openH;
-    while (h < closeH) {
-      const startT = `${String(h).padStart(2,'0')}:00`;
-      const endH   = h + Math.floor(dur / 60);
-      const endT   = `${String(endH).padStart(2,'0')}:${String(dur % 60).padStart(2,'0')}`;
+    let currentMins = openH * 60;
+    const closeMins = closeH * 60;
+    while (currentMins + dur <= closeMins) {
+      const startH = Math.floor(currentMins / 60);
+      const startM = currentMins % 60;
+      const endMins = currentMins + dur;
+      const endH = Math.floor(endMins / 60);
+      const endM = endMins % 60;
+
+      const startT = `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}`;
+      const endT = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
       slotsToInsert.push({
         venue_id:      venueId,
         sport_type:    sport,
@@ -68,7 +74,7 @@ const generateSlotsForDate = async (venueId, date) => {
         price:         prices[sport] || 500,
         status:        'available',
       });
-      h += Math.floor(dur / 60);
+      currentMins += dur;
     }
   }
 

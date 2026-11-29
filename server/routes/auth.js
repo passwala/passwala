@@ -1,5 +1,6 @@
 import express from 'express';
 import { sendWhatsAppOTP } from '../utils/whatsapp.js';
+import supabase from '../supabase.js';
 
 const router = express.Router();
 
@@ -71,7 +72,50 @@ router.post('/verify-otp', async (req, res) => {
 
     // OTP verified — clear it
     otpStore.delete(clean);
-    return res.json({ success: true, phone: clean });
+
+    let user = null;
+    try {
+      const uid = `phone-${clean}`;
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('*')
+        .or(`phone.eq.${clean},phone.eq.+91${clean}`)
+        .maybeSingle();
+
+      if (existingUser) {
+        user = existingUser;
+      } else {
+        const { data: newUser, error: insertErr } = await supabase
+          .from('users')
+          .insert([{
+            uid,
+            phone: clean,
+            full_name: `User ${clean.slice(-4)}`,
+            role: 'BUYER'
+          }])
+          .select()
+          .maybeSingle();
+        if (!insertErr && newUser) {
+          user = newUser;
+        }
+      }
+    } catch (dbErr) {
+      console.warn('DB lookup/create fallback in verify-otp:', dbErr.message);
+    }
+
+    const userPayload = {
+      id: user?.id || `usr_${clean}`,
+      uid: user?.uid || `phone-${clean}`,
+      phone: `+91${clean}`,
+      phoneNumber: `+91${clean}`,
+      name: user?.full_name || `User ${clean.slice(-4)}`,
+      displayName: user?.full_name || `User ${clean.slice(-4)}`,
+      role: user?.role || 'BUYER',
+      email: user?.email || null,
+      wallet_balance: user?.wallet_balance || 0,
+    };
+
+    return res.json({ success: true, phone: clean, user: userPayload });
 
   } catch (err) {
     console.error('Verify OTP error:', err.message);

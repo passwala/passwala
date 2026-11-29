@@ -1,89 +1,103 @@
+/* ══════════════════════════════════════════════════
+   PASSWALA SPLASH SCREEN — Clean, Sharp, Premium
+   ══════════════════════════════════════════════════ */
+
 .splash-screen {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--bg-card); /* Light mode default */
+  inset: 0;
+  background: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10000;
+  flex-direction: column;
 }
 
-/* Dark mode override for splash background */
+/* Dark mode */
 .dark-mode .splash-screen {
   background: #0f172a;
 }
 
-.splash-logo-row {
+/* ── Content wrapper ── */
+.splash-content {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
-.logo-icon-large {
-  width: 80px;
-  height: 80px;
-  background: var(--primary);
-  color: white;
-  border-radius: 20px;
+/* ── Logo — full size, no cropping, no background ── */
+.splash-logo-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  font-weight: 800;
-  box-shadow: 0 10px 30px rgba(255, 118, 34, 0.3);
 }
 
-.logo-text-vertical {
-  display: flex;
-  flex-direction: column;
+.splash-logo-img {
+  width: 180px;      /* shows the full logo clearly */
+  height: auto;
+  object-fit: contain;
+  display: block;
+  /* No background, no padding — logo has white bg naturally */
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(255, 118, 34, 0.15);
 }
 
-.splash-brand {
-  font-size: 2.8rem;
-  letter-spacing: -1px;
-  margin-bottom: 2px;
-  font-weight: 800;
-  color: #1e1e1e; /* Explicit dark color for visibility in light mode */
-}
-
-.dark-mode .splash-brand {
-  color: white;
-}
-
+/* ── Tagline ── */
 .splash-tagline {
-  font-size: 1rem;
-  color: var(--text-secondary); /* Slate-500 for good contrast */
+  font-size: 0.9rem;
+  color: var(--text-secondary);
   font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  padding: 0 1.5rem;
+  margin-top: 0.25rem;
 }
 
 .dark-mode .splash-tagline {
-  color: var(--text-muted);
+  color: #94a3b8;
 }
 
+/* ── Animated loading bar ── */
+.splash-loading-bar {
+  width: 120px;
+  height: 3px;
+  background: rgba(255, 118, 34, 0.15);
+  border-radius: 100px;
+  overflow: hidden;
+  margin-top: 1.5rem;
+}
+
+.splash-loading-fill {
+  height: 100%;
+  width: 40%;
+  background: #ff7622;
+  border-radius: 100px;
+  animation: splashSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes splashSlide {
+  0%   { transform: translateX(-100%); }
+  60%  { transform: translateX(300%); }
+  100% { transform: translateX(300%); }
+}
+
+/* ── Fade in up animation ── */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation: fadeInUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
+/* ── Mobile adjustments ── */
 @media (max-width: 480px) {
-  .logo-icon-large {
-    width: 64px;
-    height: 64px;
-    font-size: 2.4rem;
-    border-radius: 18px;
-  }
-  .splash-brand {
-    font-size: 2.2rem;
+  .splash-logo-img {
+    width: 150px;
   }
   .splash-tagline {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 }
-

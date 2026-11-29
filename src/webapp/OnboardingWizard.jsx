@@ -18,12 +18,12 @@ const STEPS = [
     subtitle: 'Pick everything that applies to you',
     type: 'multi_card',
     options: [
-      // { id: 'rides',     emoji: '🛵', label: 'City Rides',     sub: 'Quick rides around the city' },
+      { id: 'rides',     emoji: '🛵', label: 'City Rides',     sub: 'Quick rides around the city' },
       { id: 'events',    emoji: '🎟️', label: 'Events',          sub: 'Local events & city experiences' },
       { id: 'sports',    emoji: '⚽', label: 'Sports Venues',   sub: 'Book play areas & sports slots' },
-      // { id: 'shopping',  emoji: '🛍️', label: 'Near Shops',     sub: 'Shop from stores near you' },
-      // { id: 'services',  emoji: '🔧', label: 'Home Services',  sub: 'Professionals at your doorstep' },
-      // { id: 'community', emoji: '💬', label: 'Community',      sub: 'Connect with your neighbours' },
+      { id: 'shopping',  emoji: '🛍️', label: 'Near Shops',     sub: 'Shop from stores near you' },
+      { id: 'services',  emoji: '🔧', label: 'Home Services',  sub: 'Professionals at your doorstep' },
+      { id: 'community', emoji: '💬', label: 'Community',      sub: 'Connect with your neighbours' },
     ],
   },
   {
@@ -254,13 +254,12 @@ const OnboardingWizard = ({ user, onComplete }) => {
 
           {current.type === 'info' && (
             <div className="onb-pills">
-              {/* Hidden features: 'show event and sport other all feature hide, not a remove' */}
-              {/* <span className="onb-pill">🛍️ Shopping</span> */}
-              {/* <span className="onb-pill">🛵 Rides</span> */}
+              <span className="onb-pill">🛍️ Shopping</span>
+              <span className="onb-pill">🛵 Rides</span>
               <span className="onb-pill">🎟️ Events</span>
               <span className="onb-pill">⚽ Sports</span>
-              {/* <span className="onb-pill">🔧 Services</span> */}
-              {/* <span className="onb-pill">💬 Community</span> */}
+              <span className="onb-pill">🔧 Services</span>
+              <span className="onb-pill">💬 Community</span>
             </div>
           )}
 

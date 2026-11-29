@@ -5,12 +5,14 @@ const SplashScreen = () => {
   return (
     <div className="splash-screen">
       <div className="splash-content animate-fade-in-up">
-        <div className="splash-logo-row">
-           <img src="/logo.png" alt="Passwala Logo" className="logo-icon-large" style={{ objectFit: 'contain', padding: '12px', background: 'var(--primary)' }} />
-           <div className="logo-text-vertical">
-              <h1 className="splash-brand">PASSWALA</h1>
-              <p className="splash-tagline">“Your Neighborhood, Powered by AI”</p>
-           </div>
+        {/* Full logo — no cropping, no colored box */}
+        <div className="splash-logo-wrap">
+          <img src="/logo.png" alt="Passwala" className="splash-logo-img" />
+        </div>
+        <p className="splash-tagline">"Your Neighborhood, Powered by AI"</p>
+        {/* Animated loading bar */}
+        <div className="splash-loading-bar">
+          <div className="splash-loading-fill" />
         </div>
       </div>
     </div>

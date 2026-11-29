@@ -39,3 +39,8 @@ public/firebase-messaging-sw.js
 server/platform_settings.json
 .vercel
 .next
+
+
+# Build outputs & Mobile APKs
+*.apk
+passwala apk/

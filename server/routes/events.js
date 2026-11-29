@@ -687,7 +687,7 @@ router.post('/checkin', async (req, res) => {
 
 // POST /api/events/cancel — Cancel an unpaid event booking and revert seats
 router.post('/cancel', async (req, res) => {
-  const { booking_id, reason } = req.body;
+  const { booking_id, reason: _reason } = req.body;
   if (!booking_id) return res.status(400).json({ success: false, error: 'booking_id required' });
 
   try {

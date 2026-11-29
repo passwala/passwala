@@ -28,25 +28,11 @@ export default function EarningsPage() {
     const fetchEarnings = async () => {
       setLoading(true);
       try {
-        if (businessType === 'sports') {
-          const { data: bookings } = await supabase
-            .from('sports_bookings')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-          if (bookings) {
-            setTransactions(bookings);
-          }
-        } else {
-          const { data: bookings } = await supabase
-            .from('event_bookings')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-          if (bookings) {
-            setTransactions(bookings);
-          }
-        }
+        const phone = vendor?.phone || (typeof window !== 'undefined' ? localStorage.getItem('vPhone') : '') || '';
+        const res = await fetch(`/api/bookings?type=${businessType}&phone=${encodeURIComponent(phone)}`);
+        const resData = await res.json();
+        const bookings = (resData.success && Array.isArray(resData.bookings)) ? resData.bookings : [];
+        setTransactions(bookings);
       } catch (err) {
         console.error('Error fetching earnings:', err);
       } finally {

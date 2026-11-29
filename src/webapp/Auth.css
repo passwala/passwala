@@ -1786,3 +1786,77 @@ body.auth-active {
   text-decoration: none;
 }
 
+
+/* --------------------------------------
+   AUTH PROMO IMAGE CAROUSEL
+   -------------------------------------- */
+.auth-promo-carousel {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 220px;
+  margin-bottom: 1.25rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff8f4;
+  border: 1px solid rgba(255,118,34,0.12);
+  box-shadow: 0 8px 32px rgba(255,118,34,0.08);
+}
+
+.dark-mode .auth-promo-carousel {
+  background: rgba(255,118,34,0.06);
+  border-color: rgba(255,118,34,0.15);
+}
+
+.auth-promo-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  padding: 1rem;
+}
+
+.auth-promo-slide.active {
+  opacity: 1;
+}
+
+.auth-promo-img {
+  max-width: 100%;
+  max-height: 190px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  /* Sharp, vivid, no blur */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Pagination dots */
+.auth-promo-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+
+.auth-pdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,118,34,0.25);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.auth-pdot.active {
+  width: 18px;
+  border-radius: 10px;
+  background: #ff7622;
+}

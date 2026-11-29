@@ -12,7 +12,6 @@ export function useGoogleMaps() {
   useEffect(() => {
     // Skip if already loaded
     if (isScriptLoaded || (typeof window !== 'undefined' && !!window.google?.maps?.Map)) {
-      if (!loaded) { setTimeout(() => setLoaded(true), 0); }
       return;
     }
 

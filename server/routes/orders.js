@@ -92,10 +92,11 @@ router.post('/payment/gokwik/create', userAuth, async (req, res) => {
     if (isMock) {
       console.log(`[GoKwik Simulator] Creating mock payment session for Order: ${orderId}`);
       const mockToken = `gkwk_token_${crypto.randomBytes(8).toString('hex')}`;
+      const origin = req.get('origin') || process.env.CLIENT_URL || 'http://localhost:3001';
       return res.json({
         success: true,
         is_mock: true,
-        checkout_url: `http://localhost:3001/#/gokwik-checkout?token=${mockToken}&amount=${amount}&orderId=${orderId}`,
+        checkout_url: `${origin}/#/gokwik-checkout?token=${mockToken}&amount=${amount}&orderId=${orderId}`,
         order_id: `gkwk_order_${crypto.randomBytes(4).toString('hex')}`
       });
     }

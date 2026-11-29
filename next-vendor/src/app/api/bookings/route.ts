@@ -38,6 +38,29 @@ export async function GET(request: Request) {
         .select('*')
         .order('created_at', { ascending: false });
 
+      if (cleanPhone) {
+        // Look up organizer user by phone
+        const { data: userRecord } = await supabaseAdmin
+          .from('users')
+          .select('id')
+          .or(`phone.eq.${cleanPhone},phone.eq.+91${cleanPhone}`)
+          .maybeSingle();
+
+        if (userRecord?.id) {
+          const { data: userEvents } = await supabaseAdmin
+            .from('events')
+            .select('id')
+            .eq('created_by', userRecord.id);
+
+          const eventIds = (userEvents || []).map((e: any) => e.id);
+          if (eventIds.length > 0) {
+            query = query.in('event_id', eventIds);
+          } else {
+            return NextResponse.json({ success: true, bookings: [] });
+          }
+        }
+      }
+
       const { data, error } = await query;
       if (error) throw error;
       return NextResponse.json({ success: true, bookings: data || [] });

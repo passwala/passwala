@@ -497,12 +497,19 @@ const Auth = ({ onLogin }) => {
         <div className="auth-modern-card" style={{ background: 'transparent', padding: 0 }}>
           <div className="form-content-sheet-modern" style={{ padding: '1.5rem', borderRadius: '20px' }}>
             <div className="auth-brand-header-modern" style={{ marginBottom: '1rem' }}>
-              <div style={{
-                width: '48px', height: '48px', background: 'var(--auth-action-color)',
-                borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                margin: '0 auto 0.75rem', color: 'white', fontSize: '1.5rem', fontWeight: 'bold'
-              }}>
-                P
+              <div style={{ display: 'flex', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
+                <img
+                  src="/logo.png"
+                  alt="Passwala"
+                  style={{
+                    width: '80px',
+                    height: '80px',
+                    objectFit: 'contain',
+                    borderRadius: '16px',
+                    boxShadow: '0 4px 16px rgba(255,118,34,0.18)',
+                    display: 'block'
+                  }}
+                />
               </div>
               <h2 style={{ fontSize: '1.3rem' }}>{t('auth_welcome')}</h2>
               <p style={{ marginTop: '0.25rem', fontSize: '0.85rem' }}>{t('auth_tagline')}</p>

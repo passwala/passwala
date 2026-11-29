@@ -64,18 +64,18 @@ export default function WalletPage() {
             { id: 'tx_1', title: 'Welcome Bonus Reward', description: 'Passwala onboarding bonus', amount: 100, type: 'CREDIT', created_at: new Date(Date.now() - 3600000 * 2).toISOString() },
             { id: 'tx_2', title: 'Event Booking Discount', description: 'Cashback reward', amount: 50, type: 'CREDIT', created_at: new Date(Date.now() - 3600000 * 24).toISOString() }
           ]);
-          if (balance === 0) setBalance(150);
+          setBalance(prev => (prev === 0 ? 150 : prev));
         }
       } catch (err) {
         console.error(err);
-        setBalance(150); // Fallback Sandbox mode
+        setBalance(prev => (prev === 0 ? 150 : prev)); // Fallback Sandbox mode
       } finally {
         setDataLoading(false);
       }
     };
 
     fetchWallet();
-  }, [user, authLoading, router, balance]);
+  }, [user, authLoading, router]);
 
   if (authLoading || dataLoading) {
     return (

@@ -15,11 +15,17 @@
 //    'services'    → Local Experts / Pro Services
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const LAUNCH_MODE = true;
+// Check if running on WebApp port 3010 (Vite webapp mode)
+const isWebapp = (typeof window !== 'undefined' && window.location.port === '3010') ||
+                 (typeof import.meta !== 'undefined' && (import.meta.env?.MODE === 'webapp' || import.meta.env?.VITE_APP_MODE === 'webapp'));
 
-export const LAUNCH_FEATURES = ['events', 'sports'];
-// Phase 2 example: export const LAUNCH_FEATURES = ['events', 'rides'];
-// Full launch:     export const LAUNCH_MODE = false;
+// On port 3010, remove all hiding and enable all features!
+// On other sides/ports, preserve default soft launch constraints.
+export const LAUNCH_MODE = !isWebapp;
+
+export const LAUNCH_FEATURES = isWebapp
+  ? ['events', 'sports', 'rides', 'shopping', 'community', 'services']
+  : ['events', 'sports'];
 
 // Derived helpers
 export const isFeatureEnabled = (featureId) =>
@@ -27,7 +33,7 @@ export const isFeatureEnabled = (featureId) =>
 
 // Features that show shopping-related UI (cart, order history, wallet, delivery address)
 export const SHOPPING_FEATURES = ['shopping'];
-export const showShoppingUI = () => SHOPPING_FEATURES.some(f => isFeatureEnabled(f));
+export const showShoppingUI = () => !LAUNCH_MODE || SHOPPING_FEATURES.some(f => isFeatureEnabled(f));
 
 // Returns true if the user has at least one event booking (unlocks Order History in launch mode)
 export const hasEventBookings = () => {
