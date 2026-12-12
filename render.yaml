@@ -5,7 +5,7 @@ services:
     name: passwala-app-api
     runtime: node
     rootDir: passwala/backend
-    branch: apk
+    branch: main
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/app/health

@@ -77,12 +77,11 @@ only for local testing.
 
 ## Online (Render)
 
-The code is in https://github.com/passwala/passwala on the **`apk`** branch.
-The website stays on `main`, and nothing here changes it. The Render settings
-are in `render.yaml` at the top of the `apk` branch.
+The code is in https://github.com/passwala/passwala (branch `main`).
+The Render settings are in `render.yaml` at the top of the repository.
 
-1. In Render, choose **New → Blueprint**, pick the `passwala/passwala`
-   repository and the **`apk`** branch.
+1. In Render, choose **New → Blueprint** and pick the `passwala/passwala`
+   repository (branch `main`).
 2. Render asks for the secret values: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
    `WHATSAPP_PROVIDER` (set it to `evolution`) and the 3 `EVOLUTION_...`
    settings. Copy them from your local `.env`. Render makes `JWT_SECRET` itself.
