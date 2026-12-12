@@ -23,7 +23,8 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
-  static const _timeout = Duration(seconds: 20);
+  // The free online server sleeps when unused and needs up to ~60s to wake.
+  static const _timeout = Duration(seconds: 70);
 
   String _baseUrl = AppConstants.defaultBaseUrl;
   String get baseUrl => _baseUrl;
@@ -97,7 +98,7 @@ class ApiService {
         false,
         0,
         {},
-        'Server is taking too long. Check your internet and try again.',
+        'Server is starting up or your internet is slow. Please try again.',
       );
     } catch (e) {
       debugPrint('API $method $path failed: $e');
