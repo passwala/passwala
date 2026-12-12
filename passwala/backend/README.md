@@ -44,7 +44,6 @@ backend/
 ├── test/
 │   └── e2e.mjs               # 66 end-to-end tests on real Postgres + PostgREST
 ├── .env.example              # All settings, with notes
-├── render.yaml               # Online deploy on Render
 └── package.json
 ```
 
@@ -78,14 +77,16 @@ only for local testing.
 
 ## Online (Render)
 
-1. Put this project in a GitHub repository. The `passwala apk` folder is ignored
-   by the main Passwala repository, so it needs its own repository.
-2. In Render, choose **New → Blueprint** and pick the repository. Render reads
-   `render.yaml`.
-3. In the Render dashboard, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
-   `WHATSAPP_PROVIDER` (plus that provider's keys). Render makes `JWT_SECRET`
-   itself.
-4. The URL will be `https://passwala-app-api.onrender.com`. That is the app's
+The code is in https://github.com/passwala/passwala on the **`apk`** branch.
+The website stays on `main`, and nothing here changes it. The Render settings
+are in `render.yaml` at the top of the `apk` branch.
+
+1. In Render, choose **New → Blueprint**, pick the `passwala/passwala`
+   repository and the **`apk`** branch.
+2. Render asks for the secret values: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+   `WHATSAPP_PROVIDER` (set it to `evolution`) and the 3 `EVOLUTION_...`
+   settings. Copy them from your local `.env`. Render makes `JWT_SECRET` itself.
+3. The URL will be `https://passwala-app-api.onrender.com`. That is the app's
    default. If Render gives a different name, change `productionBaseUrl` in
    `lib/constants/app_constants.dart`.
 

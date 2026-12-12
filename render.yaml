@@ -4,7 +4,8 @@ services:
   - type: web
     name: passwala-app-api
     runtime: node
-    rootDir: backend
+    rootDir: passwala/backend
+    branch: apk
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/app/health
@@ -18,4 +19,10 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: WHATSAPP_PROVIDER
+        sync: false
+      - key: EVOLUTION_API_URL
+        sync: false
+      - key: EVOLUTION_INSTANCE
+        sync: false
+      - key: EVOLUTION_API_KEY
         sync: false
