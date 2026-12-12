@@ -200,7 +200,9 @@ class _ServiceListingScreenState extends State<ServiceListingScreen> {
   }
 
   Future<void> _loadFromServer() async {
-    final r = await ApiService().getServices();
+    final r = await ApiService().getServices(
+      city: LocationService.instance.city,
+    );
     if (!mounted || !r.ok) return;
     _allProviders = (r.data['services'] as List? ?? [])
         .map((x) => ServiceProvider.fromServer(Map<String, dynamic>.from(x)))

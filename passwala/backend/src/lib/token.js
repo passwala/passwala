@@ -39,6 +39,10 @@ export function verifyToken(token) {
   }
 }
 
+/** HMAC with the server secret, for codes that must never be stored as-is. */
+export const appSecretHmac = (text) =>
+  crypto.createHmac('sha256', env.jwtSecret).update(text).digest('hex');
+
 /** Hash of an OTP code, so the code itself is never stored. */
 export const hashOtp = (phone, code) =>
   crypto.createHmac('sha256', env.jwtSecret).update(`${phone}:${code}`).digest('hex');

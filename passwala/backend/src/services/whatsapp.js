@@ -23,6 +23,8 @@ export async function sendOtp(phone, otp) {
   const recipient = `91${tenDigit}`;
   const text = `${otp} is your Passwala OTP. Valid for 5 minutes. Do not share it with anyone.`;
   const e = process.env;
+  // Which number the message goes to (masked), to check deliveries in the log.
+  console.log(`OTP via ${env.whatsappProvider} to +91 ${tenDigit.slice(0, 2)}******${tenDigit.slice(-2)}`);
 
   switch (env.whatsappProvider) {
     case 'fast2sms': {

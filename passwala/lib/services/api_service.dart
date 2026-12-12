@@ -179,6 +179,21 @@ class ApiService {
     return {'success': false, 'status': r.status, 'error': r.error};
   }
 
+  /// Mails a 6 digit code to the email on the profile.
+  Future<ApiResult> sendEmailCode() => request('POST', '/me/email/send-code');
+
+  Future<ApiResult> verifyEmailCode(String code) async {
+    final r = await request(
+      'POST',
+      '/me/email/verify',
+      body: {'code': code.trim()},
+    );
+    if (r.ok && r.data['user'] != null) {
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+    }
+    return r;
+  }
+
   /// Sets the password used for email login (needs an email on the profile).
   Future<ApiResult> setPassword(String password) async {
     final r = await request(
@@ -285,26 +300,49 @@ class ApiService {
 
   Future<ApiResult> getCategories({String? kind}) =>
       request('GET', '/categories', query: _q({'kind': kind}));
-  Future<ApiResult> getShops({String? q, String? category, int page = 1}) =>
-      request(
-        'GET',
-        '/shops',
-        query: _q({'q': q, 'category': category, 'page': page}),
-      );
+
+  /// With lat/lng only shops within [radiusKm] come back, nearest first.
+  Future<ApiResult> getShops({
+    String? q,
+    String? category,
+    int page = 1,
+    double? lat,
+    double? lng,
+    double? radiusKm,
+  }) => request(
+    'GET',
+    '/shops',
+    query: _q({
+      'q': q,
+      'category': category,
+      'page': page,
+      'lat': lat,
+      'lng': lng,
+      'radiusKm': radiusKm,
+    }),
+  );
   Future<ApiResult> getShop(String id) => request('GET', '/shops/$id');
-  Future<ApiResult> getServices({String? q, String? category, int page = 1}) =>
-      request(
-        'GET',
-        '/services',
-        query: _q({'q': q, 'category': category, 'page': page}),
-      );
+  Future<ApiResult> getServices({
+    String? q,
+    String? category,
+    int page = 1,
+    String? city,
+  }) => request(
+    'GET',
+    '/services',
+    query: _q({'q': q, 'category': category, 'page': page, 'city': city}),
+  );
   Future<ApiResult> getService(String id) => request('GET', '/services/$id');
-  Future<ApiResult> getEvents({String? q, String? category, int page = 1}) =>
-      request(
-        'GET',
-        '/events',
-        query: _q({'q': q, 'category': category, 'page': page}),
-      );
+  Future<ApiResult> getEvents({
+    String? q,
+    String? category,
+    int page = 1,
+    String? city,
+  }) => request(
+    'GET',
+    '/events',
+    query: _q({'q': q, 'category': category, 'page': page, 'city': city}),
+  );
   Future<ApiResult> getEvent(String id) => request('GET', '/events/$id');
   Future<ApiResult> search(String q) =>
       request('GET', '/search', query: {'q': q});

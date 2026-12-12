@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/event_model.dart';
 import '../services/api_service.dart';
+import '../services/location_service.dart';
 import 'event_categories_screen.dart';
 import 'event_details_screen.dart';
 
@@ -50,7 +51,7 @@ class _EventListingScreenState extends State<EventListingScreen> {
   }
 
   Future<void> _loadFromServer() async {
-    final r = await ApiService().getEvents();
+    final r = await ApiService().getEvents(city: LocationService.instance.city);
     if (!mounted || !r.ok) return;
     final wanted = widget.category?.title.toLowerCase();
     setState(() {

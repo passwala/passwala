@@ -24,6 +24,13 @@ export const env = {
   supabaseUrl: real(process.env.SUPABASE_URL),
   supabaseSecretKey: real(process.env.SUPABASE_SECRET_KEY),
   jwtSecret,
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT) || 465,
+    user: process.env.SMTP_USER || '',
+    pass: (process.env.SMTP_PASS || '').replace(/\s+/g, ''), // Gmail shows app passwords with spaces
+    from: process.env.MAIL_FROM || '',
+  },
   whatsappProvider: (process.env.WHATSAPP_PROVIDER || 'mock').toLowerCase().trim(),
 };
 

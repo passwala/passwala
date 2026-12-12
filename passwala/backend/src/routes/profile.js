@@ -1,6 +1,7 @@
 // The logged-in user's profile and saved addresses.
 import express from 'express';
 import { db } from '../config/supabase.js';
+import { env } from '../config/env.js';
 import { check, fail, handle } from '../lib/http.js';
 import {
   cleanText, isUuid, money, newReference, paging, requireUuid, searchTerm, TARGET_TABLES,
@@ -9,6 +10,16 @@ import { requireUser } from '../middleware/auth.js';
 import { publicUser } from '../lib/users.js';
 import { hashPassword, passwordProblem } from '../lib/password.js';
 import { notify } from '../services/notify.js';
+import { sendEmailCode } from '../services/mailer.js';
+import { appSecretHmac } from '../lib/token.js';
+import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
+import crypto from 'crypto';
+
+const EMAIL_CODE_TTL_SECONDS = 10 * 60;
+const EMAIL_CODE_RESEND_SECONDS = 60;
+const EMAIL_CODE_MAX_PER_HOUR = 5;
+const EMAIL_CODE_MAX_ATTEMPTS = 5;
+const emailCodeHash = (userId, email, code) => appSecretHmac(`email:${userId}:${email}:${code}`);
 
 const router = express.Router();
 router.get('/me', requireUser, (req, res) => res.json({ success: true, user: publicUser(req.user) }));
@@ -25,6 +36,8 @@ router.patch('/me', requireUser, handle(async (req, res) => {
     const email = cleanText(body.email, 120)?.toLowerCase() ?? null;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
     patch.email = email;
+    // A new email must be verified again before it can be used to log in.
+    if (email !== req.user.email) patch.email_verified_at = null;
   }
   if ('avatarUrl' in body) {
     const url = cleanText(body.avatarUrl, 500);
@@ -45,6 +58,7 @@ router.post('/me/password', requireUser, handle(async (req, res) => {
   const problem = passwordProblem(req.body?.password);
   if (problem) fail(400, problem);
   if (!req.user.email) fail(400, 'Add your email in Edit Profile first, then set a password.');
+  if (!req.user.email_verified_at) fail(400, 'Verify your email first (Profile → Verify email), then set a password.');
   const data = check(await db.from('app_users').update({
     password_hash: await hashPassword(req.body.password),
     password_failed: 0,
@@ -52,6 +66,56 @@ router.post('/me/password', requireUser, handle(async (req, res) => {
   }).eq('id', req.user.id).select('*').single());
   await notify(req.user.id, 'Password set', 'You can now log in with your email and password.', 'general');
   res.json({ success: true, user: publicUser(data) });
+}));
+
+// Mail a 6 digit code to the email on the profile.
+router.post('/me/email/send-code', requireUser, otpSendLimiter, handle(async (req, res) => {
+  const email = req.user.email;
+  if (!email) fail(400, 'Add your email in Edit Profile first.');
+  if (req.user.email_verified_at) return res.json({ success: true, alreadyVerified: true });
+
+  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const { data: status, error } = await db.rpc('app_email_code_issue', {
+    p_user_id: req.user.id, p_email: email, p_hash: emailCodeHash(req.user.id, email, code),
+    p_ttl_seconds: EMAIL_CODE_TTL_SECONDS, p_resend_seconds: EMAIL_CODE_RESEND_SECONDS,
+    p_max_per_hour: EMAIL_CODE_MAX_PER_HOUR,
+  });
+  check({ error });
+  if (status === 'WAIT') fail(429, 'Please wait a minute before asking for another code.');
+  if (status === 'HOURLY_LIMIT') fail(429, 'Too many codes asked. Please try again in an hour.');
+
+  let result;
+  try {
+    result = await sendEmailCode(email, code);
+  } catch (err) {
+    console.error('email code send failed:', err.message);
+    await db.from('app_email_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('user_id', req.user.id);
+    fail(502, 'Could not send the email right now. Please try again later.');
+  }
+  const payload = { success: true, email, expiresInSeconds: EMAIL_CODE_TTL_SECONDS };
+  if (result.provider === 'mock' && !env.isProduction) payload.code = code; // local testing only
+  res.json(payload);
+}));
+
+router.post('/me/email/verify', requireUser, otpVerifyLimiter, handle(async (req, res) => {
+  const code = String(req.body?.code ?? '').trim();
+  if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit code from the email.');
+  const email = req.user.email;
+  if (!email) fail(400, 'Add your email in Edit Profile first.');
+
+  const { data: status, error } = await db.rpc('app_email_code_check', {
+    p_user_id: req.user.id, p_email: email, p_hash: emailCodeHash(req.user.id, email, code),
+    p_max_attempts: EMAIL_CODE_MAX_ATTEMPTS,
+  });
+  check({ error });
+  if (status === 'NO_CODE' || status === 'EMAIL_CHANGED') fail(400, 'No code found. Please send a new code.');
+  if (status === 'EXPIRED') fail(400, 'Code expired. Please send a new code.');
+  if (status === 'TOO_MANY') fail(429, 'Too many wrong codes. Please send a new code.');
+  if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
+
+  const user = check(await db.from('app_users').select('*').eq('id', req.user.id).single());
+  await notify(user.id, 'Email verified', `${email} is now verified.`, 'general');
+  res.json({ success: true, user: publicUser(user) });
 }));
 
 router.delete('/me', requireUser, handle(async (req, res) => {

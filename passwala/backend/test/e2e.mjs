@@ -85,6 +85,7 @@ process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
 process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
 process.env.JWT_SECRET = 'apk-token-secret-for-tests-only-0123456789';
 process.env.WHATSAPP_PROVIDER = 'mock';
+process.env.SMTP_HOST = ''; // never send real email from tests
 process.env.NODE_ENV = 'test';
 
 // The real app, exactly as src/server.js builds it.
@@ -141,6 +142,20 @@ try {
   const EIP = '10.8.8.8';
   const loginEmail = (email, password) => call('POST', '/auth/login-email', { email, password }, null, EIP);
   r = await loginEmail('nobody@example.com', 'whatever1'); ok('email login: unknown email says create account', r.status === 404 && /create an account/.test(r.json.error));
+  r = await loginEmail('karan@example.com', 'whatever1'); ok('email login: email not verified', r.status === 400 && /not verified/.test(r.json.error));
+  r = await call('POST', '/me/password', { password: 'Secret123' }, token); ok('password needs verified email', r.status === 400 && /Verify your email/.test(r.json.error));
+
+  // ---- email verification
+  r = await call('POST', '/me/email/send-code', null, token, '10.5.5.5');
+  const mailCode = r.json.code;
+  ok('email code sent (mock gives code in test)', r.status === 200 && /^\d{6}$/.test(mailCode), JSON.stringify(r.json));
+  const codeRow = (await client.query(`select code_hash from app_email_codes c join app_users u on u.id = c.user_id where u.email = 'karan@example.com'`)).rows[0];
+  ok('email code stored only as hash', codeRow && codeRow.code_hash.length === 64 && codeRow.code_hash !== mailCode);
+  r = await call('POST', '/me/email/send-code', null, token, '10.5.5.5'); ok('email code resend needs a minute', r.status === 429);
+  r = await call('POST', '/me/email/verify', { code: mailCode === '000000' ? '111111' : '000000' }, token); ok('wrong email code rejected', r.status === 400);
+  r = await call('POST', '/me/email/verify', { code: mailCode }, token);
+  ok('right email code verifies', r.status === 200 && r.json.user.emailVerified === true, JSON.stringify(r.json));
+  r = await call('POST', '/me/email/verify', { code: mailCode }, token); ok('email code works only once', r.status === 400);
   r = await loginEmail('karan@example.com', 'whatever1'); ok('email login: no password yet', r.status === 400 && /no password yet/.test(r.json.error));
   r = await call('POST', '/me/password', { password: 'short' }, token); ok('weak password rejected', r.status === 400);
   r = await call('POST', '/me/password', { password: 'Secret123' }, token);
@@ -156,6 +171,10 @@ try {
   r = await loginEmail('karan@example.com', 'Secret123');
   ok('5 wrong passwords lock email login', pwGuesses.filter((g) => g.status === 429).length >= 1 && r.status === 429, JSON.stringify(pwGuesses.map((g) => g.status)));
   await client.query(`update app_users set password_locked_until = null, password_failed = 0 where email='karan@example.com'`);
+  r = await call('PATCH', '/me', { email: 'karan2@example.com' }, token);
+  ok('changing email needs verifying again', r.status === 200 && r.json.user.emailVerified === false);
+  r = await loginEmail('karan2@example.com', 'Secret123'); ok('unverified new email cannot log in', r.status === 400 && /not verified/.test(r.json.error));
+  r = await call('PATCH', '/me', { email: 'karan@example.com' }, token);
 
   // ---- addresses
   r = await call('POST', '/me/addresses', { label: 'Home', fullAddress: '12 Shanti Nagar', city: 'Ahmedabad', postalCode: '380009' }, token);
@@ -179,6 +198,11 @@ try {
   r = await call('GET', '/events'); ok('upcoming events', r.json.events.length === 3);
   const events = r.json.events;
   r = await call('GET', '/search?q=rice'); ok('search', r.json.products.length === 1);
+  r = await call('GET', '/shops?lat=21.1950&lng=72.7900'); ok('near Surat: no Ahmedabad shops', r.status === 200 && r.json.shops.length === 0);
+  r = await call('GET', '/shops?lat=23.0290&lng=72.5570');
+  ok('near CG Road: nearest first with distance', r.json.shops.length === 3 && r.json.shops[0].name === 'City Mart Supermarket'
+    && r.json.shops[0].distance_km < 1 && r.json.shops[2].distance_km > r.json.shops[0].distance_km, JSON.stringify(r.json.shops.map((x) => [x.name, x.distance_km])));
+  r = await call('GET', '/shops?lat=23.0290&lng=72.5570&radiusKm=2'); ok('radius limits shops', r.json.shops.length === 1);
   r = await call('GET', `/search?q=${encodeURIComponent("a,b)or(id.neq.0")}`); ok('search survives filter injection', r.status === 200, JSON.stringify(r));
   r = await call('GET', '/shops/not-a-uuid'); ok('bad id gives 400', r.status === 400);
 

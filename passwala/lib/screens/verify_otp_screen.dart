@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import '../widgets/otp_verification_illustration.dart';
+import 'email_verify_screen.dart';
 import 'home_screen.dart';
 
 /// Passwala – Screen 08: OTP Verification Screen
@@ -41,11 +42,17 @@ class VerifyOtpScreen extends StatefulWidget {
   final String? fullName;
   final String? devOtp; // only filled by a local test server
 
+  /// From Sign Up: saved to the new account after the phone is verified.
+  final String? email;
+  final String? password;
+
   const VerifyOtpScreen({
     super.key,
     this.destination,
     this.fullName,
     this.devOtp,
+    this.email,
+    this.password,
   });
 
   @override
@@ -109,13 +116,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       return '${user[0]}***${user[user.length - 1]}@$domain';
     }
 
-    // Mask phone number
+    // The user's own number: show it in full so a typo is easy to spot.
+    // (+91 is the country code, not part of the 10 digit number.)
     final digits = raw.replaceAll(RegExp(r'\D'), '');
     if (digits.length >= 10) {
-      final last3 = digits.substring(digits.length - 3);
-      final first2 = digits.substring(0, 2);
-      final prefix = raw.startsWith('+') ? '+91 ' : '';
-      return '$prefix$first2*****$last3';
+      final ten = digits.substring(digits.length - 10);
+      return '+91 ${ten.substring(0, 5)} ${ten.substring(5)}';
     }
 
     return raw;
@@ -212,8 +218,29 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
           ),
         );
 
+        final email = widget.email?.trim() ?? '';
+        Widget next = const HomeScreen();
+        if (email.isNotEmpty) {
+          // Sign Up gave an email: save it, then verify it by a mailed code.
+          final saved = await ApiService().updateProfile(email: email);
+          if (!mounted) return;
+          if (saved.ok) {
+            next = EmailVerifyScreen(
+              email: email,
+              pendingPassword: widget.password,
+              continueToHome: true,
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(saved.error ?? 'Could not save your email.'),
+              ),
+            );
+          }
+        }
+        if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => next),
           (route) => false,
         );
       } else {
@@ -463,9 +490,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         color: AppColors.textSecondary,
                       ),
                       children: const [
-                        TextSpan(text: 'Wrong email or mobile number? '),
+                        TextSpan(text: 'Wrong mobile number? '),
                         TextSpan(
-                          text: 'Go Back',
+                          text: 'Change Number',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,

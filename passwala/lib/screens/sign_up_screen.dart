@@ -131,6 +131,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               destination: '+91 $phone',
               fullName: _nameController.text.trim(),
               devOtp: result['otp']?.toString(),
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
             ),
           ),
         );
@@ -548,6 +550,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         }
         if (value.length < 8) {
           return 'Password must be at least 8 characters';
+        }
+        if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
+            !RegExp(r'\d').hasMatch(value)) {
+          return 'Use at least one letter and one number';
         }
         return null;
       },

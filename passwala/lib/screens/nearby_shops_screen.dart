@@ -94,10 +94,12 @@ class ShopItem {
   final double? deliveryFee; // from the server, per order
   final double? latitude;
   final double? longitude;
+  final double? serverDistanceKm; // worked out by the server for ?lat=&lng=
 
   /// Km from the selected location (null when either place is unknown).
   double? get distanceKm =>
-      LocationService.instance.distanceKmTo(latitude, longitude);
+      LocationService.instance.distanceKmTo(latitude, longitude) ??
+      serverDistanceKm;
 
   /// "250 m" / "1.4 km" for small cards.
   String? get distanceShort {
@@ -131,6 +133,7 @@ class ShopItem {
     this.deliveryFee,
     this.latitude,
     this.longitude,
+    this.serverDistanceKm,
   });
 
   /// From GET /api/app/shops.
@@ -160,6 +163,7 @@ class ShopItem {
       isOpen: isOpen,
       rating: double.tryParse(s['rating']?.toString() ?? ''),
       reviewCount: s['rating_count'] as int?,
+      serverDistanceKm: double.tryParse(s['distance_km']?.toString() ?? ''),
       latitude: double.tryParse(s['latitude']?.toString() ?? ''),
       longitude: double.tryParse(s['longitude']?.toString() ?? ''),
       shortDescription: s['description']?.toString(),
@@ -326,8 +330,18 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   List<ShopItem> _shops = [];
   bool _isLoadingShops = true;
 
+  /// Shops within this distance of the selected location are shown.
+  static const double nearbyRadiusKm = 15;
+
   Future<void> _loadShops() async {
-    final r = await ApiService().getShops();
+    final here = LocationService.instance.current;
+    final near = here != null && here.hasCoordinates;
+    setState(() => _isLoadingShops = true);
+    final r = await ApiService().getShops(
+      lat: near ? here.latitude : null,
+      lng: near ? here.longitude : null,
+      radiusKm: near ? nearbyRadiusKm : null,
+    );
     if (!mounted) return;
     setState(() {
       _isLoadingShops = false;
@@ -342,7 +356,10 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   /// Shops matching the search box and the selected category.
   void _onLocationChanged() {
     if (!mounted) return;
-    setState(() => _selectedLocation = LocationService.instance.label);
+    final label = LocationService.instance.label;
+    if (label == _selectedLocation) return;
+    setState(() => _selectedLocation = label);
+    _loadShops(); // new place: show the shops near it
   }
 
   Future<void> _pickLocation() => showLocationPicker(context);
@@ -1318,7 +1335,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
           Text(
             isLocationUnset
                 ? 'Choose your neighbourhood to discover nearby shops, grocery stores, pharmacies and more.'
-                : "We're getting your neighbourhood ready. Please check again soon.",
+                : 'No Passwala shops within ${nearbyRadiusKm.round()} km of $_selectedLocation yet. Try another location, or check again soon.',
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 13,

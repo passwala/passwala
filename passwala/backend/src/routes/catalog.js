@@ -25,10 +25,48 @@ function listQuery(table, columns, req, searchCols) {
   return query;
 }
 
+/** lat/lng from the query, or null. */
+function point(req) {
+  const lat = Number(req.query.lat), lng = Number(req.query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+function distanceKm(a, b) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+// With ?lat=&lng= only shops within radiusKm (default 15, max 50) come back,
+// nearest first, each with distance_km. Without them: all shops, top rated first.
 router.get('/shops', handle(async (req, res) => {
-  const rows = check(await listQuery('app_shops', '*, category:app_categories(id, name, icon)', req, ['name', 'description'])
-    .order('rating', { ascending: false }));
-  res.json({ success: true, shops: rows });
+  const here = point(req);
+  const columns = '*, category:app_categories(id, name, icon)';
+  if (!here) {
+    const rows = check(await listQuery('app_shops', columns, req, ['name', 'description'])
+      .order('rating', { ascending: false }));
+    return res.json({ success: true, shops: rows });
+  }
+
+  const radius = Math.min(Math.max(Number(req.query.radiusKm) || 15, 1), 50);
+  const dLat = radius / 111;
+  const dLng = radius / (111 * Math.max(Math.cos((here.lat * Math.PI) / 180), 0.01));
+  const { from, to } = paging(req);
+  let query = db.from('app_shops').select(columns).eq('is_active', true)
+    .gte('latitude', here.lat - dLat).lte('latitude', here.lat + dLat)
+    .gte('longitude', here.lng - dLng).lte('longitude', here.lng + dLng)
+    .limit(500);
+  if (isUuid(req.query.category)) query = query.eq('category_id', req.query.category);
+  const q = searchTerm(req.query.q);
+  if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
+
+  const rows = check(await query)
+    .map((s) => ({ ...s, distance_km: Math.round(distanceKm(here, { lat: s.latitude, lng: s.longitude }) * 100) / 100 }))
+    .filter((s) => s.distance_km <= radius)
+    .sort((a, b) => a.distance_km - b.distance_km || b.rating - a.rating);
+  res.json({ success: true, radiusKm: radius, shops: rows.slice(from, to + 1) });
 }));
 
 router.get('/shops/:id', handle(async (req, res) => {

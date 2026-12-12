@@ -117,6 +117,9 @@ router.post('/auth/login-email', otpVerifyLimiter, handle(async (req, res) => {
   const user = check(await db.from('app_users').select('*').eq('email', email).maybeSingle());
   if (!user) fail(404, 'No Passwala account uses this email. Please create an account first.');
   if (!user.is_active) fail(403, 'This account has been deactivated.');
+  if (!user.email_verified_at) {
+    fail(400, 'This email is not verified yet. Log in with WhatsApp OTP and verify it in Profile.');
+  }
   if (!user.password_hash) {
     fail(400, 'This account has no password yet. Log in with WhatsApp OTP, then set one in Profile → Set Password.');
   }

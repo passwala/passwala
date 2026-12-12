@@ -4,6 +4,7 @@ import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../services/api_service.dart';
+import 'email_verify_screen.dart';
 import '../services/notification_permission.dart';
 import '../services/google_auth_service.dart';
 import 'bookings_screen.dart';
@@ -64,6 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _emailAddress = 'Not added';
   String _mobileNumber = 'Not added';
   bool _hasPassword = false;
+  bool _emailVerified = false;
   bool _phoneNotificationsOn = false;
 
   // Notification toggles (local UI state only)
@@ -102,11 +104,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _emailAddress = pick(['email']);
       _mobileNumber = pick(['phoneNumber', 'phone']);
       _hasPassword = user['hasPassword'] == true;
+      _emailVerified = user['emailVerified'] == true;
     });
   }
 
+  /// Mail a code to the profile email and verify it.
+  Future<void> _verifyEmail() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => EmailVerifyScreen(email: _emailAddress),
+      ),
+    );
+    if (ok == true && mounted) setState(() => _emailVerified = true);
+    final fresh = await ApiService().refreshProfile();
+    if (fresh != null && mounted) _applyUser(fresh);
+  }
+
   /// Set or change the password used for email login.
-  void _openPasswordSheet() {
+  Future<void> _openPasswordSheet() async {
     if (_emailAddress == 'Not added') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -117,6 +132,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       _openEditProfileSheet();
       return;
+    }
+    if (!_emailVerified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Verify your email first. We will send you a code.'),
+        ),
+      );
+      await _verifyEmail();
+      if (!_emailVerified || !mounted) return;
     }
     final pass = TextEditingController();
     final confirm = TextEditingController();
@@ -1651,6 +1675,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label: 'Email Address',
             value: _emailAddress,
           ),
+          if (_emailAddress != 'Not added') ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _emailVerified
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.verified_rounded,
+                          size: 15,
+                          color: Color(0xFF16A34A),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Verified',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF16A34A),
+                          ),
+                        ),
+                      ],
+                    )
+                  : InkWell(
+                      key: const Key('verify_email_link'),
+                      onTap: _verifyEmail,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        child: Text(
+                          'Not verified · Verify now',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Divider(color: Color(0xFFEDEDED), height: 1),
@@ -1684,13 +1753,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             color: AppColors.textSecondary,
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontSize: 12.5,
-            fontWeight: isNotAdded ? FontWeight.w500 : FontWeight.w700,
-            color: isNotAdded ? AppColors.textMuted : AppColors.textPrimary,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              fontSize: 12.5,
+              fontWeight: isNotAdded ? FontWeight.w500 : FontWeight.w700,
+              color: isNotAdded ? AppColors.textMuted : AppColors.textPrimary,
+            ),
           ),
         ),
       ],

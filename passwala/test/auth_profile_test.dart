@@ -11,7 +11,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:passwala/constants/feature_flags.dart';
+import 'package:passwala/screens/email_verify_screen.dart';
 import 'package:passwala/screens/login_screen.dart';
+import 'package:passwala/screens/sign_up_screen.dart';
 import 'package:passwala/screens/profile_screen.dart';
 import 'package:passwala/services/api_service.dart';
 
@@ -76,9 +78,7 @@ void main() {
     final stamp = DateTime.now().millisecondsSinceEpoch % 100000000;
     final phone = '9${stamp.toString().padLeft(9, '0')}';
     final email = 'e$stamp@example.com';
-    final token = await tester.runAsync(
-      () => _newAccount(phone, email: email),
-    );
+    final token = await tester.runAsync(() => _newAccount(phone, email: email));
     tester.view.physicalSize = const Size(1080, 2340); // 360 x 780 phone
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -90,7 +90,10 @@ void main() {
 
     await tester.tap(find.text('Email Login'));
     await tester.pumpAndSettle();
-    final emailField = find.widgetWithText(TextFormField, 'Enter your email address');
+    final emailField = find.widgetWithText(
+      TextFormField,
+      'Enter your email address',
+    );
     final passField = find.widgetWithText(TextFormField, 'Enter your password');
     final loginBtn = find.text('Login').last;
 
@@ -106,11 +109,39 @@ void main() {
     await tryLogin('nobody$stamp@example.com', 'Anything123');
     expect(find.textContaining('create an account first'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Sign Up'), findsOneWidget);
-    expect(await tester.runAsync(() => ApiService().hasServerSession()), isFalse);
+    expect(
+      await tester.runAsync(() => ApiService().hasServerSession()),
+      isFalse,
+    );
     ScaffoldMessenger.of(tester.element(loginBtn)).removeCurrentSnackBar();
     await tester.pump();
 
-    // 2. Account exists but no password set yet.
+    // 2. Account exists but the email is not verified.
+    await tryLogin(email, 'Anything123');
+    expect(find.textContaining('not verified'), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(loginBtn)).removeCurrentSnackBar();
+    await tester.pump();
+
+    // Verify the email with the mailed code (test server returns it).
+    await tester.runAsync(() async {
+      final h = {
+        'content-type': 'application/json',
+        'authorization': 'Bearer $token',
+      };
+      final sent = await http.post(
+        Uri.parse('$_api/api/app/me/email/send-code'),
+        headers: {...h, 'x-forwarded-for': '10.4.4.${stamp % 200}'},
+      );
+      final code = (jsonDecode(sent.body) as Map)['code'];
+      final ok = await http.post(
+        Uri.parse('$_api/api/app/me/email/verify'),
+        headers: h,
+        body: jsonEncode({'code': code}),
+      );
+      expect(ok.statusCode, 200, reason: ok.body);
+    });
+
+    // 3. Verified, but no password set yet.
     await tryLogin(email, 'Anything123');
     expect(find.textContaining('no password yet'), findsOneWidget);
     ScaffoldMessenger.of(tester.element(loginBtn)).removeCurrentSnackBar();
@@ -132,14 +163,20 @@ void main() {
     // 3. Wrong password.
     await tryLogin(email, 'Wrong1234');
     expect(find.text('Incorrect password.'), findsOneWidget);
-    expect(await tester.runAsync(() => ApiService().hasServerSession()), isFalse);
+    expect(
+      await tester.runAsync(() => ApiService().hasServerSession()),
+      isFalse,
+    );
     ScaffoldMessenger.of(tester.element(loginBtn)).removeCurrentSnackBar();
     await tester.pump();
 
     // 4. Right password: real server session.
     await tryLogin(email, 'Secret123');
     expect(find.textContaining('Welcome back'), findsOneWidget);
-    expect(await tester.runAsync(() => ApiService().hasServerSession()), isTrue);
+    expect(
+      await tester.runAsync(() => ApiService().hasServerSession()),
+      isTrue,
+    );
     final me = await tester.runAsync(() => ApiService().refreshProfile());
     expect(me?['email'], email);
     await tester.pumpWidget(const SizedBox()); // leave Home
@@ -154,7 +191,10 @@ void main() {
       // Log the app in through the real OTP flow.
       final r = await http.post(
         Uri.parse('$_api/api/app/auth/send-otp'),
-        headers: {'content-type': 'application/json', 'x-forwarded-for': '10.6.6.6'},
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': '10.6.6.6',
+        },
         body: jsonEncode({'phone': phone}),
       );
       final otp = (jsonDecode(r.body) as Map)['otp'] as String;
@@ -166,12 +206,35 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
     await _settle(tester, () => find.text(email).evaluate().isNotEmpty);
     expect(find.text('Edit Profile'), findsOneWidget);
-    expect(find.text('Edit'), findsNothing); // the second, duplicate one is gone
+    expect(
+      find.text('Edit'),
+      findsNothing,
+    ); // the second, duplicate one is gone
 
+    expect(find.text('Not verified · Verify now'), findsOneWidget);
+
+    // Set Password first verifies the email (code arrives by mail).
     final setPw = find.text('Set Password');
-    await tester.scrollUntilVisible(setPw, 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      setPw,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(setPw);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(EmailVerifyScreen), findsOneWidget);
+    await _settle(tester, () {
+      final f = find.byKey(const Key('email_code'));
+      return f.evaluate().isNotEmpty &&
+          (tester.widget<TextField>(f).controller?.text.length ?? 0) == 6;
+    });
+    await tester.tap(find.byKey(const Key('email_verify_button')));
+    await _settle(
+      tester,
+      () => find.byKey(const Key('new_password')).evaluate().isNotEmpty,
+    );
+    expect(find.byKey(const Key('new_password')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('new_password')), 'short');
     await tester.enterText(find.byKey(const Key('confirm_password')), 'short');
     await tester.tap(find.text('Save Password'));
@@ -179,11 +242,17 @@ void main() {
     expect(find.textContaining('at least 8 characters'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('new_password')), 'Strong123');
-    await tester.enterText(find.byKey(const Key('confirm_password')), 'Strong123');
+    await tester.enterText(
+      find.byKey(const Key('confirm_password')),
+      'Strong123',
+    );
     await tester.tap(find.text('Save Password'));
-    await _settle(tester, () => find.textContaining('Password saved').evaluate().isNotEmpty);
-    expect(find.textContaining('Password saved'), findsOneWidget);
+    await _settle(
+      tester,
+      () => find.text('Change Password').evaluate().isNotEmpty,
+    );
     expect(find.text('Change Password'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
 
     final login = await tester.runAsync(
       () => ApiService().loginWithEmail(email, 'Strong123'),
@@ -191,4 +260,74 @@ void main() {
     expect(login?['success'], isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Sign Up: shows the real number, verifies phone + email, sets password',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final stamp = (DateTime.now().millisecondsSinceEpoch + 13) % 100000000;
+      final phone = '7${stamp.toString().padLeft(9, '0')}';
+      final email = 's$stamp@example.com';
+
+      await tester.pumpWidget(const MaterialApp(home: SignUpScreen()));
+      await tester.pumpAndSettle();
+      Future<void> type(String hint, String text) async {
+        final f = find.widgetWithText(TextFormField, hint);
+        await tester.ensureVisible(f);
+        await tester.enterText(f, text);
+      }
+
+      await type('Enter your full name', 'Sign Up Test');
+      await type('Enter your email address', email);
+      await type('Enter your mobile number', phone);
+      await type('Create a password', 'Signup123');
+      await type('Confirm your password', 'Signup123');
+      final terms = find.byType(Checkbox);
+      await tester.ensureVisible(terms);
+      await tester.tap(terms);
+      final create = find.text('Create Account').last;
+      await tester.ensureVisible(create);
+      await tester.tap(create);
+      await _settle(
+        tester,
+        () => find.text('Verify & Continue').evaluate().isNotEmpty,
+      );
+
+      // The screen shows exactly the number that was typed.
+      final shown = '+91 ${phone.substring(0, 5)} ${phone.substring(5)}';
+      expect(find.textContaining(shown, findRichText: true), findsWidgets);
+      expect(find.textContaining('+91 91', findRichText: true), findsNothing);
+
+      await tester.tap(find.text('Verify & Continue'));
+      await _settle(
+        tester,
+        () => find.byType(EmailVerifyScreen).evaluate().isNotEmpty,
+      );
+      expect(find.textContaining(email, findRichText: true), findsOneWidget);
+      await _settle(tester, () {
+        final f = find.byKey(const Key('email_code'));
+        return f.evaluate().isNotEmpty &&
+            (tester.widget<TextField>(f).controller?.text.length ?? 0) == 6;
+      });
+      await tester.tap(find.byKey(const Key('email_verify_button')));
+      await _settle(
+        tester,
+        () => find.byType(EmailVerifyScreen).evaluate().isEmpty,
+      );
+
+      final me = await tester.runAsync(() => ApiService().refreshProfile());
+      expect(me?['phone'], phone);
+      expect(me?['email'], email);
+      expect(me?['emailVerified'], isTrue);
+      expect(me?['hasPassword'], isTrue);
+      final login = await tester.runAsync(
+        () => ApiService().loginWithEmail(email, 'Signup123'),
+      );
+      expect(login?['success'], isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
 }

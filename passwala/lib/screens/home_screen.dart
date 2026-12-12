@@ -152,13 +152,22 @@ class _HomeScreenState extends State<HomeScreen> {
       double.tryParse(raw['latitude']?.toString() ?? ''),
       double.tryParse(raw['longitude']?.toString() ?? ''),
     );
-    if (km != null) return '${LocationService.formatKm(km)} away';
+    if (km != null) return LocationService.formatKm(km);
     return raw['city']?.toString() ?? '';
   }
 
   Future<void> _loadPopular() async {
     final api = ApiService();
-    final results = await Future.wait([api.getShops(), api.getServices()]);
+    final here = _location.current;
+    final near = here != null && here.hasCoordinates;
+    final results = await Future.wait([
+      api.getShops(
+        lat: near ? here.latitude : null,
+        lng: near ? here.longitude : null,
+        radiusKm: near ? 15 : null,
+      ),
+      api.getServices(city: _location.city),
+    ]);
     if (!mounted || !results.every((r) => r.ok)) return;
     Map<String, dynamic> card(Map raw, String category, IconData icon) => {
       'title': raw['name']?.toString() ?? '',
@@ -833,11 +842,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Text(
-                              item['category'] as String,
-                              style: GoogleFonts.poppins(
-                                fontSize: 11.5,
-                                color: AppColors.textSecondary,
+                            Flexible(
+                              child: Text(
+                                item['category'] as String,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ),
                             const Text(
@@ -846,6 +859,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             Text(
                               item['distance'] as String,
+                              maxLines: 1,
                               style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,

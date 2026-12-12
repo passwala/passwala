@@ -52,6 +52,19 @@ alter table public.app_users add column if not exists password_hash text;
 alter table public.app_users add column if not exists password_failed int not null default 0;
 alter table public.app_users add column if not exists password_locked_until timestamptz;
 
+-- Email verification: a 6 digit code is mailed; only its hash is kept.
+alter table public.app_users add column if not exists email_verified_at timestamptz;
+create table if not exists public.app_email_codes (
+  user_id           uuid primary key references public.app_users(id) on delete cascade,
+  email             text not null,
+  code_hash         text,
+  expires_at        timestamptz,
+  attempts          int not null default 0,
+  send_count        int not null default 0,
+  window_started_at timestamptz not null default now(),
+  last_sent_at      timestamptz
+);
+
 -- One OTP row per phone. The code itself is never stored, only its hash.
 -- The row also keeps the send / wrong-attempt counters used for rate limits.
 create table if not exists public.app_otp_codes (
@@ -399,6 +412,79 @@ end;
 $$;
 revoke all on function public.app_password_attempt(uuid, boolean, int, int) from public, anon, authenticated;
 
+-- Store a new email code. Returns OK, WAIT (sent < p_resend_seconds ago)
+-- or HOURLY_LIMIT.
+create or replace function public.app_email_code_issue(
+  p_user_id uuid, p_email text, p_hash text,
+  p_ttl_seconds int, p_resend_seconds int, p_max_per_hour int)
+returns text
+language plpgsql
+as $$
+declare
+  c public.app_email_codes%rowtype;
+begin
+  insert into public.app_email_codes (user_id, email) values (p_user_id, p_email)
+  on conflict (user_id) do nothing;
+  select * into c from public.app_email_codes where user_id = p_user_id for update;
+  if c.last_sent_at is not null and c.last_sent_at > now() - make_interval(secs => p_resend_seconds) then
+    return 'WAIT';
+  end if;
+  if c.window_started_at < now() - interval '1 hour' then
+    c.send_count := 0;
+    c.window_started_at := now();
+  end if;
+  if c.send_count >= p_max_per_hour then
+    return 'HOURLY_LIMIT';
+  end if;
+  update public.app_email_codes set
+    email = p_email, code_hash = p_hash, attempts = 0,
+    expires_at = now() + make_interval(secs => p_ttl_seconds),
+    send_count = c.send_count + 1, window_started_at = c.window_started_at,
+    last_sent_at = now()
+  where user_id = p_user_id;
+  return 'OK';
+end;
+$$;
+revoke all on function public.app_email_code_issue(uuid, text, text, int, int, int) from public, anon, authenticated;
+
+-- Check an email code. On OK the user's email is marked verified.
+-- Returns OK, NO_CODE, EXPIRED, WRONG, TOO_MANY or EMAIL_CHANGED.
+create or replace function public.app_email_code_check(
+  p_user_id uuid, p_email text, p_hash text, p_max_attempts int)
+returns text
+language plpgsql
+as $$
+declare
+  c public.app_email_codes%rowtype;
+begin
+  select * into c from public.app_email_codes where user_id = p_user_id for update;
+  if not found or c.code_hash is null then
+    return 'NO_CODE';
+  end if;
+  if c.email <> p_email then
+    update public.app_email_codes set code_hash = null where user_id = p_user_id;
+    return 'EMAIL_CHANGED';
+  end if;
+  if c.expires_at < now() then
+    update public.app_email_codes set code_hash = null where user_id = p_user_id;
+    return 'EXPIRED';
+  end if;
+  if c.code_hash <> p_hash then
+    if c.attempts + 1 >= p_max_attempts then
+      update public.app_email_codes set code_hash = null, attempts = 0 where user_id = p_user_id;
+      return 'TOO_MANY';
+    end if;
+    update public.app_email_codes set attempts = c.attempts + 1 where user_id = p_user_id;
+    return 'WRONG';
+  end if;
+  update public.app_email_codes set code_hash = null, attempts = 0 where user_id = p_user_id;
+  update public.app_users set email_verified_at = now()
+   where id = p_user_id and email = p_email;
+  return 'OK';
+end;
+$$;
+revoke all on function public.app_email_code_check(uuid, text, text, int) from public, anon, authenticated;
+
 -- Take seats from an event. Fails if there are not enough seats left.
 create or replace function public.app_reserve_event_seats(p_event_id uuid, p_qty int)
 returns void
@@ -568,7 +654,7 @@ revoke all on function public.app_apply_wallet_change(uuid, numeric, text, text,
 do $$
 declare t text;
 begin
-  foreach t in array array['app_users','app_otp_codes','app_sessions','app_addresses','app_categories','app_shops','app_products',
+  foreach t in array array['app_users','app_otp_codes','app_email_codes','app_sessions','app_addresses','app_categories','app_shops','app_products',
                            'app_services','app_events','app_bookings','app_booking_items','app_wallet_transactions',
                            'app_saved_items','app_reviews','app_notifications','app_support_tickets']
   loop

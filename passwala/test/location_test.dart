@@ -207,8 +207,7 @@ void main() {
       await tester.pumpWidget(_app(const NearbyShopsScreen()));
       for (
         var i = 0;
-        i < 40 &&
-            find.textContaining(RegExp(r'\d (m|km)$')).evaluate().isEmpty;
+        i < 40 && find.textContaining(RegExp(r'\d (m|km)$')).evaluate().isEmpty;
         i++
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 250));
@@ -222,6 +221,33 @@ void main() {
     final first = tester.getTopLeft(find.text('City Mart Supermarket')).dy;
     final far = tester.getTopLeft(find.text('Fresh Bake House')).dy;
     expect(first, lessThan(far)); // City Mart is closest
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('In Surat: no Ahmedabad shops, clear message', (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 780 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final surat = await LocationService.instance.search('Surat');
+    await LocationService.instance.set(surat!);
+    expect(LocationService.instance.label, 'Adajan, Surat');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(_app(const NearbyShopsScreen()));
+      for (
+        var i = 0;
+        i < 40 && find.textContaining('No Passwala shops').evaluate().isEmpty;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        await tester.pump();
+      }
+    });
+    await tester.pump();
+    expect(find.text('City Mart Supermarket'), findsNothing);
+    expect(
+      find.textContaining('No Passwala shops within 15 km of Adajan, Surat'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
