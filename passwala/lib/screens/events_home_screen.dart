@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/location_service.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../models/event_model.dart';
@@ -41,7 +43,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _currentLocation = widget.initialLocation ?? 'New Delhi, NCR';
+    _currentLocation = LocationService.instance.label;
   }
 
   @override
@@ -50,189 +52,11 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
     super.dispose();
   }
 
-  void _openLocationSelector() {
-    final searchCtrl = TextEditingController();
-    final cities = [
-      'New Delhi, NCR',
-      'Gurugram, Haryana',
-      'Noida, Uttar Pradesh',
-      'Mumbai, Maharashtra',
-      'Bengaluru, Karnataka',
-      'Pune, Maharashtra',
-      'Hyderabad, Telangana',
-    ];
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) {
-          final query = searchCtrl.text.toLowerCase().trim();
-          final filtered = cities
-              .where((c) => c.toLowerCase().contains(query))
-              .toList();
-
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.65,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
-                Container(
-                  width: 44,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2.5),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightOrange,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.location_city_rounded,
-                          color: AppColors.primary,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Select City for Events',
-                              style: GoogleFonts.poppins(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              'Discover experiences in your city',
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TextField(
-                    controller: searchCtrl,
-                    onChanged: (_) => setModalState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Search city or metropolitan region...',
-                      hintStyle: GoogleFonts.poppins(
-                        fontSize: 13.5,
-                        color: AppColors.textMuted,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.inputBg,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 8,
-                    ),
-                    itemCount: filtered.length,
-                    separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: AppColors.borderLight),
-                    itemBuilder: (_, index) {
-                      final item = filtered[index];
-                      final isSelected = item == _currentLocation;
-                      return ListTile(
-                        leading: Icon(
-                          Icons.location_on_rounded,
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                          size: 20,
-                        ),
-                        title: Text(
-                          item,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.primary,
-                                size: 20,
-                              )
-                            : null,
-                        onTap: () {
-                          setState(() => _currentLocation = item);
-                          Navigator.pop(ctx);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+  Future<void> _openLocationSelector() async {
+    final picked = await showLocationPicker(context);
+    if (picked != null && mounted) {
+      setState(() => _currentLocation = LocationService.instance.label);
+    }
   }
 
   void _navigateToCategories() {

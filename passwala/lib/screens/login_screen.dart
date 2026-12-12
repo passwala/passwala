@@ -10,7 +10,7 @@ import '../widgets/whatsapp_logo.dart';
 import 'get_started_screen.dart';
 import 'home_screen.dart';
 import 'sign_up_screen.dart';
-import 'forgot_password_screen.dart';
+import '../constants/feature_flags.dart';
 
 /// Passwala – Screen 06: Login Screen
 ///
@@ -306,69 +306,110 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // ── Email Login Handler ────────────────────────────────────────────────────
-  void _handleEmailLogin() {
+  /// Real login on the server: the account must exist and the password must
+  /// match. Nothing is logged in on the phone alone.
+  Future<void> _handleEmailLogin() async {
     FocusScope.of(context).unfocus();
+    if (!(_emailFormKey.currentState?.validate() ?? false)) return;
 
-    if (_emailFormKey.currentState?.validate() ?? false) {
-      setState(() => _isEmailLoading = true);
+    setState(() => _isEmailLoading = true);
+    final result = await ApiService().loginWithEmail(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+    if (!mounted) return;
+    setState(() => _isEmailLoading = false);
 
-      Future.delayed(const Duration(milliseconds: 500), () async {
-        if (!mounted) return;
-        setState(() => _isEmailLoading = false);
-
-        final email = _emailController.text.trim();
-        final mockUser = {
-          'id': 'usr_${email.replaceAll(RegExp(r"[^a-zA-Z0-9]"), "_")}',
-          'email': email,
-          'displayName': email.split('@')[0],
-          'role': 'BUYER',
-        };
-        await ApiService().saveUserSession(mockUser);
-
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: AppColors.primary,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Welcome back, ${email.split('@')[0]}!',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            duration: const Duration(seconds: 2),
+    if (result['success'] != true) {
+      final noAccount = result['status'] == 404;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF171717),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 5),
+          content: Text(
+            result['error']?.toString() ?? 'Login failed. Please try again.',
+            style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
           ),
-        );
-
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-          (route) => false,
-        );
-      });
+          action: noAccount
+              ? SnackBarAction(
+                  label: 'Sign Up',
+                  textColor: AppColors.primary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  ),
+                )
+              : null,
+        ),
+      );
+      return;
     }
+
+    final user = Map<String, dynamic>.from(result['user'] as Map);
+    final name = (user['displayName'] ?? user['name'] ?? '').toString();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.primary,
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          name.isEmpty ? 'Welcome back!' : 'Welcome back, $name!',
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (route) => false,
+    );
   }
 
+  /// No email reset service yet: the WhatsApp OTP login is the way back in.
   void _handleForgotPassword() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Forgot password?',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
+        content: Text(
+          'Log in with WhatsApp OTP on your registered number, then set a new '
+          'password in Profile → Set Password.',
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            color: AppColors.textSecondary,
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Close',
+              style: GoogleFonts.poppins(color: AppColors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              setState(() => _selectedAuthMode = 'whatsapp');
+            },
+            child: Text(
+              'Use WhatsApp OTP',
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -495,13 +536,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 24),
 
-                        // 5. Divider: "OR CONTINUE WITH"
-                        _buildDivider(),
+                        if (FeatureFlags.showGoogleLogin) ...[
+                          // 5. Divider: "OR CONTINUE WITH"
+                          _buildDivider(),
 
-                        const SizedBox(height: 20),
+                          const SizedBox(height: 20),
 
-                        // 6. Google Sign-In Button
-                        _buildGoogleButton(),
+                          // 6. Google Sign-In Button
+                          _buildGoogleButton(),
+                        ],
 
                         const Spacer(),
 
@@ -898,12 +941,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const WhatsAppLogo(size: 20),
                   const SizedBox(width: 10),
-                  Text(
-                    'Send WhatsApp OTP',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Send WhatsApp OTP',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1147,12 +1195,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Colors.white,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    'Verify & Login',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Verify & Login',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -1396,12 +1449,17 @@ class _LoginScreenState extends State<LoginScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    'Login',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Login',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

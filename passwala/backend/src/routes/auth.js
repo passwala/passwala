@@ -14,6 +14,7 @@ import { publicUser } from '../lib/users.js';
 import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
 import { notify } from '../services/notify.js';
 import { sendOtp } from '../services/whatsapp.js';
+import { verifyPassword } from '../lib/password.js';
 
 const OTP_TTL_SECONDS = 5 * 60;
 const OTP_RESEND_SECONDS = 60;
@@ -93,6 +94,49 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
 }));
 
 // Log out this device.
+const PASSWORD_MAX_ATTEMPTS = 5;
+const PASSWORD_LOCK_MINUTES = 30;
+
+async function startSession(req, user) {
+  const session = check(await db.from('app_sessions').insert({
+    user_id: user.id,
+    device: cleanText(req.get('user-agent'), 200),
+    expires_at: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000).toISOString(),
+  }).select('id').single());
+  return createToken(user.id, session.id);
+}
+
+// Email + password. Works only for an existing account that has set a
+// password (Profile → Set Password, after logging in with WhatsApp OTP).
+router.post('/auth/login-email', otpVerifyLimiter, handle(async (req, res) => {
+  const email = cleanText(req.body?.email, 120)?.toLowerCase();
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
+  if (!password) fail(400, 'Enter your password.');
+
+  const user = check(await db.from('app_users').select('*').eq('email', email).maybeSingle());
+  if (!user) fail(404, 'No Passwala account uses this email. Please create an account first.');
+  if (!user.is_active) fail(403, 'This account has been deactivated.');
+  if (!user.password_hash) {
+    fail(400, 'This account has no password yet. Log in with WhatsApp OTP, then set one in Profile → Set Password.');
+  }
+  if (user.password_locked_until && new Date(user.password_locked_until) > new Date()) {
+    fail(429, `Too many wrong passwords. Try again after ${PASSWORD_LOCK_MINUTES} minutes, or log in with WhatsApp OTP.`);
+  }
+
+  const ok = await verifyPassword(password.slice(0, 72), user.password_hash);
+  const { data: status, error } = await db.rpc('app_password_attempt', {
+    p_user_id: user.id, p_ok: ok, p_max_attempts: PASSWORD_MAX_ATTEMPTS, p_lock_minutes: PASSWORD_LOCK_MINUTES,
+  });
+  check({ error });
+  if (status === 'LOCKED') {
+    fail(429, `Too many wrong passwords. Try again after ${PASSWORD_LOCK_MINUTES} minutes, or log in with WhatsApp OTP.`);
+  }
+  if (status !== 'OK') fail(401, 'Incorrect password.');
+
+  res.json({ success: true, isNewUser: false, token: await startSession(req, user), user: publicUser(user) });
+}));
+
 router.post('/auth/logout', requireUser, handle(async (req, res) => {
   check(await db.from('app_sessions').update({ revoked_at: new Date().toISOString() }).eq('id', req.sessionId));
   res.json({ success: true });

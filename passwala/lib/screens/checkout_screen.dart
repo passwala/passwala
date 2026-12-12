@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../services/location_service.dart';
 import '../services/cart_service.dart';
 import '../utils/format.dart';
 import 'bookings_screen.dart';
@@ -105,10 +106,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _phoneController.text = phone.substring(phone.length - 10);
       }
     });
-    if (!await api.hasServerSession()) return;
+    if (!await api.hasServerSession()) {
+      _prefillFromLocation();
+      return;
+    }
     final r = await api.getAddresses();
     final list = r.data['addresses'] as List? ?? [];
-    if (!mounted || !r.ok || list.isEmpty) return;
+    if (!mounted) return;
+    if (!r.ok || list.isEmpty) {
+      _prefillFromLocation();
+      return;
+    }
     final a = Map<String, dynamic>.from(list.first); // default comes first
     String v(String k) => a[k]?.toString() ?? '';
     setState(() {
@@ -121,6 +129,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (_cityController.text.isEmpty) _cityController.text = v('city');
       if (_stateController.text.isEmpty) _stateController.text = v('state');
       if (_pinController.text.isEmpty) _pinController.text = v('postal_code');
+    });
+  }
+
+  /// No saved address yet: start from the location picked in the app.
+  void _prefillFromLocation() {
+    final loc = LocationService.instance.current;
+    if (loc == null || !mounted) return;
+    setState(() {
+      final area = [
+        if (loc.street.isNotEmpty) loc.street,
+        if (loc.area.isNotEmpty && loc.area != loc.street) loc.area,
+      ].join(', ');
+      if (_areaController.text.isEmpty && area.isNotEmpty) {
+        _areaController.text = area;
+      }
+      if (_cityController.text.isEmpty) _cityController.text = loc.city;
+      if (_stateController.text.isEmpty) _stateController.text = loc.state;
+      if (_pinController.text.isEmpty) _pinController.text = loc.postalCode;
     });
   }
 
@@ -154,6 +180,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     try {
       final house = _houseController.text.trim();
       final area = _areaController.text.trim();
+      final here = LocationService.instance.current;
+      final gps =
+          here != null &&
+              here.fromGps &&
+              here.postalCode == _pinController.text.trim()
+          ? here
+          : null;
       final addressId = await api.ensureAddress(
         fullAddress: [house, area].where((x) => x.isNotEmpty).join(', '),
         postalCode: _pinController.text.trim(),
@@ -163,6 +196,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         streetArea: area,
         city: _cityController.text.trim(),
         state: _stateController.text.trim(),
+        // Map point only when the PIN still matches the GPS location.
+        latitude: gps?.latitude,
+        longitude: gps?.longitude,
       );
 
       final byShop = <String, List<CartItem>>{};

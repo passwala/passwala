@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/feature_flags.dart';
+import '../services/location_service.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import 'book_show_screen.dart';
@@ -130,7 +132,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedLocation = widget.initialLocation ?? 'Select your location';
+    _selectedLocation = LocationService.instance.label;
     _searchController.addListener(() {
       setState(() {});
     });
@@ -153,149 +155,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _searchFocusNode.requestFocus();
   }
 
-  void _openLocationSelector() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEDEDED),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Explore Location',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Select a neighbourhood to explore local options.',
-                style: GoogleFonts.poppins(
-                  fontSize: 12.5,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search city, area or pincode...',
-                  hintStyle: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFFAFAFA),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFEDEDED)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFEDEDED)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-                onSubmitted: (value) {
-                  if (value.trim().isNotEmpty) {
-                    setState(() => _selectedLocation = value.trim());
-                    Navigator.of(ctx).pop();
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Suggested Locations',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children:
-                    [
-                      'Current Area (Auto)',
-                      'Ahmedabad, Gujarat',
-                      'Surat, Gujarat',
-                      'Vadodara, Gujarat',
-                      'Rajkot, Gujarat',
-                      'Mumbai, MH',
-                    ].map((loc) {
-                      final isSelected = _selectedLocation == loc;
-                      return ChoiceChip(
-                        label: Text(loc),
-                        selected: isSelected,
-                        selectedColor: AppColors.lightOrange,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: isSelected
-                              ? AppColors.primary
-                              : const Color(0xFFEDEDED),
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.textPrimary,
-                        ),
-                        onSelected: (_) {
-                          setState(() => _selectedLocation = loc);
-                          Navigator.of(ctx).pop();
-                        },
-                      );
-                    }).toList(),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+  Future<void> _openLocationSelector() async {
+    final picked = await showLocationPicker(context);
+    if (picked != null && mounted) {
+      setState(() => _selectedLocation = LocationService.instance.label);
+    }
   }
 
   void _showInfoSheet(String title, String message) {

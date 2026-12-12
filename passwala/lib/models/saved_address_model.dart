@@ -15,6 +15,8 @@ class AddressItem {
   final String? mobileNumber;
   final String? houseFlat;
   final String? streetArea;
+  final double? latitude;
+  final double? longitude;
 
   const AddressItem({
     required this.id,
@@ -30,6 +32,8 @@ class AddressItem {
     this.mobileNumber,
     this.houseFlat,
     this.streetArea,
+    this.latitude,
+    this.longitude,
   });
 
   /// From GET /api/app/me/addresses.
@@ -50,6 +54,8 @@ class AddressItem {
       mobileNumber: a['mobile_number']?.toString(),
       houseFlat: a['house_flat']?.toString(),
       streetArea: a['street_area']?.toString(),
+      latitude: (a['latitude'] as num?)?.toDouble(),
+      longitude: (a['longitude'] as num?)?.toDouble(),
     );
   }
 
@@ -68,6 +74,8 @@ class AddressItem {
     'houseFlat': houseFlat,
     'streetArea': streetArea,
     'isDefault': isDefault,
+    'latitude': ?latitude,
+    'longitude': ?longitude,
   };
 
   AddressItem copyWith({
@@ -84,6 +92,8 @@ class AddressItem {
     String? mobileNumber,
     String? houseFlat,
     String? streetArea,
+    double? latitude,
+    double? longitude,
   }) {
     return AddressItem(
       id: id ?? this.id,
@@ -99,6 +109,8 @@ class AddressItem {
       mobileNumber: mobileNumber ?? this.mobileNumber,
       houseFlat: houseFlat ?? this.houseFlat,
       streetArea: streetArea ?? this.streetArea,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
     );
   }
 }

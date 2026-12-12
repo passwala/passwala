@@ -7,6 +7,8 @@ import {
 } from '../lib/validate.js';
 import { requireUser } from '../middleware/auth.js';
 import { publicUser } from '../lib/users.js';
+import { hashPassword, passwordProblem } from '../lib/password.js';
+import { notify } from '../services/notify.js';
 
 const router = express.Router();
 router.get('/me', requireUser, (req, res) => res.json({ success: true, user: publicUser(req.user) }));
@@ -37,6 +39,21 @@ router.patch('/me', requireUser, handle(async (req, res) => {
   res.json({ success: true, user: publicUser(data) });
 }));
 
+// Set or change the email-login password. The user is already logged in
+// (WhatsApp OTP proves the account is theirs), so no old password is needed.
+router.post('/me/password', requireUser, handle(async (req, res) => {
+  const problem = passwordProblem(req.body?.password);
+  if (problem) fail(400, problem);
+  if (!req.user.email) fail(400, 'Add your email in Edit Profile first, then set a password.');
+  const data = check(await db.from('app_users').update({
+    password_hash: await hashPassword(req.body.password),
+    password_failed: 0,
+    password_locked_until: null,
+  }).eq('id', req.user.id).select('*').single());
+  await notify(req.user.id, 'Password set', 'You can now log in with your email and password.', 'general');
+  res.json({ success: true, user: publicUser(data) });
+}));
+
 router.delete('/me', requireUser, handle(async (req, res) => {
   if (req.body?.confirm !== 'DELETE') fail(400, 'Send {"confirm": "DELETE"} to delete the account.');
   check(await db.from('app_users').delete().eq('id', req.user.id));
@@ -54,8 +71,8 @@ function addressPatch(body, creating) {
   for (const [key, col] of Object.entries(ADDRESS_FIELDS)) {
     if (key in body) row[col] = cleanText(body[key], 300);
   }
-  if ('latitude' in body) row.latitude = Number.isFinite(+body.latitude) ? +body.latitude : null;
-  if ('longitude' in body) row.longitude = Number.isFinite(+body.longitude) ? +body.longitude : null;
+  if ('latitude' in body) row.latitude = body.latitude != null && body.latitude !== '' && Number.isFinite(+body.latitude) ? +body.latitude : null;
+  if ('longitude' in body) row.longitude = body.longitude != null && body.longitude !== '' && Number.isFinite(+body.longitude) ? +body.longitude : null;
   if (row.label && !['Home', 'Work', 'Other'].includes(row.label)) fail(400, 'Label must be Home, Work or Other.');
   if (creating && !row.full_address) fail(400, 'Address is required.');
   if ('full_address' in row && !row.full_address) fail(400, 'Address is required.');

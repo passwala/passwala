@@ -4,6 +4,7 @@ import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../services/api_service.dart';
+import '../services/notification_permission.dart';
 import '../services/google_auth_service.dart';
 import 'bookings_screen.dart';
 import 'get_started_screen.dart';
@@ -62,6 +63,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _fullName = 'Not added';
   String _emailAddress = 'Not added';
   String _mobileNumber = 'Not added';
+  bool _hasPassword = false;
+  bool _phoneNotificationsOn = false;
 
   // Notification toggles (local UI state only)
   bool _notifBookingUpdates = true;
@@ -98,7 +101,176 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _fullName = pick(['displayName', 'name', 'full_name']);
       _emailAddress = pick(['email']);
       _mobileNumber = pick(['phoneNumber', 'phone']);
+      _hasPassword = user['hasPassword'] == true;
     });
+  }
+
+  /// Set or change the password used for email login.
+  void _openPasswordSheet() {
+    if (_emailAddress == 'Not added') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Add your email in Edit Profile first, then set a password.',
+          ),
+        ),
+      );
+      _openEditProfileSheet();
+      return;
+    }
+    final pass = TextEditingController();
+    final confirm = TextEditingController();
+    String? error;
+    bool saving = false;
+    bool hide = true;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> save() async {
+            final p = pass.text;
+            if (p.length < 8 ||
+                !RegExp(r'[A-Za-z]').hasMatch(p) ||
+                !RegExp(r'\d').hasMatch(p)) {
+              setSheet(
+                () => error =
+                    'Use at least 8 characters with a letter and a number.',
+              );
+              return;
+            }
+            if (p != confirm.text) {
+              setSheet(() => error = 'Passwords do not match.');
+              return;
+            }
+            setSheet(() {
+              saving = true;
+              error = null;
+            });
+            final r = await ApiService().setPassword(p);
+            if (!ctx.mounted) return;
+            if (!r.ok) {
+              setSheet(() {
+                saving = false;
+                error = r.error ?? 'Could not save the password.';
+              });
+              return;
+            }
+            Navigator.of(ctx).pop();
+            if (!mounted) return;
+            setState(() => _hasPassword = true);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Password saved. You can now log in with $_emailAddress.',
+                ),
+              ),
+            );
+          }
+
+          InputDecoration deco(String label) => InputDecoration(
+            labelText: label,
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                hide
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+              ),
+              onPressed: () => setSheet(() => hide = !hide),
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+          );
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _hasPassword ? 'Change Password' : 'Set Password',
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Log in with $_emailAddress and this password.',
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const Key('new_password'),
+                  controller: pass,
+                  obscureText: hide,
+                  decoration: deco('New password'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('confirm_password'),
+                  controller: confirm,
+                  obscureText: hide,
+                  decoration: deco('Confirm password'),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    error!,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: Colors.red.shade700,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: saving ? null : save,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      saving ? 'Saving...' : 'Save Password',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _logOut() async {
@@ -713,7 +885,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _openNotificationSettingsSheet() {
+  Future<void> _openNotificationSettingsSheet() async {
+    final on = await NotificationPermission.isGranted();
+    if (!mounted) return;
+    setState(() => _phoneNotificationsOn = on);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -757,6 +932,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  SwitchListTile(
+                    key: const Key('phone_notifications_switch'),
+                    value: _phoneNotificationsOn,
+                    activeThumbColor: AppColors.primary,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Allow Notifications',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      _phoneNotificationsOn
+                          ? 'Passwala can send notifications to this phone'
+                          : 'Off on this phone. Tap to turn on.',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    onChanged: (val) async {
+                      if (val) {
+                        final granted = await NotificationPermission.turnOn();
+                        if (!mounted) return;
+                        setState(() => _phoneNotificationsOn = granted);
+                        setSheetState(() {});
+                      } else {
+                        await NotificationPermission.openSettings();
+                      }
+                    },
+                  ),
+                  const Divider(height: 18),
 
                   SwitchListTile(
                     value: _notifBookingUpdates,
@@ -1188,6 +1397,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: 'Manage your notification preferences.',
                 onTap: _openNotificationSettingsSheet,
               ),
+              const SizedBox(height: 8),
+
+              _buildMenuCard(
+                icon: Icons.lock_outline_rounded,
+                iconColor: const Color(0xFFFF6B00),
+                bgColor: const Color(0xFFFFF1E6),
+                title: _hasPassword ? 'Change Password' : 'Set Password',
+                subtitle: 'For logging in with your email.',
+                onTap: _openPasswordSheet,
+              ),
 
               const SizedBox(height: 22),
 
@@ -1408,29 +1627,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Personal Information',
-                style: GoogleFonts.poppins(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              GestureDetector(
-                onTap: _openEditProfileSheet,
-                child: Text(
-                  'Edit',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            'Personal Information',
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 14),
 

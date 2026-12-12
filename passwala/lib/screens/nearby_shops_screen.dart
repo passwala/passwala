@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/location_service.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../controllers/saved_items_controller.dart';
@@ -90,6 +92,25 @@ class ShopItem {
   final List<String>? availableServices;
   final bool isFavourite;
   final double? deliveryFee; // from the server, per order
+  final double? latitude;
+  final double? longitude;
+
+  /// Km from the selected location (null when either place is unknown).
+  double? get distanceKm =>
+      LocationService.instance.distanceKmTo(latitude, longitude);
+
+  /// "250 m" / "1.4 km" for small cards.
+  String? get distanceShort {
+    if (distance != null) return distance;
+    final km = distanceKm;
+    return km == null ? null : LocationService.formatKm(km);
+  }
+
+  String? get distanceText {
+    if (distance != null) return distance;
+    final km = distanceKm;
+    return km == null ? null : '${LocationService.formatKm(km)} away';
+  }
 
   const ShopItem({
     required this.id,
@@ -108,6 +129,8 @@ class ShopItem {
     this.availableServices,
     this.isFavourite = false,
     this.deliveryFee,
+    this.latitude,
+    this.longitude,
   });
 
   /// From GET /api/app/shops.
@@ -137,6 +160,8 @@ class ShopItem {
       isOpen: isOpen,
       rating: double.tryParse(s['rating']?.toString() ?? ''),
       reviewCount: s['rating_count'] as int?,
+      latitude: double.tryParse(s['latitude']?.toString() ?? ''),
+      longitude: double.tryParse(s['longitude']?.toString() ?? ''),
       shortDescription: s['description']?.toString(),
       address: [
         s['address'],
@@ -315,7 +340,51 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   }
 
   /// Shops matching the search box and the selected category.
+  void _onLocationChanged() {
+    if (!mounted) return;
+    setState(() => _selectedLocation = LocationService.instance.label);
+  }
+
+  Future<void> _pickLocation() => showLocationPicker(context);
+
+  /// Shop distance limit from the filter sheet, in km (null = any).
+  double? get _maxKm => double.tryParse(
+    RegExp(r'(\d+)').firstMatch(_filterDistanceRange)?.group(1) ?? '',
+  );
+
   List<ShopItem> get _visibleShops {
+    final list = _matchingShops;
+    final openOnly = _filterOpenNowOnly || _selectedFilterIndex == 1;
+    final maxKm = _maxKm;
+    final filtered = list.where((s) {
+      if (openOnly && s.isOpen != true) return false;
+      final km = s.distanceKm;
+      if (maxKm != null && km != null && km > maxKm) return false;
+      return true;
+    }).toList();
+
+    int byDistance(ShopItem a, ShopItem b) => (a.distanceKm ?? double.infinity)
+        .compareTo(b.distanceKm ?? double.infinity);
+    int byRating(ShopItem a, ShopItem b) =>
+        (b.rating ?? 0).compareTo(a.rating ?? 0);
+
+    if (_selectedFilterIndex == 3) {
+      filtered.sort(byRating);
+    } else if (_selectedFilterIndex == 2) {
+      filtered.sort(byDistance);
+    } else if (_filterSortPreference == 'Top Rated') {
+      filtered.sort(byRating);
+    } else if (_filterSortPreference == 'Alphabetical') {
+      filtered.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+    } else {
+      filtered.sort(byDistance);
+    }
+    return filtered;
+  }
+
+  List<ShopItem> get _matchingShops {
     final q = _searchController.text.trim().toLowerCase();
     final cat = _selectedCategoryIndex == -1
         ? null
@@ -338,9 +407,8 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedLocation = widget.initialLocation?.trim().isNotEmpty == true
-        ? widget.initialLocation!
-        : 'Select your location';
+    _selectedLocation = LocationService.instance.label;
+    LocationService.instance.addListener(_onLocationChanged);
     if (widget.initialCategory != null) {
       final idx = _categories.indexWhere(
         (c) => c.name.toLowerCase() == widget.initialCategory!.toLowerCase(),
@@ -357,6 +425,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
 
   @override
   void dispose() {
+    LocationService.instance.removeListener(_onLocationChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     _scrollController.dispose();
@@ -674,7 +743,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
         // Location Selector Bar
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: _showLocationAndFilterBottomSheet,
+          onTap: _pickLocation,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -1265,7 +1334,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
             child: ElevatedButton.icon(
               onPressed: () {
                 if (isLocationUnset) {
-                  _showLocationAndFilterBottomSheet();
+                  _pickLocation();
                 } else {
                   // Reset filters and category selection
                   setState(() {
@@ -1487,7 +1556,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                             ],
                             const SizedBox(width: 12),
                           ],
-                          if (shop.distance != null) ...[
+                          if (shop.distanceText != null) ...[
                             const Icon(
                               Icons.near_me_rounded,
                               size: 14,
@@ -1495,7 +1564,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              shop.distance!,
+                              shop.distanceText!,
                               style: GoogleFonts.poppins(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
@@ -1838,7 +1907,8 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                           GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
-                              _showLocationPermissionNotice();
+                              Navigator.of(ctx).pop();
+                              _pickLocation();
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -1876,7 +1946,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                                           ),
                                         ),
                                         Text(
-                                          'Requires location permission on request',
+                                          'Find shops near you with GPS',
                                           style: GoogleFonts.poppins(
                                             fontSize: 11,
                                             color: AppColors.textSecondary,
@@ -2109,10 +2179,9 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed: () {
+                          final typedArea = areaController.text.trim();
+                          if (typedArea.isNotEmpty) _searchArea(typedArea);
                           setState(() {
-                            if (areaController.text.trim().isNotEmpty) {
-                              _selectedLocation = areaController.text.trim();
-                            }
                             _selectedCategoryIndex = tempCategoryIndex;
                             _filterOpenNowOnly = tempOpenNow;
                             _filterDistanceRange = tempDistance;
@@ -2147,46 +2216,19 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
     );
   }
 
-  void _showLocationPermissionNotice() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const Icon(Icons.location_on_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'Location Access',
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w800,
-                fontSize: 17,
-              ),
-            ),
-          ],
+  /// Looks up an area typed in the filter sheet and makes it the location.
+  Future<void> _searchArea(String text) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final found = await LocationService.instance.search(text);
+    if (found != null) {
+      await LocationService.instance.set(found);
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Could not find "$text". Try a city or pincode.'),
         ),
-        content: Text(
-          'Passwala uses your location to discover shops around your exact neighbourhood. GPS permission prompt will be triggered once native location services are integrated in the upcoming release. For now, you can enter your neighbourhood name manually.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-            height: 1.45,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'Got It',
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+      );
+    }
   }
 
   // ==========================================
@@ -2421,27 +2463,51 @@ class ShopCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      if (shop.rating != null)
-                        Row(
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 15,
-                              color: Color(0xFFFFB300),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              shop.rating!.toStringAsFixed(1),
-                              style: GoogleFonts.poppins(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                            if (shop.rating != null) ...[
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 15,
+                                color: Color(0xFFFFB300),
                               ),
-                            ),
+                              const SizedBox(width: 3),
+                              Text(
+                                shop.rating!.toStringAsFixed(1),
+                                style: GoogleFonts.poppins(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            if (shop.distanceShort != null) ...[
+                              const Icon(
+                                Icons.near_me_rounded,
+                                size: 13,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 2),
+                              Flexible(
+                                child: Text(
+                                  shop.distanceShort!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
-                        )
-                      else
-                        const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       Row(
                         children: [
                           Text(

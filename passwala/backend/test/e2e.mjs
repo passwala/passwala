@@ -137,6 +137,26 @@ try {
   ok('update profile', r.status === 200 && r.json.user.email === 'karan@example.com' && r.json.user.name === 'Karan D', JSON.stringify(r));
   r = await call('PATCH', '/me', { email: 'not-an-email' }, token); ok('bad email rejected', r.status === 400);
 
+  // ---- email + password login
+  const EIP = '10.8.8.8';
+  const loginEmail = (email, password) => call('POST', '/auth/login-email', { email, password }, null, EIP);
+  r = await loginEmail('nobody@example.com', 'whatever1'); ok('email login: unknown email says create account', r.status === 404 && /create an account/.test(r.json.error));
+  r = await loginEmail('karan@example.com', 'whatever1'); ok('email login: no password yet', r.status === 400 && /no password yet/.test(r.json.error));
+  r = await call('POST', '/me/password', { password: 'short' }, token); ok('weak password rejected', r.status === 400);
+  r = await call('POST', '/me/password', { password: 'Secret123' }, token);
+  ok('password set, hash never sent', r.status === 200 && r.json.user.hasPassword === true && !JSON.stringify(r.json).includes('scrypt'));
+  const hashRow = (await client.query(`select password_hash from app_users where email='karan@example.com'`)).rows[0];
+  ok('password stored only as scrypt hash', hashRow.password_hash.startsWith('scrypt$') && !hashRow.password_hash.includes('Secret123'));
+  r = await loginEmail('karan@example.com', 'Wrong1234'); ok('wrong password rejected', r.status === 401);
+  r = await loginEmail('KARAN@example.com', 'Secret123');
+  const emailToken = r.json.token;
+  ok('right password logs in (email any case)', r.status === 200 && !!emailToken && r.json.user.email === 'karan@example.com');
+  r = await call('GET', '/me', null, emailToken); ok('email-login token works', r.status === 200);
+  const pwGuesses = await Promise.all(Array.from({ length: 6 }, () => loginEmail('karan@example.com', 'Guess1234')));
+  r = await loginEmail('karan@example.com', 'Secret123');
+  ok('5 wrong passwords lock email login', pwGuesses.filter((g) => g.status === 429).length >= 1 && r.status === 429, JSON.stringify(pwGuesses.map((g) => g.status)));
+  await client.query(`update app_users set password_locked_until = null, password_failed = 0 where email='karan@example.com'`);
+
   // ---- addresses
   r = await call('POST', '/me/addresses', { label: 'Home', fullAddress: '12 Shanti Nagar', city: 'Ahmedabad', postalCode: '380009' }, token);
   ok('first address becomes default', r.status === 201 && r.json.address.is_default === true, JSON.stringify(r));

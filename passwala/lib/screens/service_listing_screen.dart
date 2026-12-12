@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/location_service.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import 'service_categories_screen.dart';
@@ -185,7 +186,7 @@ class _ServiceListingScreenState extends State<ServiceListingScreen> {
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory ?? 'All';
-    _selectedLocation = widget.initialLocation ?? 'Navrangpura, Ahmedabad';
+    _selectedLocation = LocationService.instance.label;
 
     // Strict rule: initial provider list is empty until backend APIs are active.
     _allProviders = widget.initialProviders != null

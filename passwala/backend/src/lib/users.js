@@ -9,6 +9,7 @@ export function publicUser(u) {
     displayName: u.full_name,
     avatarUrl: u.avatar_url,
     walletBalance: Number(u.wallet_balance ?? 0),
+    hasPassword: Boolean(u.password_hash),
     createdAt: u.created_at,
   };
 }

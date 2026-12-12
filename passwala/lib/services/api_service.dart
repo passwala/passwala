@@ -160,6 +160,38 @@ class ApiService {
     return {'success': false, 'error': r.error};
   }
 
+  /// Email + password login. Only for an existing account that has set a
+  /// password in Profile. Returns {'success', 'error', 'status'}.
+  Future<Map<String, dynamic>> loginWithEmail(
+    String email,
+    String password,
+  ) async {
+    final r = await request(
+      'POST',
+      '/auth/login-email',
+      body: {'email': email.trim(), 'password': password},
+    );
+    if (r.ok && r.data['token'] != null && r.data['user'] != null) {
+      await _saveToken(r.data['token'] as String);
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+      return {'success': true, ...r.data};
+    }
+    return {'success': false, 'status': r.status, 'error': r.error};
+  }
+
+  /// Sets the password used for email login (needs an email on the profile).
+  Future<ApiResult> setPassword(String password) async {
+    final r = await request(
+      'POST',
+      '/me/password',
+      body: {'password': password},
+    );
+    if (r.ok && r.data['user'] != null) {
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+    }
+    return r;
+  }
+
   // ---------------------------------------------------------------------------
   //  Profile
   // ---------------------------------------------------------------------------
@@ -215,6 +247,8 @@ class ApiService {
     String? streetArea,
     String? city,
     String? state,
+    double? latitude,
+    double? longitude,
   }) async {
     final saved = await getAddresses();
     if (!saved.ok) throw saved.error ?? 'Could not load your addresses.';
@@ -233,6 +267,8 @@ class ApiService {
       'streetArea': streetArea,
       'city': city,
       'state': state,
+      'latitude': ?latitude,
+      'longitude': ?longitude,
     });
     if (!added.ok) throw added.error ?? 'Could not save the address.';
     return added.data['address']['id'].toString();

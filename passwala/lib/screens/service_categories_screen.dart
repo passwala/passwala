@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/location_service.dart';
+import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
 import 'bookings_screen.dart';
@@ -164,7 +166,7 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedLocation = widget.initialLocation ?? 'Navrangpura, Ahmedabad';
+    _selectedLocation = LocationService.instance.label;
     _filteredCategories = List.from(_allCategories);
     _searchController.addListener(_onSearchChanged);
   }
@@ -206,111 +208,11 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
     );
   }
 
-  void _showLocationPicker() {
-    final locations = [
-      'Navrangpura, Ahmedabad',
-      'Vastrapur, Ahmedabad',
-      'Bodakdev, Ahmedabad',
-      'Satellite, Ahmedabad',
-      'Paldi, Ahmedabad',
-      'Thaltej, Ahmedabad',
-    ];
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEDEDED),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Select Neighbourhood',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF171717),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...locations.map((loc) {
-                final isSelected = _selectedLocation == loc;
-                return InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedLocation = loc;
-                    });
-                    Navigator.of(context).pop();
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    margin: const EdgeInsets.only(bottom: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.lightOrange
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 18,
-                          color: isSelected
-                              ? AppColors.primary
-                              : const Color(0xFF6B6B6B),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          loc,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? AppColors.primary
-                                : const Color(0xFF171717),
-                          ),
-                        ),
-                        const Spacer(),
-                        if (isSelected)
-                          const Icon(
-                            Icons.check_rounded,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _showLocationPicker() async {
+    final picked = await showLocationPicker(context);
+    if (picked != null && mounted) {
+      setState(() => _selectedLocation = LocationService.instance.label);
+    }
   }
 
   @override

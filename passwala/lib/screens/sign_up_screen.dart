@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../widgets/google_auth_sheet.dart';
 import '../widgets/google_logo.dart';
+import '../constants/feature_flags.dart';
 import '../services/api_service.dart';
 import 'get_started_screen.dart';
 import 'login_screen.dart';
@@ -279,13 +280,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                 const SizedBox(height: 20),
 
-                // 10. Divider: "OR CONTINUE WITH"
-                _buildDivider(),
+                if (FeatureFlags.showGoogleLogin) ...[
+                  // 10. Divider: "OR CONTINUE WITH"
+                  _buildDivider(),
 
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                // 11. Google Sign-In Button
-                _buildGoogleButton(),
+                  // 11. Google Sign-In Button
+                  _buildGoogleButton(),
+                ],
 
                 const SizedBox(height: 24),
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/saved_address_model.dart';
+import '../services/location_service.dart';
 
 /// Screen 99 – Add / Edit Saved Address
 ///
@@ -40,6 +41,44 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
 
   bool get _isEdit => widget.existingAddress != null;
 
+  double? _latitude;
+  double? _longitude;
+  bool _locating = false;
+
+  /// Fills area, city, state and pincode from the phone's GPS.
+  Future<void> _fillFromGps() async {
+    setState(() => _locating = true);
+    final result = await LocationService.instance.detect(save: false);
+    if (!mounted) return;
+    setState(() => _locating = false);
+    final loc = result.location;
+    if (loc == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.message)));
+      return;
+    }
+    setState(() {
+      final street = [
+        if (loc.street.isNotEmpty) loc.street,
+        if (loc.area.isNotEmpty && loc.area != loc.street) loc.area,
+      ].join(', ');
+      if (street.isNotEmpty) _streetCtrl.text = street;
+      if (loc.city.isNotEmpty) _cityCtrl.text = loc.city;
+      if (loc.state.isNotEmpty) _stateCtrl.text = loc.state;
+      if (loc.postalCode.isNotEmpty) _pinCtrl.text = loc.postalCode;
+      _latitude = loc.latitude;
+      _longitude = loc.longitude;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Address filled from your location. Add your house / flat no.',
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +99,8 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
     _cityCtrl = TextEditingController(text: addr?.city ?? '');
     _stateCtrl = TextEditingController(text: addr?.state ?? '');
     _pinCtrl = TextEditingController(text: addr?.postalCode ?? '');
+    _latitude = addr?.latitude;
+    _longitude = addr?.longitude;
   }
 
   @override
@@ -108,14 +149,14 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
       mobileNumber: phone,
       houseFlat: house,
       streetArea: street,
+      latitude: _latitude,
+      longitude: _longitude,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _isEdit
-              ? 'Address updated in local session.'
-              : 'Address saved to local session.',
+          _isEdit ? 'Saving address...' : 'Saving new address...',
           style: GoogleFonts.poppins(fontSize: 12.5),
         ),
         backgroundColor: const Color(0xFF171717),
@@ -347,6 +388,41 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF171717),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('address_use_location'),
+                        onPressed: _locating ? null : _fillFromGps,
+                        icon: _locating
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : const Icon(Icons.my_location_rounded, size: 18),
+                        label: Text(
+                          _locating
+                              ? 'Finding your location...'
+                              : 'Use my current location',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),

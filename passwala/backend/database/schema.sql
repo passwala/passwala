@@ -46,6 +46,12 @@ create table if not exists public.app_users (
   constraint users_has_contact check (phone is not null or email is not null)
 );
 
+-- Email + password login (password is set in the app after an OTP login).
+-- Only a scrypt hash is kept. 5 wrong tries lock email login for 30 minutes.
+alter table public.app_users add column if not exists password_hash text;
+alter table public.app_users add column if not exists password_failed int not null default 0;
+alter table public.app_users add column if not exists password_locked_until timestamptz;
+
 -- One OTP row per phone. The code itself is never stored, only its hash.
 -- The row also keeps the send / wrong-attempt counters used for rate limits.
 create table if not exists public.app_otp_codes (
@@ -357,6 +363,42 @@ create trigger app_reviews_refresh_rating
 --  Atomic operations used by the server (called with supabase.rpc)
 -- ---------------------------------------------------------------------
 
+-- Count an email-login try atomically. Returns OK, WRONG or LOCKED.
+create or replace function public.app_password_attempt(
+  p_user_id uuid, p_ok boolean, p_max_attempts int, p_lock_minutes int)
+returns text
+language plpgsql
+as $$
+declare
+  u public.app_users%rowtype;
+begin
+  select * into u from public.app_users where id = p_user_id for update;
+  if not found then
+    return 'WRONG';
+  end if;
+  if u.password_locked_until is not null and u.password_locked_until > now() then
+    return 'LOCKED';
+  end if;
+  if p_ok then
+    update public.app_users
+       set password_failed = 0, password_locked_until = null, last_login_at = now()
+     where id = p_user_id;
+    return 'OK';
+  end if;
+  update public.app_users
+     set password_failed = u.password_failed + 1,
+         password_locked_until = case when u.password_failed + 1 >= p_max_attempts
+                                      then now() + make_interval(mins => p_lock_minutes) end
+   where id = p_user_id;
+  if u.password_failed + 1 >= p_max_attempts then
+    update public.app_users set password_failed = 0 where id = p_user_id;
+    return 'LOCKED';
+  end if;
+  return 'WRONG';
+end;
+$$;
+revoke all on function public.app_password_attempt(uuid, boolean, int, int) from public, anon, authenticated;
+
 -- Take seats from an event. Fails if there are not enough seats left.
 create or replace function public.app_reserve_event_seats(p_event_id uuid, p_qty int)
 returns void
@@ -566,6 +608,15 @@ from (values
 ) as v(cat, name, description, phone, address, opens, closes, fee, rating, cnt)
 join public.app_categories c on c.kind = 'shop' and c.name = v.cat
 where not exists (select 1 from public.app_shops);
+
+-- Map position of the starter shops (only where it is still empty).
+update public.app_shops s set latitude = v.lat, longitude = v.lng
+from (values
+  ('City Mart Supermarket', 23.0270, 72.5585),
+  ('Wellness Pharmacy', 23.0285, 72.5170),
+  ('Fresh Bake House', 23.0115, 72.5110)
+) as v(name, lat, lng)
+where s.name = v.name and s.latitude is null;
 
 insert into public.app_products (shop_id, name, unit, price, mrp)
 select s.id, v.name, v.unit, v.price, v.mrp
