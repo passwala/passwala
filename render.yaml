@@ -4,6 +4,7 @@ services:
   - type: web
     name: passwala-app-api
     runtime: node
+    plan: free
     rootDir: passwala/backend
     branch: main
     buildCommand: npm ci --omit=dev
