@@ -1,0 +1,14 @@
+/** The user fields the app is allowed to see. */
+export function publicUser(u) {
+  return {
+    id: u.id,
+    phone: u.phone,
+    phoneNumber: u.phone ? `+91${u.phone}` : null,
+    email: u.email,
+    name: u.full_name,
+    displayName: u.full_name,
+    avatarUrl: u.avatar_url,
+    walletBalance: Number(u.wallet_balance ?? 0),
+    createdAt: u.created_at,
+  };
+}

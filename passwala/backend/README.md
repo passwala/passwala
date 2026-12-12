@@ -1,0 +1,153 @@
+# Passwala App API
+
+This is the backend for the Passwala Android app. It is a separate Node.js +
+Express server with its own Supabase database, and it does not touch the
+Passwala web app or its server.
+
+## Folder structure
+
+```
+backend/
+├── database/
+│   └── schema.sql            # Run once in the Supabase SQL Editor
+├── src/
+│   ├── server.js             # Starts the server
+│   ├── app.js                # Express app: headers, JSON, routes, errors
+│   ├── config/
+│   │   ├── env.js            # Reads and checks .env
+│   │   └── supabase.js       # Database client (secret key, server only)
+│   ├── lib/
+│   │   ├── http.js           # HttpError, fail(), handle(), check()
+│   │   ├── validate.js       # Phone, text, UUID, paging, references
+│   │   ├── token.js          # Login tokens (JWT) and OTP hashing
+│   │   └── users.js          # User fields the app may see
+│   ├── middleware/
+│   │   ├── security.js       # Safe headers, "not configured" guard
+│   │   ├── rateLimits.js     # Per-IP limits
+│   │   ├── auth.js           # requireUser: checks token and session
+│   │   └── errors.js         # 404 and error answers
+│   ├── services/
+│   │   ├── whatsapp.js       # Sends the OTP (provider chosen in .env)
+│   │   └── notify.js         # In-app notifications
+│   └── routes/
+│       ├── index.js          # Mounts everything at /api/app
+│       ├── health.js         # GET /health
+│       ├── auth.js           # OTP login, logout
+│       ├── profile.js        # /me, /me/addresses
+│       ├── catalog.js        # shops, products, services, events, search
+│       ├── bookings.js       # orders, appointments, tickets, cancel
+│       ├── wallet.js         # balance and history
+│       ├── saved.js          # saved items
+│       ├── reviews.js        # ratings and reviews
+│       ├── notifications.js
+│       └── support.js        # support tickets
+├── test/
+│   └── e2e.mjs               # 66 end-to-end tests on real Postgres + PostgREST
+├── .env.example              # All settings, with notes
+├── render.yaml               # Online deploy on Render
+└── package.json
+```
+
+## Setup
+
+1. **Database.** In the APK Supabase project, open **SQL Editor → New query**.
+   Paste all of `database/schema.sql` and press **Run**. It is safe to run again.
+   Every table and function name starts with `app_` (`app_users`,
+   `app_shops`, ...), so existing tables with plain names are not touched.
+2. **Settings.** Fill in `.env`. `JWT_SECRET` is already filled in.
+   ```
+   SUPABASE_URL=https://<project-id>.supabase.co      # Project Settings → API
+   SUPABASE_SECRET_KEY=sb_secret_...                  # Project Settings → API Keys
+   ```
+   Do not use the `sb_publishable_...` key here: the database blocks it on purpose.
+3. **Install and run.**
+   ```
+   cd backend
+   npm install
+   npm run dev
+   ```
+   Check that it works at `http://localhost:5050/api/app/health`.
+
+## WhatsApp OTP
+
+Set `WHATSAPP_PROVIDER` in `.env`. The choices are fast2sms, 2factor, ultramsg,
+twilio, evolution or n8n, and each one has its own keys, listed in `.env.example`.
+
+With `mock`, no message is sent and the OTP is printed in the server log. Use it
+only for local testing.
+
+## Online (Render)
+
+1. Put this project in a GitHub repository. The `passwala apk` folder is ignored
+   by the main Passwala repository, so it needs its own repository.
+2. In Render, choose **New → Blueprint** and pick the repository. Render reads
+   `render.yaml`.
+3. In the Render dashboard, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
+   `WHATSAPP_PROVIDER` (plus that provider's keys). Render makes `JWT_SECRET`
+   itself.
+4. The URL will be `https://passwala-app-api.onrender.com`. That is the app's
+   default. If Render gives a different name, change `productionBaseUrl` in
+   `lib/constants/app_constants.dart`.
+
+## Testing the app against your PC
+
+Your phone and PC must be on the same WiFi. Find the PC's IP with `ipconfig`, then:
+
+```
+flutter build apk --release --dart-define=API_BASE_URL=http://<PC-IP>:5050
+```
+
+Only builds made with an `http://` address allow plain http. The normal release
+build uses https only.
+
+## Tests
+
+```
+POSTGREST_BIN=C:/path/to/postgrest.exe npm test
+```
+
+Download PostgREST from https://github.com/PostgREST/postgrest/releases.
+Postgres starts by itself.
+
+## Endpoints (all under `/api/app`)
+
+Endpoints marked 🔒 need the header `Authorization: Bearer <token>`.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/health` | |
+| POST | `/auth/send-otp` `{phone}` | |
+| POST | `/auth/verify-otp` `{phone, otp, fullName?}` | Returns a token and the user |
+| POST | `/auth/logout`, `/auth/logout-all` | 🔒 |
+| GET/PATCH | `/me` | 🔒 |
+| DELETE | `/me` `{confirm:"DELETE"}` | 🔒 |
+| GET/POST | `/me/addresses` | 🔒 |
+| PATCH/DELETE | `/me/addresses/:id` | 🔒 |
+| GET | `/categories`, `/shops`, `/shops/:id`, `/products/:id`, `/services`, `/services/:id`, `/events`, `/events/:id`, `/search?q=` | |
+| POST | `/bookings` | 🔒 `kind`: `shop_order`, `service` or `event` |
+| GET | `/bookings`, `/bookings/:id` | 🔒 |
+| POST | `/bookings/:id/cancel` | 🔒 |
+| GET | `/wallet` | 🔒 |
+| GET/POST | `/saved` | 🔒 |
+| DELETE | `/saved/:type/:id` | 🔒 |
+| GET | `/reviews` | |
+| POST | `/reviews` | 🔒 |
+| GET | `/notifications` | 🔒 |
+| POST | `/notifications/read-all`, `/notifications/:id/read` | 🔒 |
+| GET/POST | `/support/tickets` | 🔒 |
+
+## Security
+
+- **Database.** RLS is on for every table, and the public roles have no rights,
+  so only this server's secret key can read or write.
+- **OTP.** Only a hash is stored. A phone gets 1 OTP a minute and 5 an hour, and
+  5 wrong tries lock it for 30 minutes. These checks run inside locked SQL
+  functions.
+- **Network.** Each IP can send 10 OTPs and try 30 logins per 15 minutes, and
+  make 60 writes a minute.
+- **Login.** Each device has its own session with a token that lasts 30 days.
+  Logging out ends that session on the server at once.
+- **Data.** Prices come from the database, and seats and wallet changes are
+  atomic. Every query is limited to the logged-in user's own data.
+- **Answers.** Responses use no-store, nosniff and DENY framing headers, and
+  error messages never include database details.

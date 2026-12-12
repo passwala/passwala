@@ -1,0 +1,382 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/app_constants.dart';
+
+/// Result of an API call: [ok] is false when the server said no or could
+/// not be reached, and [error] then holds a message to show the user.
+class ApiResult {
+  final bool ok;
+  final int status;
+  final Map<String, dynamic> data;
+  final String? error;
+
+  const ApiResult(this.ok, this.status, this.data, this.error);
+}
+
+/// Talks to the Passwala server's app API (server/apk/routes.js, /api/app).
+class ApiService {
+  static final ApiService _instance = ApiService._internal();
+  factory ApiService() => _instance;
+  ApiService._internal();
+
+  static const _timeout = Duration(seconds: 20);
+
+  String _baseUrl = AppConstants.defaultBaseUrl;
+  String get baseUrl => _baseUrl;
+
+  void setBaseUrl(String url) {
+    _baseUrl = url;
+  }
+
+  // The login token lives in Android Keystore-backed encrypted storage,
+  // never in plain SharedPreferences.
+  static const _secure = FlutterSecureStorage();
+  static const _tokenKey = 'authToken';
+  String? _token;
+
+  Future<String?> _getToken() async {
+    if (_token != null) return _token;
+    try {
+      _token = await _secure.read(key: _tokenKey);
+    } catch (e) {
+      debugPrint('Secure storage read failed: $e');
+    }
+    return _token;
+  }
+
+  // ---------------------------------------------------------------------------
+  //  Generic request helper
+  // ---------------------------------------------------------------------------
+  Future<ApiResult> request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+  }) async {
+    final uri = Uri.parse(
+      '$_baseUrl/api/app$path',
+    ).replace(queryParameters: (query == null || query.isEmpty) ? null : query);
+    final token = await _getToken();
+    final headers = {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+
+    try {
+      final req = http.Request(method, uri)..headers.addAll(headers);
+      if (body != null) req.body = jsonEncode(body);
+      final streamed = await req.send().timeout(_timeout);
+      final res = await http.Response.fromStream(streamed);
+
+      Map<String, dynamic> data = {};
+      try {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map<String, dynamic>) data = decoded;
+      } catch (_) {}
+
+      final ok = res.statusCode >= 200 && res.statusCode < 300;
+      if (res.statusCode == 401 && token != null) {
+        // Token expired, revoked or account removed: drop the session.
+        await _clearLocalSession();
+      }
+      return ApiResult(
+        ok,
+        res.statusCode,
+        data,
+        ok
+            ? null
+            : (data['error']?.toString() ??
+                  'Server error (${res.statusCode}). Please try again.'),
+      );
+    } on TimeoutException {
+      return const ApiResult(
+        false,
+        0,
+        {},
+        'Server is taking too long. Check your internet and try again.',
+      );
+    } catch (e) {
+      debugPrint('API $method $path failed: $e');
+      return const ApiResult(
+        false,
+        0,
+        {},
+        'Could not reach Passwala server. Check your internet and try again.',
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  Login (WhatsApp OTP)
+  // ---------------------------------------------------------------------------
+  Future<Map<String, dynamic>> sendOtp(String phone) async {
+    final clean = phone.replaceAll(RegExp(r'\D'), '');
+    final r = await request('POST', '/auth/send-otp', body: {'phone': clean});
+    if (r.ok) return {'success': true, ...r.data};
+
+    // Offline demo login only in debug builds, never in the release APK.
+    if (kDebugMode && r.status == 0) {
+      return {'success': true, 'provider': 'mock', 'otp': '123456'};
+    }
+    return {'success': false, 'error': r.error};
+  }
+
+  Future<Map<String, dynamic>> verifyOtp(
+    String phone,
+    String otp, {
+    String? fullName,
+  }) async {
+    final clean = phone.replaceAll(RegExp(r'\D'), '');
+    final r = await request(
+      'POST',
+      '/auth/verify-otp',
+      body: {
+        'phone': clean,
+        'otp': otp.trim(),
+        if (fullName != null && fullName.trim().isNotEmpty)
+          'fullName': fullName.trim(),
+      },
+    );
+    if (r.ok && r.data['token'] != null && r.data['user'] != null) {
+      await _saveToken(r.data['token'] as String);
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+      return {'success': true, ...r.data};
+    }
+
+    if (kDebugMode && r.status == 0 && otp.trim() == '123456') {
+      final mockUser = {
+        'id': 'usr_$clean',
+        'phoneNumber': '+91$clean',
+        'displayName': fullName ?? 'Passwala User',
+      };
+      await saveUserSession(mockUser);
+      return {'success': true, 'user': mockUser};
+    }
+    return {'success': false, 'error': r.error};
+  }
+
+  // ---------------------------------------------------------------------------
+  //  Profile
+  // ---------------------------------------------------------------------------
+  /// Fetches the latest profile from the server and updates the saved session.
+  Future<Map<String, dynamic>?> refreshProfile() async {
+    if (await _getToken() == null) return null;
+    final r = await request('GET', '/me');
+    if (!r.ok || r.data['user'] == null) return null;
+    final user = Map<String, dynamic>.from(r.data['user']);
+    await saveUserSession(user);
+    return user;
+  }
+
+  Future<ApiResult> updateProfile({String? fullName, String? email}) async {
+    final r = await request(
+      'PATCH',
+      '/me',
+      body: {'fullName': ?fullName, 'email': ?email},
+    );
+    if (r.ok && r.data['user'] != null) {
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+    }
+    return r;
+  }
+
+  Future<ApiResult> deleteAccount() async {
+    final r = await request('DELETE', '/me', body: {'confirm': 'DELETE'});
+    if (r.ok) await logout();
+    return r;
+  }
+
+  Future<bool> hasServerSession() async => await _getToken() != null;
+
+  // ---------------------------------------------------------------------------
+  //  Addresses
+  // ---------------------------------------------------------------------------
+  Future<ApiResult> getAddresses() => request('GET', '/me/addresses');
+  Future<ApiResult> addAddress(Map<String, dynamic> address) =>
+      request('POST', '/me/addresses', body: address);
+  Future<ApiResult> updateAddress(String id, Map<String, dynamic> changes) =>
+      request('PATCH', '/me/addresses/$id', body: changes);
+  Future<ApiResult> deleteAddress(String id) =>
+      request('DELETE', '/me/addresses/$id');
+
+  /// Returns the id of a saved address with the same text and PIN code,
+  /// saving a new one when there is none. Throws a message on failure.
+  Future<String> ensureAddress({
+    required String fullAddress,
+    required String postalCode,
+    String? fullName,
+    String? mobileNumber,
+    String? houseFlat,
+    String? streetArea,
+    String? city,
+    String? state,
+  }) async {
+    final saved = await getAddresses();
+    if (!saved.ok) throw saved.error ?? 'Could not load your addresses.';
+    for (final a in (saved.data['addresses'] as List? ?? [])) {
+      if (a['full_address'] == fullAddress && a['postal_code'] == postalCode) {
+        return a['id'].toString();
+      }
+    }
+    final added = await addAddress({
+      'label': 'Other',
+      'fullAddress': fullAddress,
+      'postalCode': postalCode,
+      'fullName': fullName,
+      'mobileNumber': mobileNumber,
+      'houseFlat': houseFlat,
+      'streetArea': streetArea,
+      'city': city,
+      'state': state,
+    });
+    if (!added.ok) throw added.error ?? 'Could not save the address.';
+    return added.data['address']['id'].toString();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  Catalog
+  // ---------------------------------------------------------------------------
+  Map<String, String> _q(Map<String, Object?> m) => {
+    for (final e in m.entries)
+      if (e.value != null && e.value.toString().isNotEmpty)
+        e.key: e.value.toString(),
+  };
+
+  Future<ApiResult> getCategories({String? kind}) =>
+      request('GET', '/categories', query: _q({'kind': kind}));
+  Future<ApiResult> getShops({String? q, String? category, int page = 1}) =>
+      request(
+        'GET',
+        '/shops',
+        query: _q({'q': q, 'category': category, 'page': page}),
+      );
+  Future<ApiResult> getShop(String id) => request('GET', '/shops/$id');
+  Future<ApiResult> getServices({String? q, String? category, int page = 1}) =>
+      request(
+        'GET',
+        '/services',
+        query: _q({'q': q, 'category': category, 'page': page}),
+      );
+  Future<ApiResult> getService(String id) => request('GET', '/services/$id');
+  Future<ApiResult> getEvents({String? q, String? category, int page = 1}) =>
+      request(
+        'GET',
+        '/events',
+        query: _q({'q': q, 'category': category, 'page': page}),
+      );
+  Future<ApiResult> getEvent(String id) => request('GET', '/events/$id');
+  Future<ApiResult> search(String q) =>
+      request('GET', '/search', query: {'q': q});
+
+  // ---------------------------------------------------------------------------
+  //  Bookings, wallet, saved, reviews, notifications, support
+  // ---------------------------------------------------------------------------
+  Future<ApiResult> createBooking(Map<String, dynamic> booking) =>
+      request('POST', '/bookings', body: booking);
+  Future<ApiResult> getBookings({String? kind, String? status}) =>
+      request('GET', '/bookings', query: _q({'kind': kind, 'status': status}));
+  Future<ApiResult> getBooking(String id) => request('GET', '/bookings/$id');
+  Future<ApiResult> cancelBooking(String id) =>
+      request('POST', '/bookings/$id/cancel');
+
+  Future<ApiResult> getWallet() => request('GET', '/wallet');
+
+  Future<ApiResult> getSaved() => request('GET', '/saved');
+  Future<ApiResult> saveItem(String type, String id) =>
+      request('POST', '/saved', body: {'itemType': type, 'itemId': id});
+  Future<ApiResult> unsaveItem(String type, String id) =>
+      request('DELETE', '/saved/$type/$id');
+
+  Future<ApiResult> getReviews(String targetType, String targetId) => request(
+    'GET',
+    '/reviews',
+    query: {'targetType': targetType, 'targetId': targetId},
+  );
+  Future<ApiResult> addReview(Map<String, dynamic> review) =>
+      request('POST', '/reviews', body: review);
+
+  Future<ApiResult> getNotifications() => request('GET', '/notifications');
+  Future<ApiResult> markAllNotificationsRead() =>
+      request('POST', '/notifications/read-all');
+
+  Future<ApiResult> getSupportTickets() => request('GET', '/support/tickets');
+  Future<ApiResult> createSupportTicket(String subject, String description) =>
+      request(
+        'POST',
+        '/support/tickets',
+        body: {'subject': subject, 'description': description},
+      );
+
+  // ---------------------------------------------------------------------------
+  //  Session persistence
+  // ---------------------------------------------------------------------------
+  Future<void> _saveToken(String token) async {
+    _token = token;
+    await _secure.write(key: _tokenKey, value: token);
+  }
+
+  /// Log out every device signed in to this account (lost phone).
+  Future<ApiResult> logoutAllDevices() async {
+    final r = await request('POST', '/auth/logout-all');
+    if (r.ok) await _clearLocalSession();
+    return r;
+  }
+
+  Future<void> saveUserSession(Map<String, dynamic> user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('currentUser', jsonEncode(user));
+    await prefs.setBool('isLoggedIn', true);
+  }
+
+  Future<Map<String, dynamic>?> getCurrentUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final str = prefs.getString('currentUser');
+    if (str != null) {
+      try {
+        return jsonDecode(str) as Map<String, dynamic>;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Ends this device's session on the server too, then clears it locally.
+  Future<void> logout() async {
+    if (await _getToken() != null) {
+      // Best effort: the local session is cleared even when offline.
+      await request('POST', '/auth/logout');
+    }
+    await _clearLocalSession();
+  }
+
+  Future<void> _clearLocalSession() async {
+    _token = null;
+    try {
+      await _secure.delete(key: _tokenKey);
+    } catch (e) {
+      debugPrint('Secure storage delete failed: $e');
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('currentUser');
+    await prefs.setBool('isLoggedIn', false);
+  }
+
+  Future<bool> isLoggedIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('isLoggedIn') == true &&
+        prefs.getString('currentUser') != null;
+  }
+
+  Future<bool> hasSeenOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('hasSeenOnboarding') == true;
+  }
+
+  Future<void> markOnboardingSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('hasSeenOnboarding', true);
+  }
+}

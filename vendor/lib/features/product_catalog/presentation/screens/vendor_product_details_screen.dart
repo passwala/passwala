@@ -1,0 +1,372 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
+import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
+import '../../data/models/vendor_product_draft.dart';
+import '../../data/vendor_catalog_store.dart';
+import '../widgets/product_price_card.dart';
+import '../widgets/product_status_badge.dart';
+import 'vendor_edit_product_screen.dart';
+
+/// SCREEN 35 – PRODUCT DETAILS
+/// Comprehensive view of a single product draft without fabricated sales or ratings.
+class VendorProductDetailsScreen extends StatefulWidget {
+  final VendorRegistrationDraft draft;
+  final VendorProductDraft product;
+
+  const VendorProductDetailsScreen({
+    super.key,
+    required this.draft,
+    required this.product,
+  });
+
+  @override
+  State<VendorProductDetailsScreen> createState() =>
+      _VendorProductDetailsScreenState();
+}
+
+class _VendorProductDetailsScreenState
+    extends State<VendorProductDetailsScreen> {
+  late VendorProductDraft _product;
+
+  @override
+  void initState() {
+    super.initState();
+    _product = widget.product;
+  }
+
+  void _navigateToEdit() async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => VendorEditProductScreen(
+          draft: widget.draft,
+          product: _product,
+        ),
+      ),
+    );
+    if (result == true && mounted) {
+      // Reload updated product from store
+      final latest = VendorCatalogStore.instance.products.firstWhere(
+        (p) => p.id == _product.id,
+        orElse: () => _product,
+      );
+      setState(() => _product = latest);
+    }
+  }
+
+  void _confirmDelete() {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text(
+            'Delete Product Draft?',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: VendorColors.primaryText,
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to remove "${_product.productName}" from your local catalog drafts?',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                VendorCatalogStore.instance.deleteProduct(_product.id);
+                Navigator.pop(ctx);
+                Navigator.pop(context, true);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: VendorColors.primaryText,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    content: Text(
+                      'Product "${_product.productName}" deleted.',
+                      style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                    ),
+                  ),
+                );
+              },
+              child: Text(
+                'Delete',
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Product Details',
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFDC2626)),
+            tooltip: 'Delete Draft',
+            onPressed: _confirmDelete,
+          ),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, size: 22, color: VendorColors.primaryOrange),
+            tooltip: 'Edit Product',
+            onPressed: _navigateToEdit,
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: AppBackground(
+        showAmbientGlow: false,
+        child: ResponsiveLayout(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Mandatory Draft Notice Banner
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFF2563EB)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'This product is saved as a local draft. It is not published or visible to customers.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF1E40AF),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // Product Header Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: VendorColors.border),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: VendorColors.lightOrange,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: VendorColors.borderSubtle),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            _product.mockImageName != null
+                                ? Icons.image_rounded
+                                : Icons.inventory_2_outlined,
+                            size: 32,
+                            color: VendorColors.primaryOrange,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ProductStatusBadge(status: _product.draftStatus),
+                            const SizedBox(height: 6),
+                            Text(
+                              _product.productName,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w800,
+                                color: VendorColors.primaryText,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _product.brandName != null && _product.brandName!.isNotEmpty
+                                  ? '${_product.brandName} • ${_product.categoryName}'
+                                  : _product.categoryName,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: VendorColors.secondaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Pricing Card
+                ProductPriceCard(
+                  sellingPrice: _product.sellingPrice,
+                  mrp: _product.mrp,
+                  unitLabel: _product.unit.label,
+                ),
+
+                const SizedBox(height: 16),
+
+                // Product Description & Variants Card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: VendorColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Product Overview',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: VendorColors.primaryText,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _product.description,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: VendorColors.secondaryText,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const SizedBox(height: 12),
+                      _buildDetailRow('Measurement Unit', _product.unit.label),
+                      const SizedBox(height: 8),
+                      _buildDetailRow(
+                        'Variants Configured',
+                        _product.variants != null && _product.variants!.isNotEmpty
+                            ? _product.variants!
+                            : 'Standard / Single Option',
+                      ),
+                      const SizedBox(height: 8),
+                      _buildDetailRow(
+                        'Draft Availability',
+                        _product.isAvailable ? 'Marked Available' : 'Marked Unavailable',
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Operational Notice
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: VendorColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: VendorColors.borderSubtle),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.lock_clock_rounded, size: 18, color: VendorColors.secondaryText),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Inventory and stock quantity levels will be managed in Batch 08 following inventory integration.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: VendorColors.secondaryText,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                PrimaryButton(
+                  text: 'Edit Product Details',
+                  onPressed: _navigateToEdit,
+                ),
+
+                const SizedBox(height: 10),
+
+                PrimaryButton(
+                  text: 'Back to Product Catalog',
+                  variant: ButtonVariant.secondary,
+                  onPressed: () => Navigator.pop(context),
+                ),
+
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: VendorColors.secondaryText,
+          ),
+        ),
+        Text(
+          value,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: VendorColors.primaryText,
+          ),
+        ),
+      ],
+    );
+  }
+}

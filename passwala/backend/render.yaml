@@ -1,0 +1,21 @@
+# Render Blueprint for the Passwala App API.
+# Secrets are set in the Render dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: passwala-app-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/app/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WHATSAPP_PROVIDER
+        sync: false

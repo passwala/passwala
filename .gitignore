@@ -1,0 +1,25 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+**/android/local.properties
+
+# Built apps and build output
+*.apk
+*.aab
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+.gradle/
+.kotlin/
+.idea/
+*.iml
+
+# Node
+node_modules/
+*.log
+backend/test/.data/
+passwala/backend/test/.data/

@@ -1,0 +1,720 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
+import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
+import '../../data/models/vendor_event_draft.dart';
+import '../../data/vendor_event_store.dart';
+
+/// SCREEN 57 – CREATE EVENT
+/// Draft authoring screen for new festival, stage, or workshop gatherings.
+class VendorCreateEventScreen extends StatefulWidget {
+  final VendorRegistrationDraft? draft;
+
+  const VendorCreateEventScreen({
+    super.key,
+    this.draft,
+  });
+
+  @override
+  State<VendorCreateEventScreen> createState() =>
+      _VendorCreateEventScreenState();
+}
+
+class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _shortDescController = TextEditingController();
+  final TextEditingController _detailedDescController = TextEditingController();
+  final TextEditingController _venueNameController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _locationDescController = TextEditingController();
+  final TextEditingController _organizerController = TextEditingController();
+  final TextEditingController _instructionsController = TextEditingController();
+  final TextEditingController _ageGuidanceController = TextEditingController();
+  final TextEditingController _contactController = TextEditingController();
+
+  String _selectedCategory = VendorEventStore.defaultEventCategories.first;
+  EventVenueType _venueType = EventVenueType.indoor;
+
+  DateTime _startDate = DateTime.now().add(const Duration(days: 7));
+  DateTime _endDate = DateTime.now().add(const Duration(days: 7));
+  String _startTime = '06:00 PM';
+  String _endTime = '10:00 PM';
+  static const String _timezone = 'IST (UTC+05:30)';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.draft != null) {
+      _organizerController.text = widget.draft!.businessName;
+      _cityController.text = widget.draft!.primaryCity.isNotEmpty
+          ? widget.draft!.primaryCity
+          : widget.draft!.city;
+      _contactController.text = widget.draft!.businessContactMobile.isNotEmpty
+          ? widget.draft!.businessContactMobile
+          : widget.draft!.businessContactEmail;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _shortDescController.dispose();
+    _detailedDescController.dispose();
+    _venueNameController.dispose();
+    _addressController.dispose();
+    _cityController.dispose();
+    _locationDescController.dispose();
+    _organizerController.dispose();
+    _instructionsController.dispose();
+    _ageGuidanceController.dispose();
+    _contactController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: isStart ? _startDate : _endDate,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: VendorColors.primaryOrange,
+              onPrimary: Colors.white,
+              onSurface: VendorColors.primaryText,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        if (isStart) {
+          _startDate = picked;
+          if (_endDate.isBefore(_startDate)) {
+            _endDate = _startDate;
+          }
+        } else {
+          _endDate = picked;
+        }
+      });
+    }
+  }
+
+  TimeOfDay _parseTime(String timeStr) {
+    try {
+      final parts = timeStr.trim().split(' ');
+      final hm = parts[0].split(':');
+      int hour = int.parse(hm[0]);
+      final minute = int.parse(hm[1]);
+      final isPM = parts.length > 1 && parts[1].toUpperCase() == 'PM';
+      if (isPM && hour < 12) hour += 12;
+      if (!isPM && hour == 12) hour = 0;
+      return TimeOfDay(hour: hour, minute: minute);
+    } catch (_) {
+      return const TimeOfDay(hour: 18, minute: 0);
+    }
+  }
+
+  String _formatTime(TimeOfDay tod) {
+    final hour = tod.hourOfPeriod == 0 ? 12 : tod.hourOfPeriod;
+    final minute = tod.minute.toString().padLeft(2, '0');
+    final period = tod.period == DayPeriod.am ? 'AM' : 'PM';
+    final hourStr = hour.toString().padLeft(2, '0');
+    return '$hourStr:$minute $period';
+  }
+
+  Future<void> _pickTime({required bool isStart}) async {
+    final currentStr = isStart ? _startTime : _endTime;
+    final initial = _parseTime(currentStr);
+
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: VendorColors.primaryOrange,
+              onPrimary: Colors.white,
+              onSurface: VendorColors.primaryText,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        final formatted = _formatTime(picked);
+        if (isStart) {
+          _startTime = formatted;
+        } else {
+          _endTime = formatted;
+        }
+      });
+    }
+  }
+
+  bool get _hasInvalidTimeOrder {
+    if (_startDate.isAtSameMomentAs(_endDate)) {
+      final st = _parseTime(_startTime);
+      final et = _parseTime(_endTime);
+      final stMin = st.hour * 60 + st.minute;
+      final etMin = et.hour * 60 + et.minute;
+      return etMin <= stMin;
+    }
+    return false;
+  }
+
+  void _saveDraft() {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_endDate.isBefore(_startDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Event end date cannot be earlier than start date.',
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
+
+    if (_hasInvalidTimeOrder) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'For same-day events, end time must be later than start time.',
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
+
+    final newEvent = VendorEventDraft(
+      id: 'EVT-${DateTime.now().millisecondsSinceEpoch}',
+      title: _titleController.text.trim(),
+      category: _selectedCategory,
+      shortDescription: _shortDescController.text.trim(),
+      detailedDescription: _detailedDescController.text.trim(),
+      startDate: _startDate,
+      endDate: _endDate,
+      startTime: _startTime,
+      endTime: _endTime,
+      timezone: _timezone,
+      venueType: _venueType,
+      venueName: _venueType.requiresPhysicalAddress ? _venueNameController.text.trim() : null,
+      address: _venueType.requiresPhysicalAddress ? _addressController.text.trim() : null,
+      city: _venueType.requiresPhysicalAddress ? _cityController.text.trim() : null,
+      locationDescription: _locationDescController.text.trim().isNotEmpty
+          ? _locationDescController.text.trim()
+          : null,
+      organizerName: _organizerController.text.trim().isNotEmpty
+          ? _organizerController.text.trim()
+          : null,
+      eventInstructions: _instructionsController.text.trim().isNotEmpty
+          ? _instructionsController.text.trim()
+          : null,
+      ageGuidance: _ageGuidanceController.text.trim().isNotEmpty
+          ? _ageGuidanceController.text.trim()
+          : null,
+      contactDetails: _contactController.text.trim().isNotEmpty
+          ? _contactController.text.trim()
+          : null,
+      status: EventDraftStatus.draft,
+      createdAt: DateTime.now(),
+    );
+
+    VendorEventStore.instance.addEvent(newEvent);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Event "${newEvent.title}" saved locally as draft.',
+          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+        ),
+        backgroundColor: VendorColors.success,
+      ),
+    );
+
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final startStr = '${_startDate.day.toString().padLeft(2, '0')}/${_startDate.month.toString().padLeft(2, '0')}/${_startDate.year}';
+    final endStr = '${_endDate.day.toString().padLeft(2, '0')}/${_endDate.month.toString().padLeft(2, '0')}/${_endDate.year}';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Create Event Draft',
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+        ),
+      ),
+      body: AppBackground(
+        showAmbientGlow: false,
+        child: ResponsiveLayout(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Banner
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: VendorColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: VendorColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.draw_outlined,
+                          size: 18,
+                          color: VendorColors.secondaryText,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Local Staging Only • Draft events will not appear on customer mobile feeds until organizer review is completed.',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              color: VendorColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Section 1: Basic Information
+                  _buildSectionHeader('1. Basic Event Information', Icons.info_outline_rounded),
+                  const SizedBox(height: 10),
+
+                  // Event Title
+                  _buildFieldLabel('Event Title *'),
+                  TextFormField(
+                    controller: _titleController,
+                    decoration: _inputDecoration(hint: 'e.g. Pune Indie Music Fest 2026'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) return 'Event title is required';
+                      if (val.trim().length < 3) return 'Must be at least 3 characters';
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Event Category
+                  _buildFieldLabel('Event Category *'),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: VendorColors.border),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedCategory,
+                        isExpanded: true,
+                        items: VendorEventStore.defaultEventCategories.map((c) {
+                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.plusJakartaSans(fontSize: 13)));
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) setState(() => _selectedCategory = val);
+                        },
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Short Description
+                  _buildFieldLabel('Short Summary * (One line overview)'),
+                  TextFormField(
+                    controller: _shortDescController,
+                    decoration: _inputDecoration(hint: 'e.g. A celebration of local indie artists and acoustic sets.'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) return 'Short summary is required';
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Detailed Description
+                  _buildFieldLabel('Detailed Event Description *'),
+                  TextFormField(
+                    controller: _detailedDescController,
+                    maxLines: 3,
+                    decoration: _inputDecoration(hint: 'Provide full details about performers, atmosphere, entry rules, etc.'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) return 'Detailed description is required';
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Section 2: Date & Time
+                  _buildSectionHeader('2. Date & Timing Schedule', Icons.calendar_today_outlined),
+                  const SizedBox(height: 10),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('Start Date *'),
+                            _buildPickerPill(
+                              label: startStr,
+                              icon: Icons.calendar_month_outlined,
+                              onTap: () => _pickDate(isStart: true),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('End Date *'),
+                            _buildPickerPill(
+                              label: endStr,
+                              icon: Icons.calendar_month_outlined,
+                              onTap: () => _pickDate(isStart: false),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('Start Time *'),
+                            _buildPickerPill(
+                              label: _startTime,
+                              icon: Icons.access_time_rounded,
+                              onTap: () => _pickTime(isStart: true),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('End Time *'),
+                            _buildPickerPill(
+                              label: _endTime,
+                              icon: Icons.access_time_rounded,
+                              onTap: () => _pickTime(isStart: false),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  if (_hasInvalidTimeOrder) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                        const SizedBox(width: 4),
+                        Text(
+                          'End time must be later than start time for same-day events',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFFDC2626),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+
+                  const SizedBox(height: 8),
+                  Text(
+                    'Timezone: $_timezone',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      color: VendorColors.secondaryText,
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  // Section 3: Venue Information
+                  _buildSectionHeader('3. Venue & Format', Icons.place_outlined),
+                  const SizedBox(height: 10),
+
+                  _buildFieldLabel('Venue Format *'),
+                  Wrap(
+                    spacing: 8,
+                    children: EventVenueType.values.map((vt) {
+                      final isSelected = _venueType == vt;
+                      return ChoiceChip(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              vt.icon,
+                              size: 14,
+                              color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(vt.label),
+                          ],
+                        ),
+                        selected: isSelected,
+                        selectedColor: VendorColors.lightOrange,
+                        backgroundColor: Colors.white,
+                        side: BorderSide(
+                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                        ),
+                        labelStyle: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                        ),
+                        onSelected: (val) {
+                          if (val) setState(() => _venueType = vt);
+                        },
+                      );
+                    }).toList(),
+                  ),
+
+                  if (_venueType.requiresPhysicalAddress) ...[
+                    const SizedBox(height: 14),
+                    _buildFieldLabel('Venue / Ground Name *'),
+                    TextFormField(
+                      controller: _venueNameController,
+                      decoration: _inputDecoration(hint: 'e.g. Royal Palms Arena / Balewadi Stadium'),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      validator: (val) {
+                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                          return 'Venue name is required';
+                        }
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+                    _buildFieldLabel('Street Address *'),
+                    TextFormField(
+                      controller: _addressController,
+                      decoration: _inputDecoration(hint: 'e.g. Survey No. 45, North Main Road'),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      validator: (val) {
+                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                          return 'Address is required';
+                        }
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+                    _buildFieldLabel('City *'),
+                    TextFormField(
+                      controller: _cityController,
+                      decoration: _inputDecoration(hint: 'e.g. Pune'),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      validator: (val) {
+                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                          return 'City is required';
+                        }
+                        return null;
+                      },
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: VendorColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: VendorColors.border),
+                      ),
+                      child: Text(
+                        'Online streams do not require physical venue addresses. Streaming links will be shared with registered pass-holders.',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: VendorColors.secondaryText,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 22),
+
+                  // Section 4: Additional Details
+                  _buildSectionHeader('4. Organizer & Entry Guidelines', Icons.shield_outlined),
+                  const SizedBox(height: 10),
+
+                  _buildFieldLabel('Organizer / Brand Name'),
+                  TextFormField(
+                    controller: _organizerController,
+                    decoration: _inputDecoration(hint: 'e.g. Blue Mist Productions'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  ),
+
+                  const SizedBox(height: 12),
+                  _buildFieldLabel('Age Guidance / Restrictions (Optional)'),
+                  TextFormField(
+                    controller: _ageGuidanceController,
+                    decoration: _inputDecoration(hint: 'e.g. 18+ Only, Family Friendly, All Ages Welcome'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  ),
+
+                  const SizedBox(height: 12),
+                  _buildFieldLabel('Event Instructions & Guidelines (Optional)'),
+                  TextFormField(
+                    controller: _instructionsController,
+                    maxLines: 2,
+                    decoration: _inputDecoration(hint: 'e.g. Gates open 1 hour before start. Outside food prohibited.'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  ),
+
+                  const SizedBox(height: 12),
+                  _buildFieldLabel('Inquiry Contact Mobile or Email'),
+                  TextFormField(
+                    controller: _contactController,
+                    decoration: _inputDecoration(hint: 'e.g. events@agency.com / +91 98765 43210'),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // Action Buttons
+                  PrimaryButton(
+                    text: 'Save Event Draft',
+                    onPressed: _saveDraft,
+                    icon: Icons.check_circle_outline_rounded,
+                  ),
+
+                  const SizedBox(height: 28),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: VendorColors.primaryOrange),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: VendorColors.primaryText,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFieldLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: VendorColors.primaryText,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration({required String hint}) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: VendorColors.border),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    );
+  }
+
+  Widget _buildPickerPill({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: VendorColors.border),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: VendorColors.primaryText,
+              ),
+            ),
+            Icon(icon, size: 16, color: VendorColors.primaryOrange),
+          ],
+        ),
+      ),
+    );
+  }
+}

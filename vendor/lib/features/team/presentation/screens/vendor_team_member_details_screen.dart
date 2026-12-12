@@ -1,0 +1,504 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/responsive_layout.dart';
+import '../../data/models/vendor_team_member.dart';
+import '../../data/vendor_team_store.dart';
+
+/// SCREEN 95 – TEAM MEMBER DETAILS & ROLE PERMISSIONS
+/// Granular role management and permission category configuration for staff members.
+class VendorTeamMemberDetailsScreen extends StatefulWidget {
+  final String memberId;
+
+  const VendorTeamMemberDetailsScreen({
+    super.key,
+    required this.memberId,
+  });
+
+  @override
+  State<VendorTeamMemberDetailsScreen> createState() =>
+      _VendorTeamMemberDetailsScreenState();
+}
+
+class _VendorTeamMemberDetailsScreenState
+    extends State<VendorTeamMemberDetailsScreen> {
+  final VendorTeamStore _store = VendorTeamStore.instance;
+
+  VendorTeamMember? _member;
+  late TeamRole _currentRole;
+  late Set<TeamPermission> _currentPermissions;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMember();
+  }
+
+  void _loadMember() {
+    final member = _store.getMemberById(widget.memberId);
+    if (member != null) {
+      _member = member;
+      _currentRole = member.role;
+      _currentPermissions = Set.from(member.permissions);
+    }
+  }
+
+  void _togglePermission(TeamPermission permission, bool enabled) {
+    setState(() {
+      if (enabled) {
+        _currentPermissions.add(permission);
+      } else {
+        _currentPermissions.remove(permission);
+      }
+    });
+  }
+
+  void _applyRoleDefaults(TeamRole role) {
+    setState(() {
+      _currentRole = role;
+      _currentPermissions = Set.from(role.defaultPermissions);
+    });
+  }
+
+  void _savePermissions() {
+    if (_member == null) return;
+
+    _store.updateMemberPermissions(
+      id: _member!.id,
+      role: _currentRole,
+      permissions: _currentPermissions,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Role & permissions updated for ${_member!.name}.',
+          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+        ),
+        backgroundColor: VendorColors.primaryOrange,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+
+    Navigator.of(context).pop();
+  }
+
+  void _confirmRemoveMember() {
+    if (_member == null) return;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(
+            'Remove Team Member?',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: VendorColors.primaryText,
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to remove ${_member!.name} from your vendor team preview? This action revokes all local access permissions.',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: VendorColors.secondaryText,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.secondaryText,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                _store.removeMember(_member!.id);
+                Navigator.of(ctx).pop();
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Team member removed from local preview list.',
+                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    ),
+                    backgroundColor: const Color(0xFFDC2626),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                'Remove',
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_member == null) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: const Text('Member Details'),
+          backgroundColor: Colors.white,
+          elevation: 0,
+        ),
+        body: Center(
+          child: Text(
+            'Member not found in local preview list.',
+            style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+          ),
+        ),
+      );
+    }
+
+    final member = _member!;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: Text(
+          'Member Permissions',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: VendorColors.primaryText,
+          ),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: VendorColors.primaryText),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
+            tooltip: 'Remove Member',
+            onPressed: _confirmRemoveMember,
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: AppBackground(
+        showAmbientGlow: false,
+        child: ResponsiveLayout(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Preview Banner
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.shield_outlined,
+                        size: 18,
+                        color: Color(0xFF2563EB),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Role permission preview mode. Admin-level permissions cannot be provisioned to staff members.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF1E40AF),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Member Profile Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: VendorColors.border),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: _currentRole.backgroundColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _currentRole.color.withValues(alpha: 0.3),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: _currentRole.color,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              member.name,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: VendorColors.primaryText,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              member.email,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
+                                color: VendorColors.secondaryText,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '+91 ${member.phone} • Added ${member.dateAdded}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                color: VendorColors.secondaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Role Selector
+                Text(
+                  'Assigned Staff Role',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: VendorColors.primaryText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: VendorColors.border),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<TeamRole>(
+                      value: _currentRole,
+                      isExpanded: true,
+                      items: TeamRole.values.map((role) {
+                        return DropdownMenuItem<TeamRole>(
+                          value: role,
+                          child: Text(
+                            role.label,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: role.color,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (newRole) {
+                        if (newRole != null) {
+                          _applyRoleDefaults(newRole);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Permission Matrix Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Granular Access Controls',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: VendorColors.primaryText,
+                      ),
+                    ),
+                    Text(
+                      '${_currentPermissions.length} enabled',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: VendorColors.primaryOrange,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // Permissions List
+                ...TeamPermission.values.map((permission) {
+                  final isEnabled = _currentPermissions.contains(permission);
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: permission.isHighSensitivity && isEnabled
+                            ? const Color(0xFFFDE68A)
+                            : VendorColors.border,
+                      ),
+                    ),
+                    child: SwitchListTile.adaptive(
+                      value: isEnabled,
+                      activeTrackColor: permission.isHighSensitivity
+                          ? const Color(0xFFD97706)
+                          : VendorColors.primaryOrange,
+                      onChanged: (val) => _togglePermission(permission, val),
+                      secondary: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isEnabled
+                              ? (permission.isHighSensitivity
+                                  ? const Color(0xFFFFFBEB)
+                                  : VendorColors.lightOrange)
+                              : VendorColors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          permission.icon,
+                          size: 19,
+                          color: isEnabled
+                              ? (permission.isHighSensitivity
+                                  ? const Color(0xFFD97706)
+                                  : VendorColors.primaryOrange)
+                              : VendorColors.secondaryText,
+                        ),
+                      ),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              permission.title,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: VendorColors.primaryText,
+                              ),
+                            ),
+                          ),
+                          if (permission.isHighSensitivity)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFFBEB),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: const Color(0xFFFDE68A)),
+                              ),
+                              child: Text(
+                                'Sensitive',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFD97706),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      subtitle: Text(
+                        permission.description,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          color: VendorColors.secondaryText,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+
+                const SizedBox(height: 24),
+
+                // Save Changes Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _savePermissions,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: VendorColors.primaryOrange,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      'Save Role & Permissions',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 28),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
