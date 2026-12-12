@@ -28,11 +28,15 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
 
   bool _online = false; // true when addresses are saved on the server
 
+  bool _loading = false;
+
   Future<void> _loadFromServer() async {
     final api = ApiService();
     if (!await api.hasServerSession()) return;
+    if (mounted && _addresses.isEmpty) setState(() => _loading = true);
     final r = await api.getAddresses();
     if (!mounted) return;
+    setState(() => _loading = false);
     if (!r.ok) {
       _showError(r.error);
       return;
@@ -59,11 +63,12 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   }
 
   Future<void> _setDefaultAddress(String id) async {
-    if (_online) {
+    if (_online || await ApiService().hasServerSession()) {
       final r = await ApiService().updateAddress(id, {'isDefault': true});
       if (!mounted) return;
       if (!r.ok) return _showError(r.error);
     }
+    if (!mounted) return;
     setState(() {
       _addresses = _addresses.map((addr) {
         return addr.copyWith(isDefault: addr.id == id);
@@ -116,13 +121,14 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              if (_online) {
+              if (_online || await ApiService().hasServerSession()) {
                 final r = await ApiService().deleteAddress(id);
                 if (!mounted) return;
                 if (!r.ok) return _showError(r.error);
                 await _loadFromServer();
                 if (!mounted) return;
               } else {
+                if (!mounted) return;
                 setState(() {
                   _addresses.removeWhere((a) => a.id == id);
                 });
@@ -166,13 +172,24 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       ),
     );
 
-    if (result != null && mounted && _online) {
-      final api = ApiService();
-      final r = existingAddress != null
-          ? await api.updateAddress(existingAddress.id, result.toServer())
-          : await api.addAddress(result.toServer());
+    // Logged in: the form already saved it on the server. Show it at once,
+    // then reload so the default flag on the other addresses is right too.
+    if (result != null && mounted && await ApiService().hasServerSession()) {
       if (!mounted) return;
-      if (!r.ok) return _showError(r.error);
+      setState(() {
+        _online = true;
+        final idx = _addresses.indexWhere((a) => a.id == result.id);
+        if (result.isDefault) {
+          _addresses = _addresses
+              .map((a) => a.copyWith(isDefault: false))
+              .toList();
+        }
+        if (idx != -1) {
+          _addresses[idx] = result;
+        } else {
+          _addresses.insert(0, result);
+        }
+      });
       await _loadFromServer();
       return;
     }
@@ -245,41 +262,6 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Notice Banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1E6),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFFFD8BF)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: Color(0xFFFF6B00),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Addresses are currently stored only in this frontend preview session.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          height: 1.4,
-                          color: const Color(0xFF171717),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               // Category Filter Row
               Row(
                 children: ['All', 'Home', 'Work', 'Other'].map((cat) {
@@ -351,7 +333,14 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               const SizedBox(height: 20),
 
               // Address List or Empty State
-              if (_filteredAddresses.isEmpty)
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 40),
+                  child: Center(
+                    child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+                  ),
+                )
+              else if (_filteredAddresses.isEmpty)
                 _buildEmptyState()
               else
                 Column(

@@ -75,14 +75,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
       'title': 'Near Shops',
       'subtitle': 'Discover nearby shops.',
       'icon': Icons.storefront_rounded,
-      'color': Color(0xFFFF6B00),
+      'color': Color(0xFF16A34A),
       'screen': NearbyShopsScreen(),
     },
     {
       'title': 'Services',
       'subtitle': 'Find trusted professionals.',
-      'icon': Icons.build_rounded,
-      'color': Color(0xFFF59E0B),
+      'icon': Icons.home_repair_service_rounded,
+      'color': Color(0xFF2563EB),
       'screen': ServicesScreen(),
     },
     if (FeatureFlags.showRides)
@@ -112,8 +112,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     {
       'title': 'Events',
       'subtitle': 'Explore nearby events.',
-      'icon': Icons.celebration_rounded,
-      'color': Color(0xFFF59E0B),
+      'icon': Icons.local_activity_rounded,
+      'color': Color(0xFF7C3AED),
       'screen': EventsScreen(),
     },
   ];
@@ -145,14 +145,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.dispose();
   }
 
+  /// Popular search chip: open search with that word already typed.
   void _onKeywordSelected(String keyword) {
-    setState(() {
-      _searchController.text = keyword;
-      _searchController.selection = TextSelection.fromPosition(
-        TextPosition(offset: _searchController.text.length),
-      );
-    });
-    _searchFocusNode.requestFocus();
+    _searchController.text = keyword;
+    _openSearch();
+  }
+
+  void _openSearch() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GlobalSearchScreen(
+          initialQuery: _searchController.text.isNotEmpty
+              ? _searchController.text
+              : null,
+        ),
+      ),
+    );
   }
 
   Future<void> _openLocationSelector() async {
@@ -524,18 +533,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         controller: _searchController,
         focusNode: _searchFocusNode,
         readOnly: true,
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => GlobalSearchScreen(
-                initialQuery: _searchController.text.isNotEmpty
-                    ? _searchController.text
-                    : null,
-              ),
-            ),
-          );
-        },
+        onTap: _openSearch,
         style: GoogleFonts.poppins(
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -786,7 +784,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 title: 'Nearby Places',
                 subtitle: 'Explore local shops',
                 icon: Icons.near_me_rounded,
-                color: const Color(0xFFFF6B00),
+                color: const Color(0xFF0D9488),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const NearbyShopsScreen()),
                 ),
@@ -798,7 +796,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 title: 'Popular Services',
                 subtitle: 'Find trusted pros',
                 icon: Icons.handyman_rounded,
-                color: const Color(0xFFF59E0B),
+                color: const Color(0xFFCA8A04),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ServicesScreen()),
                 ),
@@ -810,7 +808,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 title: 'Upcoming Events',
                 subtitle: 'Nearby happenings',
                 icon: Icons.event_available_rounded,
-                color: const Color(0xFFFF5200),
+                color: const Color(0xFFDB2777),
                 onTap: () => Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const EventsScreen())),
@@ -943,12 +941,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () {
-                  _showInfoSheet(
-                    'Explore Passwala',
-                    'Explore restaurants, shops, events, and on-demand services across your neighbourhood.',
-                  );
-                },
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NearbyShopsScreen()),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.primary,

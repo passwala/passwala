@@ -213,7 +213,8 @@ void main() {
 
     expect(find.text('Not verified · Verify now'), findsOneWidget);
 
-    // Set Password first verifies the email (code arrives by mail).
+    // Set Password opens straight away, even before the email is verified
+    // (email login itself still waits for verification).
     final setPw = find.text('Set Password');
     await tester.scrollUntilVisible(
       setPw,
@@ -221,20 +222,13 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(setPw);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(EmailVerifyScreen), findsOneWidget);
-    await _settle(tester, () {
-      final f = find.byKey(const Key('email_code'));
-      return f.evaluate().isNotEmpty &&
-          (tester.widget<TextField>(f).controller?.text.length ?? 0) == 6;
-    });
-    await tester.tap(find.byKey(const Key('email_verify_button')));
     await _settle(
       tester,
       () => find.byKey(const Key('new_password')).evaluate().isNotEmpty,
     );
+    expect(find.byType(EmailVerifyScreen), findsNothing);
     expect(find.byKey(const Key('new_password')), findsOneWidget);
+    expect(find.textContaining('Verify this email'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('new_password')), 'short');
     await tester.enterText(find.byKey(const Key('confirm_password')), 'short');
     await tester.tap(find.text('Save Password'));
@@ -252,6 +246,33 @@ void main() {
       () => find.text('Change Password').evaluate().isNotEmpty,
     );
     expect(find.text('Change Password'), findsOneWidget);
+    expect(find.textContaining('Verify your email to log in'), findsOneWidget);
+
+    // Not verified yet: email login is refused.
+    final early = await tester.runAsync(
+      () => ApiService().loginWithEmail(email, 'Strong123'),
+    );
+    expect(early?['success'], isFalse);
+
+    // Verify the email (code arrives by mail; the test server returns it).
+    ScaffoldMessenger.of(
+      tester.element(find.byType(ProfileScreen)),
+    ).removeCurrentSnackBar();
+    await tester.pump();
+    final verifyNow = find.text('Not verified · Verify now');
+    await tester.ensureVisible(verifyNow);
+    await tester.pumpAndSettle();
+    await tester.tap(verifyNow);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(EmailVerifyScreen), findsOneWidget);
+    await _settle(tester, () {
+      final f = find.byKey(const Key('email_code'));
+      return f.evaluate().isNotEmpty &&
+          (tester.widget<TextField>(f).controller?.text.length ?? 0) == 6;
+    });
+    await tester.tap(find.byKey(const Key('email_verify_button')));
+    await _settle(tester, () => find.text('Verified').evaluate().isNotEmpty);
     expect(find.text('Verified'), findsOneWidget);
 
     final login = await tester.runAsync(
@@ -259,6 +280,10 @@ void main() {
     );
     expect(login?['success'], isTrue);
     expect(tester.takeException(), isNull);
+    // Leave the screen and let its timers (snack bars, the 70 s request
+    // timeout of the profile refresh after verifying) run out.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 75));
   });
 
   testWidgets(

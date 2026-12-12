@@ -11,6 +11,7 @@ import { publicUser } from '../lib/users.js';
 import { hashPassword, passwordProblem } from '../lib/password.js';
 import { notify } from '../services/notify.js';
 import { sendEmailCode } from '../services/mailer.js';
+import { supabaseSendEmailCode, supabaseVerifyEmailCode } from '../services/supabaseEmailOtp.js';
 import { appSecretHmac } from '../lib/token.js';
 import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
 import crypto from 'crypto';
@@ -58,13 +59,16 @@ router.post('/me/password', requireUser, handle(async (req, res) => {
   const problem = passwordProblem(req.body?.password);
   if (problem) fail(400, problem);
   if (!req.user.email) fail(400, 'Add your email in Edit Profile first, then set a password.');
-  if (!req.user.email_verified_at) fail(400, 'Verify your email first (Profile → Verify email), then set a password.');
+  // An unverified email may get a password too: /auth/login-email still
+  // refuses it until the email is verified, so nobody can log in with it early.
   const data = check(await db.from('app_users').update({
     password_hash: await hashPassword(req.body.password),
     password_failed: 0,
     password_locked_until: null,
   }).eq('id', req.user.id).select('*').single());
-  await notify(req.user.id, 'Password set', 'You can now log in with your email and password.', 'general');
+  await notify(req.user.id, 'Password set', req.user.email_verified_at
+    ? 'You can now log in with your email and password.'
+    : 'Verify your email in Profile to log in with your email and password.', 'general');
   res.json({ success: true, user: publicUser(data) });
 }));
 
@@ -73,6 +77,12 @@ router.post('/me/email/send-code', requireUser, otpSendLimiter, handle(async (re
   const email = req.user.email;
   if (!email) fail(400, 'Add your email in Edit Profile first.');
   if (req.user.email_verified_at) return res.json({ success: true, alreadyVerified: true });
+
+  if (env.emailCodesVia === 'supabase') {
+    const problem = await supabaseSendEmailCode(email);
+    if (problem) fail(problem.status, problem.message);
+    return res.json({ success: true, email, expiresInSeconds: EMAIL_CODE_TTL_SECONDS });
+  }
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
   const { data: status, error } = await db.rpc('app_email_code_issue', {
@@ -102,6 +112,16 @@ router.post('/me/email/verify', requireUser, otpVerifyLimiter, handle(async (req
   if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit code from the email.');
   const email = req.user.email;
   if (!email) fail(400, 'Add your email in Edit Profile first.');
+
+  if (env.emailCodesVia === 'supabase') {
+    const problem = await supabaseVerifyEmailCode(email, code);
+    if (problem) fail(problem.status, problem.message);
+    const user = check(await db.from('app_users').update({ email_verified_at: new Date().toISOString() })
+      .eq('id', req.user.id).eq('email', email).select('*').maybeSingle());
+    if (!user) fail(400, 'Your email changed. Please send a new code.');
+    await notify(user.id, 'Email verified', `${email} is now verified.`, 'general');
+    return res.json({ success: true, user: publicUser(user) });
+  }
 
   const { data: status, error } = await db.rpc('app_email_code_check', {
     p_user_id: req.user.id, p_email: email, p_hash: emailCodeHash(req.user.id, email, code),

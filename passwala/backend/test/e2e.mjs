@@ -143,7 +143,9 @@ try {
   const loginEmail = (email, password) => call('POST', '/auth/login-email', { email, password }, null, EIP);
   r = await loginEmail('nobody@example.com', 'whatever1'); ok('email login: unknown email says create account', r.status === 404 && /create an account/.test(r.json.error));
   r = await loginEmail('karan@example.com', 'whatever1'); ok('email login: email not verified', r.status === 400 && /not verified/.test(r.json.error));
-  r = await call('POST', '/me/password', { password: 'Secret123' }, token); ok('password needs verified email', r.status === 400 && /Verify your email/.test(r.json.error));
+  r = await call('POST', '/me/password', { password: 'Early1234' }, token); ok('password can be set before the email is verified', r.status === 200 && r.json.user.hasPassword === true, JSON.stringify(r.json));
+  r = await loginEmail('karan@example.com', 'Early1234'); ok('but email login still waits for verification', r.status === 400 && /not verified/.test(r.json.error));
+  await client.query(`update app_users set password_hash = null where email='karan@example.com'`); // for the "no password yet" check below
 
   // ---- email verification
   r = await call('POST', '/me/email/send-code', null, token, '10.5.5.5');

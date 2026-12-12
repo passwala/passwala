@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/location_service.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
+import '../constants/category_style.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../controllers/saved_items_controller.dart';
 import 'bookings_screen.dart';
@@ -965,21 +966,23 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : Colors.white,
-                          shape: BoxShape.circle,
-                          border: isSelected
-                              ? null
-                              : Border.all(color: const Color(0xFFEDEDED)),
-                        ),
-                        child: Icon(
-                          cat.icon,
-                          size: 20,
-                          color: isSelected ? Colors.white : AppColors.primary,
-                        ),
+                      Builder(
+                        builder: (_) {
+                          final style = CategoryStyle.of(cat.name);
+                          return Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: isSelected ? style.color : style.tint,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              style.icon,
+                              size: 20,
+                              color: isSelected ? Colors.white : style.color,
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -1448,9 +1451,10 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                         width: double.infinity,
                         height: 160,
                         decoration: BoxDecoration(
-                          color: AppColors.lightOrange,
+                          gradient: LinearGradient(
+                            colors: CategoryStyle.of(shop.category).gradient,
+                          ),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFEDEDED)),
                         ),
                         child:
                             shop.imageUrl != null && shop.imageUrl!.isNotEmpty
@@ -1459,21 +1463,22 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                                 child: Image.network(
                                   shop.imageUrl!,
                                   fit: BoxFit.cover,
+                                  cacheWidth: 800,
                                   errorBuilder: (context, error, stackTrace) =>
-                                      const Center(
+                                      Center(
                                         child: Icon(
-                                          Icons.storefront_rounded,
+                                          CategoryStyle.of(shop.category).icon,
                                           size: 56,
-                                          color: AppColors.primary,
+                                          color: Colors.white,
                                         ),
                                       ),
                                 ),
                               )
-                            : const Center(
+                            : Center(
                                 child: Icon(
-                                  Icons.storefront_rounded,
+                                  CategoryStyle.of(shop.category).icon,
                                   size: 56,
-                                  color: AppColors.primary,
+                                  color: Colors.white,
                                 ),
                               ),
                       ),
@@ -2328,9 +2333,8 @@ class ShopCard extends StatelessWidget {
               width: 76,
               height: 76,
               decoration: BoxDecoration(
-                color: AppColors.lightOrange,
+                color: CategoryStyle.of(shop.category).tint,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFEDEDED)),
               ),
               child: shop.imageUrl != null && shop.imageUrl!.isNotEmpty
                   ? ClipRRect(
@@ -2338,21 +2342,22 @@ class ShopCard extends StatelessWidget {
                       child: Image.network(
                         shop.imageUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Center(
-                              child: Icon(
-                                Icons.storefront_rounded,
-                                size: 32,
-                                color: AppColors.primary,
-                              ),
-                            ),
+                        // Decode a small copy: keeps the list scrolling smooth.
+                        cacheWidth: 240,
+                        errorBuilder: (context, error, stackTrace) => Center(
+                          child: Icon(
+                            CategoryStyle.of(shop.category).icon,
+                            size: 32,
+                            color: CategoryStyle.of(shop.category).color,
+                          ),
+                        ),
                       ),
                     )
-                  : const Center(
+                  : Center(
                       child: Icon(
-                        Icons.storefront_rounded,
+                        CategoryStyle.of(shop.category).icon,
                         size: 32,
-                        color: AppColors.primary,
+                        color: CategoryStyle.of(shop.category).color,
                       ),
                     ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/saved_address_model.dart';
+import '../services/api_service.dart';
 import '../services/location_service.dart';
 
 /// Screen 99 – Add / Edit Saved Address
@@ -116,7 +117,11 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
     super.dispose();
   }
 
-  void _handleSave() {
+  bool _saving = false;
+
+  Future<void> _handleSave() async {
+    if (_saving) return;
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -153,17 +158,54 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
       longitude: _longitude,
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _isEdit ? 'Saving address...' : 'Saving new address...',
-          style: GoogleFonts.poppins(fontSize: 12.5),
+    // Logged in: save on the server here, so the form stays open (with the
+    // typed details) if saving fails, and only closes once it is stored.
+    final api = ApiService();
+    if (await api.hasServerSession()) {
+      setState(() => _saving = true);
+      final existingId = widget.existingAddress?.id;
+      final isServerId =
+          existingId != null && !existingId.startsWith('addr_');
+      final r = isServerId
+          ? await api.updateAddress(existingId, updated.toServer())
+          : await api.addAddress(updated.toServer());
+      if (!mounted) return;
+      setState(() => _saving = false);
+      if (!r.ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFFDC2626),
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              r.error ?? 'Could not save the address. Please try again.',
+              style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+            ),
+          ),
+        );
+        return;
+      }
+      final saved = r.data['address'];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF16A34A),
+          duration: const Duration(seconds: 2),
+          content: Text(
+            _isEdit ? 'Address updated.' : 'Address saved.',
+            style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+          ),
         ),
-        backgroundColor: const Color(0xFF171717),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+      );
+      Navigator.pop(
+        context,
+        saved is Map
+            ? AddressItem.fromServer(Map<String, dynamic>.from(saved))
+            : updated,
+      );
+      return;
+    }
 
+    if (!mounted) return;
     Navigator.pop(context, updated);
   }
 
@@ -634,7 +676,7 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Address details are kept strictly private and used solely for delivery fulfillment and local service visits. No automated GPS tracking is accessed.',
+                        'Your address is private and used only for deliveries and service visits. Location is read only when you tap "Use my current location".',
                         style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: const Color(0xFF9A3412),
@@ -653,24 +695,34 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _handleSave,
+                  onPressed: _saving ? null : _handleSave,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: AppColors.primary.withValues(
+                      alpha: 0.7,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: Text(
-                    _isEdit
-                        ? 'Update Address (Preview)'
-                        : 'Save Address (Preview)',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          _isEdit ? 'Update Address' : 'Save Address',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
 

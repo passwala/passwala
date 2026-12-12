@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/category_style.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../models/order_invoice_model.dart';
 import '../models/service_appointment_model.dart';
@@ -155,39 +156,27 @@ class BookingItem {
     }
   }
 
-  IconData get categoryIcon {
+  // Each kind of booking has its own icon and colour (see CategoryStyle).
+  CategoryStyle get _style {
     switch (category) {
       case BookingCategoryType.nearShops:
-        return Icons.storefront_rounded;
+        return CategoryStyle.of('order');
       case BookingCategoryType.services:
-        return Icons.build_rounded;
+        return CategoryStyle.of('service');
       case BookingCategoryType.ride:
-        return Icons.directions_car_rounded;
+        return CategoryStyle.of('ride');
       case BookingCategoryType.connect:
-        return Icons.people_alt_rounded;
+        return CategoryStyle.of('community');
       case BookingCategoryType.showsAndMovies:
-        return Icons.confirmation_number_rounded;
+        return CategoryStyle.of('movie');
       case BookingCategoryType.events:
-        return Icons.celebration_rounded;
+        return CategoryStyle.of('event');
     }
   }
 
-  Color get categoryColor {
-    switch (category) {
-      case BookingCategoryType.nearShops:
-        return const Color(0xFFFF6B00);
-      case BookingCategoryType.services:
-        return const Color(0xFFF59E0B);
-      case BookingCategoryType.ride:
-        return const Color(0xFFFF8A24);
-      case BookingCategoryType.connect:
-        return const Color(0xFFEA580C);
-      case BookingCategoryType.showsAndMovies:
-        return const Color(0xFFFF5200);
-      case BookingCategoryType.events:
-        return const Color(0xFFF59E0B);
-    }
-  }
+  IconData get categoryIcon => _style.icon;
+
+  Color get categoryColor => _style.color;
 
   String get statusLabel {
     switch (status) {
@@ -250,6 +239,22 @@ class _BookingsScreenState extends State<BookingsScreen> {
     'Ongoing',
     'Completed',
     'Cancelled',
+  ];
+
+  static const List<IconData> _filterIcons = [
+    Icons.apps_rounded,
+    Icons.upcoming_rounded,
+    Icons.timelapse_rounded,
+    Icons.task_alt_rounded,
+    Icons.event_busy_rounded,
+  ];
+
+  static const List<Color> _filterColors = [
+    AppColors.primary,
+    Color(0xFF2563EB),
+    Color(0xFFD97706),
+    Color(0xFF16A34A),
+    Color(0xFFDC2626),
   ];
 
   // Bookings from the Passwala server (empty until loaded).
@@ -925,9 +930,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
               child: _buildOverviewCard(
                 label: 'Upcoming',
                 count: _countByStatus(BookingStatus.upcoming),
-                icon: Icons.schedule_rounded,
-                color: const Color(0xFFFF6B00),
-                bgColor: const Color(0xFFFFF1E6),
+                icon: Icons.upcoming_rounded,
+                color: const Color(0xFF2563EB),
+                bgColor: const Color(0xFFEFF6FF),
                 filterIndex: 1,
               ),
             ),
@@ -936,9 +941,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
               child: _buildOverviewCard(
                 label: 'Ongoing',
                 count: _countByStatus(BookingStatus.ongoing),
-                icon: Icons.sync_rounded,
-                color: const Color(0xFFFF6B00),
-                bgColor: const Color(0xFFFFF1E6),
+                icon: Icons.timelapse_rounded,
+                color: const Color(0xFFD97706),
+                bgColor: const Color(0xFFFFFBEB),
                 filterIndex: 2,
               ),
             ),
@@ -947,7 +952,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
               child: _buildOverviewCard(
                 label: 'Completed',
                 count: _countByStatus(BookingStatus.completed),
-                icon: Icons.check_circle_outline_rounded,
+                icon: Icons.task_alt_rounded,
                 color: const Color(0xFF16A34A),
                 bgColor: const Color(0xFFF0FDF4),
                 filterIndex: 3,
@@ -958,7 +963,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
               child: _buildOverviewCard(
                 label: 'Cancelled',
                 count: _countByStatus(BookingStatus.cancelled),
-                icon: Icons.cancel_outlined,
+                icon: Icons.event_busy_rounded,
                 color: const Color(0xFFDC2626),
                 bgColor: const Color(0xFFFEF2F2),
                 filterIndex: 4,
@@ -1070,15 +1075,26 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       ]
                     : null,
               ),
-              child: Center(
-                child: Text(
-                  _filters[index],
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.textPrimary,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _filterIcons[index],
+                    size: 15,
+                    color: isSelected ? Colors.white : _filterColors[index],
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _filters[index],
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
           );

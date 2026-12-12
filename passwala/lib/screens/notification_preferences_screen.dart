@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_colors.dart';
 import '../models/notification_model.dart';
+import '../services/notification_permission.dart';
 
 /// Passwala – Screen 52: Notification Preferences Screen
 ///
@@ -51,16 +55,74 @@ class _NotificationPreferencesScreenState
     _quietHoursEnabled = p.quietHoursEnabled;
     _quietStart = p.quietHoursStart;
     _quietEnd = p.quietHoursEnd;
+    if (widget.initialPreferences == null) _loadSaved();
   }
 
-  void _savePreferences() {
+  static const _prefsKey = 'notificationPreferences';
+
+  /// Restores the choices saved on this phone.
+  Future<void> _loadSaved() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_prefsKey);
+    if (raw == null || !mounted) return;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      Map<String, bool> bools(Object? v) => {
+        for (final e in (v as Map? ?? {}).entries)
+          e.key.toString(): e.value == true,
+      };
+      TimeOfDay time(Object? v, TimeOfDay fallback) {
+        final parts = v?.toString().split(':');
+        if (parts == null || parts.length != 2) return fallback;
+        return TimeOfDay(
+          hour: int.tryParse(parts[0]) ?? fallback.hour,
+          minute: int.tryParse(parts[1]) ?? fallback.minute,
+        );
+      }
+
+      setState(() {
+        _masterEnabled = m['master'] != false;
+        _pushPrefs = {..._pushPrefs, ...bools(m['push'])};
+        _emailPrefs = {..._emailPrefs, ...bools(m['email'])};
+        _soundEnabled = m['sound'] != false;
+        _vibrationEnabled = m['vibration'] != false;
+        _quietHoursEnabled = m['quiet'] == true;
+        _quietStart = time(m['quietStart'], _quietStart);
+        _quietEnd = time(m['quietEnd'], _quietEnd);
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _savePreferences() async {
+    String t(TimeOfDay x) => '${x.hour}:${x.minute}';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _prefsKey,
+      jsonEncode({
+        'master': _masterEnabled,
+        'push': _pushPrefs,
+        'email': _emailPrefs,
+        'sound': _soundEnabled,
+        'vibration': _vibrationEnabled,
+        'quiet': _quietHoursEnabled,
+        'quietStart': t(_quietStart),
+        'quietEnd': t(_quietEnd),
+      }),
+    );
+    // Turning notifications on also needs the phone's permission.
+    if (_masterEnabled && mounted && !await NotificationPermission.isGranted()) {
+      if (!mounted) return;
+      await NotificationPermission.turnOn(context);
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
         content: Text(
-          'Preferences updated in frontend memory. Real notification delivery is not active.',
-          style: GoogleFonts.poppins(fontSize: 12.5),
+          'Notification preferences saved.',
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: const Color(0xFF16A34A),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -218,8 +280,6 @@ class _NotificationPreferencesScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildMemoryDisclaimerBanner(),
-                    const SizedBox(height: 16),
                     _buildMasterToggleCard(),
                     const SizedBox(height: 20),
                     _buildSectionTitle('Push Notification Channels'),
@@ -278,54 +338,6 @@ class _NotificationPreferencesScreenState
     );
   }
 
-  // 1. MEMORY DISCLAIMER BANNER
-  Widget _buildMemoryDisclaimerBanner() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.lightBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            size: 18,
-            color: AppColors.primary,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Preferences are currently stored only in frontend memory and will not persist after the app restarts.',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'This is a frontend preview. Push, email, and SMS notifications are not currently active or delivered.',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // 2. MASTER TOGGLE
   Widget _buildMasterToggleCard() {
     return Container(
@@ -359,7 +371,7 @@ class _NotificationPreferencesScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Notification Preferences',
+                  'All Notifications',
                   style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -368,8 +380,8 @@ class _NotificationPreferencesScreenState
                 ),
                 Text(
                   _masterEnabled
-                      ? 'Preferences active in session'
-                      : 'Session preferences paused',
+                      ? 'All notifications are on'
+                      : 'All notifications are paused',
                   style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: AppColors.textSecondary,

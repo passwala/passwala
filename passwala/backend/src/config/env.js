@@ -31,6 +31,12 @@ export const env = {
     pass: (process.env.SMTP_PASS || '').replace(/\s+/g, ''), // Gmail shows app passwords with spaces
     from: process.env.MAIL_FROM || '',
   },
+  // Brevo sends over HTTPS, so it works on hosts that block SMTP ports
+  // (Render's free plan blocks 25, 465 and 587).
+  brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
+  // "supabase": Supabase Auth mails and checks the email codes (its own SMTP
+  // settings), "server" (default): this server mails them with mailer.js.
+  emailCodesVia: (process.env.EMAIL_CODES_VIA || 'server').toLowerCase().trim(),
   whatsappProvider: (process.env.WHATSAPP_PROVIDER || 'mock').toLowerCase().trim(),
 };
 

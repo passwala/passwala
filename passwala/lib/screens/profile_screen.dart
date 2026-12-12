@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
 import '../widgets/passwala_nav_tab.dart';
@@ -80,6 +81,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _loadSignedInUser();
+    _loadNotifPrefs();
+  }
+
+  Future<void> _loadNotifPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final on = await NotificationPermission.isGranted();
+    if (!mounted) return;
+    setState(() {
+      _phoneNotificationsOn = on;
+      _notifBookingUpdates = prefs.getBool('notifBookingUpdates') ?? true;
+      _notifOffersAnnouncements = prefs.getBool('notifOffers') ?? true;
+      _notifNearbyActivity = prefs.getBool('notifNearby') ?? false;
+    });
+  }
+
+  Future<void> _saveNotifPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('notifBookingUpdates', _notifBookingUpdates);
+    await prefs.setBool('notifOffers', _notifOffersAnnouncements);
+    await prefs.setBool('notifNearby', _notifNearbyActivity);
   }
 
   Future<void> _loadSignedInUser() async {
@@ -133,15 +154,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _openEditProfileSheet();
       return;
     }
-    if (!_emailVerified) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Verify your email first. We will send you a code.'),
-        ),
-      );
-      await _verifyEmail();
-      if (!_emailVerified || !mounted) return;
-    }
     final pass = TextEditingController();
     final confirm = TextEditingController();
     String? error;
@@ -190,9 +202,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             setState(() => _hasPassword = true);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
+                backgroundColor: const Color(0xFF16A34A),
+                behavior: SnackBarBehavior.floating,
                 content: Text(
-                  'Password saved. You can now log in with $_emailAddress.',
+                  _emailVerified
+                      ? 'Password saved. You can now log in with $_emailAddress.'
+                      : 'Password saved. Verify your email to log in with it.',
                 ),
+                action: _emailVerified
+                    ? null
+                    : SnackBarAction(
+                        label: 'VERIFY',
+                        textColor: Colors.white,
+                        onPressed: _verifyEmail,
+                      ),
               ),
             );
           }
@@ -240,7 +263,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Log in with $_emailAddress and this password.',
+                  _emailVerified
+                      ? 'Log in with $_emailAddress and this password.'
+                      : 'For $_emailAddress. Verify this email to log in with it.',
                   style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     color: AppColors.textSecondary,
@@ -979,14 +1004,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     onChanged: (val) async {
+                      // Show the new position at once; correct it if the
+                      // phone says otherwise.
+                      setState(() => _phoneNotificationsOn = val);
+                      setSheetState(() {});
+                      final bool on;
                       if (val) {
-                        final granted = await NotificationPermission.turnOn();
-                        if (!mounted) return;
-                        setState(() => _phoneNotificationsOn = granted);
-                        setSheetState(() {});
+                        on = await NotificationPermission.turnOn(context);
                       } else {
-                        await NotificationPermission.openSettings();
+                        on = await NotificationPermission.turnOff(context);
                       }
+                      if (!mounted) return;
+                      setState(() => _phoneNotificationsOn = on);
+                      if (context.mounted) setSheetState(() {});
                     },
                   ),
                   const Divider(height: 18),
@@ -1011,6 +1041,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onChanged: (val) {
                       setState(() => _notifBookingUpdates = val);
+                      _saveNotifPrefs();
                       setSheetState(() {});
                     },
                   ),
@@ -1034,6 +1065,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onChanged: (val) {
                       setState(() => _notifOffersAnnouncements = val);
+                      _saveNotifPrefs();
                       setSheetState(() {});
                     },
                   ),
@@ -1057,6 +1089,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onChanged: (val) {
                       setState(() => _notifNearbyActivity = val);
+                      _saveNotifPrefs();
                       setSheetState(() {});
                     },
                   ),

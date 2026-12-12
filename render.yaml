@@ -37,3 +37,9 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # Render's free plan blocks SMTP ports: email goes out through Brevo's API.
+      - key: BREVO_API_KEY
+        sync: false
+      # "supabase": Supabase Auth sends the email codes with its own SMTP settings.
+      - key: EMAIL_CODES_VIA
+        value: supabase
