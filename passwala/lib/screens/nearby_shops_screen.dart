@@ -2077,7 +2077,8 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                                 ),
                                 Switch(
                                   value: tempOpenNow,
-                                  activeThumbColor: AppColors.primary,
+                                  activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.primary,
                                   onChanged: (val) {
                                     setSheetState(() => tempOpenNow = val);
                                   },

@@ -974,7 +974,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Control local notification preferences.',
+                    'Choose what Passwala tells you about.',
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: AppColors.textSecondary,
@@ -984,8 +984,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   SwitchListTile(
                     key: const Key('phone_notifications_switch'),
+                    secondary: _notifIcon(Icons.notifications_active_rounded, const Color(0xFFFF6B00)),
                     value: _phoneNotificationsOn,
-                    activeThumbColor: AppColors.primary,
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       'Allow Notifications',
@@ -1019,11 +1021,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (context.mounted) setSheetState(() {});
                     },
                   ),
-                  const Divider(height: 18),
+                  const Divider(height: 18, color: Color(0xFFF1F1F1)),
 
                   SwitchListTile(
                     value: _notifBookingUpdates,
-                    activeThumbColor: AppColors.primary,
+                    secondary: _notifIcon(Icons.event_available_rounded, const Color(0xFF2563EB)),
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       'Booking Updates',
@@ -1047,7 +1051,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SwitchListTile(
                     value: _notifOffersAnnouncements,
-                    activeThumbColor: AppColors.primary,
+                    secondary: _notifIcon(Icons.local_offer_rounded, const Color(0xFFDB2777)),
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       'Offers & Announcements',
@@ -1071,7 +1077,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SwitchListTile(
                     value: _notifNearbyActivity,
-                    activeThumbColor: AppColors.primary,
+                    secondary: _notifIcon(Icons.near_me_rounded, const Color(0xFF0E9F6E)),
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       'Nearby Activity',
@@ -1094,16 +1102,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAFAFA),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFEDEDED)),
+                      color: const Color(0xFFFFF8F2),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'Preferences are managed locally. Live push notification connections will be established upon backend deployment.',
+                      'Your choices are saved on this phone.',
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: AppColors.textSecondary,
@@ -1117,6 +1124,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _notifIcon(IconData icon, Color color) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 20, color: color),
     );
   }
 

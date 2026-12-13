@@ -13,9 +13,24 @@ const authClient = () => createClient(env.supabaseUrl, env.supabaseSecretKey, {
 
 const isRateLimit = (error) => error?.status === 429 || /rate limit|security purposes|seconds/i.test(error?.message || '');
 
+/**
+ * Make sure Supabase Auth has this email as a confirmed user. For a brand-new
+ * user Supabase would otherwise mail its "Confirm signup" template (a link,
+ * no code); an existing confirmed user always gets the "Magic Link" template,
+ * which is the one set up to show the 6 digit {{ .Token }}.
+ */
+async function ensureConfirmedAuthUser(client, email) {
+  const { error } = await client.auth.admin.createUser({ email, email_confirm: true });
+  if (!error) return;
+  if (error.status === 422 || /already|registered|exists/i.test(error.message || '')) return;
+  console.warn('supabase auth user create failed:', error.status, error.code, error.message);
+}
+
 /** Returns null on success, or { status, message } for the app. */
 export async function supabaseSendEmailCode(email) {
-  const { error } = await authClient().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  const client = authClient();
+  await ensureConfirmedAuthUser(client, email);
+  const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
   if (!error) return null;
   console.error('supabase email code send failed:', error.status, error.code, error.message);
   if (isRateLimit(error)) return { status: 429, message: 'Please wait a minute before asking for another code.' };
@@ -25,7 +40,7 @@ export async function supabaseSendEmailCode(email) {
 /** Returns null when the code is right, or { status, message }. */
 export async function supabaseVerifyEmailCode(email, code) {
   const { data, error } = await authClient().auth.verifyOtp({ email, token: code, type: 'email' });
-  if (!error && data?.user?.email?.toLowerCase() === email) return null;
+  if (!error && data?.user?.email?.toLowerCase() === String(email).toLowerCase()) return null;
   if (error) console.warn('supabase email code check failed:', error.status, error.code, error.message);
   if (isRateLimit(error)) return { status: 429, message: 'Too many tries. Please wait and try again.' };
   return { status: 400, message: 'Incorrect or expired code. Please try again or send a new code.' };

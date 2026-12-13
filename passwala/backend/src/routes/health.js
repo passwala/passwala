@@ -6,11 +6,15 @@ import {
   cleanText, isUuid, money, newReference, paging, requireUuid, searchTerm, TARGET_TABLES,
 } from '../lib/validate.js';
 import { requireUser } from '../middleware/auth.js';
+import { env } from '../config/env.js';
+import { mailConfigured } from '../services/mailer.js';
 
 const router = express.Router();
 router.get('/health', handle(async (req, res) => {
   check(await db.from('app_categories').select('id').limit(1));
-  res.json({ success: true, status: 'ok' });
+  // Which way email codes go (no secrets): 'supabase', 'server' or 'off'.
+  const emailCodes = env.emailCodesVia === 'supabase' ? 'supabase' : (mailConfigured() ? 'server' : 'off');
+  res.json({ success: true, status: 'ok', emailCodes });
 }));
 
 export default router;
