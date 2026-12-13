@@ -62,7 +62,7 @@ class NotificationTile extends StatelessWidget {
                           Expanded(
                             child: Text(
                               notification.title,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: notification.isRead
                                     ? FontWeight.w600
@@ -86,7 +86,7 @@ class NotificationTile extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         notification.body,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                           height: 1.35,
@@ -95,7 +95,7 @@ class NotificationTile extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         _formatTimeAgo(notification.timestamp),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 10.5,
                           color: VendorColors.tertiaryText,
                         ),

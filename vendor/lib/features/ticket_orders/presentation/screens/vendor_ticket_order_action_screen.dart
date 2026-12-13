@@ -48,16 +48,16 @@ class _VendorTicketOrderActionScreenState
     showDialog(
       context: context,
       builder: (ctx) {
-        final actionTitle = widget.isRefund ? 'Process Refund Preview' : 'Confirm Order Cancellation';
+        final actionTitle = widget.isRefund ? 'Process Refund' : 'Confirm Order Cancellation';
         final actionNotice = widget.isRefund
-            ? 'This action marks the order as Refunded in local preview mode. No financial gateway reversal or customer bank credit will be triggered.'
-            : 'This action marks the order as Cancelled in local preview mode. No live cancellation alerts will be dispatched to the passholder.';
+            ? 'This action marks the order as Refunded. No financial gateway reversal or customer bank credit will be triggered.'
+            : 'This action marks the order as Cancelled. No live cancellation alerts will be dispatched to the passholder.';
 
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             '$actionTitle?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -65,7 +65,7 @@ class _VendorTicketOrderActionScreenState
           ),
           content: Text(
             actionNotice,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -74,7 +74,7 @@ class _VendorTicketOrderActionScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Dismiss', style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText)),
+              child: Text('Dismiss', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -117,9 +117,9 @@ class _VendorTicketOrderActionScreenState
       SnackBar(
         content: Text(
           widget.isRefund
-              ? 'Order marked as Refunded (Local Preview Mode).'
-              : 'Order marked as Cancelled (Local Preview Mode).',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              ? 'Order marked as Refunded.'
+              : 'Order marked as Cancelled.',
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: widget.isRefund ? VendorColors.primaryOrange : const Color(0xFFDC2626),
       ),
@@ -145,8 +145,8 @@ class _VendorTicketOrderActionScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.isRefund ? 'Refund Preview' : 'Cancel Ticket Order',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          widget.isRefund ? 'Refund' : 'Cancel Ticket Order',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -172,7 +172,7 @@ class _VendorTicketOrderActionScreenState
                       Expanded(
                         child: Text(
                           'Local Simulation Only • No monetary refund will be deducted or credited. Customer communications remain disabled.',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                         ),
                       ),
                     ],
@@ -194,12 +194,12 @@ class _VendorTicketOrderActionScreenState
                     children: [
                       Text(
                         'Target Order',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${order.orderReference} • ₹${order.totalAmount.toStringAsFixed(2)}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -208,7 +208,7 @@ class _VendorTicketOrderActionScreenState
                       const Divider(height: 18, color: VendorColors.borderSubtle),
                       Text(
                         order.eventTitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -217,7 +217,7 @@ class _VendorTicketOrderActionScreenState
                       const SizedBox(height: 2),
                       Text(
                         '${order.ticketCategoryName} • ${order.quantity} passes • ${order.customerName}',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                       ),
                     ],
                   ),
@@ -240,7 +240,7 @@ class _VendorTicketOrderActionScreenState
                         Expanded(
                           child: Text(
                             'This order is already marked as "${order.status.label}" and cannot be cancelled or refunded again.',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                           ),
                         ),
                       ],
@@ -249,8 +249,8 @@ class _VendorTicketOrderActionScreenState
                 ] else ...[
                   // Action Reason Selection
                   Text(
-                    widget.isRefund ? 'Reason for Refund Preview *' : 'Reason for Cancellation *',
-                    style: GoogleFonts.plusJakartaSans(
+                    widget.isRefund ? 'Reason for Refund *' : 'Reason for Cancellation *',
+                    style: GoogleFonts.poppins(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -271,7 +271,7 @@ class _VendorTicketOrderActionScreenState
                         items: _cancellationReasons.map((r) {
                           return DropdownMenuItem(
                             value: r,
-                            child: Text(r, style: GoogleFonts.plusJakartaSans(fontSize: 13)),
+                            child: Text(r, style: GoogleFonts.poppins(fontSize: 13)),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -286,7 +286,7 @@ class _VendorTicketOrderActionScreenState
                   // Optional Remarks
                   Text(
                     'Optional Internal Remarks',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -306,13 +306,13 @@ class _VendorTicketOrderActionScreenState
                       ),
                       contentPadding: const EdgeInsets.all(12),
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 24),
 
                   PrimaryButton(
-                    text: widget.isRefund ? 'Confirm Refund Preview' : 'Confirm Order Cancellation',
+                    text: widget.isRefund ? 'Confirm Refund' : 'Confirm Order Cancellation',
                     onPressed: () => _showConfirmActionModal(order),
                     icon: widget.isRefund ? Icons.replay_rounded : Icons.cancel_outlined,
                   ),

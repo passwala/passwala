@@ -72,7 +72,7 @@ class VendorCategoryData {
       subtitle: 'Create events and manage ticket bookings.',
       tag: 'Tickets & Shows',
       icon: Icons.confirmation_number_rounded,
-      iconColor: Color(0xFF7C3AED),
+      iconColor: Color(0xFFEA580C),
     ),
   ];
 }
@@ -170,7 +170,7 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                             Flexible(
                               child: Text(
                                 widget.data.title,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -183,7 +183,7 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                         const SizedBox(height: 4),
                         Text(
                           widget.data.subtitle,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w400,
                             color: VendorColors.secondaryText,
@@ -199,7 +199,7 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                           ),
                           child: Text(
                             widget.data.tag,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                               color: isSelected

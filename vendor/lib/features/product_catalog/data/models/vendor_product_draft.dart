@@ -46,7 +46,7 @@ extension StockStatusExtension on StockStatus {
       case StockStatus.inStock:
         return const Color(0xFFECFDF5);
       case StockStatus.lowStock:
-        return const Color(0xFFFEF3C7);
+        return const Color(0xFFFFF1E6);
       case StockStatus.outOfStock:
         return const Color(0xFFFEF2F2);
     }
@@ -118,7 +118,7 @@ extension ProductDraftStatusExtension on ProductDraftStatus {
   Color get backgroundColor {
     switch (this) {
       case ProductDraftStatus.draft:
-        return const Color(0xFFFEF3C7);
+        return const Color(0xFFFFF1E6);
       case ProductDraftStatus.inactive:
         return const Color(0xFFF3F4F6);
     }

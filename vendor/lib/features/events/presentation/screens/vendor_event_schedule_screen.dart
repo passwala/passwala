@@ -167,7 +167,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       const SizedBox(height: 16),
                       Text(
                         isEdit ? 'Edit Session / Performance' : 'Add Agenda Item Draft',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -176,7 +176,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Set session slot, performer name, and stage designation.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -186,13 +186,13 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       // Session Title
                       Text(
                         'Session / Act Title *',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: titleCtrl,
                         decoration: _modalInputDecoration(hint: 'e.g. Opening Keynote / Acoustic Set'),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) return 'Session title is required';
                           return null;
@@ -210,7 +210,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Start Time *',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 InkWell(
@@ -233,7 +233,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(startTime, style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                        Text(startTime, style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
                                         const Icon(Icons.access_time_rounded, size: 14, color: VendorColors.primaryOrange),
                                       ],
                                     ),
@@ -249,7 +249,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'End Time *',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 InkWell(
@@ -272,7 +272,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(endTime, style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                        Text(endTime, style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
                                         const Icon(Icons.access_time_rounded, size: 14, color: VendorColors.primaryOrange),
                                       ],
                                     ),
@@ -292,7 +292,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                             const SizedBox(width: 4),
                             Text(
                               'End time must be later than start time',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: const Color(0xFFDC2626)),
+                              style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFFDC2626)),
                             ),
                           ],
                         ),
@@ -309,13 +309,13 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Performer / Speaker',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: speakerCtrl,
                                   decoration: _modalInputDecoration(hint: 'e.g. DJ Shadow / Dr. Roy'),
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                  style: GoogleFonts.poppins(fontSize: 13),
                                 ),
                               ],
                             ),
@@ -327,14 +327,14 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Stage / Area',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: stageCtrl,
                                   onChanged: (_) => setModalState(() {}),
                                   decoration: _modalInputDecoration(hint: 'e.g. Main Stage / Arena B'),
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                  style: GoogleFonts.poppins(fontSize: 13),
                                 ),
                               ],
                             ),
@@ -359,7 +359,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               Expanded(
                                 child: Text(
                                   'Schedule Conflict: Overlaps with "${conflict.sessionTitle}" (${conflict.startTime} - ${conflict.endTime}) on ${conflict.stageOrArea?.trim().isNotEmpty == true ? conflict.stageOrArea!.trim() : "Main / General Stage"}. Assign to a different stage or adjust timing.',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w500,
                                     color: const Color(0xFFDC2626),
@@ -377,14 +377,14 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       // Description
                       Text(
                         'Session Description (Optional)',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 2,
                         decoration: _modalInputDecoration(hint: 'Brief synopsis of this performance or track'),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                       ),
 
                       const SizedBox(height: 20),
@@ -410,7 +410,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               SnackBar(
                                 content: Text(
                                   'Schedule conflict: Overlaps with "${conflictOnSave.sessionTitle}" (${conflictOnSave.startTime} - ${conflictOnSave.endTime}) on $stageDisplay.',
-                                  style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                                  style: GoogleFonts.poppins(color: Colors.white),
                                 ),
                                 backgroundColor: const Color(0xFFDC2626),
                               ),
@@ -465,7 +465,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Delete Agenda Slot?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -473,12 +473,12 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
           ),
           content: Text(
             'Remove "${item.sessionTitle}" from this event schedule?',
-            style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+            style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText)),
+              child: Text('Cancel', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -530,7 +530,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                 const SizedBox(height: 14),
                 Text(
                   'No Event Drafts Available',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -540,7 +540,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                 Text(
                   'Create an event draft first before setting up session agendas or artist timings.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -570,7 +570,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
       appBar: AppBar(
         title: Text(
           'Event Schedule & Agendas',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -591,7 +591,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
               // Event Selector Dropdown
               Text(
                 'Selected Event Draft',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -615,7 +615,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                         value: e.id,
                         child: Text(
                           e.title,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -647,7 +647,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                     Expanded(
                       child: Text(
                         'Agenda items and stage line-ups are maintained locally in draft mode. Schedules will be published to attendees upon event launch.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -665,7 +665,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                 children: [
                   Text(
                     'Program Agenda (${items.length})',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -676,7 +676,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                     icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
                     label: Text(
                       'Add Session',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -699,7 +699,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                             const SizedBox(height: 10),
                             Text(
                               'No Agenda Items Scheduled',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -709,7 +709,7 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                             Text(
                               'Configure performance slots, keynotes, or stage intervals for this event.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                             ),
                           ],
                         ),

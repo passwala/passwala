@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -142,7 +143,7 @@ class _VendorProductCatalogScreenState
           children: [
             Text(
               'My Products',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -150,7 +151,7 @@ class _VendorProductCatalogScreenState
             ),
             Text(
               '$businessTitle • $totalDraftCount ${totalDraftCount == 1 ? "Product" : "Products"}',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -160,7 +161,7 @@ class _VendorProductCatalogScreenState
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.shelves, size: 22),
+            icon: const Icon(Icons.inventory_rounded, size: 22, color: VendorColors.primaryOrange),
             tooltip: 'Inventory & Stock',
             onPressed: () async {
               await Navigator.of(context).push(
@@ -172,7 +173,7 @@ class _VendorProductCatalogScreenState
             },
           ),
           IconButton(
-            icon: const Icon(Icons.category_outlined, size: 22),
+            icon: const Icon(Icons.category_rounded, size: 22, color: VendorColors.primaryOrange),
             tooltip: 'Manage Categories',
             onPressed: _navigateToCategories,
           ),
@@ -208,10 +209,10 @@ class _VendorProductCatalogScreenState
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() {}),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                  style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Search products by name or category...',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.secondaryText,
                     ),
@@ -249,7 +250,7 @@ class _VendorProductCatalogScreenState
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -292,7 +293,7 @@ class _VendorProductCatalogScreenState
               icon: const Icon(Icons.add_rounded, color: Colors.white),
               label: Text(
                 'Add Product',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
@@ -306,32 +307,24 @@ class _VendorProductCatalogScreenState
     return Center(
       child: SingleChildScrollView(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: VendorColors.border),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: VendorColors.surfaceSubtle,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  size: 38,
-                  color: VendorColors.secondaryText,
-                ),
+              const EmptyIllustration(
+                icon: Icons.shopping_basket_rounded,
+                accents: [
+                  Icons.local_offer_rounded,
+                  Icons.photo_camera_rounded,
+                  Icons.currency_rupee_rounded,
+                  Icons.inventory_rounded,
+                ],
               ),
               const SizedBox(height: 16),
               Text(
-                'No products added yet.',
+                'No products yet',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -339,9 +332,9 @@ class _VendorProductCatalogScreenState
               ),
               const SizedBox(height: 8),
               Text(
-                'Start preparing your product catalog. Your products will become available to customers after the required approval and publishing process.',
+                'Add your products with a photo and price. Customers nearby will see them once your shop is live.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,

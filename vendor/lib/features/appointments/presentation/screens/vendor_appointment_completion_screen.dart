@@ -44,16 +44,16 @@ class _VendorAppointmentCompletionScreenState
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
-            'Mark Completed (Preview)?',
-            style: GoogleFonts.plusJakartaSans(
+            'Mark Completed?',
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
             ),
           ),
           content: Text(
-            'This action closes out the appointment in local preview mode. No customer receipt or live bank payout settlements will be generated.',
-            style: GoogleFonts.plusJakartaSans(
+            'This action closes out the appointment. No customer receipt or live bank payout settlements will be generated.',
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -64,7 +64,7 @@ class _VendorAppointmentCompletionScreenState
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
               ),
             ),
             ElevatedButton(
@@ -99,8 +99,8 @@ class _VendorAppointmentCompletionScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Appointment marked completed in local preview mode.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          'Appointment completed.',
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.success,
       ),
@@ -124,7 +124,7 @@ class _VendorAppointmentCompletionScreenState
       appBar: AppBar(
         title: Text(
           'Complete Appointment',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -153,8 +153,8 @@ class _VendorAppointmentCompletionScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Local Completion Preview • No customer notifications, rating prompts, or payment settlements will be triggered.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Customer receipts start once your business is verified.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -179,7 +179,7 @@ class _VendorAppointmentCompletionScreenState
                     children: [
                       Text(
                         'Appointment Reference',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -187,7 +187,7 @@ class _VendorAppointmentCompletionScreenState
                       const SizedBox(height: 2),
                       Text(
                         apt.appointmentReference,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -196,7 +196,7 @@ class _VendorAppointmentCompletionScreenState
                       const Divider(height: 18, color: VendorColors.borderSubtle),
                       Text(
                         apt.serviceDetails.serviceTitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -205,7 +205,7 @@ class _VendorAppointmentCompletionScreenState
                       const SizedBox(height: 2),
                       Text(
                         'Customer: ${apt.customerDetails.customerName} • ${apt.customerDetails.serviceAddress}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -219,7 +219,7 @@ class _VendorAppointmentCompletionScreenState
                 // Procedural Completion Checklist
                 Text(
                   'Service Completion Checklist',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -241,7 +241,7 @@ class _VendorAppointmentCompletionScreenState
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Agreed scope of service work completed',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -249,7 +249,7 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'All tasks described in the booking have been finished.',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                         ),
                       ),
                       const Divider(height: 1, color: VendorColors.borderSubtle),
@@ -259,7 +259,7 @@ class _VendorAppointmentCompletionScreenState
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Work area cleaned and tools cleared',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -267,7 +267,7 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'Customer premises left orderly and safe.',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                         ),
                       ),
                       const Divider(height: 1, color: VendorColors.borderSubtle),
@@ -277,7 +277,7 @@ class _VendorAppointmentCompletionScreenState
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Client inspected the delivered service',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -285,7 +285,7 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'Client verified the quality of service provided.',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                         ),
                       ),
                     ],
@@ -297,7 +297,7 @@ class _VendorAppointmentCompletionScreenState
                 // Work Completion Notes
                 Text(
                   'Work Completion Notes',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -317,7 +317,7 @@ class _VendorAppointmentCompletionScreenState
                     ),
                     contentPadding: const EdgeInsets.all(12),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  style: GoogleFonts.poppins(fontSize: 13),
                 ),
 
                 const SizedBox(height: 18),
@@ -325,7 +325,7 @@ class _VendorAppointmentCompletionScreenState
                 // Optional Vendor Remarks
                 Text(
                   'Optional Vendor Remarks',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -345,14 +345,14 @@ class _VendorAppointmentCompletionScreenState
                     ),
                     contentPadding: const EdgeInsets.all(12),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  style: GoogleFonts.poppins(fontSize: 13),
                 ),
 
                 const SizedBox(height: 24),
 
                 // Complete Appointment CTA
                 PrimaryButton(
-                  text: 'Mark as Completed (Preview)',
+                  text: 'Mark as Completed',
                   onPressed: _showConfirmModal,
                   icon: Icons.verified_outlined,
                 ),

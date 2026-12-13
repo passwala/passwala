@@ -69,7 +69,7 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                             ),
                             child: Text(
                               widget.faq.category.label,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryOrange,
@@ -78,7 +78,7 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                           ),
                           Text(
                             widget.faq.question,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -111,7 +111,7 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                   const SizedBox(height: 12),
                   Text(
                     widget.faq.answer,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.secondaryText,
                       height: 1.45,

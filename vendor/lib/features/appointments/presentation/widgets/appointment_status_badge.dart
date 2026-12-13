@@ -30,7 +30,7 @@ class AppointmentStatusBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             status.label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: color,

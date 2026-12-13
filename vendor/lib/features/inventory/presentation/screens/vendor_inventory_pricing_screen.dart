@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../product_catalog/data/models/vendor_product_draft.dart';
@@ -108,7 +109,7 @@ class _VendorInventoryPricingScreenState
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           'Pricing updated for "${_selectedProduct!.productName}".',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -122,13 +123,15 @@ class _VendorInventoryPricingScreenState
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           'Inventory Pricing',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: products.isEmpty
@@ -143,21 +146,21 @@ class _VendorInventoryPricingScreenState
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: const Color(0xFFFFF1E6),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBFDBFE)),
+                            border: Border.all(color: const Color(0xFFFFD8BF)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF2563EB)),
+                              const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   'Price changes are stored in local draft state. Updated prices will become effective for customers once live sync is enabled.',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF1E40AF),
+                                    color: const Color(0xFFC2410C),
                                     height: 1.35,
                                   ),
                                 ),
@@ -171,7 +174,7 @@ class _VendorInventoryPricingScreenState
                         // Product Selection Dropdown
                         Text(
                           'Select Product to Price *',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -195,7 +198,7 @@ class _VendorInventoryPricingScreenState
                                   value: p.id,
                                   child: Text(
                                     '${p.productName} (${p.categoryName})',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
                                       color: VendorColors.primaryText,
@@ -221,7 +224,7 @@ class _VendorInventoryPricingScreenState
                         // Selling Price Input
                         Text(
                           'Selling Price (₹) *',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -231,7 +234,7 @@ class _VendorInventoryPricingScreenState
                         TextFormField(
                           controller: _sellingPriceController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
                           decoration: _inputDecoration('e.g. 250'),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
@@ -251,7 +254,7 @@ class _VendorInventoryPricingScreenState
                         // Standard MRP Input
                         Text(
                           'Standard MRP (₹) (Optional)',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -261,7 +264,7 @@ class _VendorInventoryPricingScreenState
                         TextFormField(
                           controller: _mrpController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                          style: GoogleFonts.poppins(fontSize: 14),
                           decoration: _inputDecoration('e.g. 300 (Optional standard MRP)'),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
@@ -284,7 +287,7 @@ class _VendorInventoryPricingScreenState
                         // Private Cost Price Input
                         Text(
                           'Unit Cost Price (₹) (Private Draft)',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -293,13 +296,13 @@ class _VendorInventoryPricingScreenState
                         const SizedBox(height: 4),
                         Text(
                           'Your internal procurement or manufacturing cost per unit. Strictly private; never displayed to shoppers.',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _costPriceController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                          style: GoogleFonts.poppins(fontSize: 14),
                           decoration: _inputDecoration('e.g. 180 (Optional procurement cost)'),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
@@ -373,7 +376,7 @@ class _VendorInventoryPricingScreenState
             const SizedBox(height: 16),
             Text(
               'No Products in Catalog',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -383,7 +386,7 @@ class _VendorInventoryPricingScreenState
             Text(
               'Create products in your catalog before managing pricing and cost details.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+              style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
             ),
             const SizedBox(height: 20),
             PrimaryButton(
@@ -400,7 +403,7 @@ class _VendorInventoryPricingScreenState
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -450,8 +453,8 @@ class _VendorInventoryPricingScreenState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Estimated Margin – Local Preview',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Estimated Margin',
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -467,7 +470,7 @@ class _VendorInventoryPricingScreenState
                 ),
                 child: Text(
                   '${isPositive ? "+" : ""}${marginPct.toStringAsFixed(1)}%',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
@@ -485,12 +488,12 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Selling Price',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '₹${sellingPrice.toStringAsFixed(sellingPrice.truncateToDouble() == sellingPrice ? 0 : 2)}',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
                   ),
                 ],
               ),
@@ -499,12 +502,12 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Cost Price (Private)',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '₹${costPrice.toStringAsFixed(costPrice.truncateToDouble() == costPrice ? 0 : 2)}',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.secondaryText),
                   ),
                 ],
               ),
@@ -513,12 +516,12 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Estimated Margin',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '₹${marginDiff.toStringAsFixed(marginDiff.truncateToDouble() == marginDiff ? 0 : 2)}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
@@ -531,7 +534,7 @@ class _VendorInventoryPricingScreenState
           const SizedBox(height: 10),
           Text(
             'Internal calculation per $unitLabel based on entered cost price. This estimate does not represent actual profit, earnings, or realized revenue.',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11,
               color: VendorColors.secondaryText,
               height: 1.35,

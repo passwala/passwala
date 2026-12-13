@@ -44,7 +44,7 @@ class AppointmentSummaryCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -63,7 +63,7 @@ class AppointmentSummaryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             count.toString(),
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -75,7 +75,7 @@ class AppointmentSummaryCard extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10.5,
               color: VendorColors.secondaryText,
             ),

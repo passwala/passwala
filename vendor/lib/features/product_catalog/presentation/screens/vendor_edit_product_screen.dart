@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -122,8 +123,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Updated Draft Preview',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Updated Draft',
+                    style: GoogleFonts.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryText,
@@ -137,7 +138,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     ),
                     child: Text(
                       _selectedStatus.label,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -149,7 +150,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
               const SizedBox(height: 14),
               Text(
                 _nameController.text.trim(),
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -158,7 +159,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
               const SizedBox(height: 4),
               Text(
                 '$_selectedCategory ${_brandController.text.isNotEmpty ? "• Brand: ${_brandController.text.trim()}" : ""}',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                 ),
@@ -211,7 +212,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           'Product "${updated.productName}" updated.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -225,26 +226,16 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
-          'Edit Product Draft',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          'Edit product',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
-        actions: [
-          TextButton(
-            onPressed: _showProductPreviewSheet,
-            child: Text(
-              'Preview',
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w700,
-                color: VendorColors.primaryOrange,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
+      backgroundColor: formPageColor,
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Form(
@@ -253,38 +244,29 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Photo Placeholder
-                  Text(
-                    'Product Image (Mock Demo)',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.primaryText,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  FormSectionCard(
+                    step: 1,
+                    icon: Icons.photo_camera_rounded,
+                    title: 'Product photo',
+                    subtitle: 'A clear photo sells faster',
+                    children: [
                   ProductImagePlaceholder(
                     imageName: _mockImageName,
                     onImageSelected: (img) => setState(() => _mockImageName = img),
                   ),
 
-                  const SizedBox(height: 20),
-
-                  // Core Info
-                  Text(
-                    'Basic Information',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.primaryText,
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-
+                  FormSectionCard(
+                    step: 2,
+                    icon: Icons.edit_note_rounded,
+                    title: 'Basic details',
+                    subtitle: 'Name, category and description',
+                    children: [
                   _buildFieldLabel('Product Name *'),
                   TextFormField(
                     controller: _nameController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     decoration: _inputDecoration('Product Name'),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -314,7 +296,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                             : (categories.isNotEmpty ? categories.first.name : _selectedCategory),
                         isExpanded: true,
                         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -343,7 +325,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                   _buildFieldLabel('Brand / Manufacturer (Optional)'),
                   TextFormField(
                     controller: _brandController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     decoration: _inputDecoration('Brand Name'),
                   ),
 
@@ -353,7 +335,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                   TextFormField(
                     controller: _descController,
                     maxLines: 3,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: _inputDecoration('Description...'),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -363,19 +345,14 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 22),
-
-                  // Pricing
-                  Text(
-                    'Pricing Details',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.primaryText,
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-
+                  FormSectionCard(
+                    step: 3,
+                    icon: Icons.currency_rupee_rounded,
+                    title: 'Price & unit',
+                    subtitle: 'What customers pay',
+                    children: [
                   Row(
                     children: [
                       Expanded(
@@ -386,7 +363,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                             TextFormField(
                               controller: _sellingPriceController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+                              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
                               decoration: _inputDecoration('Selling Price'),
                               onChanged: (_) => setState(() {}),
                               validator: (val) {
@@ -412,7 +389,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                             TextFormField(
                               controller: _mrpController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                              style: GoogleFonts.poppins(fontSize: 14),
                               decoration: _inputDecoration('MRP (Optional)'),
                               onChanged: (_) => setState(() {}),
                               validator: (val) {
@@ -451,7 +428,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -463,34 +440,29 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     }).toList(),
                   ),
 
-                  const SizedBox(height: 20),
-
-                  // Variants & Status
-                  Text(
-                    'Variants & Draft Settings',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.primaryText,
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-
-                  _buildFieldLabel('Available Variants (Optional text note)'),
+                  FormSectionCard(
+                    step: 4,
+                    icon: Icons.tune_rounded,
+                    title: 'Variants & stock',
+                    subtitle: 'Sizes, status and availability',
+                    children: [
+                  _buildFieldLabel('Variants (optional)'),
                   TextFormField(
                     controller: _variantsController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: _inputDecoration('e.g. 500g, 1kg or Large, Medium'),
                   ),
 
                   const SizedBox(height: 14),
 
                   // Draft Status Selection
-                  _buildFieldLabel('Draft Status'),
+                  _buildFieldLabel('Status'),
                   Row(
                     children: [
                       ChoiceChip(
-                        label: const Text('Draft Only'),
+                        label: const Text('Draft'),
                         selected: _selectedStatus == ProductDraftStatus.draft,
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
@@ -499,7 +471,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: _selectedStatus == ProductDraftStatus.draft ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedStatus == ProductDraftStatus.draft ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -510,7 +482,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                       ),
                       const SizedBox(width: 8),
                       ChoiceChip(
-                        label: const Text('Inactive (Draft)'),
+                        label: const Text('Hidden'),
                         selected: _selectedStatus == ProductDraftStatus.inactive,
                         selectedColor: VendorColors.surfaceSubtle,
                         backgroundColor: Colors.white,
@@ -519,7 +491,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                               ? VendorColors.secondaryText
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: _selectedStatus == ProductDraftStatus.inactive ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedStatus == ProductDraftStatus.inactive ? VendorColors.primaryText : VendorColors.secondaryText,
@@ -537,9 +509,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: formPageColor,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: VendorColors.border),
                     ),
                     child: Row(
                       children: [
@@ -548,8 +519,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Mark Available in Draft',
-                                style: GoogleFonts.plusJakartaSans(
+                                'In stock',
+                                style: GoogleFonts.poppins(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -557,8 +528,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Draft preference only. Live stock adjustment activates in Batch 08.',
-                                style: GoogleFonts.plusJakartaSans(
+                                'Turn off when this item runs out.',
+                                style: GoogleFonts.poppins(
                                   fontSize: 11,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -576,27 +547,20 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 28),
-
-                  PrimaryButton(
-                    text: 'Save Changes',
-                    onPressed: _saveChanges,
+                    ],
                   ),
-
-                  const SizedBox(height: 10),
-
-                  PrimaryButton(
-                    text: 'Cancel',
-                    variant: ButtonVariant.secondary,
-                    onPressed: () => Navigator.pop(context),
-                  ),
-
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
                 ],
               ),
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: FormBottomBar(
+        primaryLabel: 'Save changes',
+        onPrimary: _saveChanges,
+        secondaryLabel: 'Preview',
+        onSecondary: _showProductPreviewSheet,
       ),
     );
   }
@@ -606,7 +570,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -618,7 +582,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(
+      hintStyle: GoogleFonts.poppins(
         fontSize: 13,
         color: VendorColors.secondaryText,
       ),

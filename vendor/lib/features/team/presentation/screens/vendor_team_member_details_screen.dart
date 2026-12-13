@@ -74,7 +74,7 @@ class _VendorTeamMemberDetailsScreenState
       SnackBar(
         content: Text(
           'Role & permissions updated for ${_member!.name}.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          style: GoogleFonts.poppins(fontSize: 13),
         ),
         backgroundColor: VendorColors.primaryOrange,
         behavior: SnackBarBehavior.floating,
@@ -94,7 +94,7 @@ class _VendorTeamMemberDetailsScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Remove Team Member?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -102,7 +102,7 @@ class _VendorTeamMemberDetailsScreenState
           ),
           content: Text(
             'Are you sure you want to remove ${_member!.name} from your vendor team preview? This action revokes all local access permissions.',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
             ),
@@ -112,7 +112,7 @@ class _VendorTeamMemberDetailsScreenState
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
                 ),
@@ -126,8 +126,8 @@ class _VendorTeamMemberDetailsScreenState
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Team member removed from local preview list.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      'Team member removed.',
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                     backgroundColor: const Color(0xFFDC2626),
                     behavior: SnackBarBehavior.floating,
@@ -143,7 +143,7 @@ class _VendorTeamMemberDetailsScreenState
               ),
               child: Text(
                 'Remove',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
@@ -167,8 +167,8 @@ class _VendorTeamMemberDetailsScreenState
         ),
         body: Center(
           child: Text(
-            'Member not found in local preview list.',
-            style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+            'Member not found.',
+            style: GoogleFonts.poppins(color: VendorColors.secondaryText),
           ),
         ),
       );
@@ -181,7 +181,7 @@ class _VendorTeamMemberDetailsScreenState
       appBar: AppBar(
         title: Text(
           'Member Permissions',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -213,25 +213,25 @@ class _VendorTeamMemberDetailsScreenState
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(color: const Color(0xFFFFD8BF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.shield_outlined,
                         size: 18,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF6B00),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Role permission preview mode. Admin-level permissions cannot be provisioned to staff members.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Staff cannot be given owner-level access.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E40AF),
+                            color: const Color(0xFFC2410C),
                           ),
                         ),
                       ),
@@ -270,7 +270,7 @@ class _VendorTeamMemberDetailsScreenState
                         child: Center(
                           child: Text(
                             member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               color: _currentRole.color,
@@ -285,7 +285,7 @@ class _VendorTeamMemberDetailsScreenState
                           children: [
                             Text(
                               member.name,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -294,7 +294,7 @@ class _VendorTeamMemberDetailsScreenState
                             const SizedBox(height: 2),
                             Text(
                               member.email,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12.5,
                                 color: VendorColors.secondaryText,
                               ),
@@ -302,7 +302,7 @@ class _VendorTeamMemberDetailsScreenState
                             const SizedBox(height: 2),
                             Text(
                               '+91 ${member.phone} • Added ${member.dateAdded}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 color: VendorColors.secondaryText,
                               ),
@@ -319,7 +319,7 @@ class _VendorTeamMemberDetailsScreenState
                 // Role Selector
                 Text(
                   'Assigned Staff Role',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -342,7 +342,7 @@ class _VendorTeamMemberDetailsScreenState
                           value: role,
                           child: Text(
                             role.label,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                               color: role.color,
@@ -367,7 +367,7 @@ class _VendorTeamMemberDetailsScreenState
                   children: [
                     Text(
                       'Granular Access Controls',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -375,7 +375,7 @@ class _VendorTeamMemberDetailsScreenState
                     ),
                     Text(
                       '${_currentPermissions.length} enabled',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.primaryOrange,
@@ -395,7 +395,7 @@ class _VendorTeamMemberDetailsScreenState
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: permission.isHighSensitivity && isEnabled
-                            ? const Color(0xFFFDE68A)
+                            ? const Color(0xFFFFE0C7)
                             : VendorColors.border,
                       ),
                     ),
@@ -411,7 +411,7 @@ class _VendorTeamMemberDetailsScreenState
                         decoration: BoxDecoration(
                           color: isEnabled
                               ? (permission.isHighSensitivity
-                                  ? const Color(0xFFFFFBEB)
+                                  ? const Color(0xFFFFF8F2)
                                   : VendorColors.lightOrange)
                               : VendorColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(10),
@@ -431,7 +431,7 @@ class _VendorTeamMemberDetailsScreenState
                           Expanded(
                             child: Text(
                               permission.title,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -442,13 +442,13 @@ class _VendorTeamMemberDetailsScreenState
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFFBEB),
+                                color: const Color(0xFFFFF8F2),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: const Color(0xFFFDE68A)),
+                                border: Border.all(color: const Color(0xFFFFE0C7)),
                               ),
                               child: Text(
                                 'Sensitive',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: const Color(0xFFD97706),
@@ -459,7 +459,7 @@ class _VendorTeamMemberDetailsScreenState
                       ),
                       subtitle: Text(
                         permission.description,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -485,7 +485,7 @@ class _VendorTeamMemberDetailsScreenState
                     ),
                     child: Text(
                       'Save Role & Permissions',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,

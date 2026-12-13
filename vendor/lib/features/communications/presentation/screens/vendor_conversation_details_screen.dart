@@ -57,7 +57,7 @@ class _VendorConversationDetailsScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Message posted in local preview mode (No live dispatch).',
+          'Message saved.',
         ),
         backgroundColor: VendorColors.primaryOrange,
         duration: Duration(seconds: 2),
@@ -86,7 +86,7 @@ class _VendorConversationDetailsScreenState
                 const SizedBox(height: 16),
                 Text(
                   'Conversation Not Found',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -96,7 +96,7 @@ class _VendorConversationDetailsScreenState
                 Text(
                   'The requested conversation thread does not exist in local records.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
@@ -129,7 +129,7 @@ class _VendorConversationDetailsScreenState
                   conversation.customerName.isNotEmpty
                       ? conversation.customerName[0].toUpperCase()
                       : 'C',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryOrange,
@@ -144,15 +144,15 @@ class _VendorConversationDetailsScreenState
                 children: [
                   Text(
                     conversation.customerName,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    '${conversation.channel} Channel • Demo Preview',
-                    style: GoogleFonts.plusJakartaSans(
+                    '${conversation.channel} Channel',
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: VendorColors.secondaryText,
                     ),
@@ -176,9 +176,9 @@ class _VendorConversationDetailsScreenState
                     horizontal: 16, vertical: 8),
                 color: VendorColors.lightOrange,
                 child: Text(
-                  'Preview Conversation: External customer messaging and push notifications are disabled.',
+                  'Customer messages start once your shop is live.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     color: VendorColors.primaryOrange,
                     fontWeight: FontWeight.w600,
@@ -203,7 +203,7 @@ class _VendorConversationDetailsScreenState
                               const SizedBox(height: 12),
                               Text(
                                 'No Messages in Thread',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -213,7 +213,7 @@ class _VendorConversationDetailsScreenState
                               Text(
                                 'Type a message below to test the local conversation composer.',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -254,10 +254,10 @@ class _VendorConversationDetailsScreenState
                           child: TextField(
                             controller: _textController,
                             style:
-                                GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                                GoogleFonts.poppins(fontSize: 13.5),
                             decoration: InputDecoration(
-                              hintText: 'Type a reply (Preview mode)...',
-                              hintStyle: GoogleFonts.plusJakartaSans(
+                              hintText: 'Type a reply...',
+                              hintStyle: GoogleFonts.poppins(
                                 fontSize: 13,
                                 color: VendorColors.tertiaryText,
                               ),
@@ -278,7 +278,7 @@ class _VendorConversationDetailsScreenState
                           color: VendorColors.primaryOrange,
                           size: 22,
                         ),
-                        tooltip: 'Send Preview Message',
+                        tooltip: 'Send',
                       ),
                     ],
                   ),
@@ -323,7 +323,7 @@ class _VendorConversationDetailsScreenState
           children: [
             Text(
               msg.text,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: isVendor ? Colors.white : VendorColors.primaryText,
                 height: 1.35,
@@ -332,7 +332,7 @@ class _VendorConversationDetailsScreenState
             const SizedBox(height: 4),
             Text(
               _formatTime(msg.timestamp),
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 10,
                 color: isVendor
                     ? Colors.white.withValues(alpha: 0.8)

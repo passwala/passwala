@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
-import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/responsive_layout.dart';
+import '../../../events/presentation/screens/vendor_create_event_screen.dart';
+import '../../../services/presentation/screens/vendor_add_service_screen.dart';
+import '../../../vendor_registration/presentation/screens/business_category_screen.dart';
+import '../../../../core/widgets/passwala_mark.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../widgets/dashboard_empty_state.dart';
-import '../widgets/dashboard_preview_banner.dart';
-import '../widgets/dashboard_quick_action_card.dart';
 import '../widgets/vendor_bottom_navigation.dart';
 import 'vendor_business_overview_screen.dart';
 import 'vendor_event_dashboard_screen.dart';
@@ -23,10 +25,7 @@ import '../../../account/data/vendor_account_store.dart';
 class VendorMainDashboardScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorMainDashboardScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorMainDashboardScreen({super.key, required this.draft});
 
   @override
   State<VendorMainDashboardScreen> createState() =>
@@ -57,9 +56,9 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
         break;
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => destination),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => destination));
   }
 
   void _navigateToBusinessOverview() async {
@@ -112,8 +111,8 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Notifications (Preview Only)',
-                style: GoogleFonts.plusJakartaSans(
+                'Notifications',
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -122,7 +121,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               const SizedBox(height: 6),
               Text(
                 'System alerts, customer order pings, and verification updates will appear here once live operations are activated.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -138,12 +137,16 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_outlined, size: 20, color: VendorColors.primaryOrange),
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 20,
+                      color: VendorColors.primaryOrange,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Verification Application: ${_draft.verificationStatus.label}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -185,11 +188,15 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Icon(Icons.analytics_outlined, size: 36, color: VendorColors.primaryOrange),
+              const Icon(
+                Icons.analytics_outlined,
+                size: 36,
+                color: VendorColors.primaryOrange,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Business Activity Log',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -199,7 +206,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               Text(
                 'Order transactions, appointment milestones, and attendee check-ins will be logged here in real time after admin verification.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                   height: 1.4,
@@ -240,11 +247,15 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Icon(Icons.lock_outline_rounded, color: VendorColors.primaryOrange, size: 22),
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    color: VendorColors.primaryOrange,
+                    size: 22,
+                  ),
                   const SizedBox(width: 8),
                   Text(
-                    '$actionName (Preview Only)',
-                    style: GoogleFonts.plusJakartaSans(
+                    actionName,
+                    style: GoogleFonts.poppins(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -255,7 +266,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               const SizedBox(height: 8),
               Text(
                 'Live business management for "$actionName" is currently locked. Business operations will become active once your registration documents receive Passwala Admin authorization.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -296,357 +307,92 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     final completion = _calculateProfileCompletion();
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFF6B00).withValues(alpha: 0.12),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+      backgroundColor: VendorColors.background,
+      body: ResponsiveLayout(
+        padding: EdgeInsets.zero,
+        scrollable: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 44),
+                    child: _DashboardHeader(
+                      businessTitle: businessTitle,
+                      subtitle: categoryLabel.isNotEmpty
+                          ? '$categoryLabel • ${_draft.city}'
+                          : '${_draft.vendorType.title} • ${_draft.city}',
+                      statusLabel: _draft.verificationStatus.label,
+                      vendorIcon: _draft.vendorType.icon,
+                      itemsLabel: _itemsLabel,
+                      onBell: _showNotificationModal,
+                      onAvatar: _navigateToAccountScreen,
+                    ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    right: 20,
+                    bottom: 0,
+                    child: _SetupCard(
+                      completion: completion,
+                      onTap: _navigateToBusinessOverview,
+                    ),
                   ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  'assets/icon/passwala_vendor_icon.png',
-                  width: 34,
-                  height: 34,
-                  fit: BoxFit.contain,
-                ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              sliver: SliverList.list(
+                children: [
+                  _AddMainCard(
+                    type: _draft.vendorType,
+                    onTap: _openMainAdd,
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      Text(
+                        'Manage',
+                        style: GoogleFonts.poppins(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: VendorColors.primaryText,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: _navigateToCategoryDashboard,
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                        label: Text('${_draft.vendorType.title} hub'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _buildCategoryModules(),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Recent activity',
+                    style: GoogleFonts.poppins(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: VendorColors.primaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const DashboardEmptyState(
+                    icon: Icons.insights_rounded,
+                    title: 'No activity yet',
+                    message:
+                        'New orders, bookings and payments will show up here.',
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Passwala Vendor',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: VendorColors.primaryText,
-                  ),
-                ),
-                Text(
-                  'Partner Dashboard',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
-                    color: VendorColors.secondaryText,
-                  ),
-                ),
-              ],
-            ),
           ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, size: 22),
-            tooltip: 'Notifications',
-            onPressed: _showNotificationModal,
-          ),
-          IconButton(
-            icon: const Icon(Icons.account_circle_outlined, size: 24),
-            tooltip: 'Account Overview',
-            onPressed: _navigateToAccountScreen,
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: AppBackground(
-        showAmbientGlow: false,
-        child: ResponsiveLayout(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Mandatory Read-Only Preview Banner
-                DashboardPreviewBanner(status: _draft.verificationStatus),
-
-                // Welcome Header
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Welcome, $businessTitle',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: VendorColors.primaryText,
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Managing ${_draft.vendorType.title} • ${_draft.city}',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
-                              color: VendorColors.secondaryText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Business Identity Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: VendorColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: VendorColors.lightOrange,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              _draft.vendorType.icon,
-                              size: 22,
-                              color: VendorColors.primaryOrange,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  businessTitle,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: VendorColors.primaryText,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  categoryLabel.isNotEmpty ? categoryLabel : _draft.vendorType.title,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    color: VendorColors.secondaryText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: _draft.verificationStatus.backgroundColor,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: _draft.verificationStatus.color.withValues(alpha: 0.3),
-                              ),
-                            ),
-                            child: Text(
-                              _draft.verificationStatus.label,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: _draft.verificationStatus.color,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.location_on_outlined, size: 14, color: VendorColors.secondaryText),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${_draft.city}, ${_draft.state}',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11.5,
-                                  color: VendorColors.secondaryText,
-                                ),
-                              ),
-                            ],
-                          ),
-                          InkWell(
-                            onTap: _navigateToBusinessOverview,
-                            child: Text(
-                              'View Profile →',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: VendorColors.primaryOrange,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Category-Specific Management Module Card
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Management Modules',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.primaryText,
-                      ),
-                    ),
-                    InkWell(
-                      onTap: _navigateToCategoryDashboard,
-                      child: Text(
-                        'Open ${_draft.vendorType.title} Hub',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.primaryOrange,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                _buildCategoryModules(),
-
-                const SizedBox(height: 22),
-
-                // Setup & Completion Progress Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: VendorColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Business Setup Completion',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primaryText,
-                            ),
-                          ),
-                          Text(
-                            '${(completion * 100).toInt()}% Completed',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: VendorColors.primaryOrange,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: completion,
-                          minHeight: 6,
-                          backgroundColor: VendorColors.borderSubtle,
-                          valueColor: const AlwaysStoppedAnimation<Color>(VendorColors.primaryOrange),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Complete all profile attributes and document attachments to expedite partner compliance approval.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          color: VendorColors.secondaryText,
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _navigateToBusinessOverview,
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: Text(
-                            'Review All Setup Attributes →',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primaryOrange,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                // Empty State Section
-                Text(
-                  'Recent Business Activity',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: VendorColors.primaryText,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const DashboardEmptyState(
-                  icon: Icons.storefront_outlined,
-                  title: 'No Business Activity',
-                  message: 'Your business activity will appear here once your account is activated.',
-                ),
-
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
         ),
       ),
       bottomNavigationBar: VendorBottomNavigation(
@@ -665,131 +411,641 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     );
   }
 
-  Widget _buildCategoryModules() {
+  void _openMainAdd() async {
+    final Widget page;
     switch (_draft.vendorType) {
       case VendorCategoryType.retailShop:
-        return Column(
-          children: [
-            DashboardQuickActionCard(
-              title: 'Products & Catalog',
-              subtitle: 'Preview catalog management & variants',
-              icon: Icons.inventory_2_outlined,
-              isHighlight: true,
-              onTap: _navigateToCategoryDashboard,
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Inventory & Stock',
-              subtitle: 'Track real-time SKU availability',
-              icon: Icons.warehouse_outlined,
-              onTap: () => _showActionLockedModal('Inventory Management'),
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Store Orders',
-              subtitle: 'Customer pickup & delivery requests',
-              icon: Icons.receipt_long_outlined,
-              onTap: () => _showActionLockedModal('Order Management'),
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Revenue & Settlements',
-              subtitle: 'Daily settlement reports & fees',
-              icon: Icons.account_balance_wallet_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const VendorEarningsScreen(),
-                  ),
-                );
-              },
-            ),
-          ],
-        );
+        page = BusinessCategoryScreen(draft: _draft);
       case VendorCategoryType.localServices:
-        return Column(
-          children: [
-            DashboardQuickActionCard(
-              title: 'Service Offerings',
-              subtitle: 'Configured service packages & rates',
-              icon: Icons.design_services_outlined,
-              isHighlight: true,
-              onTap: _navigateToCategoryDashboard,
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Appointments & Bookings',
-              subtitle: 'Client appointment queue & visits',
-              icon: Icons.calendar_month_outlined,
-              onTap: () => _showActionLockedModal('Appointment Calendar'),
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Availability & Working Slots',
-              subtitle: 'Daily service visit schedule',
-              icon: Icons.more_time_rounded,
-              onTap: () => _showActionLockedModal('Slot Management'),
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Service Earnings',
-              subtitle: 'Payment records & visit invoices',
-              icon: Icons.payments_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const VendorEarningsScreen(),
-                  ),
-                );
-              },
-            ),
-          ],
-        );
+        page = VendorAddServiceScreen(draft: _draft);
       case VendorCategoryType.eventOrganizer:
-        return Column(
+        page = VendorCreateEventScreen(draft: _draft);
+    }
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    if (mounted) setState(() {});
+  }
+
+  String get _itemsLabel {    switch (_draft.vendorType) {
+      case VendorCategoryType.retailShop:
+        return 'Products';
+      case VendorCategoryType.localServices:
+        return 'Services';
+      case VendorCategoryType.eventOrganizer:
+        return 'Events';
+    }
+  }
+
+  void _openEarnings() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (context) => const VendorEarningsScreen()));
+
+  Widget _buildCategoryModules() {
+    final List<_Module> modules;
+    switch (_draft.vendorType) {
+      case VendorCategoryType.retailShop:
+        modules = [
+          _Module(
+            'Products',
+            'Catalog & prices',
+            Icons.shopping_basket_rounded,
+            _navigateToCategoryDashboard,
+          ),
+          _Module(
+            'Stock',
+            'What is in store',
+            Icons.inventory_rounded,
+            () => _showActionLockedModal('Inventory Management'),
+          ),
+          _Module(
+            'Orders',
+            'Pickup & delivery',
+            Icons.receipt_long_rounded,
+            () => _showActionLockedModal('Order Management'),
+          ),
+          _Module(
+            'Earnings',
+            'Payments & payouts',
+            Icons.account_balance_wallet_rounded,
+            _openEarnings,
+          ),
+        ];
+      case VendorCategoryType.localServices:
+        modules = [
+          _Module(
+            'Services',
+            'Packages & rates',
+            Icons.handyman_rounded,
+            _navigateToCategoryDashboard,
+          ),
+          _Module(
+            'Bookings',
+            'Customer visits',
+            Icons.event_available_rounded,
+            () => _showActionLockedModal('Appointment Calendar'),
+          ),
+          _Module(
+            'Time slots',
+            'When you work',
+            Icons.schedule_rounded,
+            () => _showActionLockedModal('Slot Management'),
+          ),
+          _Module(
+            'Earnings',
+            'Payments & invoices',
+            Icons.payments_rounded,
+            _openEarnings,
+          ),
+        ];
+      case VendorCategoryType.eventOrganizer:
+        modules = [
+          _Module(
+            'Events',
+            'Your listings',
+            Icons.celebration_rounded,
+            _navigateToCategoryDashboard,
+          ),
+          _Module(
+            'Tickets',
+            'Tiers & pricing',
+            Icons.confirmation_number_rounded,
+            () => _showActionLockedModal('Ticket Tier Config'),
+          ),
+          _Module(
+            'Attendees',
+            'Guest list & entry',
+            Icons.qr_code_scanner_rounded,
+            () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const VendorAttendeesScreen(),
+              ),
+            ),
+          ),
+          _Module(
+            'Earnings',
+            'Ticket revenue',
+            Icons.payments_rounded,
+            _openEarnings,
+          ),
+        ];
+    }
+    Widget pair(int a) => SizedBox(
+      height: 132,
+      child: Row(
+        children: [
+          Expanded(
+            child: _ModuleTile(module: modules[a], highlight: a == 0),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: _ModuleTile(module: modules[a + 1])),
+        ],
+      ),
+    );
+    return Column(children: [pair(0), const SizedBox(height: 12), pair(2)]);
+  }
+}
+
+class _Module {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _Module(this.title, this.subtitle, this.icon, this.onTap);
+}
+
+class _ModuleTile extends StatelessWidget {
+  final _Module module;
+  final bool highlight;
+
+  const _ModuleTile({required this.module, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = highlight ? Colors.white : VendorColors.primaryText;
+    return Material(
+      color: highlight ? null : Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: highlight ? VendorColors.primaryGradient : null,
+          borderRadius: BorderRadius.circular(20),
+          border: highlight ? null : Border.all(color: VendorColors.border),
+        ),
+        child: InkWell(
+          onTap: module.onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: highlight
+                        ? Colors.white.withValues(alpha: 0.22)
+                        : VendorColors.lightOrange,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    module.icon,
+                    size: 22,
+                    color: highlight
+                        ? Colors.white
+                        : VendorColors.primaryOrange,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  module.title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: fg,
+                  ),
+                ),
+                Text(
+                  module.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 11.5,
+                    color: highlight
+                        ? Colors.white.withValues(alpha: 0.85)
+                        : VendorColors.secondaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Orange header: brand, greeting, business, status and today's numbers.
+class _DashboardHeader extends StatelessWidget {
+  final String businessTitle;
+  final String subtitle;
+  final String statusLabel;
+  final IconData vendorIcon;
+  final String itemsLabel;
+  final VoidCallback onBell;
+  final VoidCallback onAvatar;
+
+  const _DashboardHeader({
+    required this.businessTitle,
+    required this.subtitle,
+    required this.statusLabel,
+    required this.vendorIcon,
+    required this.itemsLabel,
+    required this.onBell,
+    required this.onAvatar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFF7A1A), Color(0xFFFF5A00)],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+      ),
+      child: Stack(
+        children: [
+          // Big faint "P" mark for a branded, unique look.
+          Positioned(
+            right: -40,
+            top: top + 10,
+            child: Opacity(
+              opacity: 0.10,
+              child: Image.asset(
+                'assets/images/passwala_p_logo.png',
+                width: 210,
+                color: Colors.white,
+                colorBlendMode: BlendMode.srcIn,
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, top + 12, 12, 62),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const PasswalaMark(size: 38, inverted: true, shadow: false),
+                    const SizedBox(width: 10),
+                    const PasswalaWordmark(
+                      fontSize: 17,
+                      onOrange: true,
+                      stacked: false,
+                    ),
+                    const Spacer(),
+                    _HeaderButton(
+                      icon: Icons.notifications_none_rounded,
+                      onTap: onBell,
+                    ),
+                    _HeaderButton(
+                      icon: Icons.person_outline_rounded,
+                      onTap: onAvatar,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'Namaste,',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13.5,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(
+                    businessTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(vendorIcon, size: 14, color: Colors.white),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: GoogleFonts.poppins(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: VendorColors.primaryOrange,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Row(
+                    children: [
+                      const _Stat(
+                        icon: Icons.shopping_bag_outlined,
+                        value: '0',
+                        label: 'Orders today',
+                      ),
+                      const SizedBox(width: 10),
+                      const _Stat(
+                        icon: Icons.currency_rupee_rounded,
+                        value: '₹0',
+                        label: 'Earned today',
+                      ),
+                      const SizedBox(width: 10),
+                      _Stat(
+                        icon: Icons.grid_view_rounded,
+                        value: '0',
+                        label: itemsLabel,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _HeaderButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.18),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Icon(icon, color: Colors.white, size: 21),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+
+  const _Stat({required this.icon, required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DashboardQuickActionCard(
-              title: 'Events & Experiences',
-              subtitle: 'Created events & listing status',
-              icon: Icons.celebration_outlined,
-              isHighlight: true,
-              onTap: _navigateToCategoryDashboard,
+            Icon(icon, size: 16, color: Colors.white),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: GoogleFonts.poppins(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Ticket Tiers & Pricing',
-              subtitle: 'General, VIP, and pass inventory',
-              icon: Icons.confirmation_number_outlined,
-              onTap: () => _showActionLockedModal('Ticket Tier Config'),
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Attendees & Entry Gate',
-              subtitle: 'Attendee registry & QR check-in preview',
-              icon: Icons.groups_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const VendorAttendeesScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-            DashboardQuickActionCard(
-              title: 'Ticket Revenue & Payouts',
-              subtitle: 'Event ticket gross & platform share',
-              icon: Icons.receipt_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const VendorEarningsScreen(),
-                  ),
-                );
-              },
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                fontSize: 10.5,
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
             ),
           ],
-        );
-    }
+        ),
+      ),
+    );
+  }
+}
+
+/// White card over the header edge: how much of the setup is done.
+class _SetupCard extends StatelessWidget {
+  final double completion;
+  final VoidCallback onTap;
+
+  const _SetupCard({required this.completion, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (completion * 100).round();
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.07),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 54,
+                height: 54,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: completion,
+                        strokeWidth: 5,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: VendorColors.lightOrange,
+                        color: VendorColors.primaryOrange,
+                      ),
+                    ),
+                    Text(
+                      '$percent%',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: VendorColors.primaryText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      percent >= 100 ? 'Setup complete' : 'Finish your setup',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: VendorColors.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Add details and documents to go live faster.',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
+                        color: VendorColors.secondaryText,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: VendorColors.primaryOrange,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Big "Add your shop / Add a service / Create an event" card.
+class _AddMainCard extends StatelessWidget {
+  final VendorCategoryType type;
+  final VoidCallback onTap;
+
+  const _AddMainCard({required this.type, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: VendorColors.primaryText,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -18,
+              bottom: -24,
+              child: Icon(
+                type.icon,
+                size: 120,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: VendorColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(17),
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          type.addLabel,
+                          style: GoogleFonts.poppins(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          type.addHint,
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            height: 1.35,
+                            color: Colors.white.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      color: VendorColors.primaryOrange,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

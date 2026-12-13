@@ -108,7 +108,7 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
                             : 'Business Location (Pin)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -161,8 +161,8 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      '${widget.latitude.toStringAsFixed(4)}° N, ${widget.longitude.toStringAsFixed(4)}° E (Mock Preview)',
-                      style: GoogleFonts.plusJakartaSans(
+                      '${widget.latitude.toStringAsFixed(4)}° N, ${widget.longitude.toStringAsFixed(4)}° E',
+                      style: GoogleFonts.poppins(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.primaryText,
@@ -205,7 +205,7 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
                 ),
                 child: Text(
                   'Tap anywhere on map to adjust pin position',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                     color: VendorColors.secondaryText,
@@ -261,7 +261,7 @@ class _MockVectorMapPainter extends CustomPainter {
 
     // Water channel / river
     final waterPaint = Paint()
-      ..color = const Color(0xFFDBEAFE)
+      ..color = const Color(0xFFFFE5D0)
       ..strokeWidth = 14
       ..style = PaintingStyle.stroke;
     final waterPath = Path()

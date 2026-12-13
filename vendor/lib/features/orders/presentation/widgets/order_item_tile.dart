@@ -40,7 +40,7 @@ class OrderItemTile extends StatelessWidget {
             ),
             child: Text(
               '${item.quantity}x',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -54,7 +54,7 @@ class OrderItemTile extends StatelessWidget {
               children: [
                 Text(
                   item.productName,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.primaryText,
@@ -62,7 +62,7 @@ class OrderItemTile extends StatelessWidget {
                 ),
                 Text(
                   '₹${item.unitPrice.toStringAsFixed(2)} / ${item.unitLabel}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     color: VendorColors.secondaryText,
                   ),
@@ -72,7 +72,7 @@ class OrderItemTile extends StatelessWidget {
           ),
           Text(
             '₹${item.totalPrice.toStringAsFixed(2)}',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

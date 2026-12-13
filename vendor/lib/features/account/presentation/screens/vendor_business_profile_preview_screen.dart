@@ -35,8 +35,8 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          'Storefront Listing Preview',
-          style: GoogleFonts.plusJakartaSans(
+          'How customers see your shop',
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -60,25 +60,25 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(color: const Color(0xFFFFD8BF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.visibility_outlined,
                         size: 20,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF6B00),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Customer Storefront Perspective. This listing becomes publicly searchable once Admin verification is approved.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E40AF),
+                            color: const Color(0xFFC2410C),
                           ),
                         ),
                       ),
@@ -140,8 +140,8 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  'Preview Mode',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  'Preview',
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.white,
@@ -212,7 +212,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                             const SizedBox(width: 6),
                                             Text(
                                               draft.verificationStatus.label,
-                                              style: GoogleFonts.plusJakartaSans(
+                                              style: GoogleFonts.poppins(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                                 color: draft.verificationStatus.color,
@@ -234,7 +234,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     businessTitle,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 19,
                                       fontWeight: FontWeight.w800,
                                       color: VendorColors.primaryText,
@@ -243,7 +243,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     categoryLabel,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       color: VendorColors.primaryOrange,
@@ -254,7 +254,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                     draft.businessDescription.isNotEmpty
                                         ? draft.businessDescription
                                         : 'No business description provided yet. Add an informative description in your registration details.',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       color: draft.businessDescription.isNotEmpty
                                           ? VendorColors.secondaryText
@@ -295,7 +295,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                               draft.fullAddress.isNotEmpty
                                   ? draft.fullAddress
                                   : 'Address not configured',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 color: VendorColors.primaryText,
                                 height: 1.4,
@@ -323,7 +323,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 'Pin: ${draft.mapLocationPreviewLabel}',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -351,7 +351,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                           children: [
                             Text(
                               schedule.dayName,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
                                 color: VendorColors.primaryText,
@@ -361,7 +361,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                               schedule.isOpen
                                   ? '${schedule.openingTime} – ${schedule.closingTime}'
                                   : 'Closed',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12.5,
                                 fontWeight: schedule.isOpen ? FontWeight.w600 : FontWeight.w500,
                                 color: schedule.isOpen
@@ -451,7 +451,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -482,7 +482,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
               ),
@@ -490,7 +490,7 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
           ),
           Text(
             value,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: VendorColors.primaryText,

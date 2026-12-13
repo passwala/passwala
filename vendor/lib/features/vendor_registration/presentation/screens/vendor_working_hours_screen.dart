@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../data/models/vendor_registration_draft.dart';
@@ -77,7 +78,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           "Applied Monday's schedule to all weekdays (Mon–Fri)",
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -106,7 +107,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
           backgroundColor: const Color(0xFFDC2626),
           content: Text(
             'Please select at least one working day for your business',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
+            style: GoogleFonts.poppins(color: Colors.white, fontSize: 13),
           ),
         ),
       );
@@ -144,6 +145,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Working Hours'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -152,6 +154,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -164,7 +167,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
 
               Text(
                 'What Are Your Working Hours?',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -174,7 +177,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
               const SizedBox(height: 4),
               Text(
                 'Set the days and times when customers can visit or contact your business.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -198,7 +201,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                     Expanded(
                       child: Text(
                         _getWeeklySummaryText(),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -225,7 +228,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                       icon: const Icon(Icons.copy_rounded, size: 14, color: VendorColors.primaryText),
                       label: Text(
                         'Copy Mon to Weekdays',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -252,7 +255,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                       ),
                       label: Text(
                         'Open 24/7 Hours',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: _isOpen24Hours ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -284,7 +287,7 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                     onTap: () => _applySameHoursEveryDay(!_isSameHoursEveryDay),
                     child: Text(
                       'Apply same hours to all active working days',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,

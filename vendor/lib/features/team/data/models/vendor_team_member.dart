@@ -28,11 +28,11 @@ extension TeamRoleExtension on TeamRole {
   Color get color {
     switch (this) {
       case TeamRole.manager:
-        return const Color(0xFF7C3AED);
+        return const Color(0xFFEA580C);
       case TeamRole.cashier:
         return const Color(0xFF059669);
       case TeamRole.operations:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case TeamRole.support:
         return VendorColors.primaryOrange;
       case TeamRole.custom:
@@ -43,11 +43,11 @@ extension TeamRoleExtension on TeamRole {
   Color get backgroundColor {
     switch (this) {
       case TeamRole.manager:
-        return const Color(0xFFF5F3FF);
+        return const Color(0xFFFFF7ED);
       case TeamRole.cashier:
         return const Color(0xFFECFDF5);
       case TeamRole.operations:
-        return const Color(0xFFEFF6FF);
+        return const Color(0xFFFFF1E6);
       case TeamRole.support:
         return VendorColors.lightOrange;
       case TeamRole.custom:
@@ -171,9 +171,9 @@ extension MemberStatusExtension on MemberStatus {
   String get label {
     switch (this) {
       case MemberStatus.activePreview:
-        return 'Active (Preview)';
+        return 'Active';
       case MemberStatus.invitePendingPreview:
-        return 'Invite Pending (Preview)';
+        return 'Invite Pending';
     }
   }
 
@@ -191,7 +191,7 @@ extension MemberStatusExtension on MemberStatus {
       case MemberStatus.activePreview:
         return VendorColors.successLight;
       case MemberStatus.invitePendingPreview:
-        return const Color(0xFFFFFBEB);
+        return const Color(0xFFFFF8F2);
     }
   }
 }

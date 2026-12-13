@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../authentication/presentation/widgets/vendor_phone_field.dart';
@@ -166,6 +167,7 @@ class _VendorContactInformationScreenState
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Contact Details'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -174,6 +176,7 @@ class _VendorContactInformationScreenState
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -186,7 +189,7 @@ class _VendorContactInformationScreenState
 
               Text(
                 'How Can Customers Contact Your Business?',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -196,7 +199,7 @@ class _VendorContactInformationScreenState
               const SizedBox(height: 4),
               Text(
                 'Configure the public channels shoppers and clients use to reach your business.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -227,7 +230,7 @@ class _VendorContactInformationScreenState
                     Expanded(
                       child: Text(
                         'Public Channels: These contact details will be showcased on your store profile for order inquiries. Your private owner phone entered in Step 3 remains hidden.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                           color: VendorColors.primaryText,
@@ -321,7 +324,7 @@ class _VendorContactInformationScreenState
                     },
                     child: Text(
                       'Same as Business Mobile Number',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,
@@ -374,8 +377,8 @@ class _VendorContactInformationScreenState
 
               // Live Customer Visibility Preview Card
               Text(
-                'Customer-Visible Contact Preview',
-                style: GoogleFonts.plusJakartaSans(
+                'What customers will see',
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,

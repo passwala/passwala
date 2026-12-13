@@ -90,7 +90,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
       appBar: AppBar(
         title: Text(
           'Reviews & Feedback',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -150,7 +150,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                     Expanded(
                       child: Text(
                         'Passwala Authentic Review Policy: Only verified buyers and event attendees can leave feedback. Zero artificial or simulated ratings.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
                           height: 1.35,
@@ -219,10 +219,10 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Search review text, customer, or offering...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 12.5,
                         color: VendorColors.tertiaryText,
                       ),
@@ -266,7 +266,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -355,7 +355,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
             children: [
               Text(
                 value,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -367,7 +367,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
           const SizedBox(height: 4),
           Text(
             label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10.5,
               fontWeight: FontWeight.w500,
               color: VendorColors.secondaryText,

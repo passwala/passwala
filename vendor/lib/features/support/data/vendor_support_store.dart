@@ -43,7 +43,7 @@ class VendorSupportStore extends ChangeNotifier {
     final initialEvent = TicketTimelineEvent(
       id: 'EV-${now.millisecondsSinceEpoch}',
       timestamp: timeStr,
-      title: 'Ticket Logged (Local Preview)',
+      title: 'Ticket Logged',
       description: 'Support request draft registered in local memory session.',
       isVendorAction: true,
     );

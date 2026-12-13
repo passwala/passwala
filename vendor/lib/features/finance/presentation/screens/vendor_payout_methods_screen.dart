@@ -55,7 +55,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                   const SizedBox(width: 10),
                   Text(
                     'Secure Banking Integration',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -66,7 +66,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
               const SizedBox(height: 12),
               Text(
                 'To safeguard your business financial credentials and maintain full RBI regulatory compliance, bank account numbers, IFSC codes, and UPI handles are never collected in preview builds.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                   height: 1.45,
@@ -75,7 +75,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
               const SizedBox(height: 12),
               Text(
                 'Once your merchant profile is approved, you will receive a secure tokenized payout link from our authorized payment gateway to connect your current or savings business account directly.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                   height: 1.45,
@@ -99,7 +99,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
       appBar: AppBar(
         title: Text(
           'Payout Methods',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -136,7 +136,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                           children: [
                             Text(
                               'Bank Settlement Compliance',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -145,7 +145,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                             const SizedBox(height: 4),
                             Text(
                               'Payout destinations are securely verified via RBI-regulated payment partners. No sensitive banking credentials are stored in unverified states.',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: VendorColors.secondaryText,
                                 height: 1.35,
@@ -163,7 +163,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                 // Payout Verification Status Card
                 Text(
                   'Account Settlement Readiness',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -186,7 +186,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                         children: [
                           Text(
                             'Settlement Pipeline',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: VendorColors.secondaryText,
                             ),
@@ -199,7 +199,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                             ),
                             child: Text(
                               'Pending Compliance',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: const Color(0xFFD97706),
@@ -211,7 +211,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Direct Account Deposit',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -220,7 +220,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Scheduled settlement frequency: T+1 business day following order/appointment completion.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                           height: 1.35,
@@ -235,7 +235,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                 // Supported Payout Channels
                 Text(
                   'Supported Settlement Channels',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -268,7 +268,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
 
                 // Setup Action Button
                 PrimaryButton(
-                  text: 'Connect Banking Credentials (Preview)',
+                  text: 'Connect Banking Credentials',
                   onPressed: _showSecureSetupExplanationModal,
                   icon: Icons.lock_outline_rounded,
                 ),
@@ -318,7 +318,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                     Expanded(
                       child: Text(
                         title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -327,7 +327,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                     ),
                     Text(
                       isAvailable ? 'Supported' : 'Coming Soon',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: isAvailable ? VendorColors.success : VendorColors.secondaryText,
@@ -338,7 +338,7 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     color: VendorColors.secondaryText,
                     height: 1.35,

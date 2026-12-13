@@ -51,8 +51,8 @@ class ProductImagePlaceholder extends StatelessWidget {
                   const Icon(Icons.photo_library_outlined, color: VendorColors.primaryOrange, size: 22),
                   const SizedBox(width: 8),
                   Text(
-                    'Select Sample Photo (Mock Demo)',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Select Sample Photo',
+                    style: GoogleFonts.poppins(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -62,8 +62,8 @@ class ProductImagePlaceholder extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Simulated photo selection for UI catalog preview. No camera or device storage is accessed.',
-                style: GoogleFonts.plusJakartaSans(
+                'Add a clear photo of your product.',
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                 ),
@@ -83,15 +83,15 @@ class ProductImagePlaceholder extends StatelessWidget {
                   ),
                   title: Text(
                     mockFile,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
                     ),
                   ),
                   subtitle: Text(
-                    'Sample simulated high-res product photo',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                    'Product photo',
+                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -139,7 +139,7 @@ class ProductImagePlaceholder extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     imageName!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -147,8 +147,8 @@ class ProductImagePlaceholder extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Simulated Mock Photo (Draft Preview)',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Product photo',
+                    style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       color: VendorColors.secondaryText,
                     ),
@@ -207,8 +207,8 @@ class ProductImagePlaceholder extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Attach Sample Product Image (Demo)',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Add product photo',
+                      style: GoogleFonts.poppins(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -216,8 +216,8 @@ class ProductImagePlaceholder extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Select mock photo from simulated presets',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Tap to choose a photo',
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: VendorColors.secondaryText,
                       ),

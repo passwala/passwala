@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/passwala_mark.dart';
 import '../../../../core/widgets/vendor_logo.dart';
 
 class VendorAuthHeader extends StatelessWidget {
@@ -34,7 +35,7 @@ class VendorAuthHeader extends StatelessWidget {
         ],
         Text(
           title,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 24,
             fontWeight: FontWeight.w800,
             color: VendorColors.primaryText,
@@ -44,7 +45,7 @@ class VendorAuthHeader extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           subtitle,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 14,
             fontWeight: FontWeight.w400,
             color: VendorColors.secondaryText,
@@ -52,6 +53,47 @@ class VendorAuthHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Orange badge with an icon and a small Passwala mark, shown above the
+/// heading on the login screens.
+class AuthHeroIcon extends StatelessWidget {
+  final IconData icon;
+
+  const AuthHeroIcon({super.key, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 78,
+      height: 72,
+      child: Stack(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              gradient: VendorColors.primaryGradient,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: VendorColors.primaryOrange.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 30),
+          ),
+          const Positioned(
+            right: 0,
+            bottom: 0,
+            child: PasswalaMark(size: 28, inverted: true),
+          ),
+        ],
+      ),
     );
   }
 }

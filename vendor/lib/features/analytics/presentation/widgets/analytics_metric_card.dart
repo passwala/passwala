@@ -47,7 +47,7 @@ class AnalyticsMetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.secondaryText,
@@ -74,7 +74,7 @@ class AnalyticsMetricCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -85,7 +85,7 @@ class AnalyticsMetricCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 color: VendorColors.tertiaryText,
               ),

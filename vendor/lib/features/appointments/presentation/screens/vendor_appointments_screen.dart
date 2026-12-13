@@ -100,7 +100,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
       appBar: AppBar(
         title: Text(
           'Appointments',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -128,8 +128,8 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Local Preview • Live appointment synchronization is disabled until admin business verification is granted.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Bookings go live once your business is verified.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                           height: 1.35,
@@ -169,7 +169,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                     count: store.confirmedCount,
                     subtitle: 'Scheduled appointments',
                     icon: Icons.event_available_rounded,
-                    accentColor: const Color(0xFF2563EB),
+                    accentColor: const Color(0xFFFF6B00),
                   ),
                   AppointmentSummaryCard(
                     title: 'Completed',
@@ -207,7 +207,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                style: GoogleFonts.poppins(fontSize: 13),
               ),
 
               const SizedBox(height: 10),
@@ -229,7 +229,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                           value: _selectedDateFilter,
                           isExpanded: true,
                           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -265,7 +265,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                               : 'All Categories',
                           isExpanded: true,
                           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -305,7 +305,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: _selectedStatusFilter == null
                               ? FontWeight.w700
@@ -331,7 +331,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                           side: BorderSide(
                             color: isSelected ? status.color : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? status.color : VendorColors.secondaryText,

@@ -26,7 +26,7 @@ extension EventDraftStatusExtension on EventDraftStatus {
       case EventDraftStatus.draft:
         return const Color(0xFFD97706); // Amber
       case EventDraftStatus.scheduled:
-        return const Color(0xFF2563EB); // Blue
+        return const Color(0xFFFF6B00); // Blue
       case EventDraftStatus.completed:
         return const Color(0xFF059669); // Emerald
       case EventDraftStatus.cancelled:

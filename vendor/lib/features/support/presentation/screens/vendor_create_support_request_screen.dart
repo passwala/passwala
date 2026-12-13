@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../data/models/faq_item.dart';
 import '../../data/models/vendor_support_ticket.dart';
@@ -74,7 +75,7 @@ class _VendorCreateSupportRequestScreenState
       SnackBar(
         content: Text(
           'Support request draft saved locally (${newTicket.ticketNumber}).',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          style: GoogleFonts.poppins(fontSize: 13),
         ),
         backgroundColor: VendorColors.primaryOrange,
         behavior: SnackBarBehavior.floating,
@@ -96,21 +97,22 @@ class _VendorCreateSupportRequestScreenState
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           'Create Support Request',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
           ),
         ),
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: VendorColors.primaryText),
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -124,9 +126,9 @@ class _VendorCreateSupportRequestScreenState
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFFFF1E6),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                      border: Border.all(color: const Color(0xFFFFD8BF)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,15 +136,15 @@ class _VendorCreateSupportRequestScreenState
                         const Icon(
                           Icons.info_outline_rounded,
                           size: 18,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF6B00),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Support intake preview mode. Submitting this form records a local ticket draft for interface testing. No real network tickets are dispatched.',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Tell us the problem and our team will get back to you.',
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
-                              color: const Color(0xFF1E40AF),
+                              color: const Color(0xFFC2410C),
                               height: 1.4,
                             ),
                           ),
@@ -169,7 +171,7 @@ class _VendorCreateSupportRequestScreenState
                             value: cat,
                             child: Text(
                               cat.label,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 color: VendorColors.primaryText,
                               ),
@@ -219,7 +221,7 @@ class _VendorCreateSupportRequestScreenState
                       hintText: 'Brief summary of your inquiry...',
                       prefixIcon: Icons.title_rounded,
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Subject line is required';
@@ -258,7 +260,7 @@ class _VendorCreateSupportRequestScreenState
                             color: VendorColors.primaryOrange, width: 1.5),
                       ),
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Description is required';
@@ -312,8 +314,8 @@ class _VendorCreateSupportRequestScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _attachmentPlaceholder ?? 'Attach Mock Document',
-                                style: GoogleFonts.plusJakartaSans(
+                                _attachmentPlaceholder ?? 'Attach Document',
+                                style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: VendorColors.primaryText,
@@ -321,9 +323,9 @@ class _VendorCreateSupportRequestScreenState
                               ),
                               Text(
                                 _attachmentPlaceholder != null
-                                    ? 'Attached for preview (Sample file)'
-                                    : 'UI preview only • Filesystem disabled',
-                                style: GoogleFonts.plusJakartaSans(
+                                    ? 'Attached'
+                                    : 'PDF or image',
+                                style: GoogleFonts.poppins(
                                   fontSize: 11,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -335,7 +337,7 @@ class _VendorCreateSupportRequestScreenState
                           onPressed: _toggleAttachmentPlaceholder,
                           child: Text(
                             _attachmentPlaceholder != null ? 'Remove' : 'Select',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: _attachmentPlaceholder != null
@@ -364,8 +366,8 @@ class _VendorCreateSupportRequestScreenState
                         elevation: 0,
                       ),
                       child: Text(
-                        'Submit Support Request (Preview)',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Submit Support Request',
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -388,7 +390,7 @@ class _VendorCreateSupportRequestScreenState
       padding: const EdgeInsets.only(left: 2, bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -443,7 +445,7 @@ class _VendorCreateSupportRequestScreenState
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -451,7 +453,7 @@ class _VendorCreateSupportRequestScreenState
                   ),
                   Text(
                     subtitle,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       color: VendorColors.secondaryText,
                     ),

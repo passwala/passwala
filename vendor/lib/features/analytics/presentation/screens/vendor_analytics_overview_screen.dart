@@ -48,7 +48,7 @@ class _VendorAnalyticsOverviewScreenState
       appBar: AppBar(
         title: Text(
           'Business Analytics',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -83,7 +83,7 @@ class _VendorAnalyticsOverviewScreenState
                       Expanded(
                         child: Text(
                           'Honest Analytics Policy: Metrics are calculated solely from verified transactions. When no activity has occurred, values display "--" rather than fabricated placeholders.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -113,7 +113,7 @@ class _VendorAnalyticsOverviewScreenState
                 // Deep-Dive Report Shortcuts Section
                 Text(
                   'Detailed Performance Reports',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -192,7 +192,7 @@ class _VendorAnalyticsOverviewScreenState
                 // Revenue Trend Container with Honest Empty State
                 Text(
                   'Transaction Volume Trend (${_selectedRange.label})',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -244,7 +244,7 @@ class _VendorAnalyticsOverviewScreenState
                         ? '${orderStore.completedCount} completed'
                         : 'No orders received',
                     icon: Icons.receipt_long_outlined,
-                    iconColor: const Color(0xFF2563EB),
+                    iconColor: const Color(0xFFFF6B00),
                   ),
                 ),
               ],
@@ -270,7 +270,7 @@ class _VendorAnalyticsOverviewScreenState
                         : '--',
                     subtitle: '${catalogStore.totalCount} active items',
                     icon: Icons.category_outlined,
-                    iconColor: const Color(0xFF7C3AED),
+                    iconColor: const Color(0xFFEA580C),
                   ),
                 ),
               ],
@@ -309,7 +309,7 @@ class _VendorAnalyticsOverviewScreenState
                         ? '${appointmentStore.completedCount} completed'
                         : 'No client bookings',
                     icon: Icons.calendar_month_outlined,
-                    iconColor: const Color(0xFF2563EB),
+                    iconColor: const Color(0xFFFF6B00),
                   ),
                 ),
               ],
@@ -335,7 +335,7 @@ class _VendorAnalyticsOverviewScreenState
                         : '--',
                     subtitle: '${serviceStore.totalCount} offerings listed',
                     icon: Icons.design_services_outlined,
-                    iconColor: const Color(0xFF7C3AED),
+                    iconColor: const Color(0xFFEA580C),
                   ),
                 ),
               ],
@@ -374,7 +374,7 @@ class _VendorAnalyticsOverviewScreenState
                         ? '${ticketStore.confirmedOrdersCount} confirmed'
                         : 'Zero passes sold',
                     icon: Icons.style_outlined,
-                    iconColor: const Color(0xFF2563EB),
+                    iconColor: const Color(0xFFFF6B00),
                   ),
                 ),
               ],
@@ -400,7 +400,7 @@ class _VendorAnalyticsOverviewScreenState
                         : '--',
                     subtitle: '${eventStore.events.length} events created',
                     icon: Icons.celebration_outlined,
-                    iconColor: const Color(0xFF7C3AED),
+                    iconColor: const Color(0xFFEA580C),
                   ),
                 ),
               ],
@@ -447,7 +447,7 @@ class _VendorAnalyticsOverviewScreenState
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -456,7 +456,7 @@ class _VendorAnalyticsOverviewScreenState
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -506,7 +506,7 @@ class _VendorAnalyticsOverviewScreenState
             children: [
               Text(
                 'Settlement Trend',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -514,7 +514,7 @@ class _VendorAnalyticsOverviewScreenState
               ),
               Text(
                 '${financeStore.transactions.length} Records',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,

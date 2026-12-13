@@ -31,7 +31,7 @@ class ServicePreviewCard extends StatelessWidget {
             children: [
               Text(
                 service.categoryName,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -43,7 +43,7 @@ class ServicePreviewCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             service.serviceName,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -54,7 +54,7 @@ class ServicePreviewCard extends StatelessWidget {
             children: [
               Text(
                 service.formattedPrice,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryOrange,
@@ -67,7 +67,7 @@ class ServicePreviewCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             service.shortDescription,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -80,7 +80,7 @@ class ServicePreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Detailed Scope',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -89,7 +89,7 @@ class ServicePreviewCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               service.detailedDescription!,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
                 height: 1.4,
@@ -143,7 +143,7 @@ class ServicePreviewCard extends StatelessWidget {
           child: RichText(
             text: TextSpan(
               text: '$label: ',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -151,7 +151,7 @@ class ServicePreviewCard extends StatelessWidget {
               children: [
                 TextSpan(
                   text: value,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     color: VendorColors.secondaryText,

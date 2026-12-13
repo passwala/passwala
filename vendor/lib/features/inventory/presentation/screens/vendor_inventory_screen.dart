@@ -133,7 +133,7 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
           children: [
             Text(
               'Inventory',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -141,7 +141,7 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
             ),
             Text(
               '$businessTitle • Manage your product stock',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -180,9 +180,9 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
+                  color: const Color(0xFFFFF8F2),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
+                  border: Border.all(color: const Color(0xFFFFE0C7)),
                 ),
                 child: Row(
                   children: [
@@ -190,11 +190,11 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'DEMO ONLY: Stock levels and adjustments are saved in local memory. Live customer inventory locks activate following account approval.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Stock is saved on this phone until your shop is live.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF92400E),
+                          color: const Color(0xFF9A3412),
                           height: 1.35,
                         ),
                       ),
@@ -265,10 +265,10 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() {}),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                  style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Search products by name or category...',
-                    hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+                    hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
                     prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
@@ -303,7 +303,7 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -370,7 +370,7 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
               Text(
                 'No Inventory Records Found',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -380,7 +380,7 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
               Text(
                 'Add products in your catalog first, then manage stock quantities and reorder thresholds here.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,

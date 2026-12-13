@@ -61,7 +61,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
           children: [
             Text(
               widget.label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,
@@ -70,7 +70,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
             if (widget.isRequired)
               Text(
                 ' *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFFDC2626),
@@ -108,7 +108,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
             textInputAction: widget.textInputAction,
             onChanged: widget.onChanged,
             onSubmitted: (_) => widget.onSubmitted?.call(),
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w500,
               color: VendorColors.primaryText,
@@ -118,7 +118,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
               border: InputBorder.none,
               hintText: widget.hintText,
-              hintStyle: GoogleFonts.plusJakartaSans(
+              hintStyle: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: VendorColors.tertiaryText,
@@ -154,7 +154,7 @@ class _PasswordInputFieldState extends State<PasswordInputField> {
                 Expanded(
                   child: Text(
                     widget.errorText!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFFDC2626),

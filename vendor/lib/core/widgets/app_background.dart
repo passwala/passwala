@@ -4,17 +4,19 @@ import '../theme/vendor_colors.dart';
 class AppBackground extends StatelessWidget {
   final Widget child;
   final bool showAmbientGlow;
+  final Color? color;
 
   const AppBackground({
     super.key,
     required this.child,
     this.showAmbientGlow = true,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: VendorColors.background,
+      color: color ?? VendorColors.background,
       child: Stack(
         children: [
           if (showAmbientGlow) ...[

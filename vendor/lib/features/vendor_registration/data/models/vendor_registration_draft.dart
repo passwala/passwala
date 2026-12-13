@@ -147,7 +147,7 @@ extension VendorVerificationStatusExtension on VendorVerificationStatus {
       case VendorVerificationStatus.changesRequired:
         return 'Action / Changes Required';
       case VendorVerificationStatus.approved:
-        return 'Approved (Demo Preview)';
+        return 'Approved';
       case VendorVerificationStatus.rejected:
         return 'Application Rejected';
       case VendorVerificationStatus.suspended:
@@ -160,7 +160,7 @@ extension VendorVerificationStatusExtension on VendorVerificationStatus {
       case VendorVerificationStatus.draft:
         return VendorColors.secondaryText;
       case VendorVerificationStatus.submitted:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case VendorVerificationStatus.underReview:
         return const Color(0xFFD97706);
       case VendorVerificationStatus.changesRequired:
@@ -178,9 +178,9 @@ extension VendorVerificationStatusExtension on VendorVerificationStatus {
       case VendorVerificationStatus.draft:
         return VendorColors.surfaceSubtle;
       case VendorVerificationStatus.submitted:
-        return const Color(0xFFEFF6FF);
+        return const Color(0xFFFFF1E6);
       case VendorVerificationStatus.underReview:
-        return const Color(0xFFFFFBEB);
+        return const Color(0xFFFFF8F2);
       case VendorVerificationStatus.changesRequired:
         return VendorColors.lightOrange;
       case VendorVerificationStatus.approved:
@@ -348,6 +348,11 @@ class VendorRegistrationDraft {
   VendorVerificationStatus verificationStatus;
   String? submissionDate;
 
+  // Sign-up identity details. Only the last 4 Aadhaar digits are kept.
+  String? gstNumber;
+  String? licenceNumber;
+  String? aadhaarLast4;
+
   VendorRegistrationDraft({
     this.vendorType = VendorCategoryType.retailShop,
     this.businessCategory = '',
@@ -391,7 +396,7 @@ class VendorRegistrationDraft {
     this.mapLatitude = 23.0225,
     this.mapLongitude = 72.5714,
     this.mapLocationConfirmed = false,
-    this.mapLocationPreviewLabel = 'Ahmedabad City Center (Mock Pin)',
+    this.mapLocationPreviewLabel = 'Ahmedabad City Center',
     // Working hours defaults
     List<DaySchedule>? weeklySchedule,
     this.isSameHoursEveryDay = false,
@@ -417,6 +422,9 @@ class VendorRegistrationDraft {
     this.isPayoutConfigured = false,
     this.verificationStatus = VendorVerificationStatus.draft,
     this.submissionDate,
+    this.gstNumber,
+    this.licenceNumber,
+    this.aadhaarLast4,
   })  : weeklySchedule = weeklySchedule ?? DaySchedule.defaultWeek(),
         serviceLocalities = serviceLocalities ?? ['Satellite', 'Navrangpura', 'Bodakdev', 'Vastrapur', 'SG Highway'],
         coveredCities = coveredCities ?? ['Ahmedabad', 'Gandhinagar', 'Vadodara', 'Surat'];
@@ -500,6 +508,9 @@ class VendorRegistrationDraft {
     bool? isPayoutConfigured,
     VendorVerificationStatus? verificationStatus,
     String? submissionDate,
+    String? gstNumber,
+    String? licenceNumber,
+    String? aadhaarLast4,
   }) {
     return VendorRegistrationDraft(
       vendorType: vendorType ?? this.vendorType,
@@ -565,6 +576,9 @@ class VendorRegistrationDraft {
       isPayoutConfigured: isPayoutConfigured ?? this.isPayoutConfigured,
       verificationStatus: verificationStatus ?? this.verificationStatus,
       submissionDate: submissionDate ?? this.submissionDate,
+      gstNumber: gstNumber ?? this.gstNumber,
+      licenceNumber: licenceNumber ?? this.licenceNumber,
+      aadhaarLast4: aadhaarLast4 ?? this.aadhaarLast4,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -132,8 +133,8 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Service Draft Preview',
-                style: GoogleFonts.plusJakartaSans(
+                'Service Draft',
+                style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -169,7 +170,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           'Service "${draftService.serviceName}" saved as local draft.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -182,9 +183,10 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
     return Scaffold(
       backgroundColor: VendorColors.background,
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
-          'Add Service Draft',
-          style: GoogleFonts.plusJakartaSans(
+          'Add service',
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -193,6 +195,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Form(
@@ -206,20 +209,20 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: const Color(0xFFFFF1E6),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                      border: Border.all(color: const Color(0xFFFFD8BF)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF2563EB)),
+                        const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Services created here start as local drafts and will not be published to customers until verification approval.',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Services are saved as drafts until your account is approved.',
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
-                              color: const Color(0xFF1E40AF),
+                              color: const Color(0xFFC2410C),
                             ),
                           ),
                         ),
@@ -236,7 +239,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   _buildFieldLabel('Service Name *'),
                   TextFormField(
                     controller: _nameController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
                     decoration: _inputDecoration('e.g. Master Bathroom Leak Repair'),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -271,7 +274,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             value: cat,
                             child: Text(
                               cat,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -292,7 +295,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _shortDescController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('Brief summary of what the service covers (shown on cards)...'),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -308,13 +311,13 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _detailedDescController,
                     maxLines: 3,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('Full service scope, tools used, and procedural details...'),
                   ),
                   const SizedBox(height: 14),
 
                   // Service Image Placeholder Component (No real file picker)
-                  _buildFieldLabel('Service Visual Placeholder (Demo Only)'),
+                  _buildFieldLabel('Service Photo'),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -339,16 +342,16 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Passwala Service Icon',
-                                style: GoogleFonts.plusJakartaSans(
+                                'Service photo',
+                                style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
                                 ),
                               ),
                               Text(
-                                'Actual photo uploads will be enabled upon live catalog activation.',
-                                style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                                'Photo upload comes with the live catalog.',
+                                style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                               ),
                             ],
                           ),
@@ -384,7 +387,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             side: BorderSide(
                               color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                             ),
-                            labelStyle: GoogleFonts.plusJakartaSans(
+                            labelStyle: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -404,7 +407,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _durationController,
                     keyboardType: TextInputType.number,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     decoration: _inputDecoration('e.g. 60 (for 1 hour)'),
                     validator: (val) {
                       if (val != null && val.trim().isNotEmpty) {
@@ -423,7 +426,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _inclusionsController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('e.g. Teflon tape, washer replacement, cleanup...'),
                   ),
                   const SizedBox(height: 14),
@@ -433,7 +436,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _exclusionsController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('e.g. New pipes, major wall drilling, tiling...'),
                   ),
                   const SizedBox(height: 14),
@@ -443,7 +446,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _prepReqController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('e.g. Ensure main water valve is accessible...'),
                   ),
                   const SizedBox(height: 22),
@@ -468,7 +471,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             side: BorderSide(
                               color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                             ),
-                            labelStyle: GoogleFonts.plusJakartaSans(
+                            labelStyle: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -484,7 +487,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   const SizedBox(height: 6),
                   Text(
                     _pricingType.description,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                   ),
                   const SizedBox(height: 12),
 
@@ -500,7 +503,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                     TextFormField(
                       controller: _priceController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w700),
+                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700),
                       decoration: _inputDecoration('e.g. 350'),
                       validator: (val) {
                         if (_pricingType.requiresPrice) {
@@ -525,7 +528,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                       ),
                       child: Text(
                         'Custom Quote selected: No upfront price required. The quote will be given to the customer based on job inspection.',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -536,7 +539,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                   TextFormField(
                     controller: _pricingNotesController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: _inputDecoration('e.g. Spare parts charged separately at MRP...'),
                   ),
                   const SizedBox(height: 14),
@@ -546,7 +549,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       'Mark Service as Active Draft',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -554,7 +557,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                     ),
                     subtitle: Text(
                       'Active drafts will be ready to publish once business verification is complete.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                      style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                     ),
                     activeThumbColor: VendorColors.primaryOrange,
                     activeTrackColor: VendorColors.lightOrange,
@@ -575,8 +578,8 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           child: Text(
-                            'Preview Draft',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Draft',
+                            style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryOrange,
                             ),
@@ -610,26 +613,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
   }
 
   Widget _buildSectionHeader(String title, String subtitle) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: VendorColors.primaryText,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11.5,
-            color: VendorColors.secondaryText,
-          ),
-        ),
-      ],
-    );
+    return FormSectionHeader(title: title, subtitle: subtitle);
   }
 
   Widget _buildFieldLabel(String label) {
@@ -637,7 +621,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,
@@ -649,7 +633,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(

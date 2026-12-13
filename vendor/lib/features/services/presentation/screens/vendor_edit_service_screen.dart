@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -145,7 +146,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
           'Service "${updated.serviceName}" updated in local draft.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -158,9 +159,10 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
     return Scaffold(
       backgroundColor: VendorColors.background,
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           _service != null ? 'Edit Service' : 'Service Not Found',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -169,6 +171,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: _service == null ? _buildUnavailableState() : _buildEditForm(),
@@ -203,20 +206,20 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFFFF1E6),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFBFDBFE)),
+                border: Border.all(color: const Color(0xFFFFD8BF)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF2563EB)),
+                  const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Editing Service Draft (ID: ${_service!.id}). Changes update the local draft record.',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
-                        color: const Color(0xFF1E40AF),
+                        color: const Color(0xFFC2410C),
                       ),
                     ),
                   ),
@@ -229,7 +232,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             _buildFieldLabel('Service Name *'),
             TextFormField(
               controller: _nameController,
-              style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
+              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
               decoration: _inputDecoration('e.g. Master Bathroom Leak Repair'),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
@@ -264,7 +267,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                       value: cat,
                       child: Text(
                         cat,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -285,7 +288,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             TextFormField(
               controller: _shortDescController,
               maxLines: 2,
-              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              style: GoogleFonts.poppins(fontSize: 13),
               decoration: _inputDecoration('Brief summary of what the service covers...'),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
@@ -301,7 +304,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             TextFormField(
               controller: _detailedDescController,
               maxLines: 3,
-              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              style: GoogleFonts.poppins(fontSize: 13),
               decoration: _inputDecoration('Full procedural scope and details...'),
             ),
             const SizedBox(height: 18),
@@ -328,7 +331,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                       side: BorderSide(
                         color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       ),
-                      labelStyle: GoogleFonts.plusJakartaSans(
+                      labelStyle: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -348,7 +351,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             TextFormField(
               controller: _durationController,
               keyboardType: TextInputType.number,
-              style: GoogleFonts.plusJakartaSans(fontSize: 14),
+              style: GoogleFonts.poppins(fontSize: 14),
               decoration: _inputDecoration('e.g. 60'),
               validator: (val) {
                 if (val != null && val.trim().isNotEmpty) {
@@ -379,7 +382,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                       side: BorderSide(
                         color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       ),
-                      labelStyle: GoogleFonts.plusJakartaSans(
+                      labelStyle: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -399,7 +402,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               TextFormField(
                 controller: _priceController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w700),
+                style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700),
                 decoration: _inputDecoration('e.g. 350'),
                 validator: (val) {
                   if (_pricingType.requiresPrice) {
@@ -422,7 +425,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             TextFormField(
               controller: _inclusionsController,
               maxLines: 2,
-              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              style: GoogleFonts.poppins(fontSize: 13),
               decoration: _inputDecoration('Included items or materials...'),
             ),
             const SizedBox(height: 14),
@@ -431,7 +434,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             TextFormField(
               controller: _exclusionsController,
               maxLines: 2,
-              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              style: GoogleFonts.poppins(fontSize: 13),
               decoration: _inputDecoration('Items charged extra...'),
             ),
             const SizedBox(height: 14),
@@ -441,7 +444,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               contentPadding: EdgeInsets.zero,
               title: Text(
                 'Service Active in Drafts',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -478,7 +481,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,
@@ -490,7 +493,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(

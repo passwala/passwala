@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class ResponsiveLayout extends StatelessWidget {
   final Widget child;
@@ -33,7 +36,10 @@ class ResponsiveLayout extends StatelessWidget {
             physics: const ClampingScrollPhysics(),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(child: content),
+              child: _FillHeight(
+                viewportHeight: constraints.maxHeight,
+                child: content,
+              ),
             ),
           );
         },
@@ -41,5 +47,85 @@ class ResponsiveLayout extends StatelessWidget {
     }
 
     return content;
+  }
+}
+
+/// Like [IntrinsicHeight], so `Spacer`s work in a scrollable page, but a
+/// page that holds its own list or grid (which cannot report an intrinsic
+/// height) gets exactly the screen height instead of crashing, and the list
+/// scrolls inside it.
+class _FillHeight extends SingleChildRenderObjectWidget {
+  final double viewportHeight;
+
+  const _FillHeight({required this.viewportHeight, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFillHeight(viewportHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFillHeight renderObject) {
+    renderObject.viewportHeight = viewportHeight;
+  }
+}
+
+class _RenderFillHeight extends RenderProxyBox {
+  _RenderFillHeight(this._viewportHeight);
+
+  double _viewportHeight;
+  set viewportHeight(double value) {
+    if (value == _viewportHeight) return;
+    _viewportHeight = value;
+    markNeedsLayout();
+  }
+
+  /// The content's natural height, or null if it holds a lazy list.
+  double? _naturalHeight(double width) {
+    final c = child;
+    if (c == null) return 0;
+    try {
+      return c.getMaxIntrinsicHeight(width);
+    } on FlutterError {
+      return null;
+    } on AssertionError {
+      return null;
+    }
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints constraints) {
+    final viewport = _viewportHeight.isFinite
+        ? _viewportHeight
+        : constraints.minHeight;
+    final natural = _naturalHeight(constraints.maxWidth);
+    final height = natural == null
+        ? viewport
+        : math.max(natural, constraints.minHeight);
+    return constraints.tighten(height: constraints.constrainHeight(height));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _naturalHeight(width) ?? _viewportHeight;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _naturalHeight(width) ?? _viewportHeight;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final c = child;
+    if (c == null) return constraints.smallest;
+    return c.getDryLayout(_childConstraints(constraints));
+  }
+
+  @override
+  void performLayout() {
+    final c = child;
+    if (c == null) {
+      size = constraints.smallest;
+      return;
+    }
+    c.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = constraints.constrain(c.size);
   }
 }

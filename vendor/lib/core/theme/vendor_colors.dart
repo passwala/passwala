@@ -12,8 +12,9 @@ class VendorColors {
 
   // Background & Surfaces
   static const Color white = Color(0xFFFFFFFF);
-  static const Color background = Color(0xFFFBFBFB);
-  static const Color surfaceSubtle = Color(0xFFF7F7F8);
+  // Orange + white theme: pages are pure white, soft areas a warm off-white.
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color surfaceSubtle = Color(0xFFFFF8F2);
   static const Color cardBg = Color(0xFFFFFFFF);
 
   // Typography & Neutral Text
@@ -29,9 +30,9 @@ class VendorColors {
   static const Color success = Color(0xFF16A34A);
   static const Color successLight = Color(0xFFDCFCE7);
   static const Color warning = Color(0xFFD97706);
-  static const Color warningLight = Color(0xFFFEF3C7);
-  static const Color info = Color(0xFF2563EB);
-  static const Color infoLight = Color(0xFFDBEAFE);
+  static const Color warningLight = Color(0xFFFFF1E6);
+  static const Color info = Color(0xFFFF8A24);
+  static const Color infoLight = Color(0xFFFFF1E6);
 
   // Gradient Helpers
   static const LinearGradient primaryGradient = LinearGradient(

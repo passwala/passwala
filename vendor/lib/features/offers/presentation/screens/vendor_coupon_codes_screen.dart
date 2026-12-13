@@ -29,7 +29,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
     'All',
     'Draft',
     'Scheduled',
-    'Active Preview',
+    'Active',
     'Paused',
     'Expired',
   ];
@@ -60,7 +60,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
           coupon.status != CouponStatus.scheduled) {
         return false;
       }
-      if (_selectedFilter == 'Active Preview' &&
+      if (_selectedFilter == 'Active' &&
           coupon.status != CouponStatus.activePreview) {
         return false;
       }
@@ -89,8 +89,8 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Coupon code "$code" copied to clipboard (Local Preview).',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+          'Coupon code "$code" copied to clipboard.',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
         backgroundColor: VendorColors.primaryOrange,
         duration: const Duration(seconds: 2),
@@ -107,7 +107,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
       appBar: AppBar(
         title: Text(
           'Coupon Codes',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -156,7 +156,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                     Expanded(
                       child: Text(
                         'Coupon codes here are local draft previews. Real customer redemption is locked until vendor approval.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
                           height: 1.35,
@@ -180,10 +180,10 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Search coupon code or linked offer...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 12.5,
                         color: VendorColors.tertiaryText,
                       ),
@@ -227,7 +227,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -271,7 +271,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                               const SizedBox(height: 16),
                               Text(
                                 'No Coupon Codes Yet',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -281,7 +281,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                               Text(
                                 'Create a promotional offer and specify a promo code (e.g. SAVE20) to manage and distribute it from here.',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   color: VendorColors.secondaryText,
                                   height: 1.4,
@@ -300,7 +300,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                                 icon: const Icon(Icons.add_rounded, size: 18),
                                 label: Text(
                                   'Create Offer with Coupon',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -419,7 +419,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                           const SizedBox(width: 6),
                           Text(
                             coupon.code,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.8,
@@ -450,7 +450,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                       ),
                       child: Text(
                         coupon.status.label,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: coupon.status.color,
@@ -462,7 +462,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                 const SizedBox(height: 10),
                 Text(
                   coupon.offerTitle,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -481,7 +481,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                       coupon.totalLimit != null
                           ? 'Total Limit: ${coupon.totalLimit} redemptions'
                           : 'No total usage limit',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: VendorColors.secondaryText,
                       ),
@@ -496,7 +496,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Till ${_formatDate(coupon.expiresAt!)}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),

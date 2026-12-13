@@ -35,7 +35,7 @@ class OfferStatusBadge extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             status.label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: status.color,

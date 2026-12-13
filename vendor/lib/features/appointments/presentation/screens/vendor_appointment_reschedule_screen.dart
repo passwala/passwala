@@ -87,7 +87,7 @@ class _VendorAppointmentRescheduleScreenState
         SnackBar(
           content: Text(
             'Please choose a valid proposed date and time slot.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -106,7 +106,7 @@ class _VendorAppointmentRescheduleScreenState
         SnackBar(
           content: Text(
             'Proposed schedule is identical to the current schedule. Select a new date or slot.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -123,16 +123,16 @@ class _VendorAppointmentRescheduleScreenState
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
-            'Confirm Reschedule (Preview)?',
-            style: GoogleFonts.plusJakartaSans(
+            'Confirm Reschedule?',
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
             ),
           ),
           content: Text(
-            'Moving appointment slot to $newDateStr at $_proposedTimeSlot in local preview mode. The existing status (${apt.status.label}) will be preserved without implying customer acceptance. No live customer calendar or notifications will be updated.',
-            style: GoogleFonts.plusJakartaSans(
+            'Moving appointment slot to $newDateStr at $_proposedTimeSlot. The existing status (${apt.status.label}) will be preserved without implying customer acceptance. No live customer calendar or notifications will be updated.',
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -143,7 +143,7 @@ class _VendorAppointmentRescheduleScreenState
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
               ),
             ),
             ElevatedButton(
@@ -177,7 +177,7 @@ class _VendorAppointmentRescheduleScreenState
       SnackBar(
         content: Text(
           'Appointment reschedule proposed locally. Status preserved as ${VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId)?.status.label ?? "current"}.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.success,
       ),
@@ -207,7 +207,7 @@ class _VendorAppointmentRescheduleScreenState
       appBar: AppBar(
         title: Text(
           'Reschedule Appointment',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -236,8 +236,8 @@ class _VendorAppointmentRescheduleScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Local Draft Preview • Rescheduled timeslots will be dispatched to customers only after account activation.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Customers are told about new times once your business is verified.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -262,7 +262,7 @@ class _VendorAppointmentRescheduleScreenState
                     children: [
                       Text(
                         'Schedule Comparison',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -289,7 +289,7 @@ class _VendorAppointmentRescheduleScreenState
                               children: [
                                 Text(
                                   'Current Schedule',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
                                     color: VendorColors.secondaryText,
@@ -298,7 +298,7 @@ class _VendorAppointmentRescheduleScreenState
                                 const SizedBox(height: 2),
                                 Text(
                                   '$curDateStr • ${apt.timeSlot}',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: VendorColors.primaryText,
@@ -331,7 +331,7 @@ class _VendorAppointmentRescheduleScreenState
                               children: [
                                 Text(
                                   'Proposed Schedule',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
                                     color: VendorColors.success,
@@ -340,7 +340,7 @@ class _VendorAppointmentRescheduleScreenState
                                 const SizedBox(height: 2),
                                 Text(
                                   '$propDateStr • ${_proposedTimeSlot ?? "Select Slot"}',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: VendorColors.primaryText,
@@ -360,7 +360,7 @@ class _VendorAppointmentRescheduleScreenState
                 // Select Proposed Date
                 Text(
                   'Select Proposed Date',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -386,7 +386,7 @@ class _VendorAppointmentRescheduleScreenState
                             const SizedBox(width: 10),
                             Text(
                               propDateStr,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -405,7 +405,7 @@ class _VendorAppointmentRescheduleScreenState
                 // Select Proposed Time Slot
                 Text(
                   'Select Proposed Time Slot',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -428,7 +428,7 @@ class _VendorAppointmentRescheduleScreenState
                       items: _availableSlots.map((slot) {
                         return DropdownMenuItem(
                           value: slot,
-                          child: Text(slot, style: GoogleFonts.plusJakartaSans(fontSize: 13)),
+                          child: Text(slot, style: GoogleFonts.poppins(fontSize: 13)),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -443,7 +443,7 @@ class _VendorAppointmentRescheduleScreenState
                 // Reason for Rescheduling
                 Text(
                   'Reason for Rescheduling',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -462,7 +462,7 @@ class _VendorAppointmentRescheduleScreenState
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  style: GoogleFonts.poppins(fontSize: 13),
                 ),
 
                 const SizedBox(height: 18),
@@ -470,7 +470,7 @@ class _VendorAppointmentRescheduleScreenState
                 // Vendor Internal Notes
                 Text(
                   'Vendor Internal Notes (Optional)',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -490,14 +490,14 @@ class _VendorAppointmentRescheduleScreenState
                     ),
                     contentPadding: const EdgeInsets.all(12),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                  style: GoogleFonts.poppins(fontSize: 13),
                 ),
 
                 const SizedBox(height: 24),
 
                 // Reschedule Button
                 PrimaryButton(
-                  text: 'Submit Reschedule (Preview)',
+                  text: 'Submit Reschedule',
                   onPressed: () => _showConfirmModal(apt),
                   icon: Icons.check_circle_outline_rounded,
                 ),

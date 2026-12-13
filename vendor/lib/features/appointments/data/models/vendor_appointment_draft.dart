@@ -32,9 +32,9 @@ extension AppointmentStatusExtension on AppointmentStatus {
       case AppointmentStatus.pending:
         return const Color(0xFFD97706); // Amber
       case AppointmentStatus.confirmed:
-        return const Color(0xFF2563EB); // Blue
+        return const Color(0xFFFF6B00); // Blue
       case AppointmentStatus.inProgress:
-        return const Color(0xFF7C3AED); // Purple
+        return const Color(0xFFEA580C); // Purple
       case AppointmentStatus.completed:
         return const Color(0xFF059669); // Emerald
       case AppointmentStatus.cancelled:

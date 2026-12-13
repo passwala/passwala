@@ -58,7 +58,7 @@ class _VendorEventDashboardScreenState
       appBar: AppBar(
         title: Text(
           'Events & Festivals Hub',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -116,7 +116,7 @@ class _VendorEventDashboardScreenState
                           children: [
                             Text(
                               businessTitle,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -125,7 +125,7 @@ class _VendorEventDashboardScreenState
                             const SizedBox(height: 2),
                             Text(
                               '$categoryLabel • ${draft.organizerType?.label ?? "Event Organization"}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: VendorColors.secondaryText,
                               ),
@@ -142,7 +142,7 @@ class _VendorEventDashboardScreenState
                 // Summary Cards without fake numbers or sales figures
                 Text(
                   'Event Operations Summary',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -199,7 +199,7 @@ class _VendorEventDashboardScreenState
                 // Event Management Preview Shortcuts
                 Text(
                   'Event & Ticketing Management',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -356,8 +356,8 @@ class _VendorEventDashboardScreenState
 
                 // Ticket & Attendee Management Filter
                 Text(
-                  'Attendee Management Preview',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Attendee Management',
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -380,7 +380,7 @@ class _VendorEventDashboardScreenState
                           side: BorderSide(
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -407,7 +407,7 @@ class _VendorEventDashboardScreenState
                 // Organizer Coverage Scope & Cities
                 Text(
                   'Event Geographic Coverage Scope',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -416,7 +416,7 @@ class _VendorEventDashboardScreenState
                 const SizedBox(height: 4),
                 Text(
                   'Scope configured during onboarding registration.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -483,7 +483,7 @@ class _VendorEventDashboardScreenState
         const SizedBox(width: 10),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -495,7 +495,7 @@ class _VendorEventDashboardScreenState
             value,
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

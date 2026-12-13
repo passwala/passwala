@@ -69,7 +69,7 @@ class VendorServiceCard extends StatelessWidget {
                           service.serviceName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -78,7 +78,7 @@ class VendorServiceCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           service.categoryName,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -94,7 +94,7 @@ class VendorServiceCard extends StatelessWidget {
                 service.shortDescription,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                   height: 1.4,
@@ -110,7 +110,7 @@ class VendorServiceCard extends StatelessWidget {
                     children: [
                       Text(
                         service.formattedPrice,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryOrange,

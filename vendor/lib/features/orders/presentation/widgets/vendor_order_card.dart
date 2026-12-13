@@ -59,7 +59,7 @@ class VendorOrderCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         '#${order.id}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -73,7 +73,7 @@ class VendorOrderCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 order.customerName,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -82,7 +82,7 @@ class VendorOrderCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 '${order.totalItemCount} items • ${order.fulfillmentMethod.label}',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                 ),
@@ -95,7 +95,7 @@ class VendorOrderCard extends StatelessWidget {
                 children: [
                   Text(
                     '₹${order.totalAmount.toStringAsFixed(2)}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryText,
@@ -105,7 +105,7 @@ class VendorOrderCard extends StatelessWidget {
                     children: [
                       Text(
                         'View Details',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,

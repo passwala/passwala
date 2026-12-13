@@ -48,7 +48,7 @@ class TicketOrderCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       order.orderReference,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -62,7 +62,7 @@ class TicketOrderCard extends StatelessWidget {
             const Divider(height: 20, color: VendorColors.borderSubtle),
             Text(
               order.eventTitle,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -71,7 +71,7 @@ class TicketOrderCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               '${order.ticketCategoryName} • ${order.quantity} ${order.quantity == 1 ? "pass" : "passes"}',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryOrange,
@@ -85,7 +85,7 @@ class TicketOrderCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     order.customerName,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
@@ -94,7 +94,7 @@ class TicketOrderCard extends StatelessWidget {
                 ),
                 Text(
                   '₹${order.totalAmount.toStringAsFixed(2)}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -116,7 +116,7 @@ class TicketOrderCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'Booked on $dateStr • ${order.paymentStatus}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       color: VendorColors.secondaryText,
                     ),

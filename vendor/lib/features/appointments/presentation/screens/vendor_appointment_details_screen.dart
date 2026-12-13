@@ -40,7 +40,7 @@ class _VendorAppointmentDetailsScreenState
         appBar: AppBar(
           title: Text(
             'Appointment Details',
-            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
           ),
         ),
         body: AppBackground(
@@ -59,7 +59,7 @@ class _VendorAppointmentDetailsScreenState
                   const SizedBox(height: 14),
                   Text(
                     'Appointment Unavailable',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -69,7 +69,7 @@ class _VendorAppointmentDetailsScreenState
                   Text(
                     'No local appointment record matches this identifier. Live bookings will sync after admin approval.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.secondaryText,
                     ),
@@ -99,7 +99,7 @@ class _VendorAppointmentDetailsScreenState
       appBar: AppBar(
         title: Text(
           apt.appointmentReference,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -126,7 +126,7 @@ class _VendorAppointmentDetailsScreenState
                         children: [
                           Text(
                             'Appointment ID',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: VendorColors.secondaryText,
                             ),
@@ -134,7 +134,7 @@ class _VendorAppointmentDetailsScreenState
                           const SizedBox(height: 2),
                           Text(
                             apt.appointmentReference,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -156,7 +156,7 @@ class _VendorAppointmentDetailsScreenState
                   children: [
                     Text(
                       apt.serviceDetails.serviceTitle,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -165,7 +165,7 @@ class _VendorAppointmentDetailsScreenState
                     const SizedBox(height: 2),
                     Text(
                       'Category: ${apt.serviceDetails.categoryName}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: VendorColors.secondaryText,
                       ),
@@ -174,7 +174,7 @@ class _VendorAppointmentDetailsScreenState
                       const SizedBox(height: 6),
                       Text(
                         'Estimated Duration: ${apt.serviceDetails.durationMinutes} mins',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -274,7 +274,7 @@ class _VendorAppointmentDetailsScreenState
                     if (apt.timeline.isEmpty)
                       Text(
                         'Booking created on ${apt.createdAt.day}/${apt.createdAt.month}/${apt.createdAt.year}.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -302,7 +302,7 @@ class _VendorAppointmentDetailsScreenState
                                   children: [
                                     Text(
                                       event.title,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
                                         color: VendorColors.primaryText,
@@ -311,7 +311,7 @@ class _VendorAppointmentDetailsScreenState
                                     const SizedBox(height: 2),
                                     Text(
                                       event.description,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11.5,
                                         color: VendorColors.secondaryText,
                                       ),
@@ -319,7 +319,7 @@ class _VendorAppointmentDetailsScreenState
                                     const SizedBox(height: 2),
                                     Text(
                                       '${event.timestamp.day}/${event.timestamp.month}/${event.timestamp.year} • ${event.timestamp.hour.toString().padLeft(2, '0')}:${event.timestamp.minute.toString().padLeft(2, '0')}',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 10,
                                         color: VendorColors.tertiaryText,
                                       ),
@@ -339,7 +339,7 @@ class _VendorAppointmentDetailsScreenState
                 // Action Buttons based on status
                 if (apt.status == AppointmentStatus.pending) ...[
                   PrimaryButton(
-                    text: 'Accept or Reject Request (Preview)',
+                    text: 'Accept or Reject Request',
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -368,8 +368,8 @@ class _VendorAppointmentDetailsScreenState
                     },
                     icon: const Icon(Icons.schedule_send_rounded, size: 16),
                     label: Text(
-                      'Reschedule Appointment (Preview)',
-                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+                      'Reschedule Appointment',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: VendorColors.primaryOrange,
@@ -384,7 +384,7 @@ class _VendorAppointmentDetailsScreenState
                 if (apt.status == AppointmentStatus.confirmed ||
                     apt.status == AppointmentStatus.inProgress) ...[
                   PrimaryButton(
-                    text: 'Complete Appointment (Preview)',
+                    text: 'Complete Appointment',
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -430,7 +430,7 @@ class _VendorAppointmentDetailsScreenState
               const SizedBox(width: 8),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -457,7 +457,7 @@ class _VendorAppointmentDetailsScreenState
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -468,7 +468,7 @@ class _VendorAppointmentDetailsScreenState
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

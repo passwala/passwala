@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -58,6 +59,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Payout Setup'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -72,6 +74,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -87,9 +90,9 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFFFF1E6),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                  border: Border.all(color: const Color(0xFFFFD8BF)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,16 +100,16 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
                     const Icon(
                       Icons.info_outline_rounded,
                       size: 20,
-                      color: Color(0xFF2563EB),
+                      color: Color(0xFFFF6B00),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Secure payout configuration will be available after backend integration and the required verification process.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1E40AF),
+                          color: const Color(0xFFC2410C),
                           height: 1.4,
                         ),
                       ),
@@ -119,7 +122,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
 
               Text(
                 'Settlement Payout Configuration',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -129,7 +132,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
               const SizedBox(height: 6),
               Text(
                 'Configure how Passwala will credit your daily order settlements, service fees, and event ticket revenues.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -142,7 +145,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
               // Payout Methods Selection
               Text(
                 'Select Settlement Method *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -182,8 +185,8 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
 
               // Masked Preview Container
               Text(
-                'Settlement Preview (Fictional Masked Demo)',
-                style: GoogleFonts.plusJakartaSans(
+                'Settlement Account',
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -218,7 +221,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
                     Expanded(
                       child: Text(
                         'Financial Privacy: Payout settings are used strictly for receiving credits from Passwala orders. Passwala will never ask for PINs, banking passwords, or initiate debit charges.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,
@@ -259,7 +262,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
         children: [
           _buildDetailRow('Account Beneficiary', ownerName),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Sample Bank', 'State Bank of India (Fictional Demo)'),
+          _buildDetailRow('Sample Bank', 'State Bank of India'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
           _buildDetailRow('Sample Account', '•••• •••• •••• 4821'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
@@ -297,7 +300,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -305,7 +308,7 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
         ),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,

@@ -79,7 +79,7 @@ class VendorProductCard extends StatelessWidget {
                               product.productName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -97,7 +97,7 @@ class VendorProductCard extends StatelessWidget {
                             : product.categoryName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -109,7 +109,7 @@ class VendorProductCard extends StatelessWidget {
                         children: [
                           Text(
                             '₹${product.sellingPrice.toStringAsFixed(product.sellingPrice.truncateToDouble() == product.sellingPrice ? 0 : 2)}',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -117,7 +117,7 @@ class VendorProductCard extends StatelessWidget {
                           ),
                           Text(
                             ' / ${product.unit.label}',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.secondaryText,
                             ),
@@ -126,7 +126,7 @@ class VendorProductCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             Text(
                               '₹${product.mrp!.toStringAsFixed(product.mrp!.truncateToDouble() == product.mrp! ? 0 : 2)}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 color: VendorColors.secondaryText,
                                 decoration: TextDecoration.lineThrough,
@@ -143,7 +143,7 @@ class VendorProductCard extends StatelessWidget {
                               ),
                               child: Text(
                                 '${discount.toStringAsFixed(0)}% OFF',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w800,
                                   color: const Color(0xFF16A34A),

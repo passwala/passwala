@@ -6,10 +6,103 @@ import 'vendor_colors.dart';
 class VendorTheme {
   static ThemeData get lightTheme {
     final baseTextTheme = Typography.material2021().black;
-    final jakartaTextTheme = GoogleFonts.plusJakartaSansTextTheme(baseTextTheme);
+    final jakartaTextTheme = GoogleFonts.poppinsTextTheme(baseTextTheme);
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: VendorColors.border),
+    );
 
     return ThemeData(
       useMaterial3: true,
+      // Poppins everywhere, also where a widget sets no font of its own.
+      fontFamily: GoogleFonts.poppins().fontFamily,
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: VendorColors.primaryOrange,
+          foregroundColor: VendorColors.white,
+          elevation: 0,
+          textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: VendorColors.primaryOrange,
+          foregroundColor: VendorColors.white,
+          textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: VendorColors.primaryOrange,
+          side: const BorderSide(color: VendorColors.primaryOrange),
+          textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: VendorColors.primaryOrange,
+          textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: VendorColors.white,
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        focusedBorder: inputBorder.copyWith(
+          borderSide: const BorderSide(
+            color: VendorColors.primaryOrange,
+            width: 1.5,
+          ),
+        ),
+        labelStyle: GoogleFonts.poppins(color: VendorColors.secondaryText),
+        hintStyle: GoogleFonts.poppins(color: VendorColors.tertiaryText),
+        floatingLabelStyle: GoogleFonts.poppins(
+          color: VendorColors.primaryOrange,
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.all(VendorColors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? VendorColors.primaryOrange
+              : VendorColors.border,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? VendorColors.primaryOrange
+              : null,
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? VendorColors.primaryOrange
+              : VendorColors.tertiaryText,
+        ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: VendorColors.primaryOrange,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: VendorColors.primaryOrange,
+        foregroundColor: VendorColors.white,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: VendorColors.primaryText,
+        contentTextStyle: GoogleFonts.poppins(color: VendorColors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
       brightness: Brightness.light,
       primaryColor: VendorColors.primaryOrange,
       scaffoldBackgroundColor: VendorColors.background,
@@ -23,70 +116,70 @@ class VendorTheme {
         onSurface: VendorColors.primaryText,
       ),
       textTheme: jakartaTextTheme.copyWith(
-        displayLarge: GoogleFonts.plusJakartaSans(
+        displayLarge: GoogleFonts.poppins(
           fontSize: 32,
           fontWeight: FontWeight.w800,
           color: VendorColors.primaryText,
           letterSpacing: -0.8,
           height: 1.2,
         ),
-        displayMedium: GoogleFonts.plusJakartaSans(
+        displayMedium: GoogleFonts.poppins(
           fontSize: 28,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,
           letterSpacing: -0.6,
           height: 1.25,
         ),
-        headlineLarge: GoogleFonts.plusJakartaSans(
+        headlineLarge: GoogleFonts.poppins(
           fontSize: 24,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,
           letterSpacing: -0.5,
           height: 1.3,
         ),
-        headlineMedium: GoogleFonts.plusJakartaSans(
+        headlineMedium: GoogleFonts.poppins(
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,
           letterSpacing: -0.4,
           height: 1.35,
         ),
-        titleLarge: GoogleFonts.plusJakartaSans(
+        titleLarge: GoogleFonts.poppins(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
           letterSpacing: -0.3,
         ),
-        titleMedium: GoogleFonts.plusJakartaSans(
+        titleMedium: GoogleFonts.poppins(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
           letterSpacing: -0.2,
         ),
-        titleSmall: GoogleFonts.plusJakartaSans(
+        titleSmall: GoogleFonts.poppins(
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
         ),
-        bodyLarge: GoogleFonts.plusJakartaSans(
+        bodyLarge: GoogleFonts.poppins(
           fontSize: 15,
           fontWeight: FontWeight.w400,
           color: VendorColors.primaryText,
           height: 1.5,
         ),
-        bodyMedium: GoogleFonts.plusJakartaSans(
+        bodyMedium: GoogleFonts.poppins(
           fontSize: 14,
           fontWeight: FontWeight.w400,
           color: VendorColors.secondaryText,
           height: 1.5,
         ),
-        bodySmall: GoogleFonts.plusJakartaSans(
+        bodySmall: GoogleFonts.poppins(
           fontSize: 12,
           fontWeight: FontWeight.w400,
           color: VendorColors.secondaryText,
           height: 1.4,
         ),
-        labelLarge: GoogleFonts.plusJakartaSans(
+        labelLarge: GoogleFonts.poppins(
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: VendorColors.white,
@@ -103,7 +196,7 @@ class VendorTheme {
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.dark,
         ),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: GoogleFonts.poppins(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: VendorColors.primaryText,

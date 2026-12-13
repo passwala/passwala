@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
@@ -158,6 +159,7 @@ class _VendorBusinessInformationScreenState
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Business Profile'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -166,6 +168,7 @@ class _VendorBusinessInformationScreenState
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -178,7 +181,7 @@ class _VendorBusinessInformationScreenState
 
               Text(
                 'Business Profile Details',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -188,7 +191,7 @@ class _VendorBusinessInformationScreenState
               const SizedBox(height: 4),
               Text(
                 'Tell customers about your brand, specialty, and storefront.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -211,7 +214,7 @@ class _VendorBusinessInformationScreenState
                     const SizedBox(width: 6),
                     Text(
                       'Category: $categoryLabel',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -305,7 +308,7 @@ class _VendorBusinessInformationScreenState
               children: [
                 Text(
                   'Business Description',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.primaryText,
@@ -313,7 +316,7 @@ class _VendorBusinessInformationScreenState
                 ),
                 Text(
                   ' *',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFFDC2626),
@@ -323,7 +326,7 @@ class _VendorBusinessInformationScreenState
             ),
             Text(
               '$currentLength/300',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: currentLength > 300 ? const Color(0xFFDC2626) : VendorColors.tertiaryText,
@@ -350,7 +353,7 @@ class _VendorBusinessInformationScreenState
                 if (_descriptionError != null) _descriptionError = null;
               });
             },
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w500,
               color: VendorColors.primaryText,
@@ -362,7 +365,7 @@ class _VendorBusinessInformationScreenState
               contentPadding: const EdgeInsets.all(14),
               border: InputBorder.none,
               hintText: 'Describe your products, services, store specialty, and what makes your business unique...',
-              hintStyle: GoogleFonts.plusJakartaSans(
+              hintStyle: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
                 color: VendorColors.tertiaryText,
@@ -376,7 +379,7 @@ class _VendorBusinessInformationScreenState
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               _descriptionError!,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFFDC2626),
@@ -405,7 +408,7 @@ class _VendorBusinessInformationScreenState
       children: [
         Text(
           'Shop Operational Format *',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: VendorColors.primaryText,
@@ -426,7 +429,7 @@ class _VendorBusinessInformationScreenState
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -453,7 +456,7 @@ class _VendorBusinessInformationScreenState
       children: [
         Text(
           'Service Business Type *',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: VendorColors.primaryText,
@@ -474,7 +477,7 @@ class _VendorBusinessInformationScreenState
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -506,7 +509,7 @@ class _VendorBusinessInformationScreenState
       children: [
         Text(
           'Organizer Entity Type *',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: VendorColors.primaryText,
@@ -527,7 +530,7 @@ class _VendorBusinessInformationScreenState
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,

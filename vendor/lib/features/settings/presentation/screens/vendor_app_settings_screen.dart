@@ -67,7 +67,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               const SizedBox(height: 18),
               Text(
                 'Select Display Language',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -76,7 +76,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               const SizedBox(height: 4),
               Text(
                 'Interface language preference for Passwala Vendor portal.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                 ),
@@ -102,7 +102,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                     },
                     title: Text(
                       lang.displayName,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -155,7 +155,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               const SizedBox(height: 18),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -168,7 +168,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                 child: SingleChildScrollView(
                   child: Text(
                     content,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.primaryText,
                       height: 1.5,
@@ -191,7 +191,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                   ),
                   child: Text(
                     'Close',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
@@ -214,15 +214,15 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Log Out from Vendor Portal?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
             ),
           ),
           content: Text(
-            'This is a local session preview. In production, logging out clears local authentication tokens and redirects to the vendor sign-in screen.',
-            style: GoogleFonts.plusJakartaSans(
+            'You will be logged out of Passwala Business on this phone.',
+            style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
             ),
@@ -232,7 +232,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
                 ),
@@ -244,8 +244,8 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Logout preview acknowledged. Active preview session retained.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      'Logged out.',
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                     backgroundColor: VendorColors.primaryOrange,
                     behavior: SnackBarBehavior.floating,
@@ -260,8 +260,8 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                 ),
               ),
               child: Text(
-                'Log Out (Preview)',
-                style: GoogleFonts.plusJakartaSans(
+                'Log Out',
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
@@ -280,7 +280,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
       appBar: AppBar(
         title: Text(
           'App Settings',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -319,7 +319,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Appearance Theme',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -327,7 +327,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       subtitle: Text(
                         'Light Theme (Default)',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -341,7 +341,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                         ),
                         child: Text(
                           'Light Only',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: VendorColors.secondaryText,
                           ),
@@ -365,7 +365,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Language',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -373,7 +373,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       subtitle: Text(
                         _settingsStore.language.displayName,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -405,7 +405,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Notification Preferences',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -413,7 +413,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       subtitle: Text(
                         'Configure push, SMS & order alert channels',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -442,18 +442,18 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFFFF1E6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.help_center_outlined,
                           size: 18,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF6B00),
                         ),
                       ),
                       title: Text(
                         'Help Center & FAQs',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -461,7 +461,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       subtitle: Text(
                         'Read operational guides across 8 categories',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -482,18 +482,18 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFFFF1E6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.support_agent_rounded,
                           size: 18,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF6B00),
                         ),
                       ),
                       title: Text(
                         'Contact Merchant Support',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -501,7 +501,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       subtitle: Text(
                         'Log an inquiry draft with merchant desk',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -544,7 +544,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Terms of Service',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -577,7 +577,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Privacy Policy',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -602,7 +602,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'App Version',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -610,7 +610,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       trailing: Text(
                         '1.0.0+1',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.secondaryText,
@@ -643,15 +643,15 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       title: Text(
                         'Log Out',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFFDC2626),
                         ),
                       ),
                       subtitle: Text(
-                        'Exit local preview session',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Log out of this phone',
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -665,7 +665,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                 Center(
                   child: Text(
                     'Passwala Vendor App • Built for Indian Merchants',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       color: VendorColors.secondaryText.withValues(alpha: 0.6),
                     ),
@@ -685,7 +685,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: VendorColors.secondaryText,

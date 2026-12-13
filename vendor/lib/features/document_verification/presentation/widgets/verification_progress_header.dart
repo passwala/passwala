@@ -40,7 +40,7 @@ class VerificationProgressHeader extends StatelessWidget {
           children: [
             Text(
               'VERIFICATION • STEP $currentStep OF $totalSteps: ${_getStepLabel(currentStep).toUpperCase()}',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
@@ -49,7 +49,7 @@ class VerificationProgressHeader extends StatelessWidget {
             ),
             Text(
               '${(progress * 100).toInt()}%',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,

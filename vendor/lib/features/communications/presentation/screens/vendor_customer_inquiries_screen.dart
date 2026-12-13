@@ -114,7 +114,7 @@ class _VendorCustomerInquiriesScreenState
                     ),
                     child: Text(
                       inquiry.category,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -127,7 +127,7 @@ class _VendorCustomerInquiriesScreenState
               const SizedBox(height: 12),
               Text(
                 inquiry.subject,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -136,7 +136,7 @@ class _VendorCustomerInquiriesScreenState
               const SizedBox(height: 6),
               Text(
                 'Submitted by ${inquiry.customerName}',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                 ),
@@ -152,7 +152,7 @@ class _VendorCustomerInquiriesScreenState
                 ),
                 child: Text(
                   inquiry.message,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.primaryText,
                     height: 1.4,
@@ -161,8 +161,8 @@ class _VendorCustomerInquiriesScreenState
               ),
               const SizedBox(height: 18),
               Text(
-                'Update Inquiry Status (Local Preview):',
-                style: GoogleFonts.plusJakartaSans(
+                'Update Inquiry Status:',
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -181,17 +181,17 @@ class _VendorCustomerInquiriesScreenState
                         Navigator.of(ctx).pop();
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF2563EB)),
+                        side: const BorderSide(color: Color(0xFFFF6B00)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       child: Text(
                         'In Progress',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF2563EB),
+                          color: const Color(0xFFFF6B00),
                         ),
                       ),
                     ),
@@ -216,7 +216,7 @@ class _VendorCustomerInquiriesScreenState
                       ),
                       child: Text(
                         'Mark Resolved',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -241,7 +241,7 @@ class _VendorCustomerInquiriesScreenState
       appBar: AppBar(
         title: Text(
           'Customer Inquiries',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -276,7 +276,7 @@ class _VendorCustomerInquiriesScreenState
                     Expanded(
                       child: Text(
                         'Pre-sales inquiries submitted by prospective buyers will populate here. Status changes are stored as local previews.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
                           height: 1.35,
@@ -300,10 +300,10 @@ class _VendorCustomerInquiriesScreenState
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Search inquiries by subject or customer...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 12.5,
                         color: VendorColors.tertiaryText,
                       ),
@@ -347,7 +347,7 @@ class _VendorCustomerInquiriesScreenState
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,

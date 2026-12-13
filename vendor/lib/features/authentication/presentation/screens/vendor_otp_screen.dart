@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/auth_badge_icons.dart';
@@ -27,6 +28,9 @@ class VendorOtpScreen extends StatefulWidget {
   final String? vendorName;
   final String? email;
 
+  /// Filled-in account from the Create account form.
+  final VendorRegistrationDraft? draft;
+
   const VendorOtpScreen({
     super.key,
     required this.flow,
@@ -34,6 +38,7 @@ class VendorOtpScreen extends StatefulWidget {
     this.selectedCategory,
     this.vendorName,
     this.email,
+    this.draft,
   });
 
   @override
@@ -83,10 +88,23 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
     if (raw.length == 10) {
       return '+91 ${raw.substring(0, 5)} ${raw.substring(5)}';
     }
-    return '+91 98765 43210';
+    return raw.isEmpty ? 'your mobile number' : '+91 $raw';
   }
 
   void _handleVerify() {
+    final code = _controllers.map((c) => c.text).join();
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Enter the 6-digit code',
+            style: GoogleFonts.poppins(fontSize: 13),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     // Navigate according to flow
     switch (widget.flow) {
       case VendorOtpFlow.login:
@@ -94,10 +112,9 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
           MaterialPageRoute(
             builder: (context) => VendorMainDashboardScreen(
               draft: VendorRegistrationDraft(
+                vendorType: VendorSession.instance.type,
                 ownerMobile: widget.mobileNumber,
-                ownerLegalName: 'Verified Partner',
-                businessName: 'Passwala Store',
-                city: 'Ahmedabad',
+                businessContactMobile: widget.mobileNumber,
               ),
             ),
           ),
@@ -106,6 +123,16 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
         break;
 
       case VendorOtpFlow.registration:
+        final draft = widget.draft;
+        if (draft != null) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => VendorMainDashboardScreen(draft: draft),
+            ),
+            (route) => false,
+          );
+          break;
+        }
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) => VendorTermsConsentScreen(
@@ -122,7 +149,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
           SnackBar(
             content: Text(
               'Password reset verified! Please sign in with your credentials.',
-              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+              style: GoogleFonts.poppins(fontSize: 13),
             ),
             backgroundColor: VendorColors.primaryOrange,
             behavior: SnackBarBehavior.floating,
@@ -168,7 +195,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
               Text(
                 'Verify Your Number',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -182,7 +209,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
               Text(
                 'Enter the 6 digit code sent to\n${_formatMobile()}',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: VendorColors.secondaryText,
@@ -205,7 +232,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
                       maxLength: 1,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -214,7 +241,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                         counterText: '',
                         contentPadding: EdgeInsets.zero,
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: const Color(0xFFFFF9F4),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: VendorColors.border),
@@ -252,12 +279,12 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                   _countdown > 0
                       ? 'Resend OTP (00:${_countdown.toString().padLeft(2, '0')})'
                       : 'Resend OTP Now',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: _countdown > 0
                         ? VendorColors.primaryOrange
-                        : const Color(0xFF2563EB),
+                        : const Color(0xFFFF6B00),
                   ),
                 ),
               ),
@@ -279,7 +306,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                   ),
                   child: Text(
                     'Verify',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,

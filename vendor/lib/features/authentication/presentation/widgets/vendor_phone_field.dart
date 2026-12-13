@@ -57,7 +57,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
           children: [
             Text(
               widget.label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,
@@ -66,7 +66,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
             if (widget.isRequired)
               Text(
                 ' *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFFDC2626),
@@ -112,12 +112,12 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                   children: [
                     Text(
                       '🇮🇳',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 18),
+                      style: GoogleFonts.poppins(fontSize: 18),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '+91',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -139,7 +139,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                     LengthLimitingTextInputFormatter(10),
                   ],
                   onChanged: widget.onChanged,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
@@ -150,7 +150,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                     border: InputBorder.none,
                     hintText: 'Enter 10-digit number',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
                       letterSpacing: 0,
@@ -173,7 +173,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                 Expanded(
                   child: Text(
                     widget.errorText!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFFDC2626),

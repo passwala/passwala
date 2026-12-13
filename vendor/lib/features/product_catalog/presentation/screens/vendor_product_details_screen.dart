@@ -65,7 +65,7 @@ class _VendorProductDetailsScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text(
             'Delete Product Draft?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -73,14 +73,14 @@ class _VendorProductDetailsScreenState
           ),
           content: Text(
             'Are you sure you want to remove "${_product.productName}" from your local catalog drafts?',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+            style: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
               ),
             ),
             TextButton(
@@ -95,14 +95,14 @@ class _VendorProductDetailsScreenState
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     content: Text(
                       'Product "${_product.productName}" deleted.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                      style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                     ),
                   ),
                 );
               },
               child: Text(
                 'Delete',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
               ),
             ),
           ],
@@ -117,7 +117,7 @@ class _VendorProductDetailsScreenState
       appBar: AppBar(
         title: Text(
           'Product Details',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -146,22 +146,22 @@ class _VendorProductDetailsScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(color: const Color(0xFFFFD8BF)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFF2563EB)),
+                      const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFFFF6B00)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'This product is saved as a local draft. It is not published or visible to customers.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1E40AF),
+                            color: const Color(0xFFC2410C),
                             height: 1.4,
                           ),
                         ),
@@ -210,7 +210,7 @@ class _VendorProductDetailsScreenState
                             const SizedBox(height: 6),
                             Text(
                               _product.productName,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w800,
                                 color: VendorColors.primaryText,
@@ -221,7 +221,7 @@ class _VendorProductDetailsScreenState
                               _product.brandName != null && _product.brandName!.isNotEmpty
                                   ? '${_product.brandName} • ${_product.categoryName}'
                                   : _product.categoryName,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: VendorColors.secondaryText,
                               ),
@@ -258,7 +258,7 @@ class _VendorProductDetailsScreenState
                     children: [
                       Text(
                         'Product Overview',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -267,7 +267,7 @@ class _VendorProductDetailsScreenState
                       const SizedBox(height: 10),
                       Text(
                         _product.description,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,
@@ -311,7 +311,7 @@ class _VendorProductDetailsScreenState
                       Expanded(
                         child: Text(
                           'Inventory and stock quantity levels will be managed in Batch 08 following inventory integration.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                             height: 1.35,
@@ -352,7 +352,7 @@ class _VendorProductDetailsScreenState
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -360,7 +360,7 @@ class _VendorProductDetailsScreenState
         ),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,

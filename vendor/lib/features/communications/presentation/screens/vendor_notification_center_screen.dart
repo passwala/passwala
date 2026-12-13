@@ -56,7 +56,7 @@ class _VendorNotificationCenterScreenState
       appBar: AppBar(
         title: Text(
           'Notification Center',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -111,8 +111,8 @@ class _VendorNotificationCenterScreenState
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Push notification delivery is in local preview mode. Alerts here represent local app events and verified status updates.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Your alerts and updates show here.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
                           height: 1.35,
@@ -142,7 +142,7 @@ class _VendorNotificationCenterScreenState
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,

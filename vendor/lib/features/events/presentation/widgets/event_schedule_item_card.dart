@@ -39,7 +39,7 @@ class EventScheduleItemCard extends StatelessWidget {
               children: [
                 Text(
                   item.startTime,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryOrange,
@@ -48,7 +48,7 @@ class EventScheduleItemCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.endTime,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                     color: VendorColors.secondaryText,
@@ -66,7 +66,7 @@ class EventScheduleItemCard extends StatelessWidget {
               children: [
                 Text(
                   item.sessionTitle,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -81,7 +81,7 @@ class EventScheduleItemCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.speakerOrPerformer!,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.secondaryText,
@@ -100,7 +100,7 @@ class EventScheduleItemCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.stageOrArea!,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: VendorColors.secondaryText,
                           ),
@@ -113,7 +113,7 @@ class EventScheduleItemCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     item.description!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       color: VendorColors.secondaryText,
                     ),

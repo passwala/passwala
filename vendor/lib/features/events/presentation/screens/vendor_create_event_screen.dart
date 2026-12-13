@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -187,7 +188,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
         SnackBar(
           content: Text(
             'Event end date cannot be earlier than start date.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -200,7 +201,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
         SnackBar(
           content: Text(
             'For same-day events, end time must be later than start time.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -248,7 +249,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
       SnackBar(
         content: Text(
           'Event "${newEvent.title}" saved locally as draft.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.success,
       ),
@@ -264,13 +265,15 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
-          'Create Event Draft',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          'Create event',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Form(
@@ -297,8 +300,8 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Local Staging Only • Draft events will not appear on customer mobile feeds until organizer review is completed.',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Events are saved as drafts until your account is approved.',
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.secondaryText,
                             ),
@@ -319,7 +322,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _titleController,
                     decoration: _inputDecoration(hint: 'e.g. Pune Indie Music Fest 2026'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Event title is required';
                       if (val.trim().length < 3) return 'Must be at least 3 characters';
@@ -343,7 +346,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         value: _selectedCategory,
                         isExpanded: true,
                         items: VendorEventStore.defaultEventCategories.map((c) {
-                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.plusJakartaSans(fontSize: 13)));
+                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.poppins(fontSize: 13)));
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedCategory = val);
@@ -359,7 +362,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _shortDescController,
                     decoration: _inputDecoration(hint: 'e.g. A celebration of local indie artists and acoustic sets.'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Short summary is required';
                       return null;
@@ -374,7 +377,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     controller: _detailedDescController,
                     maxLines: 3,
                     decoration: _inputDecoration(hint: 'Provide full details about performers, atmosphere, entry rules, etc.'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Detailed description is required';
                       return null;
@@ -461,7 +464,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         const SizedBox(width: 4),
                         Text(
                           'End time must be later than start time for same-day events',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFFDC2626),
@@ -474,7 +477,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Timezone: $_timezone',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText,
@@ -511,7 +514,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -529,7 +532,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     TextFormField(
                       controller: _venueNameController,
                       decoration: _inputDecoration(hint: 'e.g. Royal Palms Arena / Balewadi Stadium'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
                         if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
                           return 'Venue name is required';
@@ -543,7 +546,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     TextFormField(
                       controller: _addressController,
                       decoration: _inputDecoration(hint: 'e.g. Survey No. 45, North Main Road'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
                         if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
                           return 'Address is required';
@@ -557,7 +560,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     TextFormField(
                       controller: _cityController,
                       decoration: _inputDecoration(hint: 'e.g. Pune'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
                         if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
                           return 'City is required';
@@ -576,7 +579,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                       ),
                       child: Text(
                         'Online streams do not require physical venue addresses. Streaming links will be shared with registered pass-holders.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -594,7 +597,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _organizerController,
                     decoration: _inputDecoration(hint: 'e.g. Blue Mist Productions'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
@@ -602,7 +605,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _ageGuidanceController,
                     decoration: _inputDecoration(hint: 'e.g. 18+ Only, Family Friendly, All Ages Welcome'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
@@ -611,7 +614,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     controller: _instructionsController,
                     maxLines: 2,
                     decoration: _inputDecoration(hint: 'e.g. Gates open 1 hour before start. Outside food prohibited.'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
@@ -619,7 +622,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _contactController,
                     decoration: _inputDecoration(hint: 'e.g. events@agency.com / +91 98765 43210'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 28),
@@ -642,20 +645,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: VendorColors.primaryOrange),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: VendorColors.primaryText,
-          ),
-        ),
-      ],
-    );
+    return FormSectionHeader(title: title, icon: icon);
   }
 
   Widget _buildFieldLabel(String label) {
@@ -663,7 +653,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -705,7 +695,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,

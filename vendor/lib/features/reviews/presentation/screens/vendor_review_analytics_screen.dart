@@ -47,7 +47,7 @@ class _VendorReviewAnalyticsScreenState
       appBar: AppBar(
         title: Text(
           'Feedback Analytics',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -82,7 +82,7 @@ class _VendorReviewAnalyticsScreenState
                       Expanded(
                         child: Text(
                           'Passwala Honest Analytics: Feedback metrics below represent genuine verified customer records. Zero artificial trends or inflated scores.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -111,7 +111,7 @@ class _VendorReviewAnalyticsScreenState
                         children: [
                           Text(
                             total == 0 ? '0.0' : avg.toStringAsFixed(1),
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 38,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -128,7 +128,7 @@ class _VendorReviewAnalyticsScreenState
                             total == 0
                                 ? 'No ratings recorded'
                                 : 'Based on $total authentic reviews',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.secondaryText,
                             ),
@@ -169,7 +169,7 @@ class _VendorReviewAnalyticsScreenState
                 // Rating Distribution Breakdown
                 Text(
                   'Rating Score Breakdown',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -204,7 +204,7 @@ class _VendorReviewAnalyticsScreenState
                 // Response Status Breakdown
                 Text(
                   'Review Response Overview',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -230,7 +230,7 @@ class _VendorReviewAnalyticsScreenState
                               children: [
                                 Text(
                                   replied.toString(),
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w800,
                                     color: VendorColors.success,
@@ -246,7 +246,7 @@ class _VendorReviewAnalyticsScreenState
                             const SizedBox(height: 4),
                             Text(
                               'Replied Reviews',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -255,7 +255,7 @@ class _VendorReviewAnalyticsScreenState
                             const SizedBox(height: 2),
                             Text(
                               'Addressed with vendor replies',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 color: VendorColors.secondaryText,
                               ),
@@ -281,7 +281,7 @@ class _VendorReviewAnalyticsScreenState
                               children: [
                                 Text(
                                   pending.toString(),
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w800,
                                     color: VendorColors.warning,
@@ -297,7 +297,7 @@ class _VendorReviewAnalyticsScreenState
                             const SizedBox(height: 4),
                             Text(
                               'Pending Reply',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -306,7 +306,7 @@ class _VendorReviewAnalyticsScreenState
                             const SizedBox(height: 2),
                             Text(
                               'Awaiting your response',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 color: VendorColors.secondaryText,
                               ),
@@ -340,7 +340,7 @@ class _VendorReviewAnalyticsScreenState
                         Expanded(
                           child: Text(
                             'Analytics will dynamically update once your storefront receives customer ratings and review submissions.',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: VendorColors.secondaryText,
                               height: 1.35,
@@ -374,7 +374,7 @@ class _VendorReviewAnalyticsScreenState
           children: [
             Text(
               value,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -382,7 +382,7 @@ class _VendorReviewAnalyticsScreenState
             ),
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 color: VendorColors.secondaryText,
               ),
@@ -400,7 +400,7 @@ class _VendorReviewAnalyticsScreenState
       children: [
         Text(
           '$stars★',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -430,7 +430,7 @@ class _VendorReviewAnalyticsScreenState
           child: Text(
             count.toString(),
             textAlign: TextAlign.right,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: VendorColors.secondaryText,

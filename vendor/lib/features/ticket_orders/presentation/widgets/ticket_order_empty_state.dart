@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -26,24 +27,16 @@ class TicketOrderEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: VendorColors.lightOrange,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.confirmation_number_outlined,
-              size: 26,
-              color: VendorColors.primaryOrange,
-            ),
+          EmptyIllustration(
+            icon: Icons.confirmation_number_rounded,
+            size: 130,
+            accents: const [Icons.qr_code_rounded, Icons.currency_rupee_rounded],
           ),
           const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -53,7 +46,7 @@ class TicketOrderEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -74,8 +67,8 @@ class TicketOrderEmptyState extends StatelessWidget {
                 const Icon(Icons.info_outline_rounded, size: 13, color: VendorColors.secondaryText),
                 const SizedBox(width: 6),
                 Text(
-                  'Local Preview • Zero Fabricated Bookings',
-                  style: GoogleFonts.plusJakartaSans(
+                  'No ticket orders yet',
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.secondaryText,

@@ -48,8 +48,8 @@ class _VendorAppointmentActionScreenState
               ),
               const SizedBox(width: 8),
               Text(
-                isAccept ? 'Accept Booking (Preview)?' : 'Reject Booking (Preview)?',
-                style: GoogleFonts.plusJakartaSans(
+                isAccept ? 'Accept Booking?' : 'Reject Booking?',
+                style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -59,9 +59,9 @@ class _VendorAppointmentActionScreenState
           ),
           content: Text(
             isAccept
-                ? 'This action will mark the appointment as Confirmed in local preview mode. No real SMS or customer push notifications will be sent.'
-                : 'This action will mark the appointment as Rejected in local preview mode with reason "${_selectedReason.label}". No customer notifications will be sent.',
-            style: GoogleFonts.plusJakartaSans(
+                ? 'This action will mark the appointment as Confirmed. No real SMS or customer push notifications will be sent.'
+                : 'This action will mark the appointment as Rejected with reason "${_selectedReason.label}". No customer notifications will be sent.',
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -72,7 +72,7 @@ class _VendorAppointmentActionScreenState
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
               ),
             ),
             ElevatedButton(
@@ -109,9 +109,9 @@ class _VendorAppointmentActionScreenState
       SnackBar(
         content: Text(
           isAccept
-              ? 'Appointment marked Confirmed (Local Preview Mode).'
-              : 'Appointment marked Rejected (Local Preview Mode).',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              ? 'Appointment confirmed.'
+              : 'Appointment rejected.',
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: isAccept ? VendorColors.success : const Color(0xFFDC2626),
       ),
@@ -135,7 +135,7 @@ class _VendorAppointmentActionScreenState
       appBar: AppBar(
         title: Text(
           'Appointment Decision',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -164,8 +164,8 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Preview Mode Only • Real-time customer confirmation and notification dispatches require admin verification.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Customers are notified once your business is verified.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -190,7 +190,7 @@ class _VendorAppointmentActionScreenState
                     children: [
                       Text(
                         'Appointment Request',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -198,7 +198,7 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 2),
                       Text(
                         apt.appointmentReference,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -207,7 +207,7 @@ class _VendorAppointmentActionScreenState
                       const Divider(height: 18, color: VendorColors.borderSubtle),
                       Text(
                         apt.serviceDetails.serviceTitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -216,7 +216,7 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 4),
                       Text(
                         'Customer: ${apt.customerDetails.customerName} • ${apt.timeSlot}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -248,7 +248,7 @@ class _VendorAppointmentActionScreenState
                           const SizedBox(width: 8),
                           Text(
                             'Accept Appointment',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -259,14 +259,14 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 6),
                       Text(
                         'Confirm that your technician or service team is available for this booking slot.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
                       ),
                       const SizedBox(height: 12),
                       PrimaryButton(
-                        text: 'Accept Request (Preview)',
+                        text: 'Accept Request',
                         onPressed: () => _showConfirmDecisionModal(isAccept: true),
                         icon: Icons.check_rounded,
                       ),
@@ -297,7 +297,7 @@ class _VendorAppointmentActionScreenState
                           const SizedBox(width: 8),
                           Text(
                             'Decline Appointment',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -308,7 +308,7 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 6),
                       Text(
                         'Select a valid operational reason if you cannot service this client request.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -316,7 +316,7 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 12),
                       Text(
                         'Reason for Declining',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -337,7 +337,7 @@ class _VendorAppointmentActionScreenState
                             items: AppointmentRejectionReason.values.map((r) {
                               return DropdownMenuItem(
                                 value: r,
-                                child: Text(r.label, style: GoogleFonts.plusJakartaSans(fontSize: 12.5)),
+                                child: Text(r.label, style: GoogleFonts.poppins(fontSize: 12.5)),
                               );
                             }).toList(),
                             onChanged: (val) {
@@ -349,7 +349,7 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 12),
                       Text(
                         'Optional Vendor Notes',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -369,15 +369,15 @@ class _VendorAppointmentActionScreenState
                           ),
                           contentPadding: const EdgeInsets.all(12),
                         ),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5),
+                        style: GoogleFonts.poppins(fontSize: 12.5),
                       ),
                       const SizedBox(height: 14),
                       OutlinedButton.icon(
                         onPressed: () => _showConfirmDecisionModal(isAccept: false),
                         icon: const Icon(Icons.close_rounded, size: 16),
                         label: Text(
-                          'Decline Request (Preview)',
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+                          'Decline Request',
+                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFDC2626),

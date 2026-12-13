@@ -113,7 +113,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
       appBar: AppBar(
         title: Text(
           o != null ? 'Order #${o.id}' : 'Order Details',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -178,7 +178,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   children: [
                     Text(
                       'Order Reference',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -190,7 +190,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '#${o.id}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -199,7 +199,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Placed on ${o.createdAt.day}/${o.createdAt.month}/${o.createdAt.year} at ${o.createdAt.hour.toString().padLeft(2, '0')}:${o.createdAt.minute.toString().padLeft(2, '0')}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     color: VendorColors.secondaryText,
                   ),
@@ -214,7 +214,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                     ),
                     child: Text(
                       'Rejection Reason: ${o.rejectionReason}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFFDC2626),
@@ -240,7 +240,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
               children: [
                 Text(
                   'Customer & Fulfillment',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -283,7 +283,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   children: [
                     Text(
                       'Order Items (${o.totalItemCount})',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -291,7 +291,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                     ),
                     Text(
                       'Price',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -317,7 +317,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   children: [
                     Text(
                       'Total Amount',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -325,7 +325,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                     ),
                     Text(
                       '₹${o.totalAmount.toStringAsFixed(2)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryOrange,
@@ -354,7 +354,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   children: [
                     Text(
                       'Payment Status',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -363,7 +363,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                     const SizedBox(height: 2),
                     Text(
                       o.paymentStatus.label,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: o.paymentStatus.color,
@@ -380,7 +380,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   ),
                   child: Text(
                     o.paymentMethod,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
@@ -405,7 +405,7 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
               children: [
                 Text(
                   'Order Lifecycle Timeline',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -467,14 +467,14 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 color: VendorColors.secondaryText,
               ),
             ),
             Text(
               value,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,
@@ -492,14 +492,14 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             color: VendorColors.secondaryText,
           ),
         ),
         Text(
           '₹${amount.toStringAsFixed(2)}',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: VendorColors.primaryText,

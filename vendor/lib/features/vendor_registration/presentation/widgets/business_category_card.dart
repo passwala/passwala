@@ -76,7 +76,7 @@ class BusinessCategoryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.title,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                       color: VendorColors.primaryText,

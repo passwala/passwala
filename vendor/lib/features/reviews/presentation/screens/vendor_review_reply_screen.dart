@@ -82,8 +82,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Response Preview (Local Only)',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Your Response',
+                    style: GoogleFonts.poppins(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -93,8 +93,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'This reply will be saved locally on this device as a preview. No notifications, emails, or live customer-facing messages will be sent until production integration.',
-                style: GoogleFonts.plusJakartaSans(
+                'Your reply will be shown under the customer\'s review.',
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                   height: 1.4,
@@ -113,8 +113,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Preview of Your Response:',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Your response:',
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.secondaryText,
@@ -123,7 +123,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                     const SizedBox(height: 6),
                     Text(
                       text,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.primaryText,
@@ -154,7 +154,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Reply saved as a local preview.'),
+                        content: Text('Reply saved.'),
                         backgroundColor: VendorColors.success,
                       ),
                     );
@@ -168,8 +168,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                     ),
                   ),
                   child: Text(
-                    'Confirm & Save Preview',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Confirm & Save',
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -202,7 +202,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Review Not Available',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -225,8 +225,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          review.hasReply ? 'Edit Response Preview' : 'Compose Response',
-          style: GoogleFonts.plusJakartaSans(
+          review.hasReply ? 'Edit Response' : 'Compose Response',
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -263,7 +263,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                             Text(
                               review.customerDisplayName ??
                                   'Verified Customer',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.secondaryText,
@@ -276,7 +276,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                           const SizedBox(height: 6),
                           Text(
                             review.title!,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -286,7 +286,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                         const SizedBox(height: 4),
                         Text(
                           review.reviewText,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12.5,
                             color: VendorColors.secondaryText,
                             height: 1.35,
@@ -304,7 +304,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                     children: [
                       Text(
                         'Your Public Response *',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -312,7 +312,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                       ),
                       Text(
                         '${_replyController.text.length} / $_maxChars',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: _replyController.text.length > _maxChars
                               ? VendorColors.warning
@@ -328,11 +328,11 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                     maxLines: 7,
                     maxLength: _maxChars,
                     onChanged: (_) => setState(() {}),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: InputDecoration(
                       hintText:
                           'Thank the customer for their feedback or address their concern professionally...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 13,
                         color: VendorColors.tertiaryText,
                       ),
@@ -394,7 +394,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                         Expanded(
                           child: Text(
                             'Best practices: Keep responses courteous, empathetic, and constructive. Refrain from sharing customer personal data or disputed charges publicly.',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.primaryText,
                               height: 1.35,
@@ -422,8 +422,8 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                         ),
                       ),
                       child: Text(
-                        'Preview & Save Reply',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Save Reply',
+                        style: GoogleFonts.poppins(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),

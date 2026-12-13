@@ -63,7 +63,7 @@ class OfferCard extends StatelessWidget {
                         children: [
                           Text(
                             offer.title,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -74,7 +74,7 @@ class OfferCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             offer.formattedDiscount,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryOrange,
@@ -90,7 +90,7 @@ class OfferCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     offer.description,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: VendorColors.secondaryText,
                       height: 1.35,
@@ -128,7 +128,7 @@ class OfferCard extends StatelessWidget {
                             const SizedBox(width: 4),
                             Text(
                               offer.couponCode!,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
@@ -150,7 +150,7 @@ class OfferCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Valid till ${_formatDate(offer.endDate)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,

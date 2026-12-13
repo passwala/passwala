@@ -82,7 +82,7 @@ class VerificationDocumentCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -93,7 +93,7 @@ class VerificationDocumentCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
                               color: badgeLabel == 'Later Setup'
-                                  ? const Color(0xFFEFF6FF)
+                                  ? const Color(0xFFFFF1E6)
                                   : isRequired
                                       ? const Color(0xFFFEF2F2)
                                       : VendorColors.surfaceSubtle,
@@ -101,11 +101,11 @@ class VerificationDocumentCard extends StatelessWidget {
                             ),
                             child: Text(
                               badgeLabel ?? (isRequired ? 'Required' : 'Optional'),
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: badgeLabel == 'Later Setup'
-                                    ? const Color(0xFF2563EB)
+                                    ? const Color(0xFFFF6B00)
                                     : isRequired
                                         ? const Color(0xFFDC2626)
                                         : VendorColors.secondaryText,
@@ -117,7 +117,7 @@ class VerificationDocumentCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         description,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,
@@ -134,8 +134,8 @@ class VerificationDocumentCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            statusLabel ?? (isCompleted ? 'Added (Demo)' : 'Pending Upload'),
-                            style: GoogleFonts.plusJakartaSans(
+                            statusLabel ?? (isCompleted ? 'Added' : 'Pending Upload'),
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: isCompleted ? VendorColors.success : VendorColors.primaryOrange,

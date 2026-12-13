@@ -62,7 +62,7 @@ class _VendorServiceDashboardScreenState
       appBar: AppBar(
         title: Text(
           'Services Hub',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -120,7 +120,7 @@ class _VendorServiceDashboardScreenState
                           children: [
                             Text(
                               businessTitle,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -129,7 +129,7 @@ class _VendorServiceDashboardScreenState
                             const SizedBox(height: 2),
                             Text(
                               '$categoryLabel • $providerName',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: VendorColors.secondaryText,
                               ),
@@ -146,7 +146,7 @@ class _VendorServiceDashboardScreenState
                 // Summary Cards without fake numbers
                 Text(
                   'Appointments & Jobs Summary',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -203,7 +203,7 @@ class _VendorServiceDashboardScreenState
                 // Service Management Preview Shortcuts
                 Text(
                   'Service Catalog Management',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -325,7 +325,7 @@ class _VendorServiceDashboardScreenState
                   children: [
                     Text(
                       'Client Appointments Queue',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -341,7 +341,7 @@ class _VendorServiceDashboardScreenState
                       },
                       child: Text(
                         'View All (Hub)',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -367,7 +367,7 @@ class _VendorServiceDashboardScreenState
                           side: BorderSide(
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -394,7 +394,7 @@ class _VendorServiceDashboardScreenState
                 // Configured Service Area & Coverage
                 Text(
                   'Service Area & Operational Radius',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -403,7 +403,7 @@ class _VendorServiceDashboardScreenState
                 const SizedBox(height: 4),
                 Text(
                   'Locations serviced based on your registration draft.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -470,7 +470,7 @@ class _VendorServiceDashboardScreenState
         const SizedBox(width: 10),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -482,7 +482,7 @@ class _VendorServiceDashboardScreenState
             value,
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../authentication/presentation/widgets/vendor_text_field.dart';
@@ -165,6 +166,7 @@ class _VendorBusinessAddressScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Business Address'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -173,6 +175,7 @@ class _VendorBusinessAddressScreenState
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -185,7 +188,7 @@ class _VendorBusinessAddressScreenState
 
               Text(
                 'Where Is Your Business Located?',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -195,7 +198,7 @@ class _VendorBusinessAddressScreenState
               const SizedBox(height: 4),
               Text(
                 'Add your business address so customers can understand where you operate.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -207,7 +210,7 @@ class _VendorBusinessAddressScreenState
               // Address Type Selector
               Text(
                 'Premises Type *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -228,7 +231,7 @@ class _VendorBusinessAddressScreenState
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
-                    labelStyle: GoogleFonts.plusJakartaSans(
+                    labelStyle: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -355,7 +358,7 @@ class _VendorBusinessAddressScreenState
                           children: [
                             Text(
                               'PIN Code',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: VendorColors.primaryText,
@@ -363,7 +366,7 @@ class _VendorBusinessAddressScreenState
                             ),
                             Text(
                               ' *',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: const Color(0xFFDC2626),
@@ -391,7 +394,7 @@ class _VendorBusinessAddressScreenState
                             onChanged: (_) {
                               if (_pinError != null) setState(() => _pinError = null);
                             },
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
@@ -400,7 +403,7 @@ class _VendorBusinessAddressScreenState
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                               border: InputBorder.none,
                               hintText: '6-digit PIN',
-                              hintStyle: GoogleFonts.plusJakartaSans(
+                              hintStyle: GoogleFonts.poppins(
                                 fontSize: 13,
                                 color: VendorColors.tertiaryText,
                               ),
@@ -411,7 +414,7 @@ class _VendorBusinessAddressScreenState
                           const SizedBox(height: 4),
                           Text(
                             _pinError!,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xFFDC2626),
@@ -458,7 +461,7 @@ class _VendorBusinessAddressScreenState
                     },
                     child: Text(
                       'Use same operating premise as primary owner base',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,
@@ -490,7 +493,7 @@ class _VendorBusinessAddressScreenState
                     Expanded(
                       child: Text(
                         'Location Security: Operating address is displayed on your merchant profile to help customers find you or gauge delivery distance. In the next step, you will visually confirm your map pin position.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,

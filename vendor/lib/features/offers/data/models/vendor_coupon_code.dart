@@ -18,7 +18,7 @@ extension CouponStatusExtension on CouponStatus {
       case CouponStatus.scheduled:
         return 'Scheduled';
       case CouponStatus.activePreview:
-        return 'Active Preview';
+        return 'Active';
       case CouponStatus.paused:
         return 'Paused';
       case CouponStatus.expired:
@@ -31,7 +31,7 @@ extension CouponStatusExtension on CouponStatus {
       case CouponStatus.draft:
         return const Color(0xFF6B7280);
       case CouponStatus.scheduled:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case CouponStatus.activePreview:
         return VendorColors.success;
       case CouponStatus.paused:

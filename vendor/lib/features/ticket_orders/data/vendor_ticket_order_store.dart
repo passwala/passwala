@@ -45,7 +45,7 @@ class VendorTicketOrderStore {
       final newTimeline = List<TicketOrderTimelineEvent>.from(current.timeline);
       newTimeline.add(
         TicketOrderTimelineEvent(
-          title: 'Order Cancelled (Local Preview)',
+          title: 'Order Cancelled',
           description: 'Reason: $reason. ${notes ?? ""}'.trim(),
           timestamp: DateTime.now(),
           icon: Icons.cancel_outlined,
@@ -69,7 +69,7 @@ class VendorTicketOrderStore {
       final newTimeline = List<TicketOrderTimelineEvent>.from(current.timeline);
       newTimeline.add(
         TicketOrderTimelineEvent(
-          title: 'Refund Recorded (Local Preview)',
+          title: 'Refund Recorded',
           description: 'Reason: $reason. ${notes ?? ""}'.trim(),
           timestamp: DateTime.now(),
           icon: Icons.replay_rounded,

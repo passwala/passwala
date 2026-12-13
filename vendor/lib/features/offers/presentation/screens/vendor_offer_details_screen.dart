@@ -51,14 +51,14 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Delete Offer Draft?',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           'This will remove this promotion draft from your local records. This action cannot be undone.',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             color: VendorColors.secondaryText,
           ),
@@ -106,7 +106,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Offer Not Available',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -116,7 +116,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                 Text(
                   'The requested promotion does not exist or has been deleted.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
@@ -137,7 +137,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
       appBar: AppBar(
         title: Text(
           'Offer Details',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -195,8 +195,8 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'LOCAL DRAFT PREVIEW (DEMO ONLY)',
-                              style: GoogleFonts.plusJakartaSans(
+                              'DRAFT',
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w800,
                                 color: VendorColors.primaryOrange,
@@ -206,7 +206,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'This promotional offer is saved locally on your device. It is not published, not discoverable in the customer app, and discounts cannot be redeemed yet.',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 color: VendorColors.primaryText,
                                 height: 1.35,
@@ -244,7 +244,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             ),
                             child: Text(
                               'ID: ${offer.id}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.secondaryText,
@@ -257,7 +257,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                       const SizedBox(height: 12),
                       Text(
                         offer.title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -266,7 +266,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                       const SizedBox(height: 6),
                       Text(
                         offer.description,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           color: VendorColors.secondaryText,
                           height: 1.4,
@@ -291,7 +291,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             const SizedBox(width: 8),
                             Text(
                               '${offer.offerType.label} • ${offer.formattedDiscount}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                                 color: VendorColors.primaryOrange,
@@ -319,7 +319,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                     children: [
                       Text(
                         'Campaign Criteria & Limits',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -390,7 +390,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                     children: [
                       Text(
                         'Terms & Conditions',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           color: VendorColors.primaryText,
@@ -399,7 +399,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         offer.termsAndConditions,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           color: VendorColors.secondaryText,
                           height: 1.45,
@@ -413,8 +413,8 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
 
                 // Customer App Visual Preview (Demo Voucher)
                 Text(
-                  'Customer App Visual Voucher (Preview)',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Customer App Visual Voucher',
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -441,9 +441,9 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                         ),
                         label: Text(
                           offer.status == OfferStatus.paused
-                              ? 'Resume Preview'
-                              : 'Pause Preview',
-                          style: GoogleFonts.plusJakartaSans(
+                              ? 'Resume'
+                              : 'Pause',
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -472,7 +472,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                         icon: const Icon(Icons.edit_rounded, size: 18),
                         label: Text(
                           'Edit Draft',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -531,8 +531,8 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                 const Icon(Icons.preview_rounded, size: 14, color: Colors.white),
                 const SizedBox(width: 6),
                 Text(
-                  'CUSTOMER STOREFRONT PREVIEW – DEMO ONLY',
-                  style: GoogleFonts.plusJakartaSans(
+                  'HOW CUSTOMERS SEE IT',
+                  style: GoogleFonts.poppins(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
@@ -570,7 +570,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                         children: [
                           Text(
                             offer.formattedDiscount,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryOrange,
@@ -579,7 +579,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             offer.title,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -588,7 +588,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             offer.description,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.secondaryText,
                             ),
@@ -626,7 +626,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             const SizedBox(width: 8),
                             Text(
                               'CODE: ${offer.couponCode!}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.0,
@@ -642,14 +642,14 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Promo code copied (Preview)'),
+                                content: Text('Promo code copied'),
                                 duration: Duration(seconds: 1),
                               ),
                             );
                           },
                           child: Text(
                             'COPY',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryOrange,
@@ -680,7 +680,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
         const SizedBox(width: 10),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             color: VendorColors.secondaryText,
           ),
@@ -688,7 +688,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
         const Spacer(),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             letterSpacing: isCode ? 0.8 : 0,

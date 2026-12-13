@@ -60,7 +60,7 @@ class _VendorSupportRequestDetailsScreenState
       SnackBar(
         content: Text(
           'Vendor note added to local ticket timeline.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          style: GoogleFonts.poppins(fontSize: 13),
         ),
         backgroundColor: VendorColors.primaryOrange,
         behavior: SnackBarBehavior.floating,
@@ -82,8 +82,8 @@ class _VendorSupportRequestDetailsScreenState
         ),
         body: Center(
           child: Text(
-            'Support request not found in local preview session.',
-            style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+            'Support request not found.',
+            style: GoogleFonts.poppins(color: VendorColors.secondaryText),
           ),
         ),
       );
@@ -94,7 +94,7 @@ class _VendorSupportRequestDetailsScreenState
       appBar: AppBar(
         title: Text(
           ticket.ticketNumber,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -121,25 +121,25 @@ class _VendorSupportRequestDetailsScreenState
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFFFF1E6),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
+                          border: Border.all(color: const Color(0xFFFFD8BF)),
                         ),
                         child: Row(
                           children: [
                             const Icon(
                               Icons.info_outline_rounded,
                               size: 18,
-                              color: Color(0xFF2563EB),
+                              color: Color(0xFFFF6B00),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Local ticket draft preview. In live operations, responses are dispatched from Passwala merchant operations.',
-                                style: GoogleFonts.plusJakartaSans(
+                                'Our team replies here.',
+                                style: GoogleFonts.poppins(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF1E40AF),
+                                  color: const Color(0xFFC2410C),
                                 ),
                               ),
                             ),
@@ -189,7 +189,7 @@ class _VendorSupportRequestDetailsScreenState
                                       const SizedBox(width: 5),
                                       Text(
                                         ticket.status.label,
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                           color: ticket.status.color,
@@ -201,7 +201,7 @@ class _VendorSupportRequestDetailsScreenState
                                 const Spacer(),
                                 Text(
                                   ticket.createdAt,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11.5,
                                     color: VendorColors.secondaryText,
                                   ),
@@ -211,7 +211,7 @@ class _VendorSupportRequestDetailsScreenState
                             const SizedBox(height: 12),
                             Text(
                               ticket.subject,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -220,7 +220,7 @@ class _VendorSupportRequestDetailsScreenState
                             const SizedBox(height: 4),
                             Text(
                               'Category: ${ticket.category.label} • Priority: ${ticket.priority.label}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: VendorColors.secondaryText,
@@ -231,7 +231,7 @@ class _VendorSupportRequestDetailsScreenState
                             const SizedBox(height: 12),
                             Text(
                               ticket.description,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 color: VendorColors.primaryText,
                                 height: 1.45,
@@ -256,7 +256,7 @@ class _VendorSupportRequestDetailsScreenState
                                     const SizedBox(width: 6),
                                     Text(
                                       ticket.attachmentPlaceholderName!,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11.5,
                                         color: VendorColors.secondaryText,
                                       ),
@@ -274,7 +274,7 @@ class _VendorSupportRequestDetailsScreenState
                       // Timeline
                       Text(
                         'Audit & Activity Timeline',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -283,7 +283,7 @@ class _VendorSupportRequestDetailsScreenState
                       const SizedBox(height: 4),
                       Text(
                         'Displays actual locally logged timeline events only. No fabricated agent responses.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -326,7 +326,7 @@ class _VendorSupportRequestDetailsScreenState
                                       children: [
                                         Text(
                                           event.title,
-                                          style: GoogleFonts.plusJakartaSans(
+                                          style: GoogleFonts.poppins(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
                                             color: VendorColors.primaryText,
@@ -334,7 +334,7 @@ class _VendorSupportRequestDetailsScreenState
                                         ),
                                         Text(
                                           event.timestamp,
-                                          style: GoogleFonts.plusJakartaSans(
+                                          style: GoogleFonts.poppins(
                                             fontSize: 11,
                                             color: VendorColors.secondaryText,
                                           ),
@@ -344,7 +344,7 @@ class _VendorSupportRequestDetailsScreenState
                                     const SizedBox(height: 3),
                                     Text(
                                       event.description,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: VendorColors.secondaryText,
                                         height: 1.35,
@@ -388,7 +388,7 @@ class _VendorSupportRequestDetailsScreenState
                               borderSide: BorderSide.none,
                             ),
                           ),
-                          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                          style: GoogleFonts.poppins(fontSize: 13),
                         ),
                       ),
                       const SizedBox(width: 10),

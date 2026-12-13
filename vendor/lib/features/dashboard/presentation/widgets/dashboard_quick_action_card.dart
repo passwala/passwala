@@ -22,42 +22,36 @@ class DashboardQuickActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isHighlight ? VendorColors.lightOrange.withValues(alpha: 0.5) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: isHighlight
-                  ? VendorColors.primaryOrange.withValues(alpha: 0.5)
+                  ? VendorColors.primaryOrange.withValues(alpha: 0.45)
                   : VendorColors.border,
-              width: isHighlight ? 1.4 : 1.0,
+              width: isHighlight ? 1.4 : 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: isHighlight ? Colors.white : VendorColors.lightOrange,
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: isHighlight ? VendorColors.primaryGradient : null,
+                  color: isHighlight ? null : VendorColors.lightOrange,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   icon,
-                  size: 20,
-                  color: VendorColors.primaryOrange,
+                  size: 22,
+                  color: isHighlight ? Colors.white : VendorColors.primaryOrange,
                 ),
               ),
               const SizedBox(width: 12),
@@ -67,28 +61,38 @@ class DashboardQuickActionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       subtitle,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
                         color: VendorColors.secondaryText,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: VendorColors.secondaryText,
+              const SizedBox(width: 8),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: VendorColors.surfaceSubtle,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: VendorColors.primaryOrange,
+                ),
               ),
             ],
           ),

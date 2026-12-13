@@ -37,18 +37,18 @@ extension TicketStatusExtension on TicketStatus {
   String get label {
     switch (this) {
       case TicketStatus.submittedPreview:
-        return 'Submitted (Preview)';
+        return 'Submitted';
       case TicketStatus.underReviewPreview:
-        return 'Under Review (Preview)';
+        return 'Under Review';
       case TicketStatus.resolvedPreview:
-        return 'Resolved (Preview)';
+        return 'Resolved';
     }
   }
 
   Color get color {
     switch (this) {
       case TicketStatus.submittedPreview:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case TicketStatus.underReviewPreview:
         return const Color(0xFFD97706);
       case TicketStatus.resolvedPreview:
@@ -59,9 +59,9 @@ extension TicketStatusExtension on TicketStatus {
   Color get backgroundColor {
     switch (this) {
       case TicketStatus.submittedPreview:
-        return const Color(0xFFEFF6FF);
+        return const Color(0xFFFFF1E6);
       case TicketStatus.underReviewPreview:
-        return const Color(0xFFFFFBEB);
+        return const Color(0xFFFFF8F2);
       case TicketStatus.resolvedPreview:
         return VendorColors.successLight;
     }

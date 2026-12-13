@@ -88,8 +88,8 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Report Review (Preview)',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Report Review',
+                        style: GoogleFonts.poppins(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -100,7 +100,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Select a violation reason. Passwala maintains strict neutrality: genuine negative feedback cannot be taken down, but policy violations are moderated.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: VendorColors.secondaryText,
                       height: 1.4,
@@ -144,7 +144,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                                     Expanded(
                                       child: Text(
                                         r,
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 13,
                                           fontWeight: isSel
                                               ? FontWeight.w700
@@ -181,7 +181,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Review marked as reported for preview ("$selectedReason").',
+                              'Review reported.',
                             ),
                             backgroundColor: VendorColors.primaryOrange,
                           ),
@@ -196,8 +196,8 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                         ),
                       ),
                       child: Text(
-                        'Submit Local Report Preview',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Submit Report',
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -234,7 +234,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Review Not Available',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -244,7 +244,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                 Text(
                   'The requested customer review does not exist in local records.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
@@ -265,7 +265,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
       appBar: AppBar(
         title: Text(
           'Review Details',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -310,7 +310,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 '${review.rating}.0',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: VendorColors.primaryText,
@@ -327,7 +327,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                             ),
                             child: Text(
                               review.status.label,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
                                 color: review.status.color,
@@ -341,7 +341,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                         const SizedBox(height: 12),
                         Text(
                           review.title!,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: VendorColors.primaryText,
@@ -351,7 +351,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         review.reviewText,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           color: VendorColors.primaryText,
                           height: 1.45,
@@ -384,7 +384,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                                 Text(
                                   review.customerDisplayName ??
                                       'Verified Customer',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                     color: VendorColors.primaryText,
@@ -393,7 +393,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                                 if (review.itemOrServiceName != null)
                                   Text(
                                     'Purchased: ${review.itemOrServiceName}',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       color: VendorColors.secondaryText,
                                     ),
@@ -406,7 +406,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                           if (review.reviewDate != null)
                             Text(
                               _formatDate(review.reviewDate!),
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 color: VendorColors.tertiaryText,
                               ),
@@ -443,7 +443,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 'Vendor Public Response',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                   color: VendorColors.primaryText,
@@ -460,8 +460,8 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Local Preview',
-                                style: GoogleFonts.plusJakartaSans(
+                                'Saved on this phone',
+                                style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryOrange,
@@ -474,7 +474,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       if (review.hasReply) ...[
                         Text(
                           review.reply!.replyText,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             color: VendorColors.primaryText,
                             height: 1.45,
@@ -485,7 +485,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                           children: [
                             Text(
                               'Replied on ${_formatDate(review.reply!.createdAt)}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 color: VendorColors.tertiaryText,
                               ),
@@ -510,7 +510,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       ] else ...[
                         Text(
                           'You haven\'t replied to this review yet. Replying to customer feedback demonstrates attentiveness and builds brand loyalty.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12.5,
                             color: VendorColors.secondaryText,
                             height: 1.4,
@@ -533,8 +533,8 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                             },
                             icon: const Icon(Icons.reply_rounded, size: 16),
                             label: Text(
-                              'Write a Response (Preview)',
-                              style: GoogleFonts.plusJakartaSans(
+                              'Write a Response',
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -575,7 +575,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       Expanded(
                         child: Text(
                           'Passwala protects consumer transparency. Original review scores and content cannot be edited or erased by vendors.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                             height: 1.35,

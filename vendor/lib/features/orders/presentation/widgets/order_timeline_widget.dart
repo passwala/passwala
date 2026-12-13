@@ -33,7 +33,7 @@ class OrderTimelineWidget extends StatelessWidget {
             Expanded(
               child: Text(
                 'This order was cancelled.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFF991B1B),
@@ -101,7 +101,7 @@ class OrderTimelineWidget extends StatelessWidget {
                   children: [
                     Text(
                       step['title'] as String,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: isCurrent ? FontWeight.w700 : (isDone ? FontWeight.w600 : FontWeight.w500),
                         color: isDone ? VendorColors.primaryText : VendorColors.secondaryText,
@@ -116,7 +116,7 @@ class OrderTimelineWidget extends StatelessWidget {
                         ),
                         child: Text(
                           'Current',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryOrange,

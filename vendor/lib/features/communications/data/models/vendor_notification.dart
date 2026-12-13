@@ -58,13 +58,13 @@ extension NotificationCategoryExtension on NotificationCategory {
       case NotificationCategory.orders:
         return VendorColors.primaryOrange;
       case NotificationCategory.appointments:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case NotificationCategory.events:
-        return const Color(0xFF7C3AED);
+        return const Color(0xFFEA580C);
       case NotificationCategory.payments:
         return VendorColors.success;
       case NotificationCategory.account:
-        return const Color(0xFF0D9488);
+        return const Color(0xFFFF8A24);
       case NotificationCategory.system:
         return VendorColors.secondaryText;
     }

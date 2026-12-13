@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/utils/id_validators.dart';
+import '../widgets/vendor_auth_header.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/google_brand_icon.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -29,12 +31,9 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
 
   void _handleSendOtp() {
     final phone = _phoneController.text.trim();
-    if (phone.isEmpty) {
-      setState(() => _errorMessage = 'Please enter your mobile number');
-      return;
-    }
-    if (phone.length != 10) {
-      setState(() => _errorMessage = 'Please enter a valid 10-digit mobile number');
+    final error = IdValidators.mobile(phone);
+    if (error != null) {
+      setState(() => _errorMessage = error);
       return;
     }
 
@@ -72,11 +71,13 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 8),
+                const AuthHeroIcon(icon: Icons.phone_iphone_rounded),
+                const SizedBox(height: 22),
 
                 // Heading
                 Text(
-                  'Phone Login',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Login with phone',
+                  style: GoogleFonts.poppins(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -86,7 +87,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Enter your mobile number to receive a 6-digit verification code.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     color: VendorColors.secondaryText,
@@ -99,7 +100,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                 // Mobile Number Field
                 Text(
                   'Mobile Number',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -114,8 +115,8 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     LengthLimitingTextInputFormatter(10),
                   ],
                   decoration: InputDecoration(
-                    hintText: '98765 43210',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintText: '10-digit mobile number',
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
                       color: VendorColors.secondaryText.withValues(alpha: 0.7),
                     ),
@@ -134,7 +135,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                           const SizedBox(width: 6),
                           Text(
                             '+91',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -159,7 +160,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                       borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
                     ),
                   ),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
@@ -170,7 +171,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _errorMessage!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFFDC2626),
@@ -195,7 +196,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     ),
                     child: Text(
                       'Send OTP',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -214,7 +215,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Text(
                         'or login with',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           color: VendorColors.secondaryText,
                         ),
@@ -252,7 +253,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Email',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -291,7 +292,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Google',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -311,7 +312,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     children: [
                       Text(
                         "Don't have an account? ",
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -326,7 +327,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         },
                         child: Text(
                           'Register',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryOrange,

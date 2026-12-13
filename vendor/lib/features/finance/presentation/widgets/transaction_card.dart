@@ -65,7 +65,7 @@ class TransactionCard extends StatelessWidget {
                     children: [
                       Text(
                         transaction.type.label,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -74,7 +74,7 @@ class TransactionCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Ref: ${transaction.referenceId}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -87,7 +87,7 @@ class TransactionCard extends StatelessWidget {
                   children: [
                     Text(
                       '$amountSign₹${transaction.amount.toStringAsFixed(2)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: amountColor,
@@ -106,7 +106,7 @@ class TransactionCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   dateStr,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     color: VendorColors.secondaryText,
                   ),
@@ -115,7 +115,7 @@ class TransactionCard extends StatelessWidget {
                   const Spacer(),
                   Text(
                     'Order/Job: ${transaction.relatedReference}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.secondaryText,

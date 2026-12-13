@@ -38,8 +38,8 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
               const Icon(Icons.compare_arrows_rounded, size: 18, color: VendorColors.primaryOrange),
               const SizedBox(width: 8),
               Text(
-                'Stock Impact Preview',
-                style: GoogleFonts.plusJakartaSans(
+                'Stock After Change',
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -57,7 +57,7 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
                   children: [
                     Text(
                       'Before',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         color: VendorColors.secondaryText,
                       ),
@@ -65,7 +65,7 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       beforeText,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -96,7 +96,7 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
                   children: [
                     Text(
                       'After Adjustment',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         color: VendorColors.secondaryText,
                       ),
@@ -104,7 +104,7 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       afterText,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: targetQuantity == 0 ? const Color(0xFFDC2626) : VendorColors.primaryOrange,

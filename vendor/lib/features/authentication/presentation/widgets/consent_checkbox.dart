@@ -39,7 +39,7 @@ class ConsentCheckbox extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 text: 'I have read and agree to the ',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -53,7 +53,7 @@ class ConsentCheckbox extends StatelessWidget {
                       onTap: onTermsTap,
                       child: Text(
                         'Terms & Conditions',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -71,7 +71,7 @@ class ConsentCheckbox extends StatelessWidget {
                       onTap: onPrivacyTap ?? onTermsTap,
                       child: Text(
                         'Privacy Policy',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,

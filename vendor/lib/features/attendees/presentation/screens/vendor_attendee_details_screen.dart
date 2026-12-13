@@ -43,13 +43,13 @@ class _VendorAttendeeDetailsScreenState
                 const SizedBox(height: 14),
                 Text(
                   'Attendee Record Unavailable',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local attendee record matches this identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -69,7 +69,7 @@ class _VendorAttendeeDetailsScreenState
       appBar: AppBar(
         title: Text(
           attendee.passNumber,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -96,12 +96,12 @@ class _VendorAttendeeDetailsScreenState
                         children: [
                           Text(
                             'Entry Pass Identifier',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             attendee.passNumber,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -186,7 +186,7 @@ class _VendorAttendeeDetailsScreenState
                 // Action: Manual Check-in Preview
                 if (isEligibleForCheckin) ...[
                   PrimaryButton(
-                    text: 'Proceed to Gate Check-in (Preview)',
+                    text: 'Proceed to Gate Check-in',
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -232,7 +232,7 @@ class _VendorAttendeeDetailsScreenState
               const SizedBox(width: 8),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -259,7 +259,7 @@ class _VendorAttendeeDetailsScreenState
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -270,7 +270,7 @@ class _VendorAttendeeDetailsScreenState
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

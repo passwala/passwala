@@ -61,7 +61,7 @@ class VendorEventCard extends StatelessWidget {
                   children: [
                     Text(
                       event.title,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -70,7 +70,7 @@ class VendorEventCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       event.category,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.primaryOrange,
@@ -98,7 +98,7 @@ class VendorEventCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   '$dateStr • ${event.startTime} - ${event.endTime}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.primaryText,
                   ),
@@ -123,7 +123,7 @@ class VendorEventCard extends StatelessWidget {
                   '$venueDisplay (${event.venueType.label})',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -141,7 +141,7 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 13),
-                  label: Text('Edit', style: GoogleFonts.plusJakartaSans(fontSize: 11.5)),
+                  label: Text('Edit', style: GoogleFonts.poppins(fontSize: 11.5)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.primaryText,
                     side: const BorderSide(color: VendorColors.border),
@@ -155,7 +155,7 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onTickets,
                   icon: const Icon(Icons.style_outlined, size: 13),
-                  label: Text('Tickets', style: GoogleFonts.plusJakartaSans(fontSize: 11.5)),
+                  label: Text('Tickets', style: GoogleFonts.poppins(fontSize: 11.5)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.primaryOrange,
                     side: const BorderSide(color: VendorColors.primaryOrange),
@@ -169,7 +169,7 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onSchedule,
                   icon: const Icon(Icons.schedule_rounded, size: 13),
-                  label: Text('Agenda', style: GoogleFonts.plusJakartaSans(fontSize: 11.5)),
+                  label: Text('Agenda', style: GoogleFonts.poppins(fontSize: 11.5)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.secondaryText,
                     side: const BorderSide(color: VendorColors.border),

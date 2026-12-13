@@ -1,228 +1,341 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
-import '../../../../core/widgets/google_brand_icon.dart';
-import '../../../../core/widgets/orange_bottom_wave.dart';
-import '../../../../core/widgets/passwala_vendor_brand_logo.dart';
+import '../../../../core/widgets/vendor_category_card.dart';
+import '../../../../core/widgets/passwala_mark.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../authentication/presentation/screens/vendor_login_screen.dart';
 import '../../../authentication/presentation/screens/vendor_phone_login_screen.dart';
 import '../../../authentication/presentation/screens/vendor_registration_screen.dart';
 
 /// SCREEN 05 – VENDOR GET STARTED SCREEN
-/// Gateway presenting dedicated login avenues (Phone OTP, Email, Google SSO) and Registration.
+/// Orange hero with the shop illustration, then the ways to log in.
 class VendorGetStartedScreen extends StatelessWidget {
   const VendorGetStartedScreen({super.key});
 
+  void _push(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final type = VendorSession.instance.type;
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // City Skyline Silhouette at Bottom
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SizedBox(
-              height: 90,
-              width: double.infinity,
-              child: Image.asset(
-                'assets/images/city_skyline_silhouette.jpg',
-                height: 90,
+      body: ResponsiveLayout(
+        padding: EdgeInsets.zero,
+        scrollable: false,
+        child: Column(
+          children: [
+            // Hero
+            Expanded(
+              flex: 8,
+              child: Container(
                 width: double.infinity,
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
-                errorBuilder: (context, error, stackTrace) {
-                  return const CitylineBottomSilhouette(height: 75);
-                },
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                  ),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(36),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -60,
+                      top: top - 20,
+                      child: Opacity(
+                        opacity: 0.10,
+                        child: Image.asset(
+                          'assets/images/passwala_p_logo.png',
+                          width: 230,
+                          color: Colors.white,
+                          colorBlendMode: BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(24, top + 16, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              PasswalaMark(size: 40, inverted: true),
+                              SizedBox(width: 10),
+                              PasswalaWordmark(
+                                fontSize: 18,
+                                onOrange: true,
+                                stacked: false,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Expanded(
+                            child: Center(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(28),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      blurRadius: 30,
+                                      offset: const Offset(0, 14),
+                                    ),
+                                  ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Image.asset(
+                                  'assets/images/vendor_welcome_illustration.jpg',
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 900,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-
-          // Main Content
-          ResponsiveLayout(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const Spacer(flex: 2),
-
-                  // Official Passwala Vendor Brand Logo
-                  const PasswalaVendorBrandLogo(
-                    size: 155,
-                    showShadow: false,
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // Tagline
-                  Text(
-                    'Your Business. Our Platform.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1E242B),
-                    ),
-                  ),
-
-                  const Spacer(flex: 3),
-
-                  // 1. Continue with Phone Number Primary Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const VendorPhoneLoginScreen(),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: VendorColors.primaryOrange,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
+            // Text + actions
+            Expanded(
+              flex: 12,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+                  child: Column(
+                    children: [
+                      _TypeChip(type: type),
+                      const SizedBox(height: 12),
+                      Text.rich(
+                        TextSpan(
+                          text: 'Sell more in your ',
+                          children: [
+                            TextSpan(
+                              text: 'neighbourhood',
+                              style: GoogleFonts.poppins(
+                                color: VendorColors.primaryOrange,
+                              ),
+                            ),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          color: VendorColors.primaryText,
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      const Spacer(),
+                      const Row(
                         children: [
-                          const Icon(Icons.phone_iphone_rounded, size: 20, color: Colors.white),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Continue with Phone Number',
-                            style: GoogleFonts.plusJakartaSans(
+                          _Perk(icon: Icons.near_me_rounded, text: 'Customers\nnearby'),
+                          _Perk(icon: Icons.notifications_active_rounded, text: 'Instant\norder alerts'),
+                          _Perk(icon: Icons.bar_chart_rounded, text: 'Daily sales\nat a glance'),
+                        ],
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              _push(context, const VendorPhoneLoginScreen()),
+                          icon: const Icon(Icons.phone_iphone_rounded, size: 20),
+                          label: Text(
+                            'Login with phone',
+                            style: GoogleFonts.poppins(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // 2. Continue with Email Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const VendorLoginScreen(),
+                          style: ElevatedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                           ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.mail_outline_rounded, size: 20, color: Color(0xFF1E242B)),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Continue with Email',
-                            style: GoogleFonts.plusJakartaSans(
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              _push(context, const VendorLoginScreen()),
+                          icon: const Icon(Icons.alternate_email_rounded, size: 20),
+                          label: Text(
+                            'Login with email',
+                            style: GoogleFonts.poppins(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF1E242B),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // 3. Continue with Google Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const VendorRegistrationScreen(),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(
+                              color: VendorColors.primaryOrange,
+                              width: 1.4,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                           ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      const SizedBox(height: 12),
+                      Row(
                         children: [
-                          const GoogleBrandIcon(size: 20),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Continue with Google',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1E242B),
+                          const Expanded(child: Divider(color: VendorColors.border)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              'New to Passwala?',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: VendorColors.secondaryText,
+                              ),
                             ),
                           ),
+                          const Expanded(child: Divider(color: VendorColors.border)),
                         ],
                       ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Register Link at the bottom
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'New to Passwala? ',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                          color: VendorColors.secondaryText,
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const VendorRegistrationScreen(),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton.icon(
+                          onPressed: () =>
+                              _push(context, const VendorRegistrationScreen()),
+                          icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                          label: Text(
+                            'Create account',
+                            style: GoogleFonts.poppins(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
-                          );
-                        },
-                        child: Text(
-                          'Register as Vendor',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: VendorColors.primaryOrange,
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: VendorColors.lightOrange,
+                            foregroundColor: VendorColors.primaryOrange,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 20),
-                ],
+                ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Selling: Shop  ·  Change" pill under the hero.
+class _TypeChip extends StatelessWidget {
+  final VendorCategoryType type;
+
+  const _TypeChip({required this.type});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+      decoration: BoxDecoration(
+        color: VendorColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: VendorColors.lightOrange),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            decoration: const BoxDecoration(
+              color: VendorColors.primaryOrange,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(type.icon, size: 14, color: Colors.white),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Selling: ${type.shortName}',
+            style: GoogleFonts.poppins(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: VendorColors.primaryText,
+            ),
+          ),
+          const SizedBox(width: 6),
+          GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                'Change',
+                style: GoogleFonts.poppins(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: VendorColors.primaryOrange,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Perk extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _Perk({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: VendorColors.lightOrange,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, size: 21, color: VendorColors.primaryOrange),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              height: 1.3,
+              color: VendorColors.secondaryText,
             ),
           ),
         ],

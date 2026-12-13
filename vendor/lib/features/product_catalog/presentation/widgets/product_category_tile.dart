@@ -57,7 +57,7 @@ class ProductCategoryTile extends StatelessWidget {
               children: [
                 Text(
                   category.name,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -69,7 +69,7 @@ class ProductCategoryTile extends StatelessWidget {
                     category.description!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       color: VendorColors.secondaryText,
                     ),
@@ -84,7 +84,7 @@ class ProductCategoryTile extends StatelessWidget {
                   ),
                   child: Text(
                     '$productCount ${productCount == 1 ? "Product" : "Products"} Assigned',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                       color: productCount > 0 ? VendorColors.primaryOrange : VendorColors.secondaryText,

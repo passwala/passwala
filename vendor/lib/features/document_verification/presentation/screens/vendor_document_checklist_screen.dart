@@ -90,7 +90,7 @@ class _VendorDocumentChecklistScreenState
               // Title and explanation
               Text(
                 'Partner Verification Checklist',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -100,7 +100,7 @@ class _VendorDocumentChecklistScreenState
               const SizedBox(height: 6),
               Text(
                 'Passwala verifies business credentials to protect customers, ensure regulatory trade compliance, and activate verified payouts.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -119,7 +119,7 @@ class _VendorDocumentChecklistScreenState
                 badgeLabel: _draft.vendorType == VendorCategoryType.localServices ? 'Optional' : 'Required',
                 isCompleted: _draft.isBusinessProofUploaded,
                 statusLabel: _draft.isBusinessProofUploaded
-                    ? '${_draft.businessProofType} (Demo Attached)'
+                    ? _draft.businessProofType
                     : 'Pending Attachment',
                 onTap: () => _openScreen(VendorBusinessProofScreen(draft: _draft)),
               ),
@@ -133,7 +133,7 @@ class _VendorDocumentChecklistScreenState
                 badgeLabel: 'Required',
                 isCompleted: _draft.isIdentityProofUploaded,
                 statusLabel: _draft.isIdentityProofUploaded
-                    ? '${_draft.identityProofType} (Demo Attached)'
+                    ? _draft.identityProofType
                     : 'Pending Attachment',
                 onTap: () => _openScreen(VendorIdentityProofScreen(draft: _draft)),
               ),
@@ -174,7 +174,7 @@ class _VendorDocumentChecklistScreenState
                     Expanded(
                       child: Text(
                         'Important Notice: Submitting verification documents initiates a manual compliance audit by the Passwala verification desk. Submission does not constitute automatic account approval or activation.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: VendorColors.primaryText,

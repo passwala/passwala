@@ -114,7 +114,7 @@ class WorkingDayCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   schedule.dayName,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: isOpen ? VendorColors.primaryText : VendorColors.secondaryText,
@@ -123,7 +123,7 @@ class WorkingDayCard extends StatelessWidget {
               ),
               Text(
                 isOpen ? 'Open' : 'Closed',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: isOpen ? VendorColors.success : VendorColors.tertiaryText,
@@ -178,7 +178,7 @@ class WorkingDayCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     'Closing time must be later than opening time',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFFDC2626),
@@ -214,7 +214,7 @@ class WorkingDayCard extends StatelessWidget {
           children: [
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -226,7 +226,7 @@ class WorkingDayCard extends StatelessWidget {
               children: [
                 Text(
                   time,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,

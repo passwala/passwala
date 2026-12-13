@@ -57,7 +57,7 @@ class BusinessReviewSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -69,7 +69,7 @@ class BusinessReviewSection extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 14, color: VendorColors.primaryOrange),
                   label: Text(
                     'Edit',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryOrange,
@@ -118,7 +118,7 @@ class BusinessReviewRow extends StatelessWidget {
             width: 130,
             child: Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -130,7 +130,7 @@ class BusinessReviewRow extends StatelessWidget {
             child: customValue ??
                 Text(
                   value.isNotEmpty ? value : '—',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.primaryText,

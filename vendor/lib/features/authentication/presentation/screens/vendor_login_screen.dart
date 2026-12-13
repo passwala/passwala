@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../widgets/vendor_auth_header.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/google_brand_icon.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -89,11 +90,13 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 8),
+                const AuthHeroIcon(icon: Icons.alternate_email_rounded),
+                const SizedBox(height: 22),
 
                 // Heading
                 Text(
-                  'Email Login',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Login with email',
+                  style: GoogleFonts.poppins(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -103,7 +106,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Welcome back! Sign in with your registered email and password.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     color: VendorColors.secondaryText,
@@ -116,7 +119,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                 // Email Address Field
                 Text(
                   'Email Address',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -128,7 +131,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     hintText: 'partner@example.com',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
                       color: VendorColors.secondaryText.withValues(alpha: 0.7),
                     ),
@@ -153,7 +156,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                       borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
                     ),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14.5),
+                  style: GoogleFonts.poppins(fontSize: 14.5),
                 ),
 
                 const SizedBox(height: 18),
@@ -161,7 +164,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                 // Password Field
                 Text(
                   'Password',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -173,7 +176,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     hintText: 'Enter your password',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
                       color: VendorColors.secondaryText.withValues(alpha: 0.7),
                     ),
@@ -206,14 +209,14 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                       borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
                     ),
                   ),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14.5),
+                  style: GoogleFonts.poppins(fontSize: 14.5),
                 ),
 
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 8),
                   Text(
                     _errorMessage!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFFDC2626),
@@ -238,7 +241,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         'Forgot Password?',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -265,7 +268,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     ),
                     child: Text(
                       'Login',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -284,7 +287,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Text(
                         'or login with',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           color: VendorColors.secondaryText,
                         ),
@@ -322,7 +325,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Phone Number',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -361,7 +364,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Google',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -381,7 +384,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     children: [
                       Text(
                         "Don't have an account? ",
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -396,7 +399,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         },
                         child: Text(
                           'Register',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryOrange,

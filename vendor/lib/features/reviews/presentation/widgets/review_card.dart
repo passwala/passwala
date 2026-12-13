@@ -53,7 +53,7 @@ class ReviewCard extends StatelessWidget {
                       ),
                       child: Text(
                         review.status.label,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: review.status.color,
@@ -66,7 +66,7 @@ class ReviewCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     review.title!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -76,7 +76,7 @@ class ReviewCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   review.reviewText,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     color: VendorColors.secondaryText,
                     height: 1.4,
@@ -97,7 +97,7 @@ class ReviewCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       review.customerDisplayName ?? 'Verified Customer',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -113,7 +113,7 @@ class ReviewCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         _formatDate(review.reviewDate!),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           color: VendorColors.tertiaryText,
                         ),
@@ -142,7 +142,7 @@ class ReviewCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Your reply: ${review.reply!.replyText}',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.primaryText,
                               height: 1.3,

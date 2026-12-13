@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 
 /// Meaningful empty state explaining that customer orders will populate upon backend integration.
 class OrderEmptyState extends StatelessWidget {
@@ -24,24 +25,19 @@ class OrderEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: VendorColors.lightOrange,
-                shape: BoxShape.circle,
-                border: Border.all(color: VendorColors.border),
-              ),
-              child: Icon(
-                icon,
-                size: 34,
-                color: VendorColors.primaryOrange,
-              ),
+            EmptyIllustration(
+              icon: icon,
+              accents: const [
+                Icons.notifications_active_rounded,
+                Icons.delivery_dining_rounded,
+                Icons.currency_rupee_rounded,
+                Icons.receipt_long_rounded,
+              ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             Text(
               title,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -51,7 +47,7 @@ class OrderEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 color: VendorColors.secondaryText,
                 height: 1.45,

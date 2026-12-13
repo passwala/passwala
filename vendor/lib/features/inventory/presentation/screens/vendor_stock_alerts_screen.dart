@@ -67,7 +67,7 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
       appBar: AppBar(
         title: Text(
           'Stock Alerts',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -91,7 +91,7 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
                 Expanded(
                   child: Text(
                     'Alerts are evaluated locally using your draft stock and reorder thresholds.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: VendorColors.secondaryText,
                     ),
@@ -178,7 +178,7 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : VendorColors.primaryText,
@@ -210,7 +210,7 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
             const SizedBox(height: 18),
             Text(
               'No Stock Alerts',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -220,7 +220,7 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
             Text(
               'All product stock levels in this filter are healthy or no alerts match your selection.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: VendorColors.secondaryText,
                 height: 1.4,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../authentication/presentation/widgets/vendor_phone_field.dart';
@@ -135,6 +136,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Owner Details'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -143,6 +145,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -178,7 +181,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                       children: [
                         Text(
                           'Business Owner Profile',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: VendorColors.primaryText,
@@ -187,7 +190,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                         const SizedBox(height: 2),
                         Text(
                           'Prefilled from your partner registration.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -270,7 +273,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
               // Owner Role Selector
               Text(
                 'Your Role in the Business *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -291,7 +294,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
-                    labelStyle: GoogleFonts.plusJakartaSans(
+                    labelStyle: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -325,7 +328,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                     Expanded(
                       child: Text(
                         'Privacy Guard: Owner personal contact information is kept strictly confidential and used only for statutory compliance, settlements, and security alerts. You will set separate public customer contact details in Step 5.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,

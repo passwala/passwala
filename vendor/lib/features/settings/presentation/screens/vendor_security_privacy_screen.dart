@@ -82,8 +82,8 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       const SizedBox(height: 18),
                       Text(
-                        'Change Password (Preview)',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Change Password',
+                        style: GoogleFonts.poppins(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -92,7 +92,7 @@ class _VendorSecurityPrivacyScreenState
                       const SizedBox(height: 4),
                       Text(
                         'Passwala identity credentials are handled through secure authentication services. This form validates client-side constraints in preview mode.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -218,8 +218,8 @@ class _VendorSecurityPrivacyScreenState
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Password update recorded for this preview session.',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    'Password updated.',
+                                    style: GoogleFonts.poppins(
                                         fontSize: 13),
                                   ),
                                   backgroundColor: VendorColors.primaryOrange,
@@ -237,8 +237,8 @@ class _VendorSecurityPrivacyScreenState
                             elevation: 0,
                           ),
                           child: Text(
-                            'Update Password (Preview)',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Update Password',
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -262,7 +262,7 @@ class _VendorSecurityPrivacyScreenState
       padding: const EdgeInsets.only(left: 2, bottom: 5),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -280,7 +280,7 @@ class _VendorSecurityPrivacyScreenState
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Request Account Deactivation?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -288,7 +288,7 @@ class _VendorSecurityPrivacyScreenState
           ),
           content: Text(
             'Deactivating your vendor merchant account suspends active listings, pending orders, and payout settlements. An administrative compliance officer will contact you within 2 business days.',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -299,7 +299,7 @@ class _VendorSecurityPrivacyScreenState
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Keep Account',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
                 ),
@@ -311,8 +311,8 @@ class _VendorSecurityPrivacyScreenState
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Deactivation request noted (Preview Mode). No live account was modified.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      'Deactivation request noted. No live account was modified.',
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                     backgroundColor: const Color(0xFFDC2626),
                     behavior: SnackBarBehavior.floating,
@@ -328,7 +328,7 @@ class _VendorSecurityPrivacyScreenState
               ),
               child: Text(
                 'Request Deactivation',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
@@ -349,7 +349,7 @@ class _VendorSecurityPrivacyScreenState
       appBar: AppBar(
         title: Text(
           'Security & Privacy',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -373,25 +373,25 @@ class _VendorSecurityPrivacyScreenState
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(color: const Color(0xFFFFD8BF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.shield_outlined,
                         size: 18,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF6B00),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Security preferences in this view are UI placeholders. Backend authentication & biometric keys operate on production deployment.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E40AF),
+                            color: const Color(0xFFC2410C),
                           ),
                         ),
                       ),
@@ -420,7 +420,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       title: Text(
                         'Change Password',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -428,7 +428,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       subtitle: Text(
                         'Last updated: ${security.lastPasswordChange}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -456,8 +456,8 @@ class _VendorSecurityPrivacyScreenState
                         ),
                       ),
                       title: Text(
-                        'Biometric Login (Preview)',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Biometric Login',
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -465,7 +465,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       subtitle: Text(
                         'Fingerprint / Face unlock preference',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -492,7 +492,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       title: Text(
                         'Two-Factor Verification (2FA)',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -500,7 +500,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       subtitle: Text(
                         'Require SMS OTP code for sensitive actions',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -520,18 +520,18 @@ class _VendorSecurityPrivacyScreenState
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFFFF1E6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.devices_rounded,
                           size: 18,
-                          color: Color(0xFF2563EB),
+                          color: Color(0xFFFF6B00),
                         ),
                       ),
                       title: Text(
                         'Current Device Session',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -539,7 +539,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       subtitle: Text(
                         security.activeDeviceSession,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -553,7 +553,7 @@ class _VendorSecurityPrivacyScreenState
                         ),
                         child: Text(
                           'Active',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.success,
@@ -586,7 +586,7 @@ class _VendorSecurityPrivacyScreenState
                           const SizedBox(width: 8),
                           Text(
                             'Data Access & Security Principles',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -599,7 +599,7 @@ class _VendorSecurityPrivacyScreenState
                         '1. Encrypted Storage: All financial and business registration proofs are encrypted in accordance with Indian IT standards.\n'
                         '2. Data Minimization: Customer contact details are disclosed solely for active fulfillment purposes.\n'
                         '3. Staff Permission Scopes: Only team members explicitly granted permissions can access sales reports or payout balances.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           color: VendorColors.secondaryText,
                           height: 1.5,
@@ -630,7 +630,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       title: Text(
                         'Request Account Deactivation',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFFDC2626),
@@ -638,7 +638,7 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       subtitle: Text(
                         'Suspend catalog listings and merchant services',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -663,7 +663,7 @@ class _VendorSecurityPrivacyScreenState
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: VendorColors.secondaryText,

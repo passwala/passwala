@@ -60,8 +60,8 @@ class BusinessContactPreview extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Customer View Preview',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Customer View',
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryOrange,
@@ -76,7 +76,7 @@ class BusinessContactPreview extends StatelessWidget {
                   ),
                   child: Text(
                     category.isNotEmpty ? category : 'Storefront',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -94,7 +94,7 @@ class BusinessContactPreview extends StatelessWidget {
               children: [
                 Text(
                   displayTitle,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -111,7 +111,7 @@ class BusinessContactPreview extends StatelessWidget {
                 const SizedBox(height: 8),
                 _buildContactRow(
                   icon: Icons.mail_outline_rounded,
-                  iconColor: const Color(0xFF2563EB),
+                  iconColor: const Color(0xFFFF6B00),
                   label: displayEmail,
                 ),
 
@@ -128,7 +128,7 @@ class BusinessContactPreview extends StatelessWidget {
                   const SizedBox(height: 8),
                   _buildContactRow(
                     icon: Icons.language_rounded,
-                    iconColor: const Color(0xFF7C3AED),
+                    iconColor: const Color(0xFFEA580C),
                     label: website!,
                   ),
                 ],
@@ -137,7 +137,7 @@ class BusinessContactPreview extends StatelessWidget {
                   const SizedBox(height: 8),
                   _buildContactRow(
                     icon: Icons.camera_alt_outlined,
-                    iconColor: const Color(0xFFDB2777),
+                    iconColor: const Color(0xFFEA580C),
                     label: '@${instagram!.replaceAll('@', '')}',
                   ),
                 ],
@@ -170,7 +170,7 @@ class BusinessContactPreview extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: VendorColors.primaryText,

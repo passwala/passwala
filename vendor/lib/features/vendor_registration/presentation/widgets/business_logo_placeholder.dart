@@ -38,8 +38,8 @@ class BusinessLogoPlaceholder extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                'Select Business Logo (Preview)',
-                style: GoogleFonts.plusJakartaSans(
+                'Select Business Logo',
+                style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -48,7 +48,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Choose a sample brand emblem for UI demonstration:',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -76,7 +76,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                     ctx,
                     label: 'Event Ticket',
                     icon: Icons.confirmation_number_rounded,
-                    color: const Color(0xFF7C3AED),
+                    color: const Color(0xFFEA580C),
                     value: 'ticket',
                   ),
                   _buildOption(
@@ -122,7 +122,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: VendorColors.primaryText,
@@ -158,7 +158,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
           children: [
             Text(
               'Business Logo / Store Emblem',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,
@@ -166,7 +166,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
             ),
             Text(
               'Optional',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.tertiaryText,
@@ -220,8 +220,8 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        hasLogo ? 'Brand Emblem Selected (Mock)' : 'Upload Business Logo',
-                        style: GoogleFonts.plusJakartaSans(
+                        hasLogo ? 'Brand Emblem Selected' : 'Upload Business Logo',
+                        style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -232,7 +232,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                         hasLogo
                             ? 'Tap to change or remove emblem'
                             : 'PNG or JPG, up to 5MB (Square 1:1 ratio recommended)',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,

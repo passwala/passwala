@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/vendor_notice.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -67,8 +68,8 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          'Vendor Account',
-          style: GoogleFonts.plusJakartaSans(
+          'My Account',
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -82,128 +83,88 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       body: AppBackground(
         showAmbientGlow: false,
         child: ResponsiveLayout(
+          padding: EdgeInsets.zero,
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Session Preview Banner
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        size: 18,
-                        color: Color(0xFF2563EB),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Account changes in this preview session are kept in-memory and will not alter live platform records.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E40AF),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
                 // Profile Header Card
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: VendorColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           Container(
-                            width: 60,
-                            height: 60,
+                            width: 62,
+                            height: 62,
                             decoration: BoxDecoration(
-                              color: VendorColors.lightOrange,
+                              color: Colors.white,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: VendorColors.primaryOrange.withValues(alpha: 0.3),
-                                width: 2,
+                                color: Colors.white.withValues(alpha: 0.5),
+                                width: 3,
                               ),
                             ),
                             child: Center(
                               child: Text(
                                 ownerName.isNotEmpty ? ownerName[0].toUpperCase() : 'V',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 24,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 25,
                                   fontWeight: FontWeight.w800,
                                   color: VendorColors.primaryOrange,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   ownerName,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 17,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 18,
                                     fontWeight: FontWeight.w700,
-                                    color: VendorColors.primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
                                 Text(
                                   _draft.ownerRole.label,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 12.5,
-                                    color: VendorColors.secondaryText,
+                                    color: Colors.white.withValues(alpha: 0.88),
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                   decoration: BoxDecoration(
-                                    color: status.backgroundColor,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: status.color.withValues(alpha: 0.3),
-                                    ),
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        status.icon,
-                                        size: 13,
-                                        color: status.color,
-                                      ),
-                                      const SizedBox(width: 5),
+                                      Icon(status.icon, size: 12, color: status.color),
+                                      const SizedBox(width: 4),
                                       Text(
                                         status.label,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
                                           color: status.color,
                                         ),
                                       ),
@@ -216,72 +177,45 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Divider(height: 1, color: VendorColors.border),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Business Entity',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    color: VendorColors.secondaryText,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  businessName,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: VendorColors.primaryText,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _HeaderFact(
+                                icon: Icons.storefront_rounded,
+                                label: 'Business',
+                                value: businessName,
+                              ),
                             ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 30,
-                            color: VendorColors.border,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Category Type',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    color: VendorColors.secondaryText,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _draft.vendorType.title,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: VendorColors.primaryOrange,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                            Container(
+                              width: 1,
+                              height: 32,
+                              color: Colors.white.withValues(alpha: 0.35),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _HeaderFact(
+                                icon: _draft.vendorType.icon,
+                                label: 'Type',
+                                value: _draft.vendorType.title,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-
+                const SizedBox(height: 12),
+                const VendorNotice(
+                  message: 'Changes are saved on this phone for now.',
+                  icon: Icons.phone_android_rounded,
+                ),
                 const SizedBox(height: 24),
 
                 // Section 1: Profile & Storefront
@@ -303,7 +237,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 ),
                 AccountMenuCard(
                   icon: Icons.storefront_outlined,
-                  title: 'Business Profile & Listing Preview',
+                  title: 'Business Profile & Listing',
                   subtitle: 'Public catalog listing as seen by Passwala customers',
                   onTap: () {
                     Navigator.of(context).push(
@@ -338,7 +272,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 AccountMenuCard(
                   icon: Icons.security_rounded,
                   title: 'Security & Privacy Settings',
-                  subtitle: 'Password placeholder, biometrics & account protection',
+                  subtitle: 'Password, fingerprint lock & account protection',
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -383,7 +317,7 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 Center(
                   child: Text(
                     'Passwala Vendor Portal • Version 1.0.0+1',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText.withValues(alpha: 0.7),
@@ -404,13 +338,59 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: VendorColors.secondaryText,
           letterSpacing: 0.8,
         ),
       ),
+    );
+  }
+}
+
+class _HeaderFact extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _HeaderFact({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: Colors.white),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  fontSize: 10.5,
+                  color: Colors.white.withValues(alpha: 0.85),
+                ),
+              ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -33,7 +33,7 @@ class TicketCategoryCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   category.categoryName,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -48,7 +48,7 @@ class TicketCategoryCard extends StatelessWidget {
                 ),
                 child: Text(
                   category.price == 0 ? 'Free Entry' : '₹${category.price.toStringAsFixed(2)}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryOrange,
@@ -61,7 +61,7 @@ class TicketCategoryCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               category.description!,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
               ),
@@ -75,7 +75,7 @@ class TicketCategoryCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'Cap: ${category.capacity} passes',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(width: 12),
               ],
@@ -84,7 +84,7 @@ class TicketCategoryCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'Max ${category.perCustomerLimit}/person',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                 ),
               ],
               const Spacer(),

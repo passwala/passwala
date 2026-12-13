@@ -30,9 +30,9 @@ extension OrderStatusExtension on OrderStatus {
   Color get color {
     switch (this) {
       case OrderStatus.newOrder:
-        return const Color(0xFF2563EB); // Blue
+        return const Color(0xFFFF6B00); // Blue
       case OrderStatus.accepted:
-        return const Color(0xFF7C3AED); // Purple
+        return const Color(0xFFEA580C); // Purple
       case OrderStatus.preparing:
         return const Color(0xFFD97706); // Amber
       case OrderStatus.ready:
@@ -47,11 +47,11 @@ extension OrderStatusExtension on OrderStatus {
   Color get backgroundColor {
     switch (this) {
       case OrderStatus.newOrder:
-        return const Color(0xFFEFF6FF);
+        return const Color(0xFFFFF1E6);
       case OrderStatus.accepted:
-        return const Color(0xFFF5F3FF);
+        return const Color(0xFFFFF7ED);
       case OrderStatus.preparing:
-        return const Color(0xFFFEF3C7);
+        return const Color(0xFFFFF1E6);
       case OrderStatus.ready:
         return const Color(0xFFFFF1E6);
       case OrderStatus.completed:

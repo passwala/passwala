@@ -107,7 +107,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           content: Text(
             'Please select a category for your business',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.white),
+            style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
           ),
         ),
       );
@@ -165,7 +165,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
 
               Text(
                 'Choose Your Business Category',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -175,7 +175,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
               const SizedBox(height: 6),
               Text(
                 'Select the primary category that best matches your customer offerings.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -194,7 +194,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() => _searchQuery = val),
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: VendorColors.primaryText,
@@ -204,7 +204,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: InputBorder.none,
                     hintText: 'Search categories...',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
                       color: VendorColors.tertiaryText,
@@ -235,7 +235,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                     ? Center(
                         child: Text(
                           'No categories found matching "$_searchQuery"',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             color: VendorColors.secondaryText,
                           ),
@@ -279,7 +279,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                     children: [
                                       Text(
                                         'Specify Custom Category Name *',
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                           color: VendorColors.primaryText,
@@ -293,14 +293,14 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                             setState(() => _customCategoryError = null);
                                           }
                                         },
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w500,
                                         ),
                                         decoration: InputDecoration(
                                           isDense: true,
                                           hintText: 'e.g. Handmade Crafts, Solar Repair',
-                                          hintStyle: GoogleFonts.plusJakartaSans(
+                                          hintStyle: GoogleFonts.poppins(
                                             fontSize: 13,
                                             color: VendorColors.tertiaryText,
                                           ),
@@ -321,7 +321,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                         const SizedBox(height: 4),
                                         Text(
                                           _customCategoryError!,
-                                          style: GoogleFonts.plusJakartaSans(
+                                          style: GoogleFonts.poppins(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w500,
                                             color: const Color(0xFFDC2626),

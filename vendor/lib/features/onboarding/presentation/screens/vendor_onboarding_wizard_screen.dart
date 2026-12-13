@@ -44,7 +44,8 @@ class _VendorOnboardingWizardScreenState
     {
       'id': 'sports',
       'title': 'Sports Venue / Turf',
-      'subtitle': 'Box cricket, football turfs, badminton & tennis courts with hourly slot booking.',
+      'subtitle':
+          'Box cricket, football turfs, badminton & tennis courts with hourly slot booking.',
       'icon': Icons.emoji_events_rounded,
       'badge': 'Popular',
       'vendorType': VendorCategoryType.eventOrganizer,
@@ -53,7 +54,8 @@ class _VendorOnboardingWizardScreenState
     {
       'id': 'event',
       'title': 'Event Organizer',
-      'subtitle': 'Music concerts, comedy shows, workshops, exhibitions & festival passes.',
+      'subtitle':
+          'Music concerts, comedy shows, workshops, exhibitions & festival passes.',
       'icon': Icons.confirmation_number_rounded,
       'badge': 'Popular',
       'vendorType': VendorCategoryType.eventOrganizer,
@@ -62,7 +64,8 @@ class _VendorOnboardingWizardScreenState
     {
       'id': 'shop',
       'title': 'Local Retail & Grocery',
-      'subtitle': 'Neighborhood convenience stores, supermarkets, essentials with delivery dispatch.',
+      'subtitle':
+          'Neighborhood convenience stores, supermarkets, essentials with delivery dispatch.',
       'icon': Icons.storefront_rounded,
       'badge': null,
       'vendorType': VendorCategoryType.retailShop,
@@ -71,7 +74,8 @@ class _VendorOnboardingWizardScreenState
     {
       'id': 'service',
       'title': 'Home & Expert Services',
-      'subtitle': 'AC technicians, cleaning, plumbing, electricians, car detailing & repairs.',
+      'subtitle':
+          'AC technicians, cleaning, plumbing, electricians, car detailing & repairs.',
       'icon': Icons.home_repair_service_rounded,
       'badge': null,
       'vendorType': VendorCategoryType.localServices,
@@ -80,7 +84,8 @@ class _VendorOnboardingWizardScreenState
     {
       'id': 'rental',
       'title': 'Equipments & Rentals',
-      'subtitle': 'Party speakers, camera gears, sports kits, wedding decor & vehicles.',
+      'subtitle':
+          'Party speakers, camera gears, sports kits, wedding decor & vehicles.',
       'icon': Icons.car_rental_rounded,
       'badge': null,
       'vendorType': VendorCategoryType.localServices,
@@ -102,7 +107,7 @@ class _VendorOnboardingWizardScreenState
     'Gandhinagar',
     'Bhavnagar',
     'Jamnagar',
-    'Other'
+    'Other',
   ];
 
   String? _stepError;
@@ -133,7 +138,9 @@ class _VendorOnboardingWizardScreenState
       return;
     }
     if (aadharRaw.length != 12) {
-      setState(() => _stepError = 'Please enter a valid 12-digit Aadhar Number');
+      setState(
+        () => _stepError = 'Please enter a valid 12-digit Aadhar Number',
+      );
       return;
     }
 
@@ -159,7 +166,10 @@ class _VendorOnboardingWizardScreenState
       return;
     }
     if (addr.isEmpty) {
-      setState(() => _stepError = 'Please enter your Address / Area (e.g. Paldi, Sindhu Bhavan)');
+      setState(
+        () => _stepError =
+            'Please enter your Address / Area (e.g. Paldi, Sindhu Bhavan)',
+      );
       return;
     }
     if (!_confirmAccuracy) {
@@ -201,7 +211,10 @@ class _VendorOnboardingWizardScreenState
         elevation: 0,
         leading: _currentStep > 1
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: VendorColors.primaryText,
+                ),
                 onPressed: () => setState(() => _currentStep--),
               )
             : null,
@@ -220,7 +233,7 @@ class _VendorOnboardingWizardScreenState
             const SizedBox(width: 10),
             Text(
               'Vendor Onboarding',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -244,7 +257,10 @@ class _VendorOnboardingWizardScreenState
 
               if (_stepError != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFEE2E2),
@@ -253,12 +269,16 @@ class _VendorOnboardingWizardScreenState
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, size: 18, color: Color(0xFFDC2626)),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 18,
+                        color: Color(0xFFDC2626),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _stepError!,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFFDC2626),
@@ -276,8 +296,8 @@ class _VendorOnboardingWizardScreenState
                   child: _currentStep == 1
                       ? _buildStep1()
                       : _currentStep == 2
-                          ? _buildStep2()
-                          : _buildStep3(),
+                      ? _buildStep2()
+                      : _buildStep3(),
                 ),
               ),
 
@@ -308,9 +328,9 @@ class _VendorOnboardingWizardScreenState
                       _currentStep == 1
                           ? 'Continue to Business Type'
                           : _currentStep == 2
-                              ? 'Continue to Location'
-                              : 'Complete Setup & Launch Dashboard',
-                      style: GoogleFonts.plusJakartaSans(
+                          ? 'Continue to Location'
+                          : 'Complete Setup & Launch Dashboard',
+                      style: GoogleFonts.poppins(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -329,23 +349,42 @@ class _VendorOnboardingWizardScreenState
   Widget _buildStepIndicator() {
     return Row(
       children: [
-        _buildStepBadge(stepNumber: 1, label: 'Partner KYC', isDone: _currentStep > 1, isActive: _currentStep == 1),
+        _buildStepBadge(
+          stepNumber: 1,
+          label: 'Partner KYC',
+          isDone: _currentStep > 1,
+          isActive: _currentStep == 1,
+        ),
         Expanded(
           child: Container(
             height: 2,
             margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: _currentStep > 1 ? VendorColors.primaryOrange : const Color(0xFFE2E8F0),
+            color: _currentStep > 1
+                ? VendorColors.primaryOrange
+                : const Color(0xFFE2E8F0),
           ),
         ),
-        _buildStepBadge(stepNumber: 2, label: 'Category', isDone: _currentStep > 2, isActive: _currentStep == 2),
+        _buildStepBadge(
+          stepNumber: 2,
+          label: 'Category',
+          isDone: _currentStep > 2,
+          isActive: _currentStep == 2,
+        ),
         Expanded(
           child: Container(
             height: 2,
             margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: _currentStep > 2 ? VendorColors.primaryOrange : const Color(0xFFE2E8F0),
+            color: _currentStep > 2
+                ? VendorColors.primaryOrange
+                : const Color(0xFFE2E8F0),
           ),
         ),
-        _buildStepBadge(stepNumber: 3, label: 'Location', isDone: false, isActive: _currentStep == 3),
+        _buildStepBadge(
+          stepNumber: 3,
+          label: 'Location',
+          isDone: false,
+          isActive: _currentStep == 3,
+        ),
       ],
     );
   }
@@ -363,10 +402,14 @@ class _VendorOnboardingWizardScreenState
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: isDone || isActive ? VendorColors.primaryOrange : const Color(0xFFF1F5F9),
+            color: isDone || isActive
+                ? VendorColors.primaryOrange
+                : const Color(0xFFF1F5F9),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isDone || isActive ? VendorColors.primaryOrange : const Color(0xFFCBD5E1),
+              color: isDone || isActive
+                  ? VendorColors.primaryOrange
+                  : const Color(0xFFCBD5E1),
             ),
           ),
           child: Center(
@@ -374,7 +417,7 @@ class _VendorOnboardingWizardScreenState
                 ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
                 : Text(
                     '$stepNumber',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isActive ? Colors.white : const Color(0xFF64748B),
@@ -385,10 +428,12 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(width: 6),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: isActive || isDone ? FontWeight.w700 : FontWeight.w500,
-            color: isActive || isDone ? VendorColors.primaryText : const Color(0xFF94A3B8),
+            color: isActive || isDone
+                ? VendorColors.primaryText
+                : const Color(0xFF94A3B8),
           ),
         ),
       ],
@@ -402,7 +447,7 @@ class _VendorOnboardingWizardScreenState
       children: [
         Text(
           'Step 2.1: Partner KYC & Identity',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryOrange,
@@ -412,7 +457,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Verify Your Identity',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: VendorColors.primaryText,
@@ -422,7 +467,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Enter your full legal name and 12-digit Aadhar number for instant partner authorization.',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13.5,
             fontWeight: FontWeight.w400,
             color: VendorColors.secondaryText,
@@ -435,7 +480,7 @@ class _VendorOnboardingWizardScreenState
         // Full Name Field
         Text(
           'Full Legal Name',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -446,7 +491,11 @@ class _VendorOnboardingWizardScreenState
           controller: _fullNameController,
           decoration: InputDecoration(
             hintText: 'e.g. Rahul Patel',
-            prefixIcon: const Icon(Icons.person_outline_rounded, size: 20, color: VendorColors.secondaryText),
+            prefixIcon: const Icon(
+              Icons.person_outline_rounded,
+              size: 20,
+              color: VendorColors.secondaryText,
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -459,7 +508,10 @@ class _VendorOnboardingWizardScreenState
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+              borderSide: const BorderSide(
+                color: VendorColors.primaryOrange,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -469,7 +521,7 @@ class _VendorOnboardingWizardScreenState
         // Aadhar Number Field with 12-digit Live Formatter
         Text(
           'Aadhar Card Number (12-Digit)',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -486,8 +538,16 @@ class _VendorOnboardingWizardScreenState
           ],
           decoration: InputDecoration(
             hintText: 'XXXX  XXXX  XXXX',
-            prefixIcon: const Icon(Icons.badge_outlined, size: 20, color: VendorColors.secondaryText),
-            suffixIcon: const Icon(Icons.verified_user_outlined, size: 20, color: Color(0xFF10B981)),
+            prefixIcon: const Icon(
+              Icons.badge_outlined,
+              size: 20,
+              color: VendorColors.secondaryText,
+            ),
+            suffixIcon: const Icon(
+              Icons.verified_user_outlined,
+              size: 20,
+              color: Color(0xFF10B981),
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -500,7 +560,10 @@ class _VendorOnboardingWizardScreenState
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+              borderSide: const BorderSide(
+                color: VendorColors.primaryOrange,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -508,12 +571,16 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 12),
         Row(
           children: [
-            const Icon(Icons.shield_outlined, size: 14, color: Color(0xFF10B981)),
+            const Icon(
+              Icons.shield_outlined,
+              size: 14,
+              color: Color(0xFF10B981),
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 'Data encrypted with 256-bit bank-grade partner security.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   color: VendorColors.secondaryText,
                 ),
@@ -532,7 +599,7 @@ class _VendorOnboardingWizardScreenState
       children: [
         Text(
           'Step 2.2: Business Category',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryOrange,
@@ -542,7 +609,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Select Primary Category',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: VendorColors.primaryText,
@@ -552,7 +619,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Choose your business type. This configures your dashboard console, booking tools, and customer catalog.',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13.5,
             fontWeight: FontWeight.w400,
             color: VendorColors.secondaryText,
@@ -577,7 +644,9 @@ class _VendorOnboardingWizardScreenState
                 color: isSelected ? const Color(0xFFFFF7ED) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isSelected ? VendorColors.primaryOrange : const Color(0xFFE2E8F0),
+                  color: isSelected
+                      ? VendorColors.primaryOrange
+                      : const Color(0xFFE2E8F0),
                   width: isSelected ? 1.8 : 1.2,
                 ),
                 boxShadow: [
@@ -597,13 +666,17 @@ class _VendorOnboardingWizardScreenState
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: isSelected ? VendorColors.primaryOrange : const Color(0xFFFFF2E6),
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : const Color(0xFFFFF2E6),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       item['icon'] as IconData,
                       size: 24,
-                      color: isSelected ? Colors.white : VendorColors.primaryOrange,
+                      color: isSelected
+                          ? Colors.white
+                          : VendorColors.primaryOrange,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -615,7 +688,7 @@ class _VendorOnboardingWizardScreenState
                           children: [
                             Text(
                               item['title'] as String,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -624,15 +697,20 @@ class _VendorOnboardingWizardScreenState
                             if (item['badge'] != null) ...[
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFDCFCE7),
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0xFF86EFAC)),
+                                  border: Border.all(
+                                    color: const Color(0xFF86EFAC),
+                                  ),
                                 ),
                                 child: Text(
                                   item['badge'] as String,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
                                     color: const Color(0xFF15803D),
@@ -645,7 +723,7 @@ class _VendorOnboardingWizardScreenState
                         const SizedBox(height: 4),
                         Text(
                           item['subtitle'] as String,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
                             color: VendorColors.secondaryText,
@@ -662,7 +740,9 @@ class _VendorOnboardingWizardScreenState
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isSelected ? VendorColors.primaryOrange : const Color(0xFFCBD5E1),
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : const Color(0xFFCBD5E1),
                         width: isSelected ? 6.5 : 2,
                       ),
                     ),
@@ -683,7 +763,7 @@ class _VendorOnboardingWizardScreenState
       children: [
         Text(
           'Step 2.3: Business Setup & Location',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryOrange,
@@ -693,7 +773,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Store & Location Details',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: VendorColors.primaryText,
@@ -703,7 +783,7 @@ class _VendorOnboardingWizardScreenState
         const SizedBox(height: 6),
         Text(
           'Provide your public shop, turf or venue details for customers to discover and book.',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13.5,
             fontWeight: FontWeight.w400,
             color: VendorColors.secondaryText,
@@ -716,7 +796,7 @@ class _VendorOnboardingWizardScreenState
         // Business Name
         Text(
           'Business / Venue Name',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -727,7 +807,11 @@ class _VendorOnboardingWizardScreenState
           controller: _businessNameController,
           decoration: InputDecoration(
             hintText: 'e.g. Apex Sports Arena / Navrang Store',
-            prefixIcon: const Icon(Icons.storefront_rounded, size: 20, color: VendorColors.secondaryText),
+            prefixIcon: const Icon(
+              Icons.storefront_rounded,
+              size: 20,
+              color: VendorColors.secondaryText,
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -740,7 +824,10 @@ class _VendorOnboardingWizardScreenState
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+              borderSide: const BorderSide(
+                color: VendorColors.primaryOrange,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -750,7 +837,7 @@ class _VendorOnboardingWizardScreenState
         // Address / Area
         Text(
           'Address / Area',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -761,7 +848,11 @@ class _VendorOnboardingWizardScreenState
           controller: _addressController,
           decoration: InputDecoration(
             hintText: 'e.g. Sindhu Bhavan Road, Bodakdev',
-            prefixIcon: const Icon(Icons.location_on_outlined, size: 20, color: VendorColors.secondaryText),
+            prefixIcon: const Icon(
+              Icons.location_on_outlined,
+              size: 20,
+              color: VendorColors.secondaryText,
+            ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -774,7 +865,10 @@ class _VendorOnboardingWizardScreenState
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+              borderSide: const BorderSide(
+                color: VendorColors.primaryOrange,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -784,7 +878,7 @@ class _VendorOnboardingWizardScreenState
         // City Dropdown
         Text(
           'City',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -802,14 +896,14 @@ class _VendorOnboardingWizardScreenState
             child: DropdownButton<String>(
               value: _selectedCity,
               isExpanded: true,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+              icon: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: VendorColors.secondaryText,
+              ),
               items: _cities.map((city) {
                 return DropdownMenuItem(
                   value: city,
-                  child: Text(
-                    city,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
-                  ),
+                  child: Text(city, style: GoogleFonts.poppins(fontSize: 14)),
                 );
               }).toList(),
               onChanged: (val) {
@@ -830,14 +924,15 @@ class _VendorOnboardingWizardScreenState
               Checkbox(
                 value: _confirmAccuracy,
                 activeColor: VendorColors.primaryOrange,
-                onChanged: (val) => setState(() => _confirmAccuracy = val ?? false),
+                onChanged: (val) =>
+                    setState(() => _confirmAccuracy = val ?? false),
               ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
                     'I confirm that the above KYC and business registration information is valid and accurate.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: VendorColors.primaryText,
                       height: 1.35,

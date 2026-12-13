@@ -104,19 +104,19 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
       backgroundColor: VendorColors.background,
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               'Orders',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
               ),
             ),
             Text(
-              '$businessTitle • Manage incoming customer orders',
-              style: GoogleFonts.plusJakartaSans(
+              businessTitle,
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -140,7 +140,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
               Row(
                 children: [
                   OrderSummaryCard(
-                    title: 'Total Orders',
+                    title: 'All orders',
                     count: store.totalCount,
                     icon: Icons.receipt_long_outlined,
                   ),
@@ -149,7 +149,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     title: 'New',
                     count: store.newOrdersCount,
                     icon: Icons.fiber_new_outlined,
-                    accentColor: const Color(0xFF2563EB),
+                    accentColor: const Color(0xFFFF6B00),
                   ),
                   const SizedBox(width: 8),
                   OrderSummaryCard(
@@ -175,7 +175,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search orders by ID or customer name...',
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
@@ -224,7 +224,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -244,11 +244,11 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 child: filteredOrders.isEmpty
                     ? OrderEmptyState(
                         title: _selectedFilterIndex == 0
-                            ? 'No Orders Received Yet'
+                            ? 'No orders yet'
                             : 'No ${_filters[_selectedFilterIndex]} Orders',
                         message: _selectedFilterIndex == 0
-                            ? 'Incoming customer orders will appear here automatically once your store is activated by the admin and live synchronization is online.'
-                            : 'There are currently no orders in this queue. Status updates from backend sync will sort orders into this tab.',
+                            ? 'New orders from customers nearby will show up here. We will alert you for each one.'
+                            : 'Nothing in this list right now.',
                       )
                     : ListView.builder(
                         itemCount: filteredOrders.length,

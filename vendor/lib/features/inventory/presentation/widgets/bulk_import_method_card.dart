@@ -49,7 +49,7 @@ class BulkImportMethodCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -64,7 +64,7 @@ class BulkImportMethodCard extends StatelessWidget {
                       ),
                       child: Text(
                         'Coming Soon',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.secondaryText,
@@ -76,7 +76,7 @@ class BulkImportMethodCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -84,7 +84,7 @@ class BulkImportMethodCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'Format: $formatHint',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.primaryOrange,

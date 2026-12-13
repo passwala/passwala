@@ -32,7 +32,7 @@ class ServicePricingTypeBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             pricingType.label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: VendorColors.secondaryText,

@@ -51,7 +51,7 @@ class VendorAppointmentStore {
       newTimeline.add(
         AppointmentTimelineEvent(
           title: 'Status changed to ${status.label}',
-          description: notes ?? reason ?? 'Local preview action applied',
+          description: notes ?? reason ?? 'Done',
           timestamp: DateTime.now(),
           icon: status.icon,
         ),
@@ -80,7 +80,7 @@ class VendorAppointmentStore {
       final newTimeline = List<AppointmentTimelineEvent>.from(current.timeline);
       newTimeline.add(
         AppointmentTimelineEvent(
-          title: 'Rescheduled (Local Preview)',
+          title: 'Rescheduled',
           description:
               'Proposed new slot: ${newDate.day}/${newDate.month}/${newDate.year} ($newTimeSlot). Status remains ${current.status.label}. ${notes ?? reason ?? ""}'
                   .trim(),
@@ -111,7 +111,7 @@ class VendorAppointmentStore {
       final newTimeline = List<AppointmentTimelineEvent>.from(current.timeline);
       newTimeline.add(
         AppointmentTimelineEvent(
-          title: 'Service Completed (Preview)',
+          title: 'Service Completed',
           description: completionNotes ?? vendorRemarks ?? 'Marked as completed locally.',
           timestamp: DateTime.now(),
           icon: AppointmentStatus.completed.icon,

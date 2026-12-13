@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -26,27 +27,16 @@ class CommunicationEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: VendorColors.lightOrange,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: VendorColors.primaryOrange.withValues(alpha: 0.15),
-                ),
-              ),
-              child: Icon(
-                icon,
-                size: 34,
-                color: VendorColors.primaryOrange,
-              ),
+            EmptyIllustration(
+              icon: icon,
+              size: 130,
+              accents: const [Icons.chat_bubble_rounded, Icons.notifications_rounded],
             ),
             const SizedBox(height: 18),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -56,7 +46,7 @@ class CommunicationEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: VendorColors.secondaryText,
                 height: 1.4,
@@ -76,7 +66,7 @@ class CommunicationEmptyState extends StatelessWidget {
                 ),
                 child: Text(
                   buttonText!,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),

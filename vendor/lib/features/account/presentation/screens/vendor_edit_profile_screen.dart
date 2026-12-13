@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../../data/vendor_account_store.dart';
@@ -78,8 +79,8 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Profile details updated locally for this preview session.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          'Profile updated.',
+          style: GoogleFonts.poppins(fontSize: 13),
         ),
         backgroundColor: VendorColors.primaryOrange,
         behavior: SnackBarBehavior.floating,
@@ -94,15 +95,15 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           'Edit Personal Profile',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
           ),
         ),
-        backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: VendorColors.primaryText),
@@ -111,7 +112,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
             onPressed: _saveProfile,
             child: Text(
               'Save',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryOrange,
@@ -123,6 +124,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -154,7 +156,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                         Expanded(
                           child: Text(
                             'Local draft editing mode. In a live system, personal identity updates undergo Passwala compliance verification.',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: VendorColors.primaryText,
                               height: 1.4,
@@ -187,7 +189,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                                   _legalNameController.text.isNotEmpty
                                       ? _legalNameController.text[0].toUpperCase()
                                       : 'P',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 32,
                                     fontWeight: FontWeight.w800,
                                     color: VendorColors.primaryOrange,
@@ -216,8 +218,8 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Profile Photo (Preview Placeholder)',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Profile Photo',
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             color: VendorColors.secondaryText,
                           ),
@@ -236,7 +238,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       hintText: 'e.g. Ramesh Kumar Patel',
                       prefixIcon: Icons.badge_outlined,
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Legal name is required';
@@ -255,7 +257,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       hintText: 'e.g. Ramesh Patel',
                       prefixIcon: Icons.person_outline_rounded,
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                   ),
 
                   const SizedBox(height: 16),
@@ -279,7 +281,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                             value: role,
                             child: Text(
                               role.label,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 color: VendorColors.primaryText,
                               ),
@@ -306,7 +308,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       hintText: 'vendor@domain.com',
                       prefixIcon: Icons.mail_outline_rounded,
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Email address is required';
@@ -330,7 +332,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       prefixIcon: Icons.phone_android_rounded,
                       prefixText: '+91 ',
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Mobile number is required';
@@ -354,7 +356,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       prefixIcon: Icons.phone_outlined,
                       prefixText: '+91 ',
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                   ),
 
                   const SizedBox(height: 32),
@@ -374,7 +376,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                           ),
                           child: Text(
                             'Cancel',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: VendorColors.secondaryText,
@@ -396,7 +398,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                           ),
                           child: Text(
                             'Save Changes',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -421,7 +423,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       padding: const EdgeInsets.only(left: 2, bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,

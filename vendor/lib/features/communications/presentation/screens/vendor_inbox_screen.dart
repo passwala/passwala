@@ -83,7 +83,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
       appBar: AppBar(
         title: Text(
           'Customer Messages',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -144,8 +144,8 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Live Messaging Preview: Direct customer messaging will be active once your verified storefront is open to orders.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Customer chat starts once your shop is live.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
                           height: 1.35,
@@ -169,10 +169,10 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'Search customer name or message text...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 12.5,
                         color: VendorColors.tertiaryText,
                       ),
@@ -216,7 +216,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,

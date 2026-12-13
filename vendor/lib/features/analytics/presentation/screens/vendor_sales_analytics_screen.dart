@@ -71,7 +71,7 @@ class _VendorSalesAnalyticsScreenState
       appBar: AppBar(
         title: Text(
           'Sales & Revenue',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -106,7 +106,7 @@ class _VendorSalesAnalyticsScreenState
                       Expanded(
                         child: Text(
                           'Verified Financial Ledger: Figures reflect actual recorded payments. Missing or unrecorded figures are indicated by "--" to prevent misleading projections.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -183,7 +183,7 @@ class _VendorSalesAnalyticsScreenState
                         value: volumeCount > 0 ? volumeCount.toString() : '--',
                         subtitle: 'Transaction count',
                         icon: Icons.receipt_long_outlined,
-                        iconColor: const Color(0xFF2563EB),
+                        iconColor: const Color(0xFFFF6B00),
                       ),
                     ),
                   ],
@@ -194,7 +194,7 @@ class _VendorSalesAnalyticsScreenState
                 // Sales Velocity Trend Section
                 Text(
                   'Sales Revenue Trend (${_selectedRange.label})',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -222,7 +222,7 @@ class _VendorSalesAnalyticsScreenState
                       children: [
                         Text(
                           'Verified Sales Activity',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
@@ -230,7 +230,7 @@ class _VendorSalesAnalyticsScreenState
                         const SizedBox(height: 8),
                         Text(
                           '${_financeStore.transactions.length} verified transaction events recorded.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             color: VendorColors.secondaryText,
                           ),
@@ -245,7 +245,7 @@ class _VendorSalesAnalyticsScreenState
                 // Payment Settlement Summary Card
                 Text(
                   'Settlement Pipeline',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -283,7 +283,7 @@ class _VendorSalesAnalyticsScreenState
                         value: hasTransactions
                             ? '-₹${_financeStore.paidOutTotal.toStringAsFixed(0)}'
                             : '--',
-                        color: const Color(0xFF2563EB),
+                        color: const Color(0xFFFF6B00),
                       ),
                       const Divider(height: 20, color: VendorColors.borderSubtle),
                       _buildPipelineRow(
@@ -300,7 +300,7 @@ class _VendorSalesAnalyticsScreenState
                 const SizedBox(height: 10),
                 Text(
                   'Note: Passwala platform fee schedules are verified and activated upon backend compliance authorization. When no fee rate or deduction transaction is recorded, platform fee displays "--" to prevent premature financial estimations.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     color: VendorColors.secondaryText,
                     height: 1.35,
@@ -327,7 +327,7 @@ class _VendorSalesAnalyticsScreenState
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -335,7 +335,7 @@ class _VendorSalesAnalyticsScreenState
         ),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13.5,
             fontWeight: isBold ? FontWeight.w800 : FontWeight.w700,
             color: color,

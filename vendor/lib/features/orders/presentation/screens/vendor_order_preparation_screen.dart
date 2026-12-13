@@ -92,8 +92,8 @@ class _VendorOrderPreparationScreenState
         backgroundColor: VendorColors.primaryText,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
-          'Preparation status for Order #${o.id} saved as ${_prepStatus.label} (Local Preview).',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          'Preparation status for Order #${o.id} saved as ${_prepStatus.label}.',
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -110,7 +110,7 @@ class _VendorOrderPreparationScreenState
       appBar: AppBar(
         title: Text(
           o != null ? 'Prepare Order #${o.id}' : 'Order Preparation',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -136,7 +136,7 @@ class _VendorOrderPreparationScreenState
         const Spacer(),
         const OrderEmptyState(
           title: 'Preparation Workflow Unavailable',
-          message: 'Packing checklists are dynamically derived from actual customer order line items. In this demo build without real orders, no items are available for preparation.',
+          message: 'Tick each item as you pack it.',
           icon: Icons.checklist_rounded,
         ),
         const Spacer(),
@@ -160,7 +160,7 @@ class _VendorOrderPreparationScreenState
         children: [
           // Banner
           const OrderPreviewBanner(
-            message: 'PREVIEW ONLY: Checklist progress is tracked in local session memory. No actual customer pickup notification will be sent.',
+            message: 'Packing progress is saved on this phone.',
           ),
           const SizedBox(height: 14),
 
@@ -180,7 +180,7 @@ class _VendorOrderPreparationScreenState
                   children: [
                     Text(
                       'Order #${o.id}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -189,7 +189,7 @@ class _VendorOrderPreparationScreenState
                     const SizedBox(height: 2),
                     Text(
                       '${o.customerName} • ${o.fulfillmentMethod.label}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: VendorColors.secondaryText,
                       ),
@@ -205,7 +205,7 @@ class _VendorOrderPreparationScreenState
                   ),
                   child: Text(
                     _prepStatus.label,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: _prepStatus.color,
@@ -223,7 +223,7 @@ class _VendorOrderPreparationScreenState
             children: [
               Text(
                 'Preparation Checklist',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -231,7 +231,7 @@ class _VendorOrderPreparationScreenState
               ),
               Text(
                 '$preparedCount / $totalCount Items Packed',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryOrange,
@@ -270,7 +270,7 @@ class _VendorOrderPreparationScreenState
           // Preparation Status Selector
           Text(
             'Preparation Status',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -295,7 +295,7 @@ class _VendorOrderPreparationScreenState
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
-                    labelStyle: GoogleFonts.plusJakartaSans(
+                    labelStyle: GoogleFonts.poppins(
                       fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -313,7 +313,7 @@ class _VendorOrderPreparationScreenState
           // Estimated Preparation Time
           Text(
             'Estimated Prep Time (Minutes - Future Feature)',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -323,10 +323,10 @@ class _VendorOrderPreparationScreenState
           TextFormField(
             controller: _prepTimeController,
             keyboardType: TextInputType.number,
-            style: GoogleFonts.plusJakartaSans(fontSize: 14),
+            style: GoogleFonts.poppins(fontSize: 14),
             decoration: InputDecoration(
               hintText: 'e.g. 15 (Minutes to complete packing)',
-              hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -349,7 +349,7 @@ class _VendorOrderPreparationScreenState
           // Preparation Notes
           Text(
             'Kitchen / Store Packing Notes (Optional)',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -359,10 +359,10 @@ class _VendorOrderPreparationScreenState
           TextFormField(
             controller: _notesController,
             maxLines: 2,
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
               hintText: 'e.g. Double bag fragile items, pack cold drinks separately...',
-              hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -384,7 +384,7 @@ class _VendorOrderPreparationScreenState
 
           // Action Buttons
           PrimaryButton(
-            text: 'Save Preparation Progress (Preview)',
+            text: 'Save Preparation Progress',
             onPressed: _savePreparationProgress,
           ),
           const SizedBox(height: 10),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 import '../../data/models/vendor_offer.dart';
@@ -176,9 +177,10 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
-          'Create New Offer',
-          style: GoogleFonts.plusJakartaSans(
+          'Create offer',
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -186,6 +188,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: SingleChildScrollView(
@@ -215,8 +218,8 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Local Draft Mode: Offers created here will not be shown to customers or applied to checkout totals until approved by platform admin.',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Offers are saved as drafts until your shop is approved.',
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.primaryText,
                               height: 1.35,
@@ -274,7 +277,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                     const SizedBox(width: 10),
                                     Text(
                                       type.label,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 13.5,
                                         fontWeight: isSelected
                                             ? FontWeight.w700
@@ -304,7 +307,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _titleController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: _inputDecoration(
                       hint: 'e.g., Summer Weekend Flash Sale 20% Off',
                       prefixIcon: Icons.title_rounded,
@@ -328,7 +331,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                   TextFormField(
                     controller: _descController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: _inputDecoration(
                       hint:
                           'Describe what customers get and any key highlights...',
@@ -356,7 +359,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                       controller: _discountController,
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                      style: GoogleFonts.poppins(fontSize: 13.5),
                       decoration: _inputDecoration(
                         hint: _selectedType == OfferType.percentageDiscount
                             ? 'e.g., 20 (for 20% off)'
@@ -405,7 +408,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                   const TextInputType.numberWithOptions(
                                       decimal: true),
                               style:
-                                  GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                                  GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 500',
                                 prefixIcon: Icons.shopping_cart_outlined,
@@ -436,7 +439,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                   const TextInputType.numberWithOptions(
                                       decimal: true),
                               style:
-                                  GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                                  GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 200',
                                 prefixIcon: Icons.lock_outline_rounded,
@@ -506,7 +509,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               children: [
                                 Text(
                                   'Start Date & Time',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     color: VendorColors.secondaryText,
                                   ),
@@ -523,7 +526,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                     Expanded(
                                       child: Text(
                                         _formatDateTime(_startDate),
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
                                           color: VendorColors.primaryText,
@@ -555,7 +558,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               children: [
                                 Text(
                                   'End Date & Time',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     color: VendorColors.secondaryText,
                                   ),
@@ -572,7 +575,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                     Expanded(
                                       child: Text(
                                         _formatDateTime(_endDate),
-                                        style: GoogleFonts.plusJakartaSans(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
                                           color: VendorColors.primaryText,
@@ -605,7 +608,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                             TextFormField(
                               controller: _couponCodeController,
                               textCapitalization: TextCapitalization.characters,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.0,
@@ -643,7 +646,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               controller: _usageLimitController,
                               keyboardType: TextInputType.number,
                               style:
-                                  GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                                  GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 100',
                                 prefixIcon: Icons.people_outline_rounded,
@@ -672,7 +675,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                   TextFormField(
                     controller: _termsController,
                     maxLines: 4,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12.5),
+                    style: GoogleFonts.poppins(fontSize: 12.5),
                     decoration: _inputDecoration(
                       hint: 'Specify conditions, exclusions, or refund terms...',
                     ),
@@ -702,7 +705,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                       ),
                       child: Text(
                         'Save as Local Draft',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -723,7 +726,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
   Widget _buildSectionLabel(String text) {
     return Text(
       text,
-      style: GoogleFonts.plusJakartaSans(
+      style: GoogleFonts.poppins(
         fontSize: 13,
         fontWeight: FontWeight.w700,
         color: VendorColors.primaryText,
@@ -737,7 +740,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(
+      hintStyle: GoogleFonts.poppins(
         fontSize: 13,
         color: VendorColors.tertiaryText,
       ),

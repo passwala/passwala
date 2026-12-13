@@ -32,7 +32,7 @@ class VerificationStatusTimeline extends StatelessWidget {
         children: [
           Text(
             'Verification Stage Tracker',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -53,7 +53,7 @@ class VerificationStatusTimeline extends StatelessWidget {
             time: status == VendorVerificationStatus.underReview || status == VendorVerificationStatus.submitted
                 ? 'Under Review'
                 : status == VendorVerificationStatus.approved
-                    ? 'Verified (Demo)'
+                    ? 'Verified'
                     : 'Pending Review',
             isDone: status == VendorVerificationStatus.approved,
             isCurrent: status == VendorVerificationStatus.underReview || status == VendorVerificationStatus.submitted,
@@ -70,7 +70,7 @@ class VerificationStatusTimeline extends StatelessWidget {
           _buildTimelineStep(
             index: '4',
             title: 'Admin Activation & Store Live',
-            time: status == VendorVerificationStatus.approved ? 'Approved (Demo Preview)' : 'Awaiting Admin Approval',
+            time: status == VendorVerificationStatus.approved ? 'Approved' : 'Awaiting Admin Approval',
             isDone: false,
             isCurrent: false,
             isLast: true,
@@ -116,7 +116,7 @@ class VerificationStatusTimeline extends StatelessWidget {
                     ? const Icon(Icons.check, size: 14, color: Colors.white)
                     : Text(
                         index,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: isCurrent ? Colors.white : VendorColors.secondaryText,
@@ -141,7 +141,7 @@ class VerificationStatusTimeline extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: isCurrent || isDone ? FontWeight.w700 : FontWeight.w500,
                     color: isCurrent || isDone ? VendorColors.primaryText : VendorColors.secondaryText,
@@ -150,7 +150,7 @@ class VerificationStatusTimeline extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   time,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                     color: isDone

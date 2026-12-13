@@ -52,7 +52,7 @@ class InquiryCard extends StatelessWidget {
                       ),
                       child: Text(
                         inquiry.category,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.secondaryText,
@@ -65,7 +65,7 @@ class InquiryCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   inquiry.subject,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -74,7 +74,7 @@ class InquiryCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   inquiry.message,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     color: VendorColors.secondaryText,
                     height: 1.35,
@@ -95,7 +95,7 @@ class InquiryCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       inquiry.customerName,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -110,7 +110,7 @@ class InquiryCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       _formatDate(inquiry.createdAt),
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         color: VendorColors.tertiaryText,
                       ),

@@ -53,7 +53,7 @@ class ServiceSummaryCard extends StatelessWidget {
                 ),
                 Text(
                   '$count',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -66,7 +66,7 @@ class ServiceSummaryCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,

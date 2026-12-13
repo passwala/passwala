@@ -49,7 +49,7 @@ class ConversationTile extends StatelessWidget {
                       conversation.customerName.isNotEmpty
                           ? conversation.customerName[0].toUpperCase()
                           : 'C',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryOrange,
@@ -68,7 +68,7 @@ class ConversationTile extends StatelessWidget {
                           Flexible(
                             child: Text(
                               conversation.customerName,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: hasUnread
                                     ? FontWeight.w800
@@ -80,7 +80,7 @@ class ConversationTile extends StatelessWidget {
                           ),
                           Text(
                             _formatTime(conversation.lastMessageTime),
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: hasUnread
                                   ? VendorColors.primaryOrange
@@ -98,7 +98,7 @@ class ConversationTile extends StatelessWidget {
                           Expanded(
                             child: Text(
                               conversation.lastMessage,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12.5,
                                 color: hasUnread
                                     ? VendorColors.primaryText
@@ -122,7 +122,7 @@ class ConversationTile extends StatelessWidget {
                               ),
                               child: Text(
                                 conversation.unreadCount.toString(),
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,

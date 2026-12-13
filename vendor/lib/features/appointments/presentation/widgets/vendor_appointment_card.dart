@@ -53,7 +53,7 @@ class VendorAppointmentCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       appointment.appointmentReference,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -69,7 +69,7 @@ class VendorAppointmentCard extends StatelessWidget {
             // Service Title & Category
             Text(
               appointment.serviceDetails.serviceTitle,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -78,7 +78,7 @@ class VendorAppointmentCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               appointment.serviceDetails.categoryName,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
               ),
@@ -97,7 +97,7 @@ class VendorAppointmentCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     appointment.customerDetails.customerName,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
@@ -120,7 +120,7 @@ class VendorAppointmentCard extends StatelessWidget {
                     appointment.customerDetails.serviceAddress,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: VendorColors.secondaryText,
                     ),
@@ -148,7 +148,7 @@ class VendorAppointmentCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     '$dateStr • ${appointment.timeSlot}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,

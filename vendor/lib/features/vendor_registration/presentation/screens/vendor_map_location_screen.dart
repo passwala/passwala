@@ -95,7 +95,7 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
 
               Text(
                 'Pinpoint Your Business Location',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -105,7 +105,7 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
               const SizedBox(height: 4),
               Text(
                 'Help customers identify your exact business location more easily on Passwala maps.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -123,13 +123,13 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
                 ),
                 child: TextField(
                   controller: _searchLocationController,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
                   decoration: InputDecoration(
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: InputBorder.none,
                     hintText: 'Search landmark or street name...',
-                    hintStyle: GoogleFonts.plusJakartaSans(
+                    hintStyle: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.tertiaryText,
                     ),
@@ -179,7 +179,7 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
                         children: [
                           Text(
                             _pinLocationLabel,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -192,7 +192,7 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
                                 : '${widget.draft.city}, ${widget.draft.state} - ${widget.draft.pinCode}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: FontWeight.w400,
                               color: VendorColors.secondaryText,
@@ -215,8 +215,8 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Preview Simulation: No actual GPS or external map network request is made during this UI preview stage.',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Drag the pin to your exact shop location.',
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
                         color: VendorColors.secondaryText,

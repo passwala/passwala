@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -28,24 +29,16 @@ class AppointmentEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: VendorColors.lightOrange,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 26,
-              color: VendorColors.primaryOrange,
-            ),
+          EmptyIllustration(
+            icon: icon,
+            size: 130,
+            accents: const [Icons.event_available_rounded, Icons.schedule_rounded],
           ),
           const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -55,7 +48,7 @@ class AppointmentEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -80,8 +73,8 @@ class AppointmentEmptyState extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Local Preview Mode • Zero Live Bookings',
-                  style: GoogleFonts.plusJakartaSans(
+                  'No bookings yet',
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.secondaryText,

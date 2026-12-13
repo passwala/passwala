@@ -144,7 +144,7 @@ class OtpInputFieldState extends State<OtpInputField> {
                   focusNode: focusNode,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: widget.hasError ? const Color(0xFFDC2626) : VendorColors.primaryText,

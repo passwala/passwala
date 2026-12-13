@@ -75,12 +75,12 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
       appBar: AppBar(
         title: Text(
           'Attendees',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
-            tooltip: 'Check-in Gate Preview',
+            tooltip: 'Check-in Gate',
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -116,7 +116,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                     Expanded(
                       child: Text(
                         'Attendee Registry • Records reflect verified ticket holders. Real-time scanning activates on event launch.',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                       ),
                     ),
                   ],
@@ -182,14 +182,14 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                       isExpanded: true,
                       hint: Text(
                         'All Events (${events.length})',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
                             'All Events',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                         ...events.map((e) {
@@ -197,7 +197,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                             value: e.id,
                             child: Text(
                               e.title,
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12.5),
+                              style: GoogleFonts.poppins(fontSize: 12.5),
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -236,7 +236,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                style: GoogleFonts.poppins(fontSize: 13),
               ),
 
               const SizedBox(height: 10),
@@ -258,7 +258,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -280,7 +280,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                           side: BorderSide(
                             color: isSelected ? status.color : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? status.color : VendorColors.secondaryText,
@@ -354,7 +354,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -373,7 +373,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
           const SizedBox(height: 8),
           Text(
             count.toString(),
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -385,7 +385,7 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10.5,
               color: VendorColors.secondaryText,
             ),

@@ -27,7 +27,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 'Coming Soon – Not Connected',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -38,7 +38,7 @@ class VendorBulkImportScreen extends StatelessWidget {
         content: Text(
           '$actionName is not connected in this frontend draft build. '
           'Bulk import requires secure cloud storage and server-side spreadsheet parsing which will be integrated later.',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             color: VendorColors.secondaryText,
             height: 1.5,
@@ -49,7 +49,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               'Got It',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryOrange,
               ),
@@ -67,7 +67,7 @@ class VendorBulkImportScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Bulk Import',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -86,9 +86,9 @@ class VendorBulkImportScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
+                color: const Color(0xFFFFF1E6),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFDE68A)),
+                border: Border.all(color: const Color(0xFFFFE0C7)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,18 +101,18 @@ class VendorBulkImportScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Coming Soon – Not Connected',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF92400E),
+                            color: const Color(0xFF9A3412),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Bulk import requires server-side spreadsheet parsing and database validation. This feature is not connected in this frontend draft build. No files are accessed or uploaded.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
-                            color: const Color(0xFFB45309),
+                            color: const Color(0xFFC2410C),
                             height: 1.4,
                           ),
                         ),
@@ -127,7 +127,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             // How it works intro
             Text(
               'How Bulk Import Works',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -136,7 +136,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'When activated by backend services, vendors will be able to populate catalog items by uploading inventory spreadsheets in standard formats.',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
                 height: 1.4,
@@ -168,7 +168,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             // Supported Columns Spec
             Text(
               'Supported Column Specifications',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -177,7 +177,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Your future import file columns must follow this structure for automatic mapping:',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
               ),
@@ -214,8 +214,8 @@ class VendorBulkImportScreen extends StatelessWidget {
 
             // Column Structure Table (Headers & Requirement Indicators ONLY - No Fictional Products)
             Text(
-              'Supported Column Structure (Preview)',
-              style: GoogleFonts.plusJakartaSans(
+              'Supported Column Structure',
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -224,7 +224,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Shows expected column headings and field requirements only. No fictional products are imported.',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 color: VendorColors.secondaryText,
               ),
@@ -240,12 +240,12 @@ class VendorBulkImportScreen extends StatelessWidget {
                 ),
                 child: DataTable(
                   headingRowColor: WidgetStateProperty.all(VendorColors.surfaceSubtle),
-                  headingTextStyle: GoogleFonts.plusJakartaSans(
+                  headingTextStyle: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 11.5,
                     color: VendorColors.primaryText,
                   ),
-                  dataTextStyle: GoogleFonts.plusJakartaSans(
+                  dataTextStyle: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.secondaryText,
@@ -294,7 +294,7 @@ class VendorBulkImportScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Import Preparation Guidelines',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                           color: VendorColors.primaryText,
@@ -322,7 +322,7 @@ class VendorBulkImportScreen extends StatelessWidget {
                 icon: const Icon(Icons.cloud_off_rounded, size: 18),
                 label: Text(
                   'Select File to Import (Coming Soon – Not Connected)',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
                   ),
@@ -353,7 +353,7 @@ class VendorBulkImportScreen extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: isRequired ? const Color(0xFFDC2626) : VendorColors.secondaryText,
@@ -370,7 +370,7 @@ class VendorBulkImportScreen extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
                 fontSize: 12.5,
                 color: VendorColors.primaryText,
@@ -387,7 +387,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             ),
             child: Text(
               type,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: isRequired ? const Color(0xFFDC2626) : VendorColors.secondaryText,
@@ -410,7 +410,7 @@ class VendorBulkImportScreen extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
                 height: 1.35,

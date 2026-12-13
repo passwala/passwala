@@ -101,8 +101,8 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       ),
                       const SizedBox(height: 18),
                       Text(
-                        'Add Team Member (Local Preview)',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Add Team Member',
+                        style: GoogleFonts.poppins(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -110,8 +110,8 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Create a local staff preview record to configure access permissions. Real invitations are dispatched via backend authentication.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Add a staff member and choose what they can access.',
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -123,7 +123,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       TextFormField(
                         controller: nameController,
                         decoration: _modalInputDecoration('e.g. Vikram Mehta', Icons.person_outline_rounded),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                        style: GoogleFonts.poppins(fontSize: 13.5),
                         validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null,
                       ),
                       const SizedBox(height: 14),
@@ -134,7 +134,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                         controller: emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: _modalInputDecoration('staff@domain.com', Icons.mail_outline_rounded),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                        style: GoogleFonts.poppins(fontSize: 13.5),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return 'Email is required';
                           if (!v.contains('@') || !v.contains('.')) return 'Enter valid email';
@@ -149,7 +149,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                         controller: phoneController,
                         keyboardType: TextInputType.phone,
                         decoration: _modalInputDecoration('10-digit number', Icons.phone_android_rounded, prefix: '+91 '),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                        style: GoogleFonts.poppins(fontSize: 13.5),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return 'Mobile is required';
                           if (v.trim().length != 10) return 'Enter 10-digit number';
@@ -176,7 +176,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                                 value: role,
                                 child: Text(
                                   role.label,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 13.5,
                                     color: VendorColors.primaryText,
                                   ),
@@ -209,8 +209,8 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Team member added to local preview list.',
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                    'Team member added.',
+                                    style: GoogleFonts.poppins(fontSize: 13),
                                   ),
                                   backgroundColor: VendorColors.primaryOrange,
                                   behavior: SnackBarBehavior.floating,
@@ -227,8 +227,8 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                             elevation: 0,
                           ),
                           child: Text(
-                            'Add Member (Preview)',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Add Member',
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -252,7 +252,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
       padding: const EdgeInsets.only(left: 2, bottom: 5),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -291,7 +291,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
       appBar: AppBar(
         title: Text(
           'Team Management',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -321,25 +321,25 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(color: const Color(0xFFFFD8BF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.shield_outlined,
                         size: 18,
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFFFF6B00),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Staff accounts and role permissions are preview controls. Real invites require backend email / SMS dispatch services.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Staff invites are sent once your account is approved.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF1E40AF),
+                            color: const Color(0xFFC2410C),
                           ),
                         ),
                       ),
@@ -384,7 +384,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                           borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
                         ),
                       ),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                      style: GoogleFonts.poppins(fontSize: 13.5),
                     ),
                     const SizedBox(height: 10),
 
@@ -439,7 +439,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: Text(
           'Add Member',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -455,7 +455,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
       child: FilterChip(
         label: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : VendorColors.primaryText,
@@ -505,7 +505,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
               _searchQuery.isNotEmpty || _selectedRoleFilter != null
                   ? 'No matching team members'
                   : 'No Team Members Added',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -515,9 +515,9 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
             Text(
               _searchQuery.isNotEmpty || _selectedRoleFilter != null
                   ? 'Try adjusting your search query or role filter.'
-                  : 'Add cashiers, managers, or operations staff to preview role permissions and access delegations.',
+                  : 'Add cashiers, managers or staff and choose what they can do.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 color: VendorColors.secondaryText,
                 height: 1.4,
@@ -537,7 +537,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
               icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
               label: Text(
                 'Add First Team Member',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

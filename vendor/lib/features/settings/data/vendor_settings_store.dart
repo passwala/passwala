@@ -40,7 +40,7 @@ class VendorSettingsStore extends ChangeNotifier {
     final now = DateTime.now();
     final dateStr =
         '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
-    _security = _security.copyWith(lastPasswordChange: '$dateStr (Local Preview)');
+    _security = _security.copyWith(lastPasswordChange: dateStr);
     notifyListeners();
   }
 }

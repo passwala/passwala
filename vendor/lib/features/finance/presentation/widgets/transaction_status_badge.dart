@@ -25,7 +25,7 @@ class TransactionStatusBadge extends StatelessWidget {
       ),
       child: Text(
         status.label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: color,

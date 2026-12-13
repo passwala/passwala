@@ -68,7 +68,7 @@ class PayoutMethodCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -77,7 +77,7 @@ class PayoutMethodCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,

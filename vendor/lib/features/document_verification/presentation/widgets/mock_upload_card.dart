@@ -55,7 +55,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
               Expanded(
                 child: Text(
                   'Mock Demo: "$mockFileName" attached successfully.',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                 ),
               ),
             ],
@@ -92,8 +92,8 @@ class _MockUploadCardState extends State<MockUploadCard> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Attach Document (Mock Demo)',
-                style: GoogleFonts.plusJakartaSans(
+                'Attach Document',
+                style: GoogleFonts.poppins(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -102,7 +102,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
               const SizedBox(height: 6),
               Text(
                 'Select a simulated file format for UI demonstration. No local device storage is accessed.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -113,14 +113,14 @@ class _MockUploadCardState extends State<MockUploadCard> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEFF6FF),
+                    color: Color(0xFFFFF1E6),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF2563EB), size: 22),
+                  child: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFFF6B00), size: 22),
                 ),
                 title: Text(
                   'Sample PDF Document (1.2 MB)',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 subtitle: const Text('PDF format • High resolution'),
                 onTap: () {
@@ -139,7 +139,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                 ),
                 title: Text(
                   'Sample Scanned Image (2.4 MB)',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 subtitle: const Text('JPG / PNG scanned format'),
                 onTap: () {
@@ -186,7 +186,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
             children: [
               Text(
                 widget.title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -201,7 +201,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                 ),
                 child: Text(
                   'DEMO ONLY',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryOrange,
@@ -217,8 +217,8 @@ class _MockUploadCardState extends State<MockUploadCard> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  hasFile ? 'Added (Demo)' : 'Not Added',
-                  style: GoogleFonts.plusJakartaSans(
+                  hasFile ? 'Added' : 'Not Added',
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: hasFile ? VendorColors.success : VendorColors.secondaryText,
@@ -230,7 +230,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
           const SizedBox(height: 4),
           Text(
             widget.subtitle,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -260,7 +260,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                       const SizedBox(width: 10),
                       Text(
                         'Simulating mock upload...',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryOrange,
@@ -269,7 +269,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                       const Spacer(),
                       Text(
                         '${(_uploadProgress * 100).toInt()}%',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -322,7 +322,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                           widget.uploadedFileName!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -330,8 +330,8 @@ class _MockUploadCardState extends State<MockUploadCard> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '1.4 MB • Uploaded (Mock Demo)',
-                          style: GoogleFonts.plusJakartaSans(
+                          '1.4 MB • Uploaded',
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: VendorColors.success,
@@ -387,8 +387,8 @@ class _MockUploadCardState extends State<MockUploadCard> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Tap to Attach File (Mock Demo)',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Tap to Attach File',
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -397,7 +397,7 @@ class _MockUploadCardState extends State<MockUploadCard> {
                     const SizedBox(height: 3),
                     Text(
                       'PDF, JPG, PNG up to 5MB',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         color: VendorColors.secondaryText,
                       ),

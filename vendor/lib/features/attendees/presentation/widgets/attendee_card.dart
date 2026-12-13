@@ -45,7 +45,7 @@ class AttendeeCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       attendee.passNumber,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -59,7 +59,7 @@ class AttendeeCard extends StatelessWidget {
             const Divider(height: 18, color: VendorColors.borderSubtle),
             Text(
               attendee.attendeeName,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -68,7 +68,7 @@ class AttendeeCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               '${attendee.ticketCategoryName} • ${attendee.eventTitle}',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 color: VendorColors.secondaryText,
               ),
@@ -80,7 +80,7 @@ class AttendeeCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'Order: ${attendee.orderReference}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 11.5,
                     color: VendorColors.secondaryText,
                   ),
@@ -91,7 +91,7 @@ class AttendeeCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     'Checked in at ${attendee.checkInTimestamp!.hour.toString().padLeft(2, '0')}:${attendee.checkInTimestamp!.minute.toString().padLeft(2, '0')}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.success,

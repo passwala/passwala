@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../data/models/vendor_transaction.dart';
@@ -48,8 +49,8 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                   const Icon(Icons.download_done_rounded, color: VendorColors.primaryOrange, size: 22),
                   const SizedBox(width: 8),
                   Text(
-                    'Statement Download (Preview)',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Statement Download',
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -60,7 +61,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Formal PDF invoices and monthly GST tax settlement certificates will become exportable once verified banking payouts commence.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                   height: 1.4,
@@ -91,13 +92,13 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   'Transaction Record Unavailable',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local financial ledger record matches this transaction identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -119,13 +120,15 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           txn.referenceId,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: SingleChildScrollView(
@@ -148,12 +151,12 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Transaction Reference',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             txn.referenceId,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -181,12 +184,12 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Total Transaction Amount',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         '$amountSign₹${txn.amount.toStringAsFixed(2)}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
                           color: amountColor,
@@ -195,7 +198,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         txn.type.label,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -254,7 +257,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     event.title,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: VendorColors.primaryText,
@@ -263,7 +266,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     event.description,
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                                   ),
                                 ],
                               ),
@@ -279,7 +282,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
 
                 // Download Statement CTA
                 PrimaryButton(
-                  text: 'Download Tax Invoice / Statement (Preview)',
+                  text: 'Download Tax Invoice / Statement',
                   onPressed: () => _showStatementNoticeModal(context),
                   icon: Icons.download_rounded,
                 ),
@@ -315,7 +318,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -342,7 +345,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -353,7 +356,7 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

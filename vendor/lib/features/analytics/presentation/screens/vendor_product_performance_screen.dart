@@ -45,7 +45,7 @@ class _VendorProductPerformanceScreenState
       appBar: AppBar(
         title: Text(
           'Product Performance',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -80,7 +80,7 @@ class _VendorProductPerformanceScreenState
                       Expanded(
                         child: Text(
                           'Inventory Velocity: Stock counts and product ranks are computed from your configured store catalog. No synthetic bestsellers are invented.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -141,7 +141,7 @@ class _VendorProductPerformanceScreenState
                         value: '--',
                         subtitle: 'Awaiting order data',
                         icon: Icons.speed_rounded,
-                        iconColor: const Color(0xFF2563EB),
+                        iconColor: const Color(0xFFFF6B00),
                       ),
                     ),
                   ],
@@ -152,7 +152,7 @@ class _VendorProductPerformanceScreenState
                 // Best-Selling Product Performance Section
                 Text(
                   'Sales Performance & Bestsellers',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -175,7 +175,7 @@ class _VendorProductPerformanceScreenState
                   children: [
                     Text(
                       'Catalog Inventory Status',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -193,7 +193,7 @@ class _VendorProductPerformanceScreenState
                         },
                         child: Text(
                           'Manage Stock →',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryOrange,
@@ -245,7 +245,7 @@ class _VendorProductPerformanceScreenState
                                   children: [
                                     Text(
                                       p.productName,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                         color: VendorColors.primaryText,
@@ -255,7 +255,7 @@ class _VendorProductPerformanceScreenState
                                     ),
                                     Text(
                                       '₹${p.sellingPrice.toStringAsFixed(0)} • ${p.categoryName}',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11.5,
                                         color: VendorColors.secondaryText,
                                       ),
@@ -267,7 +267,7 @@ class _VendorProductPerformanceScreenState
                                 p.isStockConfigured
                                     ? '${p.stockQuantity} in stock'
                                     : 'Not set',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: p.stockStatus == StockStatus.outOfStock

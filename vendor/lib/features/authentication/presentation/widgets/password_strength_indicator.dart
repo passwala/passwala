@@ -90,7 +90,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
             const SizedBox(width: 12),
             Text(
               _strengthLabel,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: color,
@@ -134,7 +134,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: isMet ? VendorColors.success : VendorColors.secondaryText,

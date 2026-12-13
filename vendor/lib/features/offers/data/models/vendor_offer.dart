@@ -68,7 +68,7 @@ extension OfferStatusExtension on OfferStatus {
       case OfferStatus.scheduled:
         return 'Scheduled';
       case OfferStatus.activePreview:
-        return 'Active Preview';
+        return 'Active';
       case OfferStatus.paused:
         return 'Paused';
       case OfferStatus.expired:
@@ -81,7 +81,7 @@ extension OfferStatusExtension on OfferStatus {
       case OfferStatus.draft:
         return const Color(0xFF6B7280);
       case OfferStatus.scheduled:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case OfferStatus.activePreview:
         return VendorColors.success;
       case OfferStatus.paused:

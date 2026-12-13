@@ -52,7 +52,7 @@ class InventorySummaryCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.secondaryText,
@@ -75,7 +75,7 @@ class InventorySummaryCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 value,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -86,7 +86,7 @@ class InventorySummaryCard extends StatelessWidget {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,

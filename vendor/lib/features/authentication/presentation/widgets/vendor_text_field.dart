@@ -70,7 +70,7 @@ class _VendorTextFieldState extends State<VendorTextField> {
           children: [
             Text(
               widget.label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,
@@ -79,7 +79,7 @@ class _VendorTextFieldState extends State<VendorTextField> {
             if (widget.isRequired)
               Text(
                 ' *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFFDC2626),
@@ -119,7 +119,7 @@ class _VendorTextFieldState extends State<VendorTextField> {
             readOnly: widget.readOnly,
             onChanged: widget.onChanged,
             onTap: widget.onTap,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.w500,
               color: VendorColors.primaryText,
@@ -129,7 +129,7 @@ class _VendorTextFieldState extends State<VendorTextField> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
               border: InputBorder.none,
               hintText: widget.hintText,
-              hintStyle: GoogleFonts.plusJakartaSans(
+              hintStyle: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: VendorColors.tertiaryText,
@@ -156,7 +156,7 @@ class _VendorTextFieldState extends State<VendorTextField> {
                 Expanded(
                   child: Text(
                     widget.errorText!,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFFDC2626),

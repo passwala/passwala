@@ -18,7 +18,7 @@ extension ReviewStatusExtension on ReviewStatus {
       case ReviewStatus.replied:
         return 'Replied';
       case ReviewStatus.reported:
-        return 'Reported (Preview)';
+        return 'Reported';
     }
   }
 

@@ -106,7 +106,7 @@ class _VendorBusinessSetupReviewScreenState
               const SizedBox(height: 12),
               Text(
                 'Registration Draft Saved',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -116,7 +116,7 @@ class _VendorBusinessSetupReviewScreenState
               Text(
                 'Your business details are temporarily saved in local session memory. You can resume setup anytime.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   color: VendorColors.secondaryText,
                   height: 1.4,
@@ -169,7 +169,7 @@ class _VendorBusinessSetupReviewScreenState
                       children: [
                         Text(
                           'Review Your Business Details',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             color: VendorColors.primaryText,
@@ -179,7 +179,7 @@ class _VendorBusinessSetupReviewScreenState
                         const SizedBox(height: 4),
                         Text(
                           'Check your information carefully before continuing.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
                             color: VendorColors.secondaryText,
@@ -201,7 +201,7 @@ class _VendorBusinessSetupReviewScreenState
                         const SizedBox(width: 4),
                         Text(
                           '100% Ready',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.success,
@@ -230,7 +230,7 @@ class _VendorBusinessSetupReviewScreenState
                       children: [
                         Text(
                           d.vendorType.name,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -304,7 +304,7 @@ class _VendorBusinessSetupReviewScreenState
                       children: [
                         Text(
                           d.mapLocationConfirmed ? 'Confirmed Pin' : 'Standard Address',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -381,8 +381,8 @@ class _VendorBusinessSetupReviewScreenState
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Operational Notice: This summary is an application review preview. Submission will transition to mandatory legal document verification in the next module.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Check your details before you submit.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,

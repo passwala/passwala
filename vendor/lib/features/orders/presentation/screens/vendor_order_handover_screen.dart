@@ -57,8 +57,8 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             const Icon(Icons.handshake_outlined, color: VendorColors.primaryOrange, size: 24),
             const SizedBox(width: 8),
             Text(
-              'Handover Preview Only',
-              style: GoogleFonts.plusJakartaSans(
+              'Handover',
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
               ),
@@ -66,10 +66,8 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           ],
         ),
         content: Text(
-          'LOCAL PREVIEW ONLY: In the production backend, completing handover marks the order as delivered, '
-          'releases escrow payouts, and asks the customer for a review. '
-          'In this draft build, no financial settlement or OTP verification occurs.',
-          style: GoogleFonts.plusJakartaSans(
+          'Mark this order as handed over to the customer.',
+          style: GoogleFonts.poppins(
             fontSize: 13,
             color: VendorColors.secondaryText,
             height: 1.45,
@@ -80,7 +78,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,
               ),
@@ -99,8 +97,8 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                   backgroundColor: VendorColors.primaryText,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   content: Text(
-                    'Order #${o.id} marked as Completed (Local Preview).',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                    'Order #${o.id} marked as Completed.',
+                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                   ),
                 ),
               );
@@ -112,7 +110,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             ),
             child: Text(
               'Simulate Handover',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
@@ -132,7 +130,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
       appBar: AppBar(
         title: Text(
           o != null ? 'Handover Order #${o.id}' : 'Order Handover',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -181,7 +179,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
         children: [
           // Banner
           const OrderPreviewBanner(
-            message: 'PREVIEW ONLY: No real OTP verification, delivery partner tracking, or payment release is executed in this build.',
+            message: 'OTP check and delivery tracking start once your shop is live.',
           ),
           const SizedBox(height: 14),
 
@@ -201,7 +199,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                   children: [
                     Text(
                       'Order #${o.id}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -209,7 +207,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                     ),
                     Text(
                       '₹${o.totalAmount.toStringAsFixed(2)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryOrange,
@@ -220,7 +218,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Customer: ${o.customerName} • ${o.totalItemCount} items',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -249,14 +247,14 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                         children: [
                           Text(
                             'Handover Method',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: VendorColors.secondaryText,
                             ),
                           ),
                           Text(
                             o.fulfillmentMethod.label,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -275,7 +273,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           // Order Items Summary
           Text(
             'Order Items Summary',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -299,7 +297,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                     children: [
                       Text(
                         '${item.quantity}x ${item.productName}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -307,7 +305,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                       ),
                       Text(
                         '₹${item.totalPrice.toStringAsFixed(2)}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.secondaryText,
@@ -324,7 +322,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           // Handover Verification Checklist
           Text(
             'Handover Verification Checklist',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -359,7 +357,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                       Expanded(
                         child: Text(
                           _checklistItems[index],
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: VendorColors.primaryText,
@@ -378,7 +376,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           // Handover Notes
           Text(
             'Handover Notes (Optional)',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -388,10 +386,10 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           TextFormField(
             controller: _notesController,
             maxLines: 2,
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
               hintText: 'e.g. Collected by customer directly, photo id verified...',
-              hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -414,7 +412,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
           // Confirm Handover Button
           PrimaryButton(
             text: allChecked
-                ? 'Complete Handover (Demo Preview)'
+                ? 'Complete Handover'
                 : 'Complete Checklist to Handover',
             onPressed: allChecked ? _confirmHandoverPreview : null,
           ),

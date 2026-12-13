@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/vendor_colors.dart';
-import '../../../../core/widgets/orange_bottom_wave.dart';
 import '../../../../core/widgets/passwala_vendor_brand_logo.dart';
 import 'vendor_welcome_screen.dart';
 
@@ -37,10 +35,7 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
     );
 
     _scaleAnimation = Tween<double>(begin: 0.94, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: Curves.easeOutBack,
-      ),
+      CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
     );
 
     _animController.forward();
@@ -55,8 +50,8 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
                 const VendorWelcomeScreen(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+                  return FadeTransition(opacity: animation, child: child);
+                },
           ),
         );
       }
@@ -73,80 +68,80 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // Background ambient soft glow
-          Positioned(
-            top: -100,
-            left: -50,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    VendorColors.lightOrange.withValues(alpha: 0.4),
-                    Colors.transparent,
-                  ],
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+          ),
+        ),
+        child: Stack(
+          children: [
+            // Big faint brand marks in the corners.
+            Positioned(top: -60, right: -70, child: _FaintMark(size: 260)),
+            Positioned(bottom: -50, left: -80, child: _FaintMark(size: 240)),
+            Center(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const PasswalaVendorBrandLogo(size: 190, onOrange: true),
+                      const SizedBox(height: 22),
+                      Text(
+                        'Grow your business with Passwala',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.92),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-
-          // Bottom Fluid Orange Wave
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: OrangeBottomWave(height: 160),
-          ),
-
-          // Centered Brand Content
-          Center(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Official Passwala Vendor Logo
-                    const PasswalaVendorBrandLogo(
-                      size: 160,
-                      showShadow: false,
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Tagline matching design sheet
-                    Text(
-                      'Grow Your Business',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: VendorColors.primaryText,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'With Passwala',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: VendorColors.secondaryText,
-                      ),
-                    ),
-                  ],
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 48,
+              child: Center(
+                child: SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.6,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FaintMark extends StatelessWidget {
+  final double size;
+
+  const _FaintMark({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.10,
+      child: Image.asset(
+        'assets/images/passwala_p_logo.png',
+        width: size,
+        color: Colors.white,
+        colorBlendMode: BlendMode.srcIn,
       ),
     );
   }

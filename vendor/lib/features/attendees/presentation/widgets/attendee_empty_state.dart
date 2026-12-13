@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -26,24 +27,16 @@ class AttendeeEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: VendorColors.lightOrange,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.groups_outlined,
-              size: 26,
-              color: VendorColors.primaryOrange,
-            ),
+          EmptyIllustration(
+            icon: Icons.groups_rounded,
+            size: 130,
+            accents: const [Icons.qr_code_rounded, Icons.person_add_alt_1_rounded],
           ),
           const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -53,7 +46,7 @@ class AttendeeEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -74,8 +67,8 @@ class AttendeeEmptyState extends StatelessWidget {
                 const Icon(Icons.security_outlined, size: 13, color: VendorColors.secondaryText),
                 const SizedBox(width: 6),
                 Text(
-                  'Local Preview Mode • Zero Live Attendees',
-                  style: GoogleFonts.plusJakartaSans(
+                  'No attendees yet',
+                  style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: VendorColors.secondaryText,

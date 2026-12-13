@@ -105,7 +105,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     ),
                     child: Text(
                       event.category,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -114,7 +114,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                   ),
                   Text(
                     'Preview Only',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: VendorColors.secondaryText,
                     ),
@@ -124,7 +124,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
               const SizedBox(height: 10),
               Text(
                 event.title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -133,7 +133,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
               const SizedBox(height: 6),
               Text(
                 event.shortDescription,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: VendorColors.secondaryText,
                 ),
@@ -184,7 +184,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: VendorColors.secondaryText,
@@ -193,7 +193,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
               const SizedBox(height: 1),
               Text(
                 value,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -221,12 +221,12 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
       appBar: AppBar(
         title: Text(
           'My Events',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_box_rounded, size: 22),
-            tooltip: 'Create Event Draft',
+            tooltip: 'Create event',
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -263,8 +263,8 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Local Draft Mode • Events and ticket categories are staged in preview mode. Public ticket sales activate after Admin authorization.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Ticket sales start once your account is approved.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -304,7 +304,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     count: store.scheduledEventsCount,
                     subtitle: 'Confirmed dates',
                     icon: Icons.event_available_rounded,
-                    color: const Color(0xFF2563EB),
+                    color: const Color(0xFFFF6B00),
                   ),
                   _buildSummaryTile(
                     title: 'Completed',
@@ -342,7 +342,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                style: GoogleFonts.poppins(fontSize: 13),
               ),
 
               const SizedBox(height: 10),
@@ -362,7 +362,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                         : 'All Categories',
                     isExpanded: true,
                     icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
@@ -399,7 +399,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -421,7 +421,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                           side: BorderSide(
                             color: isSelected ? status.color : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? status.color : VendorColors.secondaryText,
@@ -523,7 +523,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -542,7 +542,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
           const SizedBox(height: 8),
           Text(
             count.toString(),
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -554,7 +554,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10.5,
               color: VendorColors.secondaryText,
             ),

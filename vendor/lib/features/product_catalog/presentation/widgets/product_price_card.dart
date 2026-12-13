@@ -37,7 +37,7 @@ class ProductPriceCard extends StatelessWidget {
             children: [
               Text(
                 'Pricing Details',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -52,7 +52,7 @@ class ProductPriceCard extends StatelessWidget {
                   ),
                   child: Text(
                     '${discountPercentage.toStringAsFixed(0)}% DISCOUNT',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF16A34A),
@@ -69,7 +69,7 @@ class ProductPriceCard extends StatelessWidget {
                 children: [
                   Text(
                     'Customer Price',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText,
@@ -78,7 +78,7 @@ class ProductPriceCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '₹${sellingPrice.toStringAsFixed(sellingPrice.truncateToDouble() == sellingPrice ? 0 : 2)}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryText,
@@ -86,7 +86,7 @@ class ProductPriceCard extends StatelessWidget {
                   ),
                   Text(
                     'Per $unitLabel',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: VendorColors.secondaryText,
                     ),
@@ -100,7 +100,7 @@ class ProductPriceCard extends StatelessWidget {
                   children: [
                     Text(
                       'Maximum Retail Price (MRP)',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,
@@ -109,7 +109,7 @@ class ProductPriceCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '₹${mrp!.toStringAsFixed(mrp!.truncateToDouble() == mrp! ? 0 : 2)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
@@ -118,7 +118,7 @@ class ProductPriceCard extends StatelessWidget {
                     ),
                     Text(
                       'Standard MRP',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         color: VendorColors.secondaryText,
                       ),

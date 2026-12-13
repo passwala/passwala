@@ -98,7 +98,7 @@ class VendorTicketOrder {
     required this.customerName,
     required this.customerPhone,
     this.customerEmail,
-    this.paymentStatus = 'Paid (Local Preview)',
+    this.paymentStatus = 'Paid',
     this.cancellationReason,
     this.refundReason,
     this.internalNotes,

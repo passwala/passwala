@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -24,27 +25,16 @@ class OfferEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: VendorColors.lightOrange,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: VendorColors.primaryOrange.withValues(alpha: 0.15),
-                ),
-              ),
-              child: const Icon(
-                Icons.local_offer_outlined,
-                size: 34,
-                color: VendorColors.primaryOrange,
-              ),
+            EmptyIllustration(
+              icon: Icons.local_offer_rounded,
+              size: 130,
+              accents: const [Icons.percent_rounded, Icons.card_giftcard_rounded],
             ),
             const SizedBox(height: 18),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -54,7 +44,7 @@ class OfferEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: VendorColors.secondaryText,
                 height: 1.4,
@@ -67,7 +57,7 @@ class OfferEmptyState extends StatelessWidget {
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(
                   buttonText!,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),

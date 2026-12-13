@@ -37,7 +37,7 @@ class _VendorServicePerformanceScreenState
       appBar: AppBar(
         title: Text(
           'Service Performance',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -72,7 +72,7 @@ class _VendorServicePerformanceScreenState
                       Expanded(
                         child: Text(
                           'Service Analytics: Metrics reflect actual client appointment requests and service catalog items. No simulated client bookings are added.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -119,7 +119,7 @@ class _VendorServicePerformanceScreenState
                             ? '${_appointmentStore.completedCount} completed'
                             : 'No bookings recorded',
                         icon: Icons.calendar_month_outlined,
-                        iconColor: const Color(0xFF2563EB),
+                        iconColor: const Color(0xFFFF6B00),
                       ),
                     ),
                   ],
@@ -145,7 +145,7 @@ class _VendorServicePerformanceScreenState
                             : '--',
                         subtitle: 'Average service rate',
                         icon: Icons.currency_rupee_rounded,
-                        iconColor: const Color(0xFF7C3AED),
+                        iconColor: const Color(0xFFEA580C),
                       ),
                     ),
                   ],
@@ -156,7 +156,7 @@ class _VendorServicePerformanceScreenState
                 // Booking Volume Trend Section
                 Text(
                   'Appointment Demand Trend (${_selectedRange.label})',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -176,7 +176,7 @@ class _VendorServicePerformanceScreenState
                 // Configured Service Offerings Breakdown
                 Text(
                   'Service Catalog Offerings',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -225,7 +225,7 @@ class _VendorServicePerformanceScreenState
                                   children: [
                                     Text(
                                       s.serviceName,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                         color: VendorColors.primaryText,
@@ -235,7 +235,7 @@ class _VendorServicePerformanceScreenState
                                     ),
                                     Text(
                                       '${s.categoryName} • ${s.serviceDurationMinutes != null ? "${(s.serviceDurationMinutes! / 60).toStringAsFixed(1)}h" : "Flexible"}',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11.5,
                                         color: VendorColors.secondaryText,
                                       ),
@@ -247,7 +247,7 @@ class _VendorServicePerformanceScreenState
                                 s.priceAmount != null
                                     ? '₹${s.priceAmount!.toStringAsFixed(0)}'
                                     : 'Quote',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
                                   color: VendorColors.primaryText,

@@ -70,7 +70,7 @@ class _VendorReviewSettingsScreenState
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Review preferences saved (Local Preview).'),
+        content: Text('Review preferences saved.'),
         backgroundColor: VendorColors.success,
       ),
     );
@@ -84,7 +84,7 @@ class _VendorReviewSettingsScreenState
       appBar: AppBar(
         title: Text(
           'Review Preferences',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -118,8 +118,8 @@ class _VendorReviewSettingsScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Preference adjustments here configure your local dashboard preview. Cloud sync activates after account verification.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Choose how you handle reviews.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -147,7 +147,7 @@ class _VendorReviewSettingsScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Accept Customer Reviews',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -155,7 +155,7 @@ class _VendorReviewSettingsScreenState
                         ),
                         subtitle: Text(
                           'Allow verified patrons to leave star ratings and feedback.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -169,7 +169,7 @@ class _VendorReviewSettingsScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Display Reviews on Public Profile',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -177,7 +177,7 @@ class _VendorReviewSettingsScreenState
                         ),
                         subtitle: Text(
                           'Show customer rating averages on your Passwala storefront.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -194,7 +194,7 @@ class _VendorReviewSettingsScreenState
                 const SizedBox(height: 20),
 
                 // Notifications Preference (Local UI Preview)
-                _buildSectionHeader('Notification Preferences (Preview)'),
+                _buildSectionHeader('Notification Preferences'),
                 const SizedBox(height: 8),
                 Container(
                   decoration: BoxDecoration(
@@ -207,7 +207,7 @@ class _VendorReviewSettingsScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Notify on New Review',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -215,7 +215,7 @@ class _VendorReviewSettingsScreenState
                         ),
                         subtitle: Text(
                           'Receive instant alert when a customer leaves new feedback.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -229,7 +229,7 @@ class _VendorReviewSettingsScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Priority Alert for Negative Reviews',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -237,7 +237,7 @@ class _VendorReviewSettingsScreenState
                         ),
                         subtitle: Text(
                           'Highlight reviews with 1 or 2 stars for swift resolution.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -275,7 +275,7 @@ class _VendorReviewSettingsScreenState
                           value: opt,
                           child: Text(
                             opt,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                               color: VendorColors.primaryText,
@@ -292,7 +292,7 @@ class _VendorReviewSettingsScreenState
 
                 const SizedBox(height: 20),
 
-                // Reply Automation & Template (Preview)
+                // Reply Automation & Template
                 _buildSectionHeader('Vendor Reply Draft Template'),
                 const SizedBox(height: 8),
                 Container(
@@ -307,7 +307,7 @@ class _VendorReviewSettingsScreenState
                     children: [
                       Text(
                         'Saved Default Greeting',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -317,11 +317,11 @@ class _VendorReviewSettingsScreenState
                       TextField(
                         controller: _defaultTemplateController,
                         maxLines: 3,
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                         decoration: InputDecoration(
                           hintText:
                               'e.g., "Thank you for visiting us! We appreciate your feedback and hope to serve you again soon."',
-                          hintStyle: GoogleFonts.plusJakartaSans(
+                          hintStyle: GoogleFonts.poppins(
                             fontSize: 12.5,
                             color: VendorColors.tertiaryText,
                           ),
@@ -367,7 +367,7 @@ class _VendorReviewSettingsScreenState
                           const SizedBox(width: 8),
                           Text(
                             'Passwala Authenticity & Anti-Bias Policy',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -380,7 +380,7 @@ class _VendorReviewSettingsScreenState
                         '• Vendors cannot delete, suppress, or modify honest negative customer reviews.\n'
                         '• Self-reviewing or soliciting synthetic/paid ratings is strictly prohibited and subject to account suspension.\n'
                         '• Suspected fraudulent, defamatory, or abusive reviews can be reported to Passwala Trust & Safety.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                           height: 1.45,
@@ -407,8 +407,8 @@ class _VendorReviewSettingsScreenState
                       ),
                     ),
                     child: Text(
-                      'Save Preferences (Local Preview)',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Save Preferences',
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -428,7 +428,7 @@ class _VendorReviewSettingsScreenState
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.plusJakartaSans(
+      style: GoogleFonts.poppins(
         fontSize: 14,
         fontWeight: FontWeight.w800,
         color: VendorColors.primaryText,

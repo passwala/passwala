@@ -133,7 +133,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                         ],
                         Text(
                           widget.text,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
+import 'passwala_mark.dart';
 
 enum VendorLogoVariant {
   stacked,
@@ -34,41 +35,7 @@ class VendorLogo extends StatelessWidget {
     }
   }
 
-  Widget _buildIcon() {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(size * 0.24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF6B00).withValues(alpha: 0.15),
-            blurRadius: size * 0.25,
-            offset: Offset(0, size * 0.08),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.24),
-        child: Image.asset(
-          'assets/icon/passwala_vendor_icon.png',
-          width: size,
-          height: size,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            return Center(
-              child: Icon(
-                Icons.store_mall_directory_rounded,
-                size: size * 0.5,
-                color: VendorColors.primaryOrange,
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+  Widget _buildIcon() => PasswalaMark(size: size);
 
   Widget _buildHorizontal(BuildContext context) {
     return Row(
@@ -87,7 +54,7 @@ class VendorLogo extends StatelessWidget {
               children: [
                 Text(
                   'Passwala',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: size * 0.42,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
@@ -102,7 +69,7 @@ class VendorLogo extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 tagline ?? 'Grow Your Business. Reach More People.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: VendorColors.secondaryText,
@@ -128,7 +95,7 @@ class VendorLogo extends StatelessWidget {
           children: [
             Text(
               'Passwala',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.8,
@@ -144,7 +111,7 @@ class VendorLogo extends StatelessWidget {
           Text(
             tagline ?? 'Grow Your Business. Reach More People.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w500,
               color: VendorColors.secondaryText,
@@ -158,21 +125,17 @@ class VendorLogo extends StatelessWidget {
 
   Widget _buildVendorBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: VendorColors.lightOrange,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: VendorColors.primaryOrange.withValues(alpha: 0.35),
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        'VENDOR',
-        style: GoogleFonts.plusJakartaSans(
+        'BUSINESS',
+        style: GoogleFonts.poppins(
           fontSize: 10,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
           color: VendorColors.primaryOrange,
         ),
       ),

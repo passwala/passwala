@@ -106,7 +106,7 @@ class _VendorTicketCategoriesScreenState
                       const SizedBox(height: 16),
                       Text(
                         isEdit ? 'Edit Ticket Category' : 'Add Ticket Category Draft',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -115,7 +115,7 @@ class _VendorTicketCategoriesScreenState
                       const SizedBox(height: 4),
                       Text(
                         'Define access tier name, pricing, and ticket allotment quota.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -132,7 +132,7 @@ class _VendorTicketCategoriesScreenState
                                 padding: const EdgeInsets.only(right: 6),
                                 child: ActionChip(
                                   label: Text(tier),
-                                  labelStyle: GoogleFonts.plusJakartaSans(
+                                  labelStyle: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: VendorColors.primaryText,
@@ -154,13 +154,13 @@ class _VendorTicketCategoriesScreenState
                       // Category Name
                       Text(
                         'Tier Name *',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: nameCtrl,
                         decoration: _modalInputDecoration(hint: 'e.g. VIP Pass / General Admission'),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) return 'Category name is required';
                           final existing = VendorEventStore.instance.getTicketCategoriesForEvent(_selectedEventId!);
@@ -183,14 +183,14 @@ class _VendorTicketCategoriesScreenState
                               children: [
                                 Text(
                                   'Price (₹) *',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: priceCtrl,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   decoration: _modalInputDecoration(hint: '0 for Free'),
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                  style: GoogleFonts.poppins(fontSize: 13),
                                   validator: (val) {
                                     if (val == null || val.trim().isEmpty) return 'Required';
                                     final p = double.tryParse(val.trim());
@@ -208,14 +208,14 @@ class _VendorTicketCategoriesScreenState
                               children: [
                                 Text(
                                   'Limit / Buyer',
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: perCustomerCtrl,
                                   keyboardType: TextInputType.number,
                                   decoration: _modalInputDecoration(hint: 'e.g. 4 passes'),
-                                  style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                  style: GoogleFonts.poppins(fontSize: 13),
                                   validator: (val) {
                                     if (val != null && val.trim().isNotEmpty) {
                                       final l = int.tryParse(val.trim());
@@ -235,14 +235,14 @@ class _VendorTicketCategoriesScreenState
                       // Capacity Quota
                       Text(
                         'Total Pass Quota (Optional)',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: capacityCtrl,
                         keyboardType: TextInputType.number,
                         decoration: _modalInputDecoration(hint: 'e.g. 200 (Leave empty for unlimited)'),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
                           if (val != null && val.trim().isNotEmpty) {
                             final c = int.tryParse(val.trim());
@@ -257,14 +257,14 @@ class _VendorTicketCategoriesScreenState
                       // Description
                       Text(
                         'Perks / Tier Description (Optional)',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 2,
                         decoration: _modalInputDecoration(hint: 'e.g. Includes front-row seating and complimentary mocktail'),
-                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                       ),
 
                       const SizedBox(height: 20),
@@ -327,7 +327,7 @@ class _VendorTicketCategoriesScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Delete Ticket Category?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -335,7 +335,7 @@ class _VendorTicketCategoriesScreenState
           ),
           content: Text(
             'Remove "${category.categoryName}" from this event draft?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
             ),
@@ -343,7 +343,7 @@ class _VendorTicketCategoriesScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText)),
+              child: Text('Cancel', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -395,7 +395,7 @@ class _VendorTicketCategoriesScreenState
                 const SizedBox(height: 14),
                 Text(
                   'No Event Drafts Available',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -405,7 +405,7 @@ class _VendorTicketCategoriesScreenState
                 Text(
                   'Create an event draft first before configuring ticket categories and access passes.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -428,7 +428,7 @@ class _VendorTicketCategoriesScreenState
       appBar: AppBar(
         title: Text(
           'Ticket Categories',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -449,7 +449,7 @@ class _VendorTicketCategoriesScreenState
               // Event Selector Dropdown
               Text(
                 'Selected Event Draft',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -473,7 +473,7 @@ class _VendorTicketCategoriesScreenState
                         value: e.id,
                         child: Text(
                           e.title,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -505,7 +505,7 @@ class _VendorTicketCategoriesScreenState
                     Expanded(
                       child: Text(
                         'Pass tiers configured here are local drafts. No real payments, QR codes, or ticket orders will be created until event publication.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -523,7 +523,7 @@ class _VendorTicketCategoriesScreenState
                 children: [
                   Text(
                     'Ticket Tiers (${categories.length})',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -534,7 +534,7 @@ class _VendorTicketCategoriesScreenState
                     icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
                     label: Text(
                       'Add Tier',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -557,7 +557,7 @@ class _VendorTicketCategoriesScreenState
                             const SizedBox(height: 10),
                             Text(
                               'No Ticket Categories Configured',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -567,7 +567,7 @@ class _VendorTicketCategoriesScreenState
                             Text(
                               'Add tiers like VIP, Early Bird, or General Admission for this event.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: VendorColors.secondaryText),
+                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
                             ),
                           ],
                         ),

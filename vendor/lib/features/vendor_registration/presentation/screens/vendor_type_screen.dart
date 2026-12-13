@@ -72,7 +72,7 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
 
               Text(
                 'What Type of Business Do You Run?',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -82,7 +82,7 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
               const SizedBox(height: 8),
               Text(
                 'Confirm your business operational model. This determines available store categories, order modes, and booking features.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -130,7 +130,7 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
                     Expanded(
                       child: Text(
                         'Note: You can freely change your vendor type now. Modifying your core business model after account activation will require administrative re-verification by Passwala.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: VendorColors.primaryText,

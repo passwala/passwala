@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../product_catalog/data/models/vendor_product_draft.dart';
@@ -143,7 +144,7 @@ class _VendorStockAdjustmentScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             isInitial ? 'Confirm Initial Stock Setup?' : 'Confirm Stock Adjustment?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -157,7 +158,7 @@ class _VendorStockAdjustmentScreenState
                 isInitial
                     ? 'Set initial inventory level for "${_product.productName}". This will mark the product stock as configured.'
                     : 'Are you sure you want to adjust stock for "${_product.productName}"?',
-                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText, height: 1.4),
+                style: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText, height: 1.4),
               ),
               const SizedBox(height: 12),
               Container(
@@ -220,7 +221,7 @@ class _VendorStockAdjustmentScreenState
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
               ),
             ),
             TextButton(
@@ -230,7 +231,7 @@ class _VendorStockAdjustmentScreenState
               },
               child: Text(
                 isInitial ? 'Confirm & Initialize' : 'Apply Adjustment',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: VendorColors.primaryOrange),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w800, color: VendorColors.primaryOrange),
               ),
             ),
           ],
@@ -274,7 +275,7 @@ class _VendorStockAdjustmentScreenState
           isInitial
               ? 'Stock for "${_product.productName}" configured as $targetQty ${_product.unit.label}.'
               : 'Stock for "${_product.productName}" updated to $targetQty ${_product.unit.label}.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),
     );
@@ -289,13 +290,15 @@ class _VendorStockAdjustmentScreenState
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           'Stock Adjustment',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Form(
@@ -308,9 +311,9 @@ class _VendorStockAdjustmentScreenState
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
+                      color: const Color(0xFFFFF8F2),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFFDE68A)),
+                      border: Border.all(color: const Color(0xFFFFE0C7)),
                     ),
                     child: Row(
                       children: [
@@ -318,11 +321,11 @@ class _VendorStockAdjustmentScreenState
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'LOCAL PREVIEW ONLY: Inventory adjustments update in-memory demo records. No real warehouse sync is executed.',
-                            style: GoogleFonts.plusJakartaSans(
+                            'Stock changes are saved on this phone until your shop is live.',
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF92400E),
+                              color: const Color(0xFF9A3412),
                               height: 1.35,
                             ),
                           ),
@@ -361,7 +364,7 @@ class _VendorStockAdjustmentScreenState
                                 p.productName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -370,7 +373,7 @@ class _VendorStockAdjustmentScreenState
                               const SizedBox(height: 2),
                               Text(
                                 '${p.categoryName} • Unit: ${p.unit.label}',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 11.5,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -388,7 +391,7 @@ class _VendorStockAdjustmentScreenState
                   // Adjustment Type Selection
                   Text(
                     'Select Adjustment Type *',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -416,7 +419,7 @@ class _VendorStockAdjustmentScreenState
                                   : (isSelected ? VendorColors.primaryOrange : VendorColors.border),
                               width: isSelected ? 1.6 : 1.0,
                             ),
-                            labelStyle: GoogleFonts.plusJakartaSans(
+                            labelStyle: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: isTypeDisabled
@@ -439,21 +442,21 @@ class _VendorStockAdjustmentScreenState
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: const Color(0xFFFFF1E6),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFBFDBFE)),
+                        border: Border.all(color: const Color(0xFFFFD8BF)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF2563EB)),
+                          const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Set an initial stock quantity before adding or reducing stock.',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1E40AF),
+                                color: const Color(0xFFC2410C),
                                 height: 1.35,
                               ),
                             ),
@@ -472,7 +475,7 @@ class _VendorStockAdjustmentScreenState
                         : (_adjustmentType == StockAdjustmentType.set
                             ? 'New Stock Quantity (${p.unit.label}) *'
                             : 'Quantity to ${_adjustmentType == StockAdjustmentType.add ? "Add" : "Reduce"} (${p.unit.label}) *'),
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -482,13 +485,13 @@ class _VendorStockAdjustmentScreenState
                   TextFormField(
                     controller: _quantityController,
                     keyboardType: TextInputType.number,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: !isConfigured
                           ? 'e.g. 50 (0 or positive whole number)'
                           : (_adjustmentType == StockAdjustmentType.set ? 'e.g. 50' : 'e.g. 10'),
-                      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 14, color: VendorColors.secondaryText),
+                      hintStyle: GoogleFonts.poppins(fontSize: 14, color: VendorColors.secondaryText),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -553,7 +556,7 @@ class _VendorStockAdjustmentScreenState
                   // Reason Dropdown
                   Text(
                     'Adjustment Reason',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -572,7 +575,7 @@ class _VendorStockAdjustmentScreenState
                         value: _selectedReason,
                         isExpanded: true,
                         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -595,7 +598,7 @@ class _VendorStockAdjustmentScreenState
                   // Reorder Threshold Level Input
                   Text(
                     'Reorder Alert Level (${p.unit.label})',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -604,7 +607,7 @@ class _VendorStockAdjustmentScreenState
                   const SizedBox(height: 4),
                   Text(
                     'Passwala will flag this product as "Low Stock" when inventory falls to or below this quantity.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       color: VendorColors.secondaryText,
                     ),
@@ -613,10 +616,10 @@ class _VendorStockAdjustmentScreenState
                   TextFormField(
                     controller: _thresholdController,
                     keyboardType: TextInputType.number,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'e.g. 5 (Leave empty for no alert)',
-                      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: VendorColors.secondaryText),
+                      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -649,7 +652,7 @@ class _VendorStockAdjustmentScreenState
                   // Optional Notes
                   Text(
                     'Internal Notes (Optional)',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -659,10 +662,10 @@ class _VendorStockAdjustmentScreenState
                   TextFormField(
                     controller: _notesController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
                       hintText: 'e.g. Received shipment invoice #482, supplier restock...',
-                      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                      hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(

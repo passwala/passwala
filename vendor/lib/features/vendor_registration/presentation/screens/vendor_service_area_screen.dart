@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
@@ -109,6 +110,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Service Area'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -117,6 +119,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -129,7 +132,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
               Text(
                 'Where Do You Serve Customers?',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -139,7 +142,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
               const SizedBox(height: 4),
               Text(
                 'Define your operational reach so nearby shoppers and clients can easily discover your business.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -200,11 +203,11 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                         children: [
                           Text(
                             'Local Store Delivery',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             'Dispatch products to nearby customer homes',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                           ),
                         ],
                       ),
@@ -230,11 +233,11 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                         children: [
                           Text(
                             'Customer In-Store Pickup',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             'Customers collect ordered items at your shop',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                           ),
                         ],
                       ),
@@ -256,7 +259,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
         if (_deliveryAvailable) ...[
           Text(
             'Max Delivery Radius (from your store pin) *',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+            style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -273,7 +276,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                   color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                   width: isSelected ? 1.6 : 1.0,
                 ),
-                labelStyle: GoogleFonts.plusJakartaSans(
+                labelStyle: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -303,7 +306,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
       children: [
         Text(
           'Maximum Service Radius *',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -320,7 +323,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -336,7 +339,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
         Text(
           'Primary Service Localities / Neighborhoods',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
 
@@ -352,7 +355,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 ),
                 child: TextField(
                   controller: _newLocalityController,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                  style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: const InputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -389,7 +392,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 setState(() => _localities.remove(loc));
               },
               side: const BorderSide(color: VendorColors.border),
-              labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
             );
           }).toList(),
         ),
@@ -411,7 +414,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
       children: [
         Text(
           'Event Organizing Scope *',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -428,7 +431,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -444,7 +447,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
         Text(
           'Active Event Host Cities',
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
 
@@ -460,7 +463,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 ),
                 child: TextField(
                   controller: _newCityController,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                  style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: const InputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -497,7 +500,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 setState(() => _coveredCities.remove(city));
               },
               side: const BorderSide(color: VendorColors.border),
-              labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
             );
           }).toList(),
         ),
@@ -534,7 +537,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryOrange,
@@ -543,7 +546,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 const SizedBox(height: 3),
                 Text(
                   detail,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: VendorColors.primaryText,

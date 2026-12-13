@@ -59,7 +59,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
       appBar: AppBar(
         title: Text(
           'Transaction History',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -84,7 +84,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                     Expanded(
                       child: Text(
                         'Verified Settlement Ledger • Transactions represent settled order payouts and commission debits.',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                       ),
                     ),
                   ],
@@ -117,7 +117,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                style: GoogleFonts.poppins(fontSize: 13),
               ),
 
               const SizedBox(height: 10),
@@ -138,7 +138,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                           value: _selectedDateFilter,
                           isExpanded: true,
                           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -175,7 +175,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: _selectedTypeFilter == null ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedTypeFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -197,7 +197,7 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                           side: BorderSide(
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,

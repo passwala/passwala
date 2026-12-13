@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -51,8 +52,8 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
           backgroundColor: VendorColors.primaryText,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           content: Text(
-            'Please attach your identity proof document (Mock Demo) to proceed',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.white),
+            'Please attach your identity proof document to proceed',
+            style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
           ),
         ),
       );
@@ -80,6 +81,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: const Text('Identity Proof'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -95,6 +97,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Column(
@@ -121,7 +124,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
                     Expanded(
                       child: Text(
                         'DEMO ONLY: Real identity numbers (Aadhaar/PAN/Passport) are never requested. Secure identity verification will be implemented later via official verification services.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryOrange,
@@ -137,7 +140,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
 
               Text(
                 'Upload Owner Identity Proof',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -147,7 +150,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
               const SizedBox(height: 6),
               Text(
                 'Verify legal ownership credentials for $ownerName. This ensures only authorized representatives manage store payouts.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -160,7 +163,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
               // ID Type Selector
               Text(
                 'Select Identity Document *',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -181,7 +184,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
-                    labelStyle: GoogleFonts.plusJakartaSans(
+                    labelStyle: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -228,7 +231,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
                         const SizedBox(width: 8),
                         Text(
                           'Identity Protection Standards',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -271,7 +274,7 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
           Expanded(
             child: Text(
               text,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w400,
                 color: VendorColors.secondaryText,

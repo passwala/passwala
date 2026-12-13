@@ -65,7 +65,7 @@ class _VendorNotificationPreferencesScreenState
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Notification settings updated (Local Preview).'),
+        content: Text('Notification settings updated.'),
         backgroundColor: VendorColors.success,
       ),
     );
@@ -102,7 +102,7 @@ class _VendorNotificationPreferencesScreenState
       appBar: AppBar(
         title: Text(
           'Notification Preferences',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -112,7 +112,7 @@ class _VendorNotificationPreferencesScreenState
             onPressed: _resetToDefault,
             child: Text(
               'Reset',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryOrange,
@@ -150,8 +150,8 @@ class _VendorNotificationPreferencesScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Preferences configure local preview behavior. Live external push (APNs/FCM) and email delivery connect during production deployment.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Choose which alerts you want.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -179,7 +179,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'In-App Activity Feed',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -187,7 +187,7 @@ class _VendorNotificationPreferencesScreenState
                         ),
                         subtitle: Text(
                           'Show alerts inside Notification Center.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -199,8 +199,8 @@ class _VendorNotificationPreferencesScreenState
                       const Divider(height: 1, color: VendorColors.borderSubtle),
                       SwitchListTile.adaptive(
                         title: Text(
-                          'Push Notifications (Preview)',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Push Notifications',
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -208,7 +208,7 @@ class _VendorNotificationPreferencesScreenState
                         ),
                         subtitle: Text(
                           'Simulate lock-screen push alerts for critical events.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -221,7 +221,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Email Notifications',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -229,7 +229,7 @@ class _VendorNotificationPreferencesScreenState
                         ),
                         subtitle: Text(
                           'Send transaction receipts and payout summaries to vendor email.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -258,7 +258,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Store Orders & Deliveries',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -272,7 +272,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Appointments & Client Visits',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -287,7 +287,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Event Ticket Sales & Gate Passes',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -301,7 +301,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Settlement & Payout Milestones',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -316,7 +316,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Customer Inquiries & Messages',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -331,7 +331,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'New Customer Reviews',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -345,7 +345,7 @@ class _VendorNotificationPreferencesScreenState
                       SwitchListTile.adaptive(
                         title: Text(
                           'Promotional & Seasonal Tips',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.primaryText,
@@ -377,8 +377,8 @@ class _VendorNotificationPreferencesScreenState
                       ),
                     ),
                     child: Text(
-                      'Save Preferences (Local Preview)',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Save Preferences',
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -398,7 +398,7 @@ class _VendorNotificationPreferencesScreenState
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.plusJakartaSans(
+      style: GoogleFonts.poppins(
         fontSize: 14,
         fontWeight: FontWeight.w800,
         color: VendorColors.primaryText,

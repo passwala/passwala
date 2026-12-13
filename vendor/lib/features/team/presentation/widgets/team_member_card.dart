@@ -54,7 +54,7 @@ class TeamMemberCard extends StatelessWidget {
                   child: Center(
                     child: Text(
                       member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: member.role.color,
@@ -74,7 +74,7 @@ class TeamMemberCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               member.name,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -94,7 +94,7 @@ class TeamMemberCard extends StatelessWidget {
                             ),
                             child: Text(
                               member.role.label,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: member.role.color,
@@ -106,7 +106,7 @@ class TeamMemberCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         member.email,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -124,7 +124,7 @@ class TeamMemberCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             '${member.permissions.length} of 7 permissions enabled',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11,
                               color: VendorColors.secondaryText,
                             ),

@@ -71,7 +71,7 @@ class StockAlertCard extends StatelessWidget {
                   product.productName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -84,7 +84,7 @@ class StockAlertCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             alertMessage,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -99,7 +99,7 @@ class StockAlertCard extends StatelessWidget {
                 product.isStockConfigured
                     ? 'Current: ${product.stockQuantity} ${product.unit.label}'
                     : 'Initial Stock: Not Configured',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,
@@ -115,7 +115,7 @@ class StockAlertCard extends StatelessWidget {
                   side: const BorderSide(color: VendorColors.primaryOrange),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  textStyle: GoogleFonts.plusJakartaSans(
+                  textStyle: GoogleFonts.poppins(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),

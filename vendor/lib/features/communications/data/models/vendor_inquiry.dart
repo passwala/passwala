@@ -28,7 +28,7 @@ extension InquiryStatusExtension on InquiryStatus {
       case InquiryStatus.newInquiry:
         return VendorColors.primaryOrange;
       case InquiryStatus.inProgress:
-        return const Color(0xFF2563EB);
+        return const Color(0xFFFF6B00);
       case InquiryStatus.resolved:
         return VendorColors.success;
       case InquiryStatus.closed:

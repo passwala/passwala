@@ -1,167 +1,148 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
-import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/widgets/onboarding_page.dart';
 import 'vendor_get_started_screen.dart';
 
 /// SCREEN 04 – VENDOR BENEFITS SCREEN
-/// Clean vertical showcase of the 4 key advantages for Passwala merchant partners.
+/// Four reasons to sell on Passwala, each with its own colour.
 class VendorBenefitsScreen extends StatelessWidget {
   const VendorBenefitsScreen({super.key});
 
+  static const _items = [
+    _Benefit(
+      icon: Icons.trending_up_rounded,
+      title: 'More sales',
+      text: 'New customers from your area every day',
+      color: Color(0xFFFF6B00),
+      tint: Color(0xFFFFF1E6),
+    ),
+    _Benefit(
+      icon: Icons.groups_rounded,
+      title: 'Loyal buyers',
+      text: 'Reviews and offers bring them back',
+      color: Color(0xFF2563EB),
+      tint: Color(0xFFEAF1FF),
+    ),
+    _Benefit(
+      icon: Icons.bolt_rounded,
+      title: 'Easy to run',
+      text: 'Products, orders and payments in one place',
+      color: Color(0xFF0E9F6E),
+      tint: Color(0xFFE7F8F1),
+    ),
+    _Benefit(
+      icon: Icons.support_agent_rounded,
+      title: 'Real support',
+      text: 'Talk to our team when you need help',
+      color: Color(0xFFDB2777),
+      tint: Color(0xFFFDECF4),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: AppBackground(
-        showAmbientGlow: true,
-        child: ResponsiveLayout(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Spacer(flex: 2),
-
-                // 4 Clean Benefit Rows matching design sheet
-                _buildBenefitItem(
-                  icon: Icons.trending_up_rounded,
-                  line1: 'Increase Sales',
-                  line2: '& Revenue',
-                ),
-                const SizedBox(height: 28),
-
-                _buildBenefitItem(
-                  icon: Icons.groups_rounded,
-                  line1: 'Get More',
-                  line2: 'Customers',
-                ),
-                const SizedBox(height: 28),
-
-                _buildBenefitItem(
-                  icon: Icons.star_rounded,
-                  line1: 'Manage Business',
-                  line2: 'Easily',
-                ),
-                const SizedBox(height: 28),
-
-                _buildBenefitItem(
-                  icon: Icons.support_agent_rounded,
-                  line1: 'Dedicated',
-                  line2: 'Support',
-                ),
-
-                const Spacer(flex: 3),
-
-                // Primary Action: Next
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const VendorGetStartedScreen(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: VendorColors.primaryOrange,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                    ),
-                    child: Text(
-                      'Next',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Secondary Action: Skip
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorGetStartedScreen(),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    'Skip',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: VendorColors.secondaryText,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-              ],
+    void go() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const VendorGetStartedScreen()));
+    return OnboardingPage(
+      step: 1,
+      onNext: go,
+      onSkip: go,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Spacer(),
+          const OnboardingTitle(lead: 'Why sell on\n', accent: 'Passwala?'),
+          const SizedBox(height: 8),
+          Text(
+            'Everything a local business needs to sell online.',
+            style: GoogleFonts.poppins(
+              fontSize: 13.5,
+              color: VendorColors.secondaryText,
             ),
           ),
-        ),
+          const SizedBox(height: 22),
+          for (var r = 0; r < 2; r++) ...[
+            SizedBox(
+              height: 168,
+              child: Row(
+                children: [
+                  Expanded(child: _BenefitTile(item: _items[r * 2])),
+                  const SizedBox(width: 12),
+                  Expanded(child: _BenefitTile(item: _items[r * 2 + 1])),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          const Spacer(),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildBenefitItem({
-    required IconData icon,
-    required String line1,
-    required String line2,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
+class _Benefit {
+  final IconData icon;
+  final String title;
+  final String text;
+  final Color color;
+  final Color tint;
+
+  const _Benefit({
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.color,
+    required this.tint,
+  });
+}
+
+class _BenefitTile extends StatelessWidget {
+  final _Benefit item;
+
+  const _BenefitTile({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: item.tint,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF2E6),
-              borderRadius: BorderRadius.circular(18),
+              color: item.color,
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: 32,
-                color: const Color(0xFFFF6B00),
-              ),
+            child: Icon(item.icon, color: Colors.white, size: 24),
+          ),
+          const Spacer(),
+          Text(
+            item.title,
+            style: GoogleFonts.poppins(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: VendorColors.primaryText,
             ),
           ),
-          const SizedBox(width: 20),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                line1,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E242B),
-                  height: 1.25,
-                ),
-              ),
-              Text(
-                line2,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E242B),
-                  height: 1.25,
-                ),
-              ),
-            ],
+          const SizedBox(height: 2),
+          Text(
+            item.text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              fontSize: 11.5,
+              height: 1.35,
+              color: VendorColors.secondaryText,
+            ),
           ),
         ],
       ),

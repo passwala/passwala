@@ -65,7 +65,7 @@ class _VendorProductCategoriesScreenState
                   const SizedBox(height: 18),
                   Text(
                     existing != null ? 'Edit Category' : 'Add New Category',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryText,
@@ -74,7 +74,7 @@ class _VendorProductCategoriesScreenState
                   const SizedBox(height: 4),
                   Text(
                     'Group your products to help customers navigate your store items.',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: VendorColors.secondaryText,
                     ),
@@ -84,7 +84,7 @@ class _VendorProductCategoriesScreenState
                   // Category Name Field
                   Text(
                     'Category Name *',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -93,10 +93,10 @@ class _VendorProductCategoriesScreenState
                   const SizedBox(height: 6),
                   TextField(
                     controller: nameController,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14),
+                    style: GoogleFonts.poppins(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'e.g. Organic Produce, Men\'s Footwear',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 13,
                         color: VendorColors.secondaryText,
                       ),
@@ -122,7 +122,7 @@ class _VendorProductCategoriesScreenState
                     const SizedBox(height: 6),
                     Text(
                       errorMessage!,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: const Color(0xFFDC2626),
                         fontWeight: FontWeight.w500,
@@ -135,7 +135,7 @@ class _VendorProductCategoriesScreenState
                   // Optional Description
                   Text(
                     'Description (Optional)',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -145,10 +145,10 @@ class _VendorProductCategoriesScreenState
                   TextField(
                     controller: descController,
                     maxLines: 2,
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                    style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: InputDecoration(
                       hintText: 'Short summary of items included in this category...',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 13,
                         color: VendorColors.secondaryText,
                       ),
@@ -216,7 +216,7 @@ class _VendorProductCategoriesScreenState
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           content: Text(
                             existing != null ? 'Category updated successfully.' : 'Category "$name" created.',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                            style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                           ),
                         ),
                       );
@@ -247,7 +247,7 @@ class _VendorProductCategoriesScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text(
             'Delete "${cat.name}"?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -257,7 +257,7 @@ class _VendorProductCategoriesScreenState
             assignedCount > 0
                 ? 'This category has $assignedCount assigned product draft(s). Deleting it will keep the products unassigned in your drafts.'
                 : 'Are you sure you want to remove this category from your store suggestions?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
               height: 1.4,
@@ -268,7 +268,7 @@ class _VendorProductCategoriesScreenState
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Keep',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
               ),
             ),
             TextButton(
@@ -283,14 +283,14 @@ class _VendorProductCategoriesScreenState
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     content: Text(
                       'Category "${cat.name}" removed.',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                      style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                     ),
                   ),
                 );
               },
               child: Text(
                 'Delete',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
               ),
             ),
           ],
@@ -313,7 +313,7 @@ class _VendorProductCategoriesScreenState
           children: [
             Text(
               'Product Categories',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -321,7 +321,7 @@ class _VendorProductCategoriesScreenState
             ),
             Text(
               '$businessTitle • ${categories.length} Categories',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -360,7 +360,7 @@ class _VendorProductCategoriesScreenState
                     Expanded(
                       child: Text(
                         'Category suggestions help classify your inventory. Product counts reflect local draft creations.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                           color: VendorColors.primaryText,
@@ -380,7 +380,7 @@ class _VendorProductCategoriesScreenState
                     ? Center(
                         child: Text(
                           'No categories available. Tap + to add one.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             color: VendorColors.secondaryText,
                           ),
@@ -410,7 +410,7 @@ class _VendorProductCategoriesScreenState
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: Text(
           'Add Category',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),

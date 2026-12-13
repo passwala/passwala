@@ -36,7 +36,7 @@ class _VendorEventPerformanceScreenState
       appBar: AppBar(
         title: Text(
           'Event Performance',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
@@ -71,7 +71,7 @@ class _VendorEventPerformanceScreenState
                       Expanded(
                         child: Text(
                           'Event Ticketing Analytics: Attendance rates and ticket breakdowns reflect genuine ticket orders. No synthetic attendees are generated.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
                             height: 1.35,
@@ -118,7 +118,7 @@ class _VendorEventPerformanceScreenState
                             ? '${_ticketStore.confirmedOrdersCount} confirmed'
                             : 'Zero orders recorded',
                         icon: Icons.confirmation_number_outlined,
-                        iconColor: const Color(0xFF2563EB),
+                        iconColor: const Color(0xFFFF6B00),
                       ),
                     ),
                   ],
@@ -155,7 +155,7 @@ class _VendorEventPerformanceScreenState
                 // Ticket Sales Velocity Section
                 Text(
                   'Ticket Sales Velocity (${_selectedRange.label})',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -175,7 +175,7 @@ class _VendorEventPerformanceScreenState
                 // Created Events Breakdown
                 Text(
                   'Created Event Productions',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -224,7 +224,7 @@ class _VendorEventPerformanceScreenState
                                   children: [
                                     Text(
                                       e.title,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                         color: VendorColors.primaryText,
@@ -234,7 +234,7 @@ class _VendorEventPerformanceScreenState
                                     ),
                                     Text(
                                       '${e.category} • ${e.city ?? "Venue TBD"}',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11.5,
                                         color: VendorColors.secondaryText,
                                       ),
@@ -251,7 +251,7 @@ class _VendorEventPerformanceScreenState
                                 ),
                                 child: Text(
                                   '0 Sold',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: VendorColors.secondaryText,

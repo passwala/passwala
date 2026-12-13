@@ -158,7 +158,7 @@ class _VendorServiceAvailabilityScreenState
       SnackBar(
         content: Text(
           'Monday hours (${monday.openingTime} – ${monday.closingTime}) copied to all open days.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.primaryOrange,
       ),
@@ -180,7 +180,7 @@ class _VendorServiceAvailabilityScreenState
       SnackBar(
         content: Text(
           'Saturday and Sunday marked as closed.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.primaryText,
       ),
@@ -193,7 +193,7 @@ class _VendorServiceAvailabilityScreenState
         SnackBar(
           content: Text(
             'Closing time must be later than opening time for all open days.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -223,7 +223,7 @@ class _VendorServiceAvailabilityScreenState
       SnackBar(
         content: Text(
           'Working schedule and availability preferences saved locally as draft.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.success,
       ),
@@ -240,7 +240,7 @@ class _VendorServiceAvailabilityScreenState
       appBar: AppBar(
         title: Text(
           'Availability & Working Slots',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -273,7 +273,7 @@ class _VendorServiceAvailabilityScreenState
                         Expanded(
                           child: Text(
                             'Working schedule and availability configurations are stored locally in draft mode. Slots will not be published to customers until account approval.',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: VendorColors.secondaryText,
                               height: 1.35,
@@ -292,7 +292,7 @@ class _VendorServiceAvailabilityScreenState
                     children: [
                       Text(
                         'Weekly Operating Hours',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -308,7 +308,7 @@ class _VendorServiceAvailabilityScreenState
                         ),
                         child: Text(
                           '$openDaysCount / 7 Days Open',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: openDaysCount > 0
@@ -330,7 +330,7 @@ class _VendorServiceAvailabilityScreenState
                           icon: const Icon(Icons.copy_rounded, size: 14),
                           label: Text(
                             'Copy Monday Hours',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.primaryOrange,
@@ -347,7 +347,7 @@ class _VendorServiceAvailabilityScreenState
                           icon: const Icon(Icons.weekend_outlined, size: 14),
                           label: Text(
                             'Close Weekends',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.secondaryText,
@@ -400,7 +400,7 @@ class _VendorServiceAvailabilityScreenState
                               Expanded(
                                 child: Text(
                                   day.dayName,
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
                                     color: day.isOpen
@@ -411,7 +411,7 @@ class _VendorServiceAvailabilityScreenState
                               ),
                               Text(
                                 day.isOpen ? 'Open' : 'Closed',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: day.isOpen
@@ -475,7 +475,7 @@ class _VendorServiceAvailabilityScreenState
                                   const SizedBox(width: 4),
                                   Text(
                                     'End time must be later than start time',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
                                       color: const Color(0xFFDC2626),
@@ -495,7 +495,7 @@ class _VendorServiceAvailabilityScreenState
                   // Service Preferences Section
                   Text(
                     'Booking & Service Preferences',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -523,7 +523,7 @@ class _VendorServiceAvailabilityScreenState
                                 children: [
                                   Text(
                                     'Accept Service Inquiries',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: VendorColors.primaryText,
@@ -532,7 +532,7 @@ class _VendorServiceAvailabilityScreenState
                                   const SizedBox(height: 2),
                                   Text(
                                     'Allow customers to request appointments during working hours.',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 11.5,
                                       color: VendorColors.secondaryText,
                                     ),
@@ -556,7 +556,7 @@ class _VendorServiceAvailabilityScreenState
                         // Service Location Preference
                         Text(
                           'Service Location Delivery',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -565,7 +565,7 @@ class _VendorServiceAvailabilityScreenState
                         const SizedBox(height: 4),
                         Text(
                           'Where your team performs requested services.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -599,7 +599,7 @@ class _VendorServiceAvailabilityScreenState
                         // Service Area Reference Input
                         Text(
                           'Service Area Reference',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -608,7 +608,7 @@ class _VendorServiceAvailabilityScreenState
                         const SizedBox(height: 4),
                         Text(
                           'Descriptive coverage radius shown to customers.',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                           ),
@@ -626,7 +626,7 @@ class _VendorServiceAvailabilityScreenState
                             ),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           ),
-                          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                          style: GoogleFonts.poppins(fontSize: 13),
                         ),
 
                         const Divider(height: 24, color: VendorColors.borderSubtle),
@@ -641,7 +641,7 @@ class _VendorServiceAvailabilityScreenState
                                 children: [
                                   Text(
                                     'Advance Notice',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: VendorColors.primaryText,
@@ -650,7 +650,7 @@ class _VendorServiceAvailabilityScreenState
                                   const SizedBox(height: 2),
                                   Text(
                                     'Min. lead time in hours',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       color: VendorColors.secondaryText,
                                     ),
@@ -669,7 +669,7 @@ class _VendorServiceAvailabilityScreenState
                                       ),
                                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                     ),
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                    style: GoogleFonts.poppins(fontSize: 13),
                                     validator: (val) {
                                       if (val == null || val.trim().isEmpty) return 'Required';
                                       final parsed = int.tryParse(val.trim());
@@ -687,7 +687,7 @@ class _VendorServiceAvailabilityScreenState
                                 children: [
                                   Text(
                                     'Max Daily Capacity',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: VendorColors.primaryText,
@@ -696,7 +696,7 @@ class _VendorServiceAvailabilityScreenState
                                   const SizedBox(height: 2),
                                   Text(
                                     'Max appointments/day',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       color: VendorColors.secondaryText,
                                     ),
@@ -715,7 +715,7 @@ class _VendorServiceAvailabilityScreenState
                                       ),
                                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                     ),
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                                    style: GoogleFonts.poppins(fontSize: 13),
                                     validator: (val) {
                                       if (val == null || val.trim().isEmpty) return 'Required';
                                       final parsed = int.tryParse(val.trim());
@@ -736,8 +736,8 @@ class _VendorServiceAvailabilityScreenState
 
                   // Schedule Preview Card
                   Text(
-                    'Schedule Overview Preview',
-                    style: GoogleFonts.plusJakartaSans(
+                    'Schedule Overview',
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -820,7 +820,7 @@ class _VendorServiceAvailabilityScreenState
           children: [
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -832,7 +832,7 @@ class _VendorServiceAvailabilityScreenState
               children: [
                 Text(
                   time,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -882,7 +882,7 @@ class _VendorServiceAvailabilityScreenState
               const SizedBox(height: 4),
               Text(
                 label,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -906,7 +906,7 @@ class _VendorServiceAvailabilityScreenState
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -918,7 +918,7 @@ class _VendorServiceAvailabilityScreenState
             value,
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

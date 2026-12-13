@@ -63,7 +63,7 @@ class _VendorVerificationStatusScreenState
               const SizedBox(height: 20),
               Text(
                 'Partner Verification Support',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -72,7 +72,7 @@ class _VendorVerificationStatusScreenState
               const SizedBox(height: 6),
               Text(
                 'Compliance helpdesk assistance will be accessible through the central support portal after backend integration.',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -101,7 +101,7 @@ class _VendorVerificationStatusScreenState
                         children: [
                           Text(
                             'Support Inquiry Desk',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -110,7 +110,7 @@ class _VendorVerificationStatusScreenState
                           const SizedBox(height: 2),
                           Text(
                             'Generic contact support placeholder action',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w400,
                               color: VendorColors.secondaryText,
@@ -133,8 +133,8 @@ class _VendorVerificationStatusScreenState
                       backgroundColor: VendorColors.primaryText,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       content: Text(
-                        'Support inquiry logged (Demo Placeholder Action).',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                        'Support request sent.',
+                        style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                       ),
                     ),
                   );
@@ -184,8 +184,8 @@ class _VendorVerificationStatusScreenState
               ),
               const SizedBox(height: 16),
               Text(
-                'Dashboard Preview (Read-Only Demo)',
-                style: GoogleFonts.plusJakartaSans(
+                'Dashboard',
+                style: GoogleFonts.poppins(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -200,7 +200,7 @@ class _VendorVerificationStatusScreenState
                 ),
                 child: Text(
                   'Demo State: ${_currentStatus.label}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: _currentStatus.color,
@@ -211,7 +211,7 @@ class _VendorVerificationStatusScreenState
               Text(
                 'DEMO PREVIEW RESTRICTION: Your business profile for "${widget.draft.businessName}" is restricted to this demonstration preview. Even when Approved is selected in the demo switcher, real vendor operations (customer orders, store catalog publishing, booking appointments, and revenue payouts) remain strictly locked. Actual approval must be granted by the future secure Passwala Admin system.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                   color: VendorColors.secondaryText,
@@ -220,7 +220,7 @@ class _VendorVerificationStatusScreenState
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                text: 'Open Dashboard (Preview Mode)',
+                text: 'Open Dashboard',
                 onPressed: () {
                   Navigator.pop(ctx);
                   final updatedDraft = widget.draft.copyWith(
@@ -311,7 +311,7 @@ class _VendorVerificationStatusScreenState
                             children: [
                               Text(
                                 _currentStatus.label,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   color: _currentStatus.color,
@@ -320,7 +320,7 @@ class _VendorVerificationStatusScreenState
                               const SizedBox(height: 2),
                               Text(
                                 '$businessTitle • $categoryLabel',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: VendorColors.primaryText,
@@ -338,7 +338,7 @@ class _VendorVerificationStatusScreenState
                           ),
                           child: Text(
                             'DEMO ONLY',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
                               color: _currentStatus.color,
@@ -351,7 +351,7 @@ class _VendorVerificationStatusScreenState
                     const SizedBox(height: 14),
                     Text(
                       _getStatusDescription(_currentStatus),
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
                         color: VendorColors.primaryText,
@@ -369,7 +369,7 @@ class _VendorVerificationStatusScreenState
                 children: [
                   Text(
                     'DEMO PREVIEW: Switch State',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryOrange,
@@ -378,7 +378,7 @@ class _VendorVerificationStatusScreenState
                   const SizedBox(width: 6),
                   Text(
                     '(Simulation Only)',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText,
@@ -402,7 +402,7 @@ class _VendorVerificationStatusScreenState
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -431,7 +431,7 @@ class _VendorVerificationStatusScreenState
                   children: [
                     Text(
                       'Document Health Summary',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -482,7 +482,7 @@ class _VendorVerificationStatusScreenState
                     Expanded(
                       child: Text(
                         'Review Guidance: Verification is reviewed after backend integration. Turnaround times depend on document validity. No automated immediate approval is provided.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                           color: VendorColors.secondaryText,
@@ -499,7 +499,7 @@ class _VendorVerificationStatusScreenState
 
               // Primary CTA: Dashboard Preview
               PrimaryButton(
-                text: 'View Dashboard Preview (Locked)',
+                text: 'View Dashboard',
                 onPressed: _showDashboardPreviewModal,
               ),
 
@@ -551,7 +551,7 @@ class _VendorVerificationStatusScreenState
         Expanded(
           child: Text(
             title,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: VendorColors.primaryText,
@@ -560,7 +560,7 @@ class _VendorVerificationStatusScreenState
         ),
         Text(
           detail,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: isDone ? VendorColors.success : VendorColors.secondaryText,

@@ -40,7 +40,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
       appBar: AppBar(
         title: Text(
           'Earnings & Payouts',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -86,8 +86,8 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Read-Only Financial Preview • Live customer payments and bank account deposits will initiate after Passwala Admin approval.',
-                          style: GoogleFonts.plusJakartaSans(
+                          'Payments start once your account is approved.',
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
                             height: 1.35,
@@ -116,7 +116,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                           side: BorderSide(
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -158,7 +158,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                         children: [
                           Text(
                             'Available Balance',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xFF94A3B8),
@@ -172,7 +172,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                             ),
                             child: Text(
                               hasData ? 'Active' : 'Unfunded',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -184,7 +184,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         hasData ? '₹${availableBalance.toStringAsFixed(2)}' : '₹0.00',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -196,7 +196,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                         hasData
                             ? 'Ready for automatic payout transfer'
                             : 'No customer sales or bookings recorded yet',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: const Color(0xFF94A3B8),
                         ),
@@ -275,7 +275,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       amount: hasData ? '₹${paidOutTotal.toStringAsFixed(2)}' : '₹0.00',
                       subtitle: 'Transferred to bank',
                       icon: Icons.check_circle_outline_rounded,
-                      color: const Color(0xFF2563EB),
+                      color: const Color(0xFFFF6B00),
                     ),
                     _buildMetricCard(
                       title: 'Platform Commission',
@@ -291,8 +291,8 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
 
                 // Revenue Trend Section
                 Text(
-                  'Revenue Trend (Preview)',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Revenue Trend',
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -325,7 +325,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'No Earning Trends Available',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryText,
@@ -335,7 +335,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       Text(
                         'Revenue performance charts will generate automatically once verified customer transactions occur.',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
@@ -349,7 +349,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                 // Category-specific Breakdown Card
                 Text(
                   'Business Channel Breakdown',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -421,7 +421,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -440,7 +440,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
           const SizedBox(height: 6),
           Text(
             amount,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -452,7 +452,7 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10,
               color: VendorColors.secondaryText,
             ),
@@ -486,16 +486,16 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
               ),
               const SizedBox(height: 1),
-              Text(status, style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText)),
+              Text(status, style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText)),
             ],
           ),
         ),
         Text(
           amount,
-          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+          style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
         ),
       ],
     );

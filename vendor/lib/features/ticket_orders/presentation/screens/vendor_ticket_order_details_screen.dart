@@ -45,13 +45,13 @@ class _VendorTicketOrderDetailsScreenState
                 const SizedBox(height: 14),
                 Text(
                   'Order Record Unavailable',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local ticket order record matches this identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -73,7 +73,7 @@ class _VendorTicketOrderDetailsScreenState
       appBar: AppBar(
         title: Text(
           order.orderReference,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -100,12 +100,12 @@ class _VendorTicketOrderDetailsScreenState
                         children: [
                           Text(
                             'Order Reference',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             order.orderReference,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: VendorColors.primaryText,
@@ -213,7 +213,7 @@ class _VendorTicketOrderDetailsScreenState
                                 children: [
                                   Text(
                                     event.title,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.poppins(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: VendorColors.primaryText,
@@ -222,7 +222,7 @@ class _VendorTicketOrderDetailsScreenState
                                   const SizedBox(height: 2),
                                   Text(
                                     event.description,
-                                    style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: VendorColors.secondaryText),
+                                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
                                   ),
                                 ],
                               ),
@@ -273,7 +273,7 @@ class _VendorTicketOrderDetailsScreenState
                           icon: const Icon(Icons.cancel_outlined, size: 15),
                           label: Text(
                             'Cancel Order',
-                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 12),
+                            style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: const Color(0xFFDC2626),
@@ -298,8 +298,8 @@ class _VendorTicketOrderDetailsScreenState
                           },
                           icon: const Icon(Icons.replay_rounded, size: 15),
                           label: Text(
-                            'Refund Preview',
-                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 12),
+                            'Refund',
+                            style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.primaryOrange,
@@ -344,7 +344,7 @@ class _VendorTicketOrderDetailsScreenState
               const SizedBox(width: 8),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -371,7 +371,7 @@ class _VendorTicketOrderDetailsScreenState
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -382,7 +382,7 @@ class _VendorTicketOrderDetailsScreenState
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,

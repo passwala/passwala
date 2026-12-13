@@ -52,7 +52,7 @@ class VendorRegistrationProgress extends StatelessWidget {
           children: [
             Text(
               'STEP $currentStep OF $totalSteps: ${_getStepLabel(currentStep).toUpperCase()}',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
@@ -61,7 +61,7 @@ class VendorRegistrationProgress extends StatelessWidget {
             ),
             Text(
               '${(progress * 100).toInt()}% Complete',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,

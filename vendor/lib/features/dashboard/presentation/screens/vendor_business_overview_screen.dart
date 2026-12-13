@@ -97,7 +97,7 @@ class _VendorBusinessOverviewScreenState
       appBar: AppBar(
         title: Text(
           'Business Profile Overview',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -106,7 +106,7 @@ class _VendorBusinessOverviewScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.visibility_outlined, size: 22),
-            tooltip: 'Storefront Preview',
+            tooltip: 'Storefront',
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -147,7 +147,7 @@ class _VendorBusinessOverviewScreenState
                         children: [
                           Text(
                             'Profile Setup Progress',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryText,
@@ -161,7 +161,7 @@ class _VendorBusinessOverviewScreenState
                             ),
                             child: Text(
                               '${(completion * 100).toInt()}% Ready',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w800,
                                 color: VendorColors.primaryOrange,
@@ -183,7 +183,7 @@ class _VendorBusinessOverviewScreenState
                       const SizedBox(height: 10),
                       Text(
                         'Note: High profile completion indicates all registration details are entered. Verification approval is separate and processed by the Passwala Admin.',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 11,
                           color: VendorColors.secondaryText,
                           height: 1.35,
@@ -299,12 +299,12 @@ class _VendorBusinessOverviewScreenState
 
                 // 6. Verification Overview
                 _buildSectionCard(
-                  title: '6. Compliance & Documents (Demo)',
+                  title: '6. Compliance & Documents',
                   icon: Icons.verified_user_rounded,
                   onEdit: () => _navigateToEdit(VendorDocumentChecklistScreen(draft: d)),
                   children: [
-                    _buildRow('Business Proof', d.isBusinessProofUploaded ? '${d.businessProofType} (Demo Attached)' : 'Pending Attachment'),
-                    _buildRow('Owner Identity Proof', d.isIdentityProofUploaded ? '${d.identityProofType} (Demo Attached)' : 'Pending Attachment'),
+                    _buildRow('Business Proof', d.isBusinessProofUploaded ? d.businessProofType : 'Pending Attachment'),
+                    _buildRow('Owner Identity Proof', d.isIdentityProofUploaded ? d.identityProofType : 'Pending Attachment'),
                     _buildRow('Payout Setup', d.isPayoutConfigured ? '${d.payoutMethod} (Preference Noted)' : 'Later Setup / Pending Integration'),
                     _buildRow('Audit Lifecycle Status', d.verificationStatus.label),
                   ],
@@ -345,7 +345,7 @@ class _VendorBusinessOverviewScreenState
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: VendorColors.primaryText,
@@ -365,7 +365,7 @@ class _VendorBusinessOverviewScreenState
                         const SizedBox(width: 3),
                         Text(
                           secondaryEditLabel,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: VendorColors.secondaryText,
@@ -389,7 +389,7 @@ class _VendorBusinessOverviewScreenState
                       const SizedBox(width: 4),
                       Text(
                         editLabel,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -421,7 +421,7 @@ class _VendorBusinessOverviewScreenState
             flex: 4,
             child: Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -434,7 +434,7 @@ class _VendorBusinessOverviewScreenState
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,

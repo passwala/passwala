@@ -95,7 +95,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                 children: [
                   Text(
                     'My Support Requests',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: VendorColors.primaryText,
@@ -109,7 +109,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                     ),
                     child: Text(
                       '${tickets.length} Local Drafts',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -120,8 +120,8 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Submitted support inquiry tickets saved in your current preview session.',
-                style: GoogleFonts.plusJakartaSans(
+                'Your support requests.',
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: VendorColors.secondaryText,
                 ),
@@ -135,7 +135,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                         child: Text(
                           'No support requests submitted yet.\nTap "Create Support Request" below to log an inquiry.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13,
                             color: VendorColors.secondaryText,
                             height: 1.4,
@@ -180,7 +180,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                               ),
                               title: Text(
                                 ticket.subject,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
                                   color: VendorColors.primaryText,
@@ -190,7 +190,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                               ),
                               subtitle: Text(
                                 '${ticket.ticketNumber} • ${ticket.category.label}',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 11.5,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -221,7 +221,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
       appBar: AppBar(
         title: Text(
           'Help Center',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,
@@ -285,7 +285,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                           borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
                         ),
                       ),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13.5),
+                      style: GoogleFonts.poppins(fontSize: 13.5),
                     ),
                     const SizedBox(height: 10),
 
@@ -340,7 +340,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                           children: [
                             Text(
                               'Can\'t find what you need?',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -348,7 +348,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                             ),
                             Text(
                               'Log a support inquiry to reach merchant desk',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 color: VendorColors.secondaryText,
                               ),
@@ -376,7 +376,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                         ),
                         child: Text(
                           'Contact',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -407,7 +407,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 'No matching topics found',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: VendorColors.primaryText,
@@ -416,7 +416,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 'Try another keyword or select a different category.',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   color: VendorColors.secondaryText,
                                 ),
@@ -447,7 +447,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
       child: FilterChip(
         label: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : VendorColors.primaryText,

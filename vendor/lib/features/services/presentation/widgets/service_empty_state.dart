@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -25,24 +26,15 @@ class ServiceEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: VendorColors.lightOrange,
-                shape: BoxShape.circle,
-                border: Border.all(color: VendorColors.border),
-              ),
-              child: const Icon(
-                Icons.design_services_outlined,
-                size: 34,
-                color: VendorColors.primaryOrange,
-              ),
+            EmptyIllustration(
+              icon: Icons.design_services_rounded,
+              size: 130,
+              accents: const [Icons.handyman_rounded, Icons.schedule_rounded],
             ),
             const SizedBox(height: 18),
             Text(
               title,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -52,7 +44,7 @@ class ServiceEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 color: VendorColors.secondaryText,
                 height: 1.45,

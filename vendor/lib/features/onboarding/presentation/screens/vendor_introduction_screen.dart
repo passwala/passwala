@@ -1,150 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
-import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/onboarding_illustration.dart';
-import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/widgets/onboarding_page.dart';
 import 'vendor_benefits_screen.dart';
 import 'vendor_get_started_screen.dart';
 
 /// SCREEN 03 – VENDOR INTRODUCTION SCREEN
-/// Introduction highlighting retail, service, and event growth with authentic 3D growth illustration.
+/// Growth illustration with three quick points.
 class VendorIntroductionScreen extends StatelessWidget {
   const VendorIntroductionScreen({super.key});
 
+  void _go(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: AppBackground(
-        showAmbientGlow: true,
-        child: ResponsiveLayout(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Spacer(flex: 2),
-
-                // Real Storefront with 3D Rising Bar Chart Illustration
-                const OnboardingIllustration(
-                  type: IllustrationType.introductionHub,
-                  height: 240,
-                ),
-
-                const Spacer(flex: 2),
-
-                // Title
-                Text(
-                  'Sell More,\nGrow Faster',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF1E242B),
-                    letterSpacing: -0.5,
-                    height: 1.25,
+    return OnboardingPage(
+      step: 0,
+      onNext: () => _go(context, const VendorBenefitsScreen()),
+      onSkip: () => _go(context, const VendorGetStartedScreen()),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 8),
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF4EA),
+                borderRadius: BorderRadius.circular(28),
+              ),
+              padding: const EdgeInsets.all(14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/images/vendor_growth_illustration.jpg',
+                  fit: BoxFit.cover,
+                  cacheWidth: 900,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.trending_up_rounded,
+                    size: 80,
+                    color: VendorColors.primaryOrange,
                   ),
                 ),
-
-                const SizedBox(height: 10),
-
-                // Subtitle
-                Text(
-                  'Reach more customers\nwith Passwala',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w500,
-                    color: VendorColors.secondaryText,
-                    height: 1.45,
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                // 3-Dot Pagination (Middle dot active)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildDot(isActive: false),
-                    const SizedBox(width: 6),
-                    _buildDot(isActive: true),
-                    const SizedBox(width: 6),
-                    _buildDot(isActive: false),
-                  ],
-                ),
-
-                const Spacer(flex: 3),
-
-                // Primary Action: Next
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const VendorBenefitsScreen(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: VendorColors.primaryOrange,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                    ),
-                    child: Text(
-                      'Next',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Secondary Action: Skip
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorGetStartedScreen(),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    'Skip',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: VendorColors.secondaryText,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-              ],
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: 24),
+          const OnboardingTitle(lead: 'Sell more,\n', accent: 'grow faster'),
+          const SizedBox(height: 14),
+          const _Point(
+            icon: Icons.near_me_rounded,
+            text: 'Customers nearby find your shop on the map',
+          ),
+          const _Point(
+            icon: Icons.notifications_active_rounded,
+            text: 'Get an alert for every new order or booking',
+          ),
+          const _Point(
+            icon: Icons.bar_chart_rounded,
+            text: 'See daily sales at a glance',
+          ),
+          const SizedBox(height: 18),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildDot({required bool isActive}) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      height: 7,
-      width: isActive ? 22 : 7,
-      decoration: BoxDecoration(
-        color: isActive ? VendorColors.primaryOrange : const Color(0xFFFFD4B2),
-        borderRadius: BorderRadius.circular(4),
+class _Point extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _Point({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: VendorColors.lightOrange,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: VendorColors.primaryOrange),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: GoogleFonts.poppins(
+                fontSize: 13.5,
+                color: VendorColors.primaryText,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 
 /// Reusable clean empty state widget for unactivated operational sections.
 class DashboardEmptyState extends StatelessWidget {
@@ -26,30 +27,19 @@ class DashboardEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: VendorColors.border),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: VendorColors.borderSubtle),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: const BoxDecoration(
-              color: VendorColors.surfaceSubtle,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 28,
-              color: VendorColors.secondaryText,
-            ),
-          ),
-          const SizedBox(height: 14),
+          EmptyIllustration(icon: icon, size: 110),
+          const SizedBox(height: 10),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 14.5,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -59,7 +49,7 @@ class DashboardEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12,
               fontWeight: FontWeight.w400,
               color: VendorColors.secondaryText,
@@ -79,7 +69,7 @@ class DashboardEmptyState extends StatelessWidget {
               ),
               child: Text(
                 actionLabel!,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryOrange,

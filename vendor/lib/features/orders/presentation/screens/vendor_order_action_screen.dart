@@ -52,8 +52,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             const Icon(Icons.check_circle_outline_rounded, color: VendorColors.success, size: 24),
             const SizedBox(width: 8),
             Text(
-              'Accept Order Preview',
-              style: GoogleFonts.plusJakartaSans(
+              'Accept Order',
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
               ),
@@ -61,9 +61,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           ],
         ),
         content: Text(
-          'LOCAL PREVIEW ONLY: Confirming will simulate accepting Order #${o.id} in local session state. '
-          'No live backend event or customer SMS/notification will be triggered.',
-          style: GoogleFonts.plusJakartaSans(
+          'Accept this order?',
+          style: GoogleFonts.poppins(
             fontSize: 13,
             color: VendorColors.secondaryText,
             height: 1.45,
@@ -74,7 +73,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,
               ),
@@ -94,8 +93,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   backgroundColor: VendorColors.primaryText,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   content: Text(
-                    'Order #${o.id} marked as Accepted (Local Preview).',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                    'Order #${o.id} marked as Accepted.',
+                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                   ),
                 ),
               );
@@ -107,7 +106,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             ),
             child: Text(
               'Confirm Acceptance',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
@@ -131,8 +130,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             const Icon(Icons.cancel_outlined, color: Color(0xFFDC2626), size: 24),
             const SizedBox(width: 8),
             Text(
-              'Reject Order Preview',
-              style: GoogleFonts.plusJakartaSans(
+              'Reject Order',
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
               ),
@@ -144,9 +143,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'LOCAL PREVIEW ONLY: Confirming will simulate rejecting Order #${o.id} with reason "${_selectedReason.label}". '
-              'No customer refund or cancellation message will be initiated in this draft build.',
-              style: GoogleFonts.plusJakartaSans(
+              'Reject this order?',
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: VendorColors.secondaryText,
                 height: 1.45,
@@ -159,7 +157,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
                 color: VendorColors.secondaryText,
               ),
@@ -180,8 +178,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   backgroundColor: const Color(0xFFDC2626),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   content: Text(
-                    'Order #${o.id} marked as Rejected (Local Preview).',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: Colors.white),
+                    'Order #${o.id} marked as Rejected.',
+                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
                   ),
                 ),
               );
@@ -193,7 +191,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             ),
             child: Text(
               'Confirm Rejection',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
@@ -213,7 +211,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
       appBar: AppBar(
         title: Text(
           o != null ? 'Review Order #${o.id}' : 'Review Order',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -260,7 +258,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
         children: [
           // Banner
           const OrderPreviewBanner(
-            message: 'PREVIEW ONLY: Decision actions here are local demonstrations. No live customer status updates or actual rejections will be transmitted.',
+            message: 'Customers are notified once your shop is live.',
           ),
           const SizedBox(height: 14),
 
@@ -280,7 +278,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   children: [
                     Text(
                       'Order #${o.id}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -288,7 +286,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                     ),
                     Text(
                       '₹${o.totalAmount.toStringAsFixed(2)}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryOrange,
@@ -299,7 +297,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${o.customerName} • ${o.totalItemCount} items • ${o.fulfillmentMethod.label}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -322,7 +320,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                     color: !_isRejectMode ? VendorColors.success : VendorColors.border,
                     width: !_isRejectMode ? 1.6 : 1.0,
                   ),
-                  labelStyle: GoogleFonts.plusJakartaSans(
+                  labelStyle: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: !_isRejectMode ? FontWeight.w700 : FontWeight.w500,
                     color: !_isRejectMode ? VendorColors.success : VendorColors.secondaryText,
@@ -343,7 +341,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                     color: _isRejectMode ? const Color(0xFFDC2626) : VendorColors.border,
                     width: _isRejectMode ? 1.6 : 1.0,
                   ),
-                  labelStyle: GoogleFonts.plusJakartaSans(
+                  labelStyle: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: _isRejectMode ? FontWeight.w700 : FontWeight.w500,
                     color: _isRejectMode ? const Color(0xFFDC2626) : VendorColors.secondaryText,
@@ -361,7 +359,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           if (_isRejectMode) ...[
             Text(
               'Select Rejection Reason *',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: VendorColors.primaryText,
@@ -385,7 +383,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                       value: reason,
                       child: Text(
                         reason.label,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: VendorColors.primaryText,
@@ -405,7 +403,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           // Optional Notes
           Text(
             _isRejectMode ? 'Rejection Notes (Optional)' : 'Acceptance Notes / Prep Estimate (Optional)',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -415,12 +413,12 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           TextFormField(
             controller: _notesController,
             maxLines: 2,
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
               hintText: _isRejectMode
                   ? 'e.g. Stock replenishment scheduled for tomorrow...'
                   : 'e.g. Preparing order immediately, ready in 15 mins...',
-              hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -443,7 +441,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           // Primary Decision Button
           if (!_isRejectMode)
             PrimaryButton(
-              text: 'Accept Order (Demo Preview)',
+              text: 'Accept Order',
               onPressed: _confirmAcceptOrder,
             )
           else
@@ -458,8 +456,8 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(
-                  'Reject Order (Demo Preview)',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Reject Order',
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     color: Colors.white,

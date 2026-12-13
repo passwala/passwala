@@ -32,7 +32,7 @@ class AnalyticsTimeRangeSelector extends StatelessWidget {
                     ? VendorColors.primaryOrange
                     : VendorColors.border,
               ),
-              labelStyle: GoogleFonts.plusJakartaSans(
+              labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected

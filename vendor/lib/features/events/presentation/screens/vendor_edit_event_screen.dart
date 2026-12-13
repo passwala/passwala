@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -212,7 +213,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
         SnackBar(
           content: Text(
             'Event end date cannot be earlier than start date.',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -258,7 +259,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       SnackBar(
         content: Text(
           'Event draft updated successfully.',
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+          style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: VendorColors.success,
       ),
@@ -275,7 +276,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Delete Event Draft?',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: VendorColors.primaryText,
@@ -283,7 +284,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
           ),
           content: Text(
             'Are you sure you want to delete "${_event?.title}"? All associated local ticket categories and agenda items will also be removed.',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
             ),
@@ -293,7 +294,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.plusJakartaSans(color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
               ),
             ),
             ElevatedButton(
@@ -304,7 +305,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   SnackBar(
                     content: Text(
                       'Event draft deleted.',
-                      style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                      style: GoogleFonts.poppins(color: Colors.white),
                     ),
                     backgroundColor: const Color(0xFFDC2626),
                   ),
@@ -337,7 +338,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
               const SizedBox(height: 12),
               Text(
                 'Event Draft Not Found',
-                style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w700),
+                style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -355,9 +356,10 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: formPageColor,
         title: Text(
           'Edit Event Draft',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -370,6 +372,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       ),
       body: AppBackground(
         showAmbientGlow: false,
+        color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Form(
@@ -391,7 +394,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                       children: [
                         Text(
                           'Event Status',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: VendorColors.primaryText,
@@ -403,7 +406,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                             items: EventDraftStatus.values.map((s) {
                               return DropdownMenuItem(
                                 value: s,
-                                child: Text(s.label, style: GoogleFonts.plusJakartaSans(fontSize: 12.5)),
+                                child: Text(s.label, style: GoogleFonts.poppins(fontSize: 12.5)),
                               );
                             }).toList(),
                             onChanged: (val) {
@@ -422,7 +425,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   TextFormField(
                     controller: _titleController,
                     decoration: _inputDecoration(hint: 'Event Title'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Event title is required';
                       if (val.trim().length < 3) return 'Must be at least 3 characters';
@@ -446,7 +449,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                         value: _selectedCategory,
                         isExpanded: true,
                         items: VendorEventStore.defaultEventCategories.map((c) {
-                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.plusJakartaSans(fontSize: 13)));
+                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.poppins(fontSize: 13)));
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedCategory = val);
@@ -462,7 +465,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   TextFormField(
                     controller: _shortDescController,
                     decoration: _inputDecoration(hint: 'Short description'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Short summary is required';
                       return null;
@@ -477,7 +480,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     controller: _detailedDescController,
                     maxLines: 3,
                     decoration: _inputDecoration(hint: 'Detailed description'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) return 'Detailed description is required';
                       return null;
@@ -580,7 +583,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
@@ -598,21 +601,21 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     TextFormField(
                       controller: _venueNameController,
                       decoration: _inputDecoration(hint: 'Venue name'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                     const SizedBox(height: 12),
                     _buildFieldLabel('Address *'),
                     TextFormField(
                       controller: _addressController,
                       decoration: _inputDecoration(hint: 'Address'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                     const SizedBox(height: 12),
                     _buildFieldLabel('City *'),
                     TextFormField(
                       controller: _cityController,
                       decoration: _inputDecoration(hint: 'City'),
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                      style: GoogleFonts.poppins(fontSize: 13),
                     ),
                   ],
 
@@ -623,7 +626,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   TextFormField(
                     controller: _organizerController,
                     decoration: _inputDecoration(hint: 'Organizer Name'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
@@ -631,7 +634,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   TextFormField(
                     controller: _ageGuidanceController,
                     decoration: _inputDecoration(hint: 'e.g. 18+'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
@@ -640,7 +643,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     controller: _instructionsController,
                     maxLines: 2,
                     decoration: _inputDecoration(hint: 'Guidelines'),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                    style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 28),
@@ -666,7 +669,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.poppins(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: VendorColors.primaryText,
@@ -708,7 +711,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: VendorColors.primaryText,

@@ -92,7 +92,7 @@ class _VendorForgotPasswordScreenState
                   Text(
                     'Forgot Password?',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: VendorColors.primaryText,
@@ -106,7 +106,7 @@ class _VendorForgotPasswordScreenState
                   Text(
                     'Enter your mobile number\nto receive reset link',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText,
@@ -122,7 +122,7 @@ class _VendorForgotPasswordScreenState
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       hintText: 'Mobile Number',
-                      hintStyle: GoogleFonts.plusJakartaSans(
+                      hintStyle: GoogleFonts.poppins(
                         fontSize: 14,
                         color: VendorColors.secondaryText.withValues(alpha: 0.7),
                       ),
@@ -149,7 +149,7 @@ class _VendorForgotPasswordScreenState
                             color: VendorColors.primaryOrange, width: 1.5),
                       ),
                     ),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 14.5),
+                    style: GoogleFonts.poppins(fontSize: 14.5),
                   ),
 
                   if (_errorMessage != null) ...[
@@ -158,7 +158,7 @@ class _VendorForgotPasswordScreenState
                       alignment: Alignment.centerLeft,
                       child: Text(
                         _errorMessage!,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFFDC2626),
@@ -184,7 +184,7 @@ class _VendorForgotPasswordScreenState
                       ),
                       child: Text(
                         'Send OTP',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -203,7 +203,7 @@ class _VendorForgotPasswordScreenState
                       child: RichText(
                         text: TextSpan(
                           text: 'Back to ',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                             color: VendorColors.secondaryText,
@@ -211,7 +211,7 @@ class _VendorForgotPasswordScreenState
                           children: [
                             TextSpan(
                               text: 'Login',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryOrange,

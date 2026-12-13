@@ -70,7 +70,7 @@ class InventoryProductCard extends StatelessWidget {
                       product.productName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryText,
@@ -79,7 +79,7 @@ class InventoryProductCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       product.categoryName,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: VendorColors.secondaryText,
                       ),
@@ -103,7 +103,7 @@ class InventoryProductCard extends StatelessWidget {
                 children: [
                   Text(
                     'Current Stock',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: VendorColors.secondaryText,
@@ -112,7 +112,7 @@ class InventoryProductCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     isConfigured ? '${product.stockQuantity} ${product.unit.label}' : 'Not Configured',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: isConfigured ? VendorColors.primaryText : VendorColors.secondaryText,
@@ -126,7 +126,7 @@ class InventoryProductCard extends StatelessWidget {
                   children: [
                     Text(
                       'Reorder Level',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: VendorColors.secondaryText,
@@ -135,7 +135,7 @@ class InventoryProductCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${product.reorderThreshold} ${product.unit.label}',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: VendorColors.primaryOrange,
@@ -154,7 +154,7 @@ class InventoryProductCard extends StatelessWidget {
                   side: const BorderSide(color: VendorColors.primaryOrange),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  textStyle: GoogleFonts.plusJakartaSans(
+                  textStyle: GoogleFonts.poppins(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),

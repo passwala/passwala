@@ -135,7 +135,7 @@ class _VendorServiceCatalogScreenState
                       ),
                       child: Text(
                         'Edit Service',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
                         ),
@@ -153,7 +153,7 @@ class _VendorServiceCatalogScreenState
                       ),
                       child: Text(
                         'Done',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -208,7 +208,7 @@ class _VendorServiceCatalogScreenState
           children: [
             Text(
               'My Services',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: VendorColors.primaryText,
@@ -216,7 +216,7 @@ class _VendorServiceCatalogScreenState
             ),
             Text(
               '$businessTitle • Manage services your business provides',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: VendorColors.secondaryText,
@@ -243,7 +243,7 @@ class _VendorServiceCatalogScreenState
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text(
           'Add Service',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -262,21 +262,21 @@ class _VendorServiceCatalogScreenState
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFFFF1E6),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                  border: Border.all(color: const Color(0xFFFFD8BF)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF2563EB)),
+                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'LOCAL DRAFT PREVIEW: Services created here are saved in your local draft catalog. Publishing to local clients will activate following business verification.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Services are saved as drafts until your account is approved.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1E40AF),
+                          color: const Color(0xFFC2410C),
                           height: 1.35,
                         ),
                       ),
@@ -313,7 +313,7 @@ class _VendorServiceCatalogScreenState
                     title: 'Categories',
                     count: store.categoriesCount,
                     icon: Icons.category_outlined,
-                    accentColor: const Color(0xFF7C3AED),
+                    accentColor: const Color(0xFFEA580C),
                   ),
                 ],
               ),
@@ -325,7 +325,7 @@ class _VendorServiceCatalogScreenState
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search services by name or category...',
-                  hintStyle: GoogleFonts.plusJakartaSans(
+                  hintStyle: GoogleFonts.poppins(
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
@@ -374,7 +374,7 @@ class _VendorServiceCatalogScreenState
                         side: BorderSide(
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,

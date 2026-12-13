@@ -36,7 +36,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
         SnackBar(
           content: Text(
             'Please accept both Terms & Conditions and Privacy Policy to proceed.',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            style: GoogleFonts.poppins(fontSize: 13),
           ),
           backgroundColor: const Color(0xFFDC2626),
           behavior: SnackBarBehavior.floating,
@@ -83,7 +83,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               const SizedBox(height: 18),
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: VendorColors.primaryText,
@@ -92,7 +92,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               const SizedBox(height: 10),
               Text(
                 body,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   color: VendorColors.secondaryText,
                   height: 1.5,
@@ -112,7 +112,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
                   ),
                   child: Text(
                     'Got It',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
@@ -158,7 +158,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               Text(
                 'Terms & Conditions',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: VendorColors.primaryText,
@@ -174,7 +174,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
                 child: Text(
                   'Please read and accept our Terms & Conditions and Privacy Policy to continue.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: VendorColors.secondaryText,
@@ -228,7 +228,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
                   ),
                   child: Text(
                     'Continue',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -288,7 +288,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               onTap: () => onChanged(!value),
               child: Text(
                 label,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.primaryText,

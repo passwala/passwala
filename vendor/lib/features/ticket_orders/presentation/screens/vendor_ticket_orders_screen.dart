@@ -78,7 +78,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
       appBar: AppBar(
         title: Text(
           'Ticket Orders',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
       ),
       body: AppBackground(
@@ -102,8 +102,8 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Local Preview Mode • Live ticket orders and attendee payments sync only after Passwala Admin approval.',
-                        style: GoogleFonts.plusJakartaSans(
+                        'Ticket orders go live once your account is approved.',
+                        style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.secondaryText,
                         ),
@@ -172,14 +172,14 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                       isExpanded: true,
                       hint: Text(
                         'All Events (${events.length})',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
                             'All Events',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                         ...events.map((e) {
@@ -187,7 +187,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                             value: e.id,
                             child: Text(
                               e.title,
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12.5),
+                              style: GoogleFonts.poppins(fontSize: 12.5),
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -226,7 +226,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
-                style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                style: GoogleFonts.poppins(fontSize: 13),
               ),
 
               const SizedBox(height: 10),
@@ -248,7 +248,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                               ? VendorColors.primaryOrange
                               : VendorColors.border,
                         ),
-                        labelStyle: GoogleFonts.plusJakartaSans(
+                        labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
                           color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -270,7 +270,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                           side: BorderSide(
                             color: isSelected ? status.color : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? status.color : VendorColors.secondaryText,
@@ -344,7 +344,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                   color: VendorColors.secondaryText,
@@ -363,7 +363,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
           const SizedBox(height: 8),
           Text(
             count.toString(),
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: VendorColors.primaryText,
@@ -375,7 +375,7 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.poppins(
               fontSize: 10.5,
               color: VendorColors.secondaryText,
             ),

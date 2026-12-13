@@ -55,7 +55,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
       appBar: AppBar(
         title: Text(
           'Shop & Retail Hub',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -113,7 +113,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                           children: [
                             Text(
                               businessTitle,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: VendorColors.primaryText,
@@ -122,7 +122,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                             const SizedBox(height: 2),
                             Text(
                               '$categoryLabel • ${draft.shopType?.label ?? "Retail Store"}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: VendorColors.secondaryText,
                               ),
@@ -139,7 +139,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 // Summary Cards (2x2 Grid) without fake metrics
                 Text(
                   'Retail Summary',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -188,7 +188,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 // Product Management Shortcuts
                 Text(
                   'Product Management',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -335,8 +335,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Store Orders Preview',
-                      style: GoogleFonts.plusJakartaSans(
+                      'Store Orders',
+                      style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: VendorColors.primaryText,
@@ -352,7 +352,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                       },
                       child: Text(
                         'View All Orders',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: VendorColors.primaryOrange,
@@ -378,7 +378,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                           side: BorderSide(
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
                           ),
-                          labelStyle: GoogleFonts.plusJakartaSans(
+                          labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
@@ -404,8 +404,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
 
                 // Shop Operations (Registration Draft Previews)
                 Text(
-                  'Registered Shop Operations (Draft Preview)',
-                  style: GoogleFonts.plusJakartaSans(
+                  'Registered Shop Operations',
+                  style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: VendorColors.primaryText,
@@ -414,7 +414,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Values configured during onboarding registration.',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.poppins(
                     fontSize: 12,
                     color: VendorColors.secondaryText,
                   ),
@@ -481,7 +481,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
         const SizedBox(width: 10),
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w500,
             color: VendorColors.secondaryText,
@@ -490,7 +490,7 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
         const Spacer(),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: VendorColors.primaryText,

@@ -86,7 +86,7 @@ extension TransactionStatusExtension on TransactionStatus {
       case TransactionStatus.completed:
         return const Color(0xFF059669); // Emerald
       case TransactionStatus.processing:
-        return const Color(0xFF2563EB); // Blue
+        return const Color(0xFFFF6B00); // Blue
       case TransactionStatus.failed:
         return const Color(0xFFDC2626); // Red
     }
