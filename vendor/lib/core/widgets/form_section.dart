@@ -195,6 +195,7 @@ class FormBottomBar extends StatelessWidget {
     );
   }
 }
+
 /// Section heading for long forms: step number in an orange badge, title
 /// and an optional hint. A leading "1. " in [title] becomes the badge.
 class FormSectionHeader extends StatelessWidget {

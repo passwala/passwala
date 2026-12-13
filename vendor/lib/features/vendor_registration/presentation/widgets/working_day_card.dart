@@ -17,7 +17,9 @@ class WorkingDayCard extends StatelessWidget {
     BuildContext context, {
     required bool isOpening,
   }) async {
-    final currentTimeStr = isOpening ? schedule.openingTime : schedule.closingTime;
+    final currentTimeStr = isOpening
+        ? schedule.openingTime
+        : schedule.closingTime;
     final initialTime = _parseTimeOfDay(currentTimeStr);
 
     final TimeOfDay? picked = await showTimePicker(
@@ -92,8 +94,8 @@ class WorkingDayCard extends StatelessWidget {
           color: _hasInvalidTimeOrder
               ? const Color(0xFFDC2626)
               : isOpen
-                  ? VendorColors.primaryOrange.withValues(alpha: 0.3)
-                  : VendorColors.border,
+              ? VendorColors.primaryOrange.withValues(alpha: 0.3)
+              : VendorColors.border,
           width: _hasInvalidTimeOrder || isOpen ? 1.4 : 1.0,
         ),
         boxShadow: isOpen
@@ -117,7 +119,9 @@ class WorkingDayCard extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: isOpen ? VendorColors.primaryText : VendorColors.secondaryText,
+                    color: isOpen
+                        ? VendorColors.primaryText
+                        : VendorColors.secondaryText,
                   ),
                 ),
               ),
@@ -126,7 +130,9 @@ class WorkingDayCard extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: isOpen ? VendorColors.success : VendorColors.tertiaryText,
+                  color: isOpen
+                      ? VendorColors.success
+                      : VendorColors.tertiaryText,
                 ),
               ),
               const SizedBox(width: 8),
@@ -157,7 +163,10 @@ class WorkingDayCard extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 10),
                   child: Text(
                     'to',
-                    style: TextStyle(color: VendorColors.secondaryText, fontSize: 13),
+                    style: TextStyle(
+                      color: VendorColors.secondaryText,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
                 Expanded(
@@ -174,7 +183,11 @@ class WorkingDayCard extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 13,
+                    color: Color(0xFFDC2626),
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'Closing time must be later than opening time',

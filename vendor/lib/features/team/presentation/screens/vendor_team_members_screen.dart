@@ -122,9 +122,14 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       _buildModalLabel('Staff Full Name *'),
                       TextFormField(
                         controller: nameController,
-                        decoration: _modalInputDecoration('e.g. Vikram Mehta', Icons.person_outline_rounded),
+                        decoration: _modalInputDecoration(
+                          'Staff member name',
+                          Icons.person_outline_rounded,
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13.5),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Name is required'
+                            : null,
                       ),
                       const SizedBox(height: 14),
 
@@ -133,11 +138,18 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       TextFormField(
                         controller: emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: _modalInputDecoration('staff@domain.com', Icons.mail_outline_rounded),
+                        decoration: _modalInputDecoration(
+                          'staff@domain.com',
+                          Icons.mail_outline_rounded,
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13.5),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Email is required';
-                          if (!v.contains('@') || !v.contains('.')) return 'Enter valid email';
+                          if (v == null || v.trim().isEmpty) {
+                            return 'Email is required';
+                          }
+                          if (!v.contains('@') || !v.contains('.')) {
+                            return 'Enter valid email';
+                          }
                           return null;
                         },
                       ),
@@ -148,11 +160,19 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       TextFormField(
                         controller: phoneController,
                         keyboardType: TextInputType.phone,
-                        decoration: _modalInputDecoration('10-digit number', Icons.phone_android_rounded, prefix: '+91 '),
+                        decoration: _modalInputDecoration(
+                          '10-digit number',
+                          Icons.phone_android_rounded,
+                          prefix: '+91 ',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13.5),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Mobile is required';
-                          if (v.trim().length != 10) return 'Enter 10-digit number';
+                          if (v == null || v.trim().isEmpty) {
+                            return 'Mobile is required';
+                          }
+                          if (v.trim().length != 10) {
+                            return 'Enter 10-digit number';
+                          }
                           return null;
                         },
                       ),
@@ -261,7 +281,11 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
     );
   }
 
-  InputDecoration _modalInputDecoration(String hint, IconData icon, {String? prefix}) {
+  InputDecoration _modalInputDecoration(
+    String hint,
+    IconData icon, {
+    String? prefix,
+  }) {
     return InputDecoration(
       hintText: hint,
       prefixText: prefix,
@@ -277,7 +301,10 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -303,7 +330,10 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
         iconTheme: const IconThemeData(color: VendorColors.primaryText),
         actions: [
           IconButton(
-            icon: const Icon(Icons.person_add_alt_1_rounded, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.person_add_alt_1_rounded,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Add Team Member',
             onPressed: _showAddMemberModal,
           ),
@@ -319,7 +349,10 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF1E6),
                     borderRadius: BorderRadius.circular(12),
@@ -355,10 +388,15 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                   children: [
                     TextField(
                       controller: _searchController,
-                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val.trim()),
                       decoration: InputDecoration(
                         hintText: 'Search staff by name or email...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: VendorColors.secondaryText,
+                        ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
@@ -368,20 +406,30 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                                 },
                               )
                             : null,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: VendorColors.primaryOrange,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                       style: GoogleFonts.poppins(fontSize: 13.5),
@@ -393,10 +441,18 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildFilterChip('All Staff (${_store.totalMembersCount})', null),
+                          _buildFilterChip(
+                            'All Staff (${_store.totalMembersCount})',
+                            null,
+                          ),
                           ...TeamRole.values.map((role) {
-                            final count = _store.members.where((m) => m.role == role).length;
-                            return _buildFilterChip('${role.label} ($count)', role);
+                            final count = _store.members
+                                .where((m) => m.role == role)
+                                .length;
+                            return _buildFilterChip(
+                              '${role.label} ($count)',
+                              role,
+                            );
                           }),
                         ],
                       ),
@@ -419,9 +475,10 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => VendorTeamMemberDetailsScreen(
-                                    memberId: member.id,
-                                  ),
+                                  builder: (context) =>
+                                      VendorTeamMemberDetailsScreen(
+                                        memberId: member.id,
+                                      ),
                                 ),
                               );
                             },
@@ -468,7 +525,9 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
-            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+            color: isSelected
+                ? VendorColors.primaryOrange
+                : VendorColors.border,
           ),
         ),
         onSelected: (_) {
@@ -528,13 +587,20 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
               onPressed: _showAddMemberModal,
               style: ElevatedButton.styleFrom(
                 backgroundColor: VendorColors.primaryOrange,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 elevation: 0,
               ),
-              icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+              icon: const Icon(
+                Icons.add_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
               label: Text(
                 'Add First Team Member',
                 style: GoogleFonts.poppins(

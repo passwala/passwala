@@ -26,7 +26,7 @@ import '../services/api_service.dart';
 ///    - Prepared for future search API integration without fabricated results
 /// 3. Shop Categories:
 ///    - Horizontal scrollable category section with title "Shop Categories"
-///    - 10 categories: Grocery, Restaurants, Fashion, Electronics, Pharmacy,
+///    - 10 categories: Grocery, Fashion, Electronics, Pharmacy,
 ///      Bakery, Beauty, Stationery, Hardware, Other Shops
 ///    - Tinted background, interactive selection, selected state in Passwala orange (#FF6B00)
 /// 4. Filter and Sort:
@@ -271,11 +271,6 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
       id: 'grocery',
       name: 'Grocery',
       icon: Icons.local_grocery_store_rounded,
-    ),
-    ShopCategory(
-      id: 'restaurants',
-      name: 'Restaurants',
-      icon: Icons.restaurant_rounded,
     ),
     ShopCategory(id: 'fashion', name: 'Fashion', icon: Icons.checkroom_rounded),
     ShopCategory(

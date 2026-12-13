@@ -101,7 +101,6 @@ class _SearchFiltersScreenState extends State<SearchFiltersScreen> {
         return [
           'All',
           'Grocery',
-          'Restaurants',
           'Fashion',
           'Electronics',
           'Pharmacy',

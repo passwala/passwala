@@ -14,17 +14,16 @@ import 'vendor_working_hours_screen.dart';
 class VendorMapLocationScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorMapLocationScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorMapLocationScreen({super.key, required this.draft});
 
   @override
-  State<VendorMapLocationScreen> createState() => _VendorMapLocationScreenState();
+  State<VendorMapLocationScreen> createState() =>
+      _VendorMapLocationScreenState();
 }
 
 class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
-  final TextEditingController _searchLocationController = TextEditingController();
+  final TextEditingController _searchLocationController =
+      TextEditingController();
   late double _currentLat;
   late double _currentLng;
   late String _pinLocationLabel;
@@ -48,7 +47,8 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
       // Small simulated coordinate delta based on pin offset
       _currentLat = widget.draft.mapLatitude + (offset.dy * -0.0001);
       _currentLng = widget.draft.mapLongitude + (offset.dx * 0.0001);
-      _pinLocationLabel = '${widget.draft.areaLocality.isNotEmpty ? widget.draft.areaLocality : "Custom Point"}, ${widget.draft.city}';
+      _pinLocationLabel =
+          '${widget.draft.areaLocality.isNotEmpty ? widget.draft.areaLocality : "Custom Point"}, ${widget.draft.city}';
     });
   }
 
@@ -123,17 +123,27 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
                 ),
                 child: TextField(
                   controller: _searchLocationController,
-                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     border: InputBorder.none,
                     hintText: 'Search landmark or street name...',
                     hintStyle: GoogleFonts.poppins(
                       fontSize: 13,
                       color: VendorColors.tertiaryText,
                     ),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                 ),
               ),
@@ -211,7 +221,11 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 14, color: VendorColors.tertiaryText),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: VendorColors.tertiaryText,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

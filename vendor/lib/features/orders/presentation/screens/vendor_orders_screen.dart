@@ -18,10 +18,7 @@ import 'vendor_order_details_screen.dart';
 class VendorOrdersScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorOrdersScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorOrdersScreen({super.key, this.draft});
 
   @override
   State<VendorOrdersScreen> createState() => _VendorOrdersScreenState();
@@ -50,10 +47,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
   void _navigateToOrderDetails(VendorOrder order) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorOrderDetailsScreen(
-          draft: widget.draft,
-          order: order,
-        ),
+        builder: (context) =>
+            VendorOrderDetailsScreen(draft: widget.draft, order: order),
       ),
     );
     if (mounted) {
@@ -179,7 +174,11 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
-                  prefixIcon: const Icon(Icons.search, size: 20, color: VendorColors.secondaryText),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: VendorColors.secondaryText,
+                  ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear, size: 18),
@@ -201,9 +200,15 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                    borderSide: const BorderSide(
+                      color: VendorColors.primaryOrange,
+                      width: 1.6,
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -222,12 +227,18 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedFilterIndex = index);

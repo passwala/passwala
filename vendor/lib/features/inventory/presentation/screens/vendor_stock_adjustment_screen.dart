@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/empty_illustration.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -35,6 +36,7 @@ class _VendorStockAdjustmentScreenState
   final _formKey = GlobalKey<FormState>();
 
   late VendorProductDraft _product;
+  bool _hasProduct = true;
   final TextEditingController _quantityController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
   final TextEditingController _thresholdController = TextEditingController();
@@ -55,35 +57,27 @@ class _VendorStockAdjustmentScreenState
   @override
   void initState() {
     super.initState();
-    if (widget.product != null) {
-      _product = widget.product!;
-    } else if (widget.productId != null) {
-      _product = VendorCatalogStore.instance.findProductById(widget.productId!) ??
-          (VendorCatalogStore.instance.products.isNotEmpty
-              ? VendorCatalogStore.instance.products.first
-              : VendorProductDraft(
-                  id: 'unknown',
-                  productName: 'Sample Product',
-                  description: 'Sample description',
-                  categoryName: 'General',
-                  sellingPrice: 0,
-                  createdAt: DateTime.now(),
-                  updatedAt: DateTime.now(),
-                ));
-    } else {
-      _product = VendorCatalogStore.instance.products.isNotEmpty
-          ? VendorCatalogStore.instance.products.first
-          : VendorProductDraft(
-              id: 'unknown',
-              productName: 'Sample Product',
-              description: 'Sample description',
-              categoryName: 'General',
-              sellingPrice: 0,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            );
-    }
-
+    final store = VendorCatalogStore.instance;
+    final found =
+        widget.product ??
+        (widget.productId != null
+            ? store.findProductById(widget.productId!)
+            : null) ??
+        (store.products.isNotEmpty ? store.products.first : null);
+    _hasProduct = found != null;
+    // Placeholder only so the fields have a value; the screen shows
+    // "add a product first" instead of using it.
+    _product =
+        found ??
+        VendorProductDraft(
+          id: 'none',
+          productName: '',
+          description: '',
+          categoryName: '',
+          sellingPrice: 0,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
     if (!_product.isStockConfigured) {
       _adjustmentType = StockAdjustmentType.set;
       _selectedReason = 'Initial Inventory Setup';
@@ -141,9 +135,13 @@ class _VendorStockAdjustmentScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Text(
-            isInitial ? 'Confirm Initial Stock Setup?' : 'Confirm Stock Adjustment?',
+            isInitial
+                ? 'Confirm Initial Stock Setup?'
+                : 'Confirm Stock Adjustment?',
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w800,
@@ -158,7 +156,11 @@ class _VendorStockAdjustmentScreenState
                 isInitial
                     ? 'Set initial inventory level for "${_product.productName}". This will mark the product stock as configured.'
                     : 'Are you sure you want to adjust stock for "${_product.productName}"?',
-                style: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText, height: 1.4),
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: VendorColors.secondaryText,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 12),
               Container(
@@ -172,12 +174,21 @@ class _VendorStockAdjustmentScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Previous Stock:', style: TextStyle(fontSize: 12, color: VendorColors.secondaryText)),
+                        const Text(
+                          'Previous Stock:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: VendorColors.secondaryText,
+                          ),
+                        ),
                         Text(
                           _product.isStockConfigured
                               ? '${_product.stockQuantity} ${_product.unit.label}'
                               : 'Not Configured',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -185,10 +196,21 @@ class _VendorStockAdjustmentScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Action:', style: TextStyle(fontSize: 12, color: VendorColors.secondaryText)),
+                        const Text(
+                          'Action:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: VendorColors.secondaryText,
+                          ),
+                        ),
                         Text(
-                          isInitial ? 'Set Initial Stock' : _adjustmentType.label,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          isInitial
+                              ? 'Set Initial Stock'
+                              : _adjustmentType.label,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -196,18 +218,41 @@ class _VendorStockAdjustmentScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Reason:', style: TextStyle(fontSize: 12, color: VendorColors.secondaryText)),
-                        Text(reason, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Reason:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: VendorColors.secondaryText,
+                          ),
+                        ),
+                        Text(
+                          reason,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     const Divider(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('New Stock Level:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: VendorColors.primaryText)),
+                        const Text(
+                          'New Stock Level:',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: VendorColors.primaryText,
+                          ),
+                        ),
                         Text(
                           '$targetQty ${_product.unit.label}',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: VendorColors.primaryOrange),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: VendorColors.primaryOrange,
+                          ),
                         ),
                       ],
                     ),
@@ -221,7 +266,10 @@ class _VendorStockAdjustmentScreenState
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.secondaryText,
+                ),
               ),
             ),
             TextButton(
@@ -231,7 +279,10 @@ class _VendorStockAdjustmentScreenState
               },
               child: Text(
                 isInitial ? 'Confirm & Initialize' : 'Apply Adjustment',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w800, color: VendorColors.primaryOrange),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w800,
+                  color: VendorColors.primaryOrange,
+                ),
               ),
             ),
           ],
@@ -253,12 +304,17 @@ class _VendorStockAdjustmentScreenState
       newQuantity: targetQty,
       changeAmount: qty,
       reason: _selectedReason,
-      notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
       timestamp: DateTime.now(),
     );
 
     // Save adjustment in store (marks stock as configured with targetQty)
-    VendorCatalogStore.instance.recordStockAdjustment(_product.id, adjustmentRecord);
+    VendorCatalogStore.instance.recordStockAdjustment(
+      _product.id,
+      adjustmentRecord,
+    );
 
     // Update threshold if entered
     final thresholdText = _thresholdController.text.trim();
@@ -285,6 +341,43 @@ class _VendorStockAdjustmentScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (!_hasProduct) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Stock Adjustment')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const EmptyIllustration(
+                  icon: Icons.inventory_2_rounded,
+                  accents: [Icons.add_rounded, Icons.sell_rounded],
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Add a product first',
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: VendorColors.primaryText,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Stock can be changed once you have products.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: VendorColors.secondaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final p = _product;
     final isConfigured = p.isStockConfigured;
 
@@ -309,7 +402,10 @@ class _VendorStockAdjustmentScreenState
                 children: [
                   // Local Demo Notice
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF8F2),
                       borderRadius: BorderRadius.circular(12),
@@ -317,7 +413,11 @@ class _VendorStockAdjustmentScreenState
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 18,
+                          color: Color(0xFFD97706),
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -353,7 +453,11 @@ class _VendorStockAdjustmentScreenState
                             color: VendorColors.lightOrange,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.inventory_2_outlined, color: VendorColors.primaryOrange, size: 24),
+                          child: const Icon(
+                            Icons.inventory_2_outlined,
+                            color: VendorColors.primaryOrange,
+                            size: 24,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -402,34 +506,47 @@ class _VendorStockAdjustmentScreenState
                   Row(
                     children: StockAdjustmentType.values.map((type) {
                       final isSelected = _adjustmentType == type;
-                      final isTypeDisabled = !isConfigured && type != StockAdjustmentType.set;
+                      final isTypeDisabled =
+                          !isConfigured && type != StockAdjustmentType.set;
                       return Expanded(
                         child: Padding(
                           padding: EdgeInsets.only(
-                            right: type != StockAdjustmentType.values.last ? 8 : 0,
+                            right: type != StockAdjustmentType.values.last
+                                ? 8
+                                : 0,
                           ),
                           child: ChoiceChip(
                             label: Text(type.label),
                             selected: isSelected,
                             selectedColor: VendorColors.lightOrange,
-                            backgroundColor: isTypeDisabled ? VendorColors.surfaceSubtle : Colors.white,
+                            backgroundColor: isTypeDisabled
+                                ? VendorColors.surfaceSubtle
+                                : Colors.white,
                             side: BorderSide(
                               color: isTypeDisabled
                                   ? VendorColors.border
-                                  : (isSelected ? VendorColors.primaryOrange : VendorColors.border),
+                                  : (isSelected
+                                        ? VendorColors.primaryOrange
+                                        : VendorColors.border),
                               width: isSelected ? 1.6 : 1.0,
                             ),
                             labelStyle: GoogleFonts.poppins(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isTypeDisabled
                                   ? VendorColors.tertiaryText
-                                  : (isSelected ? VendorColors.primaryOrange : VendorColors.primaryText),
+                                  : (isSelected
+                                        ? VendorColors.primaryOrange
+                                        : VendorColors.primaryText),
                             ),
                             onSelected: isTypeDisabled
                                 ? null
                                 : (val) {
-                                    if (val) setState(() => _adjustmentType = type);
+                                    if (val) {
+                                      setState(() => _adjustmentType = type);
+                                    }
                                   },
                           ),
                         ),
@@ -440,7 +557,10 @@ class _VendorStockAdjustmentScreenState
                   if (!isConfigured) ...[
                     const SizedBox(height: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF1E6),
                         borderRadius: BorderRadius.circular(12),
@@ -448,7 +568,11 @@ class _VendorStockAdjustmentScreenState
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 18,
+                            color: Color(0xFFFF6B00),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -473,8 +597,8 @@ class _VendorStockAdjustmentScreenState
                     !isConfigured
                         ? 'Initial Stock Quantity (${p.unit.label}) *'
                         : (_adjustmentType == StockAdjustmentType.set
-                            ? 'New Stock Quantity (${p.unit.label}) *'
-                            : 'Quantity to ${_adjustmentType == StockAdjustmentType.add ? "Add" : "Reduce"} (${p.unit.label}) *'),
+                              ? 'New Stock Quantity (${p.unit.label}) *'
+                              : 'Quantity to ${_adjustmentType == StockAdjustmentType.add ? "Add" : "Reduce"} (${p.unit.label}) *'),
                     style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -485,28 +609,46 @@ class _VendorStockAdjustmentScreenState
                   TextFormField(
                     controller: _quantityController,
                     keyboardType: TextInputType.number,
-                    style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: !isConfigured
                           ? 'e.g. 50 (0 or positive whole number)'
-                          : (_adjustmentType == StockAdjustmentType.set ? 'e.g. 50' : 'e.g. 10'),
-                      hintStyle: GoogleFonts.poppins(fontSize: 14, color: VendorColors.secondaryText),
+                          : (_adjustmentType == StockAdjustmentType.set
+                                ? 'e.g. 50'
+                                : 'e.g. 10'),
+                      hintStyle: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: VendorColors.secondaryText,
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                        borderSide: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                          width: 1.6,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -529,9 +671,14 @@ class _VendorStockAdjustmentScreenState
                       if (_adjustmentType == StockAdjustmentType.set) {
                         if (n < 0) return 'Quantity cannot be negative';
                       } else if (_adjustmentType == StockAdjustmentType.add) {
-                        if (n <= 0) return 'Quantity to add must be greater than zero';
-                      } else if (_adjustmentType == StockAdjustmentType.reduce) {
-                        if (n <= 0) return 'Quantity to reduce must be greater than zero';
+                        if (n <= 0) {
+                          return 'Quantity to add must be greater than zero';
+                        }
+                      } else if (_adjustmentType ==
+                          StockAdjustmentType.reduce) {
+                        if (n <= 0) {
+                          return 'Quantity to reduce must be greater than zero';
+                        }
                         final current = p.stockQuantity!;
                         if (n > current) {
                           return 'Cannot reduce stock below zero (Current stock: $current)';
@@ -574,7 +721,10 @@ class _VendorStockAdjustmentScreenState
                       child: DropdownButton<String>(
                         value: _selectedReason,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: VendorColors.secondaryText,
+                        ),
                         style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
@@ -587,7 +737,9 @@ class _VendorStockAdjustmentScreenState
                           );
                         }).toList(),
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedReason = val);
+                          if (val != null) {
+                            setState(() => _selectedReason = val);
+                          }
                         },
                       ),
                     ),
@@ -619,22 +771,35 @@ class _VendorStockAdjustmentScreenState
                     style: GoogleFonts.poppins(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'e.g. 5 (Leave empty for no alert)',
-                      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+                      hintStyle: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: VendorColors.secondaryText,
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                        borderSide: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                          width: 1.6,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                     ),
                     validator: (val) {
                       if (val != null && val.trim().isNotEmpty) {
@@ -664,21 +829,32 @@ class _VendorStockAdjustmentScreenState
                     maxLines: 2,
                     style: GoogleFonts.poppins(fontSize: 13),
                     decoration: InputDecoration(
-                      hintText: 'e.g. Received shipment invoice #482, supplier restock...',
-                      hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                      hintText:
+                          'e.g. Received shipment invoice #482, supplier restock...',
+                      hintStyle: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        color: VendorColors.secondaryText,
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                        borderSide: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                          width: 1.6,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.all(12),
                     ),
@@ -687,7 +863,9 @@ class _VendorStockAdjustmentScreenState
                   const SizedBox(height: 28),
 
                   PrimaryButton(
-                    text: isConfigured ? 'Apply Stock Adjustment' : 'Save Initial Stock Level',
+                    text: isConfigured
+                        ? 'Apply Stock Adjustment'
+                        : 'Save Initial Stock Level',
                     onPressed: _confirmAndApplyAdjustment,
                   ),
 

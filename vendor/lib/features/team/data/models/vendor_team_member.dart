@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
-enum TeamRole {
-  manager,
-  cashier,
-  operations,
-  support,
-  custom,
-}
+enum TeamRole { manager, cashier, operations, support, custom }
 
 extension TeamRoleExtension on TeamRole {
   String get label {
@@ -67,10 +61,7 @@ extension TeamRoleExtension on TeamRole {
           TeamPermission.communications,
         };
       case TeamRole.cashier:
-        return {
-          TeamPermission.dashboard,
-          TeamPermission.ordersAppointments,
-        };
+        return {TeamPermission.dashboard, TeamPermission.ordersAppointments};
       case TeamRole.operations:
         return {
           TeamPermission.dashboard,
@@ -79,14 +70,9 @@ extension TeamRoleExtension on TeamRole {
           TeamPermission.eventsTickets,
         };
       case TeamRole.support:
-        return {
-          TeamPermission.dashboard,
-          TeamPermission.communications,
-        };
+        return {TeamPermission.dashboard, TeamPermission.communications};
       case TeamRole.custom:
-        return {
-          TeamPermission.dashboard,
-        };
+        return {TeamPermission.dashboard};
     }
   }
 }
@@ -162,10 +148,7 @@ extension TeamPermissionExtension on TeamPermission {
   bool get isHighSensitivity => this == TeamPermission.finance;
 }
 
-enum MemberStatus {
-  activePreview,
-  invitePendingPreview,
-}
+enum MemberStatus { activePreview, invitePendingPreview }
 
 extension MemberStatusExtension on MemberStatus {
   String get label {

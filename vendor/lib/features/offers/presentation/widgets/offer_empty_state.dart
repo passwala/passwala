@@ -28,7 +28,10 @@ class OfferEmptyState extends StatelessWidget {
             EmptyIllustration(
               icon: Icons.local_offer_rounded,
               size: 130,
-              accents: const [Icons.percent_rounded, Icons.card_giftcard_rounded],
+              accents: const [
+                Icons.percent_rounded,
+                Icons.card_giftcard_rounded,
+              ],
             ),
             const SizedBox(height: 18),
             Text(

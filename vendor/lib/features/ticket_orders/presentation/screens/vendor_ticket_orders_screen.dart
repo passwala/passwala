@@ -17,11 +17,7 @@ class VendorTicketOrdersScreen extends StatefulWidget {
   final String? initialEventId;
   final VendorRegistrationDraft? draft;
 
-  const VendorTicketOrdersScreen({
-    super.key,
-    this.initialEventId,
-    this.draft,
-  });
+  const VendorTicketOrdersScreen({super.key, this.initialEventId, this.draft});
 
   @override
   State<VendorTicketOrdersScreen> createState() =>
@@ -60,7 +56,9 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
       if (query.isNotEmpty) {
         final matchesRef = o.orderReference.toLowerCase().contains(query);
         final matchesCustomer = o.customerName.toLowerCase().contains(query);
-        final matchesCategory = o.ticketCategoryName.toLowerCase().contains(query);
+        final matchesCategory = o.ticketCategoryName.toLowerCase().contains(
+          query,
+        );
         if (!matchesRef && !matchesCustomer && !matchesCategory) return false;
       }
 
@@ -98,7 +96,11 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -147,7 +149,8 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                   ),
                   _buildSummaryTile(
                     title: 'Cancelled / Refunded',
-                    count: store.cancelledOrdersCount + store.refundedOrdersCount,
+                    count:
+                        store.cancelledOrdersCount + store.refundedOrdersCount,
                     subtitle: 'Voided ticket passes',
                     icon: Icons.cancel_outlined,
                     color: const Color(0xFF6B7280),
@@ -172,14 +175,20 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                       isExpanded: true,
                       hint: Text(
                         'All Events (${events.length})',
-                        style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
                             'All Events',
-                            style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         ...events.map((e) {
@@ -224,7 +233,10 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: VendorColors.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                 ),
                 style: GoogleFonts.poppins(fontSize: 13),
               ),
@@ -250,8 +262,12 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
-                          fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: _selectedStatusFilter == null
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: _selectedStatusFilter == null
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedStatusFilter = null);
@@ -268,12 +284,18 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                           selectedColor: status.color.withValues(alpha: 0.15),
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? status.color : VendorColors.border,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? status.color : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
                             setState(() {
@@ -297,19 +319,23 @@ class _VendorTicketOrdersScreenState extends State<VendorTicketOrdersScreen> {
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final order = filtered[index];
                           return TicketOrderCard(
                             order: order,
                             onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorTicketOrderDetailsScreen(
-                                    orderId: order.id,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorTicketOrderDetailsScreen(
+                                            orderId: order.id,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                           );
                         },

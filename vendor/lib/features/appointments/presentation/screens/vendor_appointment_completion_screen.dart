@@ -42,7 +42,9 @@ class _VendorAppointmentCompletionScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Mark Completed?',
             style: GoogleFonts.poppins(
@@ -75,7 +77,9 @@ class _VendorAppointmentCompletionScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: VendorColors.success,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Confirm Completion'),
             ),
@@ -111,7 +115,9 @@ class _VendorAppointmentCompletionScreenState
 
   @override
   Widget build(BuildContext context) {
-    final apt = VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId);
+    final apt = VendorAppointmentStore.instance.findAppointmentById(
+      widget.appointmentId,
+    );
 
     if (apt == null) {
       return Scaffold(
@@ -193,7 +199,10 @@ class _VendorAppointmentCompletionScreenState
                           color: VendorColors.primaryText,
                         ),
                       ),
-                      const Divider(height: 18, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 18,
+                        color: VendorColors.borderSubtle,
+                      ),
                       Text(
                         apt.serviceDetails.serviceTitle,
                         style: GoogleFonts.poppins(
@@ -237,7 +246,8 @@ class _VendorAppointmentCompletionScreenState
                     children: [
                       CheckboxListTile(
                         value: _taskScopeCompleted,
-                        onChanged: (val) => setState(() => _taskScopeCompleted = val ?? false),
+                        onChanged: (val) =>
+                            setState(() => _taskScopeCompleted = val ?? false),
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Agreed scope of service work completed',
@@ -249,13 +259,20 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'All tasks described in the booking have been finished.',
-                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       CheckboxListTile(
                         value: _worksiteCleaned,
-                        onChanged: (val) => setState(() => _worksiteCleaned = val ?? false),
+                        onChanged: (val) =>
+                            setState(() => _worksiteCleaned = val ?? false),
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Work area cleaned and tools cleared',
@@ -267,13 +284,20 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'Customer premises left orderly and safe.',
-                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       CheckboxListTile(
                         value: _clientInspected,
-                        onChanged: (val) => setState(() => _clientInspected = val ?? false),
+                        onChanged: (val) =>
+                            setState(() => _clientInspected = val ?? false),
                         activeColor: VendorColors.primaryOrange,
                         title: Text(
                           'Client inspected the delivered service',
@@ -285,7 +309,10 @@ class _VendorAppointmentCompletionScreenState
                         ),
                         subtitle: Text(
                           'Client verified the quality of service provided.',
-                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ),
                     ],
@@ -308,7 +335,8 @@ class _VendorAppointmentCompletionScreenState
                   controller: _notesController,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Completed AC cleaning and replaced standard filter...',
+                    hintText:
+                        'e.g. Completed AC cleaning and replaced standard filter...',
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -336,7 +364,8 @@ class _VendorAppointmentCompletionScreenState
                   controller: _remarksController,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    hintText: 'Internal technician sign-off or follow-up recommendation...',
+                    hintText:
+                        'Internal technician sign-off or follow-up recommendation...',
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(

@@ -534,7 +534,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                     enabled: _isEditing,
                     keyboardType: TextInputType.phone,
                     decoration: _inputDecoration(
-                      hint: '+91 98765 43210',
+                      hint: '10-digit mobile number',
                       icon: Icons.phone_outlined,
                       isEditing: _isEditing,
                     ),

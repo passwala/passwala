@@ -17,11 +17,7 @@ class VendorOrderActionScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
   final VendorOrder? order;
 
-  const VendorOrderActionScreen({
-    super.key,
-    this.draft,
-    this.order,
-  });
+  const VendorOrderActionScreen({super.key, this.draft, this.order});
 
   @override
   State<VendorOrderActionScreen> createState() =>
@@ -49,7 +45,11 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.check_circle_outline_rounded, color: VendorColors.success, size: 24),
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              color: VendorColors.success,
+              size: 24,
+            ),
             const SizedBox(width: 8),
             Text(
               'Accept Order',
@@ -85,16 +85,23 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
               VendorOrderStore.instance.updateOrderStatus(
                 o.id,
                 OrderStatus.accepted,
-                notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+                notes: _notesController.text.trim().isNotEmpty
+                    ? _notesController.text.trim()
+                    : null,
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   behavior: SnackBarBehavior.floating,
                   backgroundColor: VendorColors.primaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   content: Text(
                     'Order #${o.id} marked as Accepted.',
-                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               );
@@ -102,7 +109,9 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: VendorColors.success,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
               'Confirm Acceptance',
@@ -127,7 +136,11 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.cancel_outlined, color: Color(0xFFDC2626), size: 24),
+            const Icon(
+              Icons.cancel_outlined,
+              color: Color(0xFFDC2626),
+              size: 24,
+            ),
             const SizedBox(width: 8),
             Text(
               'Reject Order',
@@ -170,16 +183,23 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                 o.id,
                 OrderStatus.cancelled,
                 reason: _selectedReason.label,
-                notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+                notes: _notesController.text.trim().isNotEmpty
+                    ? _notesController.text.trim()
+                    : null,
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   behavior: SnackBarBehavior.floating,
                   backgroundColor: const Color(0xFFDC2626),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   content: Text(
                     'Order #${o.id} marked as Rejected.',
-                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               );
@@ -187,7 +207,9 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFDC2626),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
               'Confirm Rejection',
@@ -232,12 +254,14 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
     return Column(
       children: [
         const OrderPreviewBanner(
-          message: 'No genuine order is available to review. This decision interface will activate automatically when real customer orders are received.',
+          message:
+              'No genuine order is available to review. This decision interface will activate automatically when real customer orders are received.',
         ),
         const Spacer(),
         const OrderEmptyState(
           title: 'Order Decision Unavailable',
-          message: 'Accept and reject decision workflows require an incoming customer order. When orders are placed through the customer app, they will appear here for vendor review.',
+          message:
+              'Accept and reject decision workflows require an incoming customer order. When orders are placed through the customer app, they will appear here for vendor review.',
           icon: Icons.assignment_outlined,
         ),
         const Spacer(),
@@ -317,13 +341,19 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   selectedColor: const Color(0xFFDCFCE7),
                   backgroundColor: Colors.white,
                   side: BorderSide(
-                    color: !_isRejectMode ? VendorColors.success : VendorColors.border,
+                    color: !_isRejectMode
+                        ? VendorColors.success
+                        : VendorColors.border,
                     width: !_isRejectMode ? 1.6 : 1.0,
                   ),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 13,
-                    fontWeight: !_isRejectMode ? FontWeight.w700 : FontWeight.w500,
-                    color: !_isRejectMode ? VendorColors.success : VendorColors.secondaryText,
+                    fontWeight: !_isRejectMode
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: !_isRejectMode
+                        ? VendorColors.success
+                        : VendorColors.secondaryText,
                   ),
                   onSelected: (val) {
                     if (val) setState(() => _isRejectMode = false);
@@ -338,13 +368,19 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                   selectedColor: const Color(0xFFFEE2E2),
                   backgroundColor: Colors.white,
                   side: BorderSide(
-                    color: _isRejectMode ? const Color(0xFFDC2626) : VendorColors.border,
+                    color: _isRejectMode
+                        ? const Color(0xFFDC2626)
+                        : VendorColors.border,
                     width: _isRejectMode ? 1.6 : 1.0,
                   ),
                   labelStyle: GoogleFonts.poppins(
                     fontSize: 13,
-                    fontWeight: _isRejectMode ? FontWeight.w700 : FontWeight.w500,
-                    color: _isRejectMode ? const Color(0xFFDC2626) : VendorColors.secondaryText,
+                    fontWeight: _isRejectMode
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: _isRejectMode
+                        ? const Color(0xFFDC2626)
+                        : VendorColors.secondaryText,
                   ),
                   onSelected: (val) {
                     if (val) setState(() => _isRejectMode = true);
@@ -377,7 +413,10 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                 child: DropdownButton<OrderRejectionReason>(
                   value: _selectedReason,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: VendorColors.secondaryText,
+                  ),
                   items: OrderRejectionReason.values.map((reason) {
                     return DropdownMenuItem<OrderRejectionReason>(
                       value: reason,
@@ -402,7 +441,9 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
 
           // Optional Notes
           Text(
-            _isRejectMode ? 'Rejection Notes (Optional)' : 'Acceptance Notes / Prep Estimate (Optional)',
+            _isRejectMode
+                ? 'Rejection Notes (Optional)'
+                : 'Acceptance Notes / Prep Estimate (Optional)',
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -418,7 +459,10 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
               hintText: _isRejectMode
                   ? 'e.g. Stock replenishment scheduled for tomorrow...'
                   : 'e.g. Preparing order immediately, ready in 15 mins...',
-              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 12.5,
+                color: VendorColors.secondaryText,
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -431,7 +475,10 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                borderSide: const BorderSide(
+                  color: VendorColors.primaryOrange,
+                  width: 1.6,
+                ),
               ),
               contentPadding: const EdgeInsets.all(12),
             ),
@@ -440,10 +487,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
 
           // Primary Decision Button
           if (!_isRejectMode)
-            PrimaryButton(
-              text: 'Accept Order',
-              onPressed: _confirmAcceptOrder,
-            )
+            PrimaryButton(text: 'Accept Order', onPressed: _confirmAcceptOrder)
           else
             SizedBox(
               width: double.infinity,
@@ -453,7 +497,9 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFDC2626),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: Text(
                   'Reject Order',

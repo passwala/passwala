@@ -19,10 +19,7 @@ import 'vendor_stock_alerts_screen.dart';
 class VendorInventoryScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorInventoryScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorInventoryScreen({super.key, this.draft});
 
   @override
   State<VendorInventoryScreen> createState() => _VendorInventoryScreenState();
@@ -48,10 +45,8 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
   void _navigateToStockAdjustment(VendorProductDraft product) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorStockAdjustmentScreen(
-          draft: widget.draft,
-          product: product,
-        ),
+        builder: (context) =>
+            VendorStockAdjustmentScreen(draft: widget.draft, product: product),
       ),
     );
     if (result == true && mounted) {
@@ -97,13 +92,21 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
 
     // Filter by tab
     if (_selectedFilterIndex == 1) {
-      list = allProducts.where((p) => p.stockStatus == StockStatus.inStock).toList();
+      list = allProducts
+          .where((p) => p.stockStatus == StockStatus.inStock)
+          .toList();
     } else if (_selectedFilterIndex == 2) {
-      list = allProducts.where((p) => p.stockStatus == StockStatus.lowStock).toList();
+      list = allProducts
+          .where((p) => p.stockStatus == StockStatus.lowStock)
+          .toList();
     } else if (_selectedFilterIndex == 3) {
-      list = allProducts.where((p) => p.stockStatus == StockStatus.outOfStock).toList();
+      list = allProducts
+          .where((p) => p.stockStatus == StockStatus.outOfStock)
+          .toList();
     } else if (_selectedFilterIndex == 4) {
-      list = allProducts.where((p) => p.stockStatus == StockStatus.notConfigured).toList();
+      list = allProducts
+          .where((p) => p.stockStatus == StockStatus.notConfigured)
+          .toList();
     }
 
     // Filter by search
@@ -151,7 +154,11 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_active_outlined, size: 22, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.notifications_active_outlined,
+              size: 22,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Stock Alerts',
             onPressed: _navigateToStockAlerts,
           ),
@@ -178,7 +185,10 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
               // Mandatory Demo Only Notice Banner
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF8F2),
                   borderRadius: BorderRadius.circular(12),
@@ -186,7 +196,11 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: Color(0xFFD97706),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -268,8 +282,15 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                   style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Search products by name or category...',
-                    hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
+                    hintStyle: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: VendorColors.secondaryText,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: VendorColors.secondaryText,
+                    ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.close_rounded, size: 18),
@@ -301,15 +322,23 @@ class _VendorInventoryScreenState extends State<VendorInventoryScreen> {
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
-                          if (val) setState(() => _selectedFilterIndex = entry.key);
+                          if (val) {
+                            setState(() => _selectedFilterIndex = entry.key);
+                          }
                         },
                       ),
                     );

@@ -5,7 +5,10 @@ import '../widgets/location_picker_sheet.dart';
 import '../widgets/search_app_bar.dart';
 import '../constants/app_colors.dart';
 import '../constants/category_style.dart';
+import '../services/api_service.dart';
+import '../utils/format.dart';
 import 'service_categories_screen.dart';
+import 'service_details_screen.dart';
 import 'service_listing_screen.dart';
 
 class ServicesScreen extends StatefulWidget {
@@ -32,17 +35,40 @@ class _ServicesScreenState extends State<ServicesScreen> {
     {'title': 'Pest\nControl', 'category': 'Pest Control'},
   ];
 
-  static const List<Map<String, String>> _popularServices = [
-    {'title': 'Home Cleaning', 'price': 'From ₹299', 'rating': '4.6'},
-    {'title': 'AC Repair', 'price': 'From ₹499', 'rating': '4.5'},
-    {'title': 'Mobile Repair', 'price': 'From ₹199', 'rating': '4.7'},
-    {'title': 'Beauty & Salon', 'price': 'From ₹299', 'rating': '4.8'},
-  ];
+  /// Top-rated real services near the user (empty until the server answers;
+  /// nothing is shown when there are none).
+  List<ServiceProvider> _popular = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPopular();
+  }
+
+  Future<void> _loadPopular() async {
+    final r = await ApiService().getServices(
+      city: LocationService.instance.city,
+    );
+    if (!mounted || !r.ok) return;
+    final all = (r.data['services'] as List? ?? [])
+        .map((x) => ServiceProvider.fromServer(Map<String, dynamic>.from(x)))
+        .toList();
+    setState(() => _popular = all.take(4).toList());
+  }
 
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  void _openService(ServiceProvider service) {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ServiceDetailsScreen(provider: service),
+      ),
+    );
   }
 
   bool _matches(String text) =>
@@ -66,8 +92,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final categories = _serviceCategories
         .where((c) => _matches(c['title']!))
         .toList();
-    final popular = _popularServices
-        .where((s) => _matches(s['title']!))
+    final popular = _popular
+        .where((s) => _matches('${s.name} ${s.serviceCategory}'))
         .toList();
     final searching = _query.isNotEmpty;
 
@@ -135,21 +161,25 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 1.05,
-                      ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.05,
+                  ),
                   itemCount: popular.length,
                   itemBuilder: (context, index) {
                     final item = popular[index];
+                    final rating = item.rating ?? 0;
                     return _PopularCard(
-                      title: item['title']!,
-                      price: item['price']!,
-                      rating: item['rating']!,
-                      onTap: () => _openCategory(item['title']!),
+                      title: item.name,
+                      category: item.serviceCategory,
+                      imageUrl: item.imageUrl,
+                      price: item.startingPrice != null
+                          ? 'From ${Fmt.rupees(item.startingPrice)}'
+                          : '',
+                      rating: rating > 0 ? rating.toStringAsFixed(1) : 'New',
+                      onTap: () => _openService(item),
                     );
                   },
                 ),
@@ -256,12 +286,16 @@ class _CategoryTile extends StatelessWidget {
 
 class _PopularCard extends StatelessWidget {
   final String title;
+  final String category;
+  final String? imageUrl;
   final String price;
   final String rating;
   final VoidCallback onTap;
 
   const _PopularCard({
     required this.title,
+    required this.category,
+    required this.imageUrl,
     required this.price,
     required this.rating,
     required this.onTap,
@@ -269,7 +303,8 @@ class _PopularCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = CategoryStyle.of(title);
+    final style = CategoryStyle.of(category);
+    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
@@ -296,7 +331,9 @@ class _PopularCard extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
+                  clipBehavior: Clip.antiAlias,
                   child: Stack(
+                    fit: StackFit.expand,
                     children: [
                       Positioned(
                         right: -8,
@@ -310,6 +347,13 @@ class _PopularCard extends StatelessWidget {
                       Center(
                         child: Icon(style.icon, size: 34, color: Colors.white),
                       ),
+                      if (hasImage)
+                        Image.network(
+                          imageUrl!,
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                     ],
                   ),
                 ),

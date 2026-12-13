@@ -15,12 +15,15 @@ class VendorAttendeeStore {
 
   // Honest metrics derived strictly from actual local records (starts at 0)
   int get totalAttendeesCount => _attendees.length;
-  int get checkedInCount =>
-      _attendees.where((a) => a.checkInStatus == AttendeeCheckInStatus.checkedIn).length;
-  int get notCheckedInCount =>
-      _attendees.where((a) => a.checkInStatus == AttendeeCheckInStatus.notCheckedIn).length;
-  int get cancelledCount =>
-      _attendees.where((a) => a.checkInStatus == AttendeeCheckInStatus.cancelled).length;
+  int get checkedInCount => _attendees
+      .where((a) => a.checkInStatus == AttendeeCheckInStatus.checkedIn)
+      .length;
+  int get notCheckedInCount => _attendees
+      .where((a) => a.checkInStatus == AttendeeCheckInStatus.notCheckedIn)
+      .length;
+  int get cancelledCount => _attendees
+      .where((a) => a.checkInStatus == AttendeeCheckInStatus.cancelled)
+      .length;
 
   VendorAttendee? findAttendeeById(String id) {
     final matches = _attendees.where((a) => a.id == id);
@@ -39,11 +42,7 @@ class VendorAttendeeStore {
     _attendees.add(attendee);
   }
 
-  bool checkInAttendee(
-    String id, {
-    String? gateOrEntryName,
-    String? notes,
-  }) {
+  bool checkInAttendee(String id, {String? gateOrEntryName, String? notes}) {
     final index = _attendees.indexWhere((a) => a.id == id);
     if (index != -1) {
       final current = _attendees[index];

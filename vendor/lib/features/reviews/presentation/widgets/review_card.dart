@@ -8,11 +8,7 @@ class ReviewCard extends StatelessWidget {
   final VendorReview review;
   final VoidCallback onTap;
 
-  const ReviewCard({
-    super.key,
-    required this.review,
-    required this.onTap,
-  });
+  const ReviewCard({super.key, required this.review, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +42,9 @@ class ReviewCard extends StatelessWidget {
                     ReviewRatingStars(rating: review.rating, size: 16),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: review.status.backgroundColor,
                         borderRadius: BorderRadius.circular(6),
@@ -176,7 +174,7 @@ class ReviewCard extends StatelessWidget {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

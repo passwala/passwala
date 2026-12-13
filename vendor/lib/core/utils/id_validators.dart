@@ -22,7 +22,9 @@ class IdValidators {
     final s = digitsOnly(v ?? '');
     if (s.isEmpty) return 'Enter your mobile number';
     if (s.length != 10) return 'Mobile number must be 10 digits';
-    if (!RegExp(r'^[6-9]').hasMatch(s)) return 'Indian mobile numbers start with 6, 7, 8 or 9';
+    if (!RegExp(r'^[6-9]').hasMatch(s)) {
+      return 'Indian mobile numbers start with 6, 7, 8 or 9';
+    }
     if (RegExp(r'^(\d)\1{9}$').hasMatch(s)) return 'Enter a real mobile number';
     return null;
   }
@@ -82,7 +84,9 @@ class IdValidators {
     final s = digitsOnly(v ?? '');
     if (s.isEmpty) return 'Enter your Aadhaar number';
     if (s.length != 12) return 'Aadhaar number must be 12 digits';
-    if (s[0] == '0' || s[0] == '1') return 'Aadhaar numbers do not start with 0 or 1';
+    if (s[0] == '0' || s[0] == '1') {
+      return 'Aadhaar numbers do not start with 0 or 1';
+    }
     if (!verhoeffValid(s)) return 'This Aadhaar number is not valid';
     return null;
   }
@@ -109,7 +113,9 @@ class IdValidators {
       return 'Check the GST format, e.g. 24ABCDE1234F1Z5';
     }
     final state = int.parse(s.substring(0, 2));
-    if (state < 1 || state > 38) return 'The first 2 digits must be a state code';
+    if (state < 1 || state > 38) {
+      return 'The first 2 digits must be a state code';
+    }
     if (gstCheckChar(s.substring(0, 14)) != s[14]) {
       return 'This GST number is not valid';
     }
@@ -121,7 +127,9 @@ class IdValidators {
   static String? optionalLicence(String? v) {
     final s = (v ?? '').trim();
     if (s.isEmpty) return null;
-    if (s.length < 5 || s.length > 25) return 'Licence number is 5 to 25 characters';
+    if (s.length < 5 || s.length > 25) {
+      return 'Licence number is 5 to 25 characters';
+    }
     if (!RegExp(r'^[A-Za-z0-9/\-]+$').hasMatch(s)) {
       return 'Use letters, numbers, / or - only';
     }

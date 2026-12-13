@@ -15,11 +15,7 @@ class VendorEditEventScreen extends StatefulWidget {
   final String eventId;
   final VendorRegistrationDraft? draft;
 
-  const VendorEditEventScreen({
-    super.key,
-    required this.eventId,
-    this.draft,
-  });
+  const VendorEditEventScreen({super.key, required this.eventId, this.draft});
 
   @override
   State<VendorEditEventScreen> createState() => _VendorEditEventScreenState();
@@ -59,13 +55,19 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       final e = _event!;
       _titleController = TextEditingController(text: e.title);
       _shortDescController = TextEditingController(text: e.shortDescription);
-      _detailedDescController = TextEditingController(text: e.detailedDescription);
+      _detailedDescController = TextEditingController(
+        text: e.detailedDescription,
+      );
       _venueNameController = TextEditingController(text: e.venueName ?? '');
       _addressController = TextEditingController(text: e.address ?? '');
       _cityController = TextEditingController(text: e.city ?? '');
-      _locationDescController = TextEditingController(text: e.locationDescription ?? '');
+      _locationDescController = TextEditingController(
+        text: e.locationDescription ?? '',
+      );
       _organizerController = TextEditingController(text: e.organizerName ?? '');
-      _instructionsController = TextEditingController(text: e.eventInstructions ?? '');
+      _instructionsController = TextEditingController(
+        text: e.eventInstructions ?? '',
+      );
       _ageGuidanceController = TextEditingController(text: e.ageGuidance ?? '');
       _contactController = TextEditingController(text: e.contactDetails ?? '');
 
@@ -231,9 +233,15 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       startTime: _startTime,
       endTime: _endTime,
       venueType: _venueType,
-      venueName: _venueType.requiresPhysicalAddress ? _venueNameController.text.trim() : null,
-      address: _venueType.requiresPhysicalAddress ? _addressController.text.trim() : null,
-      city: _venueType.requiresPhysicalAddress ? _cityController.text.trim() : null,
+      venueName: _venueType.requiresPhysicalAddress
+          ? _venueNameController.text.trim()
+          : null,
+      address: _venueType.requiresPhysicalAddress
+          ? _addressController.text.trim()
+          : null,
+      city: _venueType.requiresPhysicalAddress
+          ? _cityController.text.trim()
+          : null,
       locationDescription: _locationDescController.text.trim().isNotEmpty
           ? _locationDescController.text.trim()
           : null,
@@ -273,7 +281,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Delete Event Draft?',
             style: GoogleFonts.poppins(
@@ -315,7 +325,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Delete Event'),
             ),
@@ -334,11 +346,18 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 48, color: VendorColors.secondaryText),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: VendorColors.secondaryText,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Event Draft Not Found',
-                style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -351,8 +370,10 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       );
     }
 
-    final startStr = '${_startDate.day.toString().padLeft(2, '0')}/${_startDate.month.toString().padLeft(2, '0')}/${_startDate.year}';
-    final endStr = '${_endDate.day.toString().padLeft(2, '0')}/${_endDate.month.toString().padLeft(2, '0')}/${_endDate.year}';
+    final startStr =
+        '${_startDate.day.toString().padLeft(2, '0')}/${_startDate.month.toString().padLeft(2, '0')}/${_startDate.year}';
+    final endStr =
+        '${_endDate.day.toString().padLeft(2, '0')}/${_endDate.month.toString().padLeft(2, '0')}/${_endDate.year}';
 
     return Scaffold(
       appBar: AppBar(
@@ -363,7 +384,10 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Color(0xFFDC2626),
+            ),
             tooltip: 'Delete Event Draft',
             onPressed: _confirmDelete,
           ),
@@ -406,7 +430,10 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                             items: EventDraftStatus.values.map((s) {
                               return DropdownMenuItem(
                                 value: s,
-                                child: Text(s.label, style: GoogleFonts.poppins(fontSize: 12.5)),
+                                child: Text(
+                                  s.label,
+                                  style: GoogleFonts.poppins(fontSize: 12.5),
+                                ),
                               );
                             }).toList(),
                             onChanged: (val) {
@@ -427,8 +454,12 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     decoration: _inputDecoration(hint: 'Event Title'),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Event title is required';
-                      if (val.trim().length < 3) return 'Must be at least 3 characters';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Event title is required';
+                      }
+                      if (val.trim().length < 3) {
+                        return 'Must be at least 3 characters';
+                      }
                       return null;
                     },
                   ),
@@ -449,10 +480,18 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                         value: _selectedCategory,
                         isExpanded: true,
                         items: VendorEventStore.defaultEventCategories.map((c) {
-                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.poppins(fontSize: 13)));
+                          return DropdownMenuItem(
+                            value: c,
+                            child: Text(
+                              c,
+                              style: GoogleFonts.poppins(fontSize: 13),
+                            ),
+                          );
                         }).toList(),
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedCategory = val);
+                          if (val != null) {
+                            setState(() => _selectedCategory = val);
+                          }
                         },
                       ),
                     ),
@@ -467,7 +506,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     decoration: _inputDecoration(hint: 'Short description'),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Short summary is required';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Short summary is required';
+                      }
                       return null;
                     },
                   ),
@@ -482,7 +523,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     decoration: _inputDecoration(hint: 'Detailed description'),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Detailed description is required';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Detailed description is required';
+                      }
                       return null;
                     },
                   ),
@@ -571,7 +614,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                             Icon(
                               vt.icon,
                               size: 14,
-                              color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                              color: isSelected
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.secondaryText,
                             ),
                             const SizedBox(width: 6),
                             Text(vt.label),
@@ -581,12 +626,18 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.primaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _venueType = vt);

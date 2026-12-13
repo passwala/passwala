@@ -52,8 +52,7 @@ class _VendorCustomerInquiriesScreenState
 
   List<VendorInquiry> get _filteredInquiries {
     return _store.inquiries.where((inq) {
-      if (_selectedFilter == 'New' &&
-          inq.status != InquiryStatus.newInquiry) {
+      if (_selectedFilter == 'New' && inq.status != InquiryStatus.newInquiry) {
         return false;
       }
       if (_selectedFilter == 'In Progress' &&
@@ -107,7 +106,9 @@ class _VendorCustomerInquiriesScreenState
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: VendorColors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(6),
@@ -241,10 +242,7 @@ class _VendorCustomerInquiriesScreenState
       appBar: AppBar(
         title: Text(
           'Customer Inquiries',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -349,8 +347,9 @@ class _VendorCustomerInquiriesScreenState
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -376,29 +375,29 @@ class _VendorCustomerInquiriesScreenState
                             'Prospective patrons asking about prices, scheduling, availability, or ticket packages will appear here.',
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No inquiries match your current filter.',
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No inquiries match your current filter.',
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final inquiry = filtered[index];
-                              return InquiryCard(
-                                inquiry: inquiry,
-                                onTap: () => _showInquiryDetailsModal(inquiry),
-                              );
-                            },
                           ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final inquiry = filtered[index];
+                          return InquiryCard(
+                            inquiry: inquiry,
+                            onTap: () => _showInquiryDetailsModal(inquiry),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

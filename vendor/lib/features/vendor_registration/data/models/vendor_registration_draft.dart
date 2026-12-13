@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 
-enum OwnerRole {
-  owner,
-  founder,
-  partner,
-  authorizedRepresentative,
-}
+enum OwnerRole { owner, founder, partner, authorizedRepresentative }
 
 extension OwnerRoleExtension on OwnerRole {
   String get label {
@@ -24,11 +19,7 @@ extension OwnerRoleExtension on OwnerRole {
   }
 }
 
-enum ShopType {
-  physicalStore,
-  onlineStore,
-  both,
-}
+enum ShopType { physicalStore, onlineStore, both }
 
 extension ShopTypeExtension on ShopType {
   String get label {
@@ -43,11 +34,7 @@ extension ShopTypeExtension on ShopType {
   }
 }
 
-enum ServiceBusinessType {
-  individualProfessional,
-  serviceCompany,
-  teamAgency,
-}
+enum ServiceBusinessType { individualProfessional, serviceCompany, teamAgency }
 
 extension ServiceBusinessTypeExtension on ServiceBusinessType {
   String get label {
@@ -62,11 +49,7 @@ extension ServiceBusinessTypeExtension on ServiceBusinessType {
   }
 }
 
-enum OrganizerType {
-  individualOrganizer,
-  eventCompany,
-  organization,
-}
+enum OrganizerType { individualOrganizer, eventCompany, organization }
 
 extension OrganizerTypeExtension on OrganizerType {
   String get label {
@@ -81,12 +64,7 @@ extension OrganizerTypeExtension on OrganizerType {
   }
 }
 
-enum AddressType {
-  shopStore,
-  office,
-  homeBased,
-  other,
-}
+enum AddressType { shopStore, office, homeBased, other }
 
 extension AddressTypeExtension on AddressType {
   String get label {
@@ -103,12 +81,7 @@ extension AddressTypeExtension on AddressType {
   }
 }
 
-enum EventCoverageType {
-  localCity,
-  multipleCities,
-  statewide,
-  nationwide,
-}
+enum EventCoverageType { localCity, multipleCities, statewide, nationwide }
 
 extension EventCoverageTypeExtension on EventCoverageType {
   String get label {
@@ -244,13 +217,48 @@ class DaySchedule {
 
   static List<DaySchedule> defaultWeek() {
     return const [
-      DaySchedule(dayName: 'Monday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      DaySchedule(dayName: 'Tuesday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      DaySchedule(dayName: 'Wednesday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      DaySchedule(dayName: 'Thursday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      DaySchedule(dayName: 'Friday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      DaySchedule(dayName: 'Saturday', isOpen: true, openingTime: '09:00 AM', closingTime: '09:00 PM'),
-      DaySchedule(dayName: 'Sunday', isOpen: false, openingTime: '10:00 AM', closingTime: '06:00 PM'),
+      DaySchedule(
+        dayName: 'Monday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Tuesday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Wednesday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Thursday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Friday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Saturday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '09:00 PM',
+      ),
+      DaySchedule(
+        dayName: 'Sunday',
+        isOpen: false,
+        openingTime: '10:00 AM',
+        closingTime: '06:00 PM',
+      ),
     ];
   }
 }
@@ -425,9 +433,12 @@ class VendorRegistrationDraft {
     this.gstNumber,
     this.licenceNumber,
     this.aadhaarLast4,
-  })  : weeklySchedule = weeklySchedule ?? DaySchedule.defaultWeek(),
-        serviceLocalities = serviceLocalities ?? ['Satellite', 'Navrangpura', 'Bodakdev', 'Vastrapur', 'SG Highway'],
-        coveredCities = coveredCities ?? ['Ahmedabad', 'Gandhinagar', 'Vadodara', 'Surat'];
+  }) : weeklySchedule = weeklySchedule ?? DaySchedule.defaultWeek(),
+       serviceLocalities =
+           serviceLocalities ??
+           ['Satellite', 'Navrangpura', 'Bodakdev', 'Vastrapur', 'SG Highway'],
+       coveredCities =
+           coveredCities ?? ['Ahmedabad', 'Gandhinagar', 'Vadodara', 'Surat'];
 
   String get fullAddress {
     final parts = [
@@ -515,7 +526,8 @@ class VendorRegistrationDraft {
     return VendorRegistrationDraft(
       vendorType: vendorType ?? this.vendorType,
       businessCategory: businessCategory ?? this.businessCategory,
-      customBusinessCategory: customBusinessCategory ?? this.customBusinessCategory,
+      customBusinessCategory:
+          customBusinessCategory ?? this.customBusinessCategory,
       ownerLegalName: ownerLegalName ?? this.ownerLegalName,
       ownerDisplayName: ownerDisplayName ?? this.ownerDisplayName,
       ownerMobile: ownerMobile ?? this.ownerMobile,
@@ -528,12 +540,15 @@ class VendorRegistrationDraft {
       businessLogoPreview: businessLogoPreview ?? this.businessLogoPreview,
       establishmentYear: establishmentYear ?? this.establishmentYear,
       shopType: shopType ?? this.shopType,
-      productSpecialization: productSpecialization ?? this.productSpecialization,
+      productSpecialization:
+          productSpecialization ?? this.productSpecialization,
       serviceBusinessType: serviceBusinessType ?? this.serviceBusinessType,
-      primaryServiceDescription: primaryServiceDescription ?? this.primaryServiceDescription,
+      primaryServiceDescription:
+          primaryServiceDescription ?? this.primaryServiceDescription,
       organizerType: organizerType ?? this.organizerType,
       eventSpecialization: eventSpecialization ?? this.eventSpecialization,
-      businessContactMobile: businessContactMobile ?? this.businessContactMobile,
+      businessContactMobile:
+          businessContactMobile ?? this.businessContactMobile,
       businessContactEmail: businessContactEmail ?? this.businessContactEmail,
       whatsappNumber: whatsappNumber ?? this.whatsappNumber,
       website: website ?? this.website,
@@ -549,15 +564,18 @@ class VendorRegistrationDraft {
       state: state ?? this.state,
       pinCode: pinCode ?? this.pinCode,
       country: country ?? this.country,
-      useSameAsOwnerAddress: useSameAsOwnerAddress ?? this.useSameAsOwnerAddress,
+      useSameAsOwnerAddress:
+          useSameAsOwnerAddress ?? this.useSameAsOwnerAddress,
       mapLatitude: mapLatitude ?? this.mapLatitude,
       mapLongitude: mapLongitude ?? this.mapLongitude,
       mapLocationConfirmed: mapLocationConfirmed ?? this.mapLocationConfirmed,
-      mapLocationPreviewLabel: mapLocationPreviewLabel ?? this.mapLocationPreviewLabel,
+      mapLocationPreviewLabel:
+          mapLocationPreviewLabel ?? this.mapLocationPreviewLabel,
       weeklySchedule: weeklySchedule ?? this.weeklySchedule,
       isSameHoursEveryDay: isSameHoursEveryDay ?? this.isSameHoursEveryDay,
       isOpen24Hours: isOpen24Hours ?? this.isOpen24Hours,
-      localDeliveryAvailable: localDeliveryAvailable ?? this.localDeliveryAvailable,
+      localDeliveryAvailable:
+          localDeliveryAvailable ?? this.localDeliveryAvailable,
       storePickupAvailable: storePickupAvailable ?? this.storePickupAvailable,
       deliveryRadiusKm: deliveryRadiusKm ?? this.deliveryRadiusKm,
       serviceRadiusKm: serviceRadiusKm ?? this.serviceRadiusKm,
@@ -567,11 +585,15 @@ class VendorRegistrationDraft {
       primaryCity: primaryCity ?? this.primaryCity,
       coveredCities: coveredCities ?? this.coveredCities,
       businessProofType: businessProofType ?? this.businessProofType,
-      businessProofFileName: businessProofFileName ?? this.businessProofFileName,
-      isBusinessProofUploaded: isBusinessProofUploaded ?? this.isBusinessProofUploaded,
+      businessProofFileName:
+          businessProofFileName ?? this.businessProofFileName,
+      isBusinessProofUploaded:
+          isBusinessProofUploaded ?? this.isBusinessProofUploaded,
       identityProofType: identityProofType ?? this.identityProofType,
-      identityProofFileName: identityProofFileName ?? this.identityProofFileName,
-      isIdentityProofUploaded: isIdentityProofUploaded ?? this.isIdentityProofUploaded,
+      identityProofFileName:
+          identityProofFileName ?? this.identityProofFileName,
+      isIdentityProofUploaded:
+          isIdentityProofUploaded ?? this.isIdentityProofUploaded,
       payoutMethod: payoutMethod ?? this.payoutMethod,
       isPayoutConfigured: isPayoutConfigured ?? this.isPayoutConfigured,
       verificationStatus: verificationStatus ?? this.verificationStatus,

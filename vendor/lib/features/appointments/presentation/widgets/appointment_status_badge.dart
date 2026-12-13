@@ -5,10 +5,7 @@ import '../../data/models/vendor_appointment_draft.dart';
 class AppointmentStatusBadge extends StatelessWidget {
   final AppointmentStatus status;
 
-  const AppointmentStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const AppointmentStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +16,7 @@ class AppointmentStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

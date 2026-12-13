@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum OrderStatus {
-  newOrder,
-  accepted,
-  preparing,
-  ready,
-  completed,
-  cancelled,
-}
+enum OrderStatus { newOrder, accepted, preparing, ready, completed, cancelled }
 
 extension OrderStatusExtension on OrderStatus {
   String get label {
@@ -62,12 +55,7 @@ extension OrderStatusExtension on OrderStatus {
   }
 }
 
-enum OrderPaymentStatus {
-  pending,
-  paid,
-  refunded,
-  failed,
-}
+enum OrderPaymentStatus { pending, paid, refunded, failed }
 
 extension OrderPaymentStatusExtension on OrderPaymentStatus {
   String get label {
@@ -97,10 +85,7 @@ extension OrderPaymentStatusExtension on OrderPaymentStatus {
   }
 }
 
-enum OrderFulfillmentMethod {
-  storePickup,
-  localDelivery,
-}
+enum OrderFulfillmentMethod { storePickup, localDelivery }
 
 extension OrderFulfillmentMethodExtension on OrderFulfillmentMethod {
   String get label {
@@ -122,11 +107,7 @@ extension OrderFulfillmentMethodExtension on OrderFulfillmentMethod {
   }
 }
 
-enum OrderPreparationStatus {
-  notStarted,
-  inProgress,
-  ready,
-}
+enum OrderPreparationStatus { notStarted, inProgress, ready }
 
 extension OrderPreparationStatusExtension on OrderPreparationStatus {
   String get label {
@@ -260,7 +241,8 @@ class VendorOrder {
     required this.updatedAt,
   });
 
-  double get itemsSubtotal => items.fold(0.0, (sum, item) => sum + item.totalPrice);
+  double get itemsSubtotal =>
+      items.fold(0.0, (sum, item) => sum + item.totalPrice);
   double get totalAmount => itemsSubtotal + taxAmount + deliveryFee;
   int get totalItemCount => items.fold(0, (sum, item) => sum + item.quantity);
 

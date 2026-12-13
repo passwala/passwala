@@ -17,10 +17,7 @@ import 'vendor_offer_details_screen.dart';
 class VendorOffersScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorOffersScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorOffersScreen({super.key, this.draft});
 
   @override
   State<VendorOffersScreen> createState() => _VendorOffersScreenState();
@@ -101,10 +98,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       appBar: AppBar(
         title: Text(
           'Offers & Promotions',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -279,8 +273,9 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -315,39 +310,39 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                         },
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No offers match your selected filter or search keyword.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No offers match your selected filter or search keyword.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final offer = filtered[index];
-                              return OfferCard(
-                                offer: offer,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          VendorOfferDetailsScreen(
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final offer = filtered[index];
+                          return OfferCard(
+                            offer: offer,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      VendorOfferDetailsScreen(
                                         offerId: offer.id,
                                       ),
-                                    ),
-                                  );
-                                },
+                                ),
                               );
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

@@ -32,7 +32,10 @@ class AppointmentEmptyState extends StatelessWidget {
           EmptyIllustration(
             icon: icon,
             size: 130,
-            accents: const [Icons.event_available_rounded, Icons.schedule_rounded],
+            accents: const [
+              Icons.event_available_rounded,
+              Icons.schedule_rounded,
+            ],
           ),
           const SizedBox(height: 14),
           Text(

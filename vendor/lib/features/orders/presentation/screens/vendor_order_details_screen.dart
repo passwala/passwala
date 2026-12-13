@@ -57,15 +57,15 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
     if (_currentOrder == null) return;
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorOrderActionScreen(
-          draft: widget.draft,
-          order: _currentOrder,
-        ),
+        builder: (context) =>
+            VendorOrderActionScreen(draft: widget.draft, order: _currentOrder),
       ),
     );
     if (result == true && mounted) {
       setState(() {
-        _currentOrder = VendorOrderStore.instance.getOrderById(_currentOrder!.id) ?? _currentOrder;
+        _currentOrder =
+            VendorOrderStore.instance.getOrderById(_currentOrder!.id) ??
+            _currentOrder;
       });
     }
   }
@@ -82,7 +82,9 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
     );
     if (result == true && mounted) {
       setState(() {
-        _currentOrder = VendorOrderStore.instance.getOrderById(_currentOrder!.id) ?? _currentOrder;
+        _currentOrder =
+            VendorOrderStore.instance.getOrderById(_currentOrder!.id) ??
+            _currentOrder;
       });
     }
   }
@@ -99,7 +101,9 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
     );
     if (result == true && mounted) {
       setState(() {
-        _currentOrder = VendorOrderStore.instance.getOrderById(_currentOrder!.id) ?? _currentOrder;
+        _currentOrder =
+            VendorOrderStore.instance.getOrderById(_currentOrder!.id) ??
+            _currentOrder;
       });
     }
   }
@@ -134,12 +138,14 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
     return Column(
       children: [
         const OrderPreviewBanner(
-          message: 'No order selected. Order details will be displayed here when a customer order is selected from the orders list.',
+          message:
+              'No order selected. Order details will be displayed here when a customer order is selected from the orders list.',
         ),
         const Spacer(),
         const OrderEmptyState(
           title: 'No Order Available',
-          message: 'Order management workflows require an active customer order record. Once live backend synchronization is configured, incoming orders can be inspected here.',
+          message:
+              'Order management workflows require an active customer order record. Once live backend synchronization is configured, incoming orders can be inspected here.',
           icon: Icons.receipt_outlined,
         ),
         const Spacer(),
@@ -247,10 +253,18 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow(Icons.person_outline_rounded, 'Customer Name', o.customerName),
+                _buildInfoRow(
+                  Icons.person_outline_rounded,
+                  'Customer Name',
+                  o.customerName,
+                ),
                 if (o.customerPhone != null) ...[
                   const Divider(height: 16, color: VendorColors.borderSubtle),
-                  _buildInfoRow(Icons.phone_outlined, 'Contact Phone', o.customerPhone!),
+                  _buildInfoRow(
+                    Icons.phone_outlined,
+                    'Contact Phone',
+                    o.customerPhone!,
+                  ),
                 ],
                 const Divider(height: 16, color: VendorColors.borderSubtle),
                 _buildInfoRow(
@@ -260,7 +274,11 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                 ),
                 if (o.deliveryAddress != null) ...[
                   const Divider(height: 16, color: VendorColors.borderSubtle),
-                  _buildInfoRow(Icons.location_on_outlined, 'Delivery Address', o.deliveryAddress!),
+                  _buildInfoRow(
+                    Icons.location_on_outlined,
+                    'Delivery Address',
+                    o.deliveryAddress!,
+                  ),
                 ],
               ],
             ),
@@ -372,7 +390,10 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: VendorColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
@@ -430,7 +451,8 @@ class _VendorOrderDetailsScreenState extends State<VendorOrderDetailsScreen> {
             ),
             const SizedBox(height: 10),
           ],
-          if (o.status == OrderStatus.accepted || o.status == OrderStatus.preparing) ...[
+          if (o.status == OrderStatus.accepted ||
+              o.status == OrderStatus.preparing) ...[
             PrimaryButton(
               text: 'Order Preparation Workflow',
               onPressed: _navigateToPreparation,

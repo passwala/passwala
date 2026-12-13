@@ -31,8 +31,8 @@ class VendorEventCard extends StatelessWidget {
     final venueDisplay = event.venueType == EventVenueType.online
         ? 'Online Virtual Stream'
         : (event.venueName != null && event.venueName!.isNotEmpty
-            ? '${event.venueName}${event.city != null ? ", ${event.city}" : ""}'
-            : (event.city ?? 'Venue to be confirmed'));
+              ? '${event.venueName}${event.city != null ? ", ${event.city}" : ""}'
+              : (event.city ?? 'Venue to be confirmed'));
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -141,12 +141,20 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 13),
-                  label: Text('Edit', style: GoogleFonts.poppins(fontSize: 11.5)),
+                  label: Text(
+                    'Edit',
+                    style: GoogleFonts.poppins(fontSize: 11.5),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.primaryText,
                     side: const BorderSide(color: VendorColors.border),
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -155,12 +163,20 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onTickets,
                   icon: const Icon(Icons.style_outlined, size: 13),
-                  label: Text('Tickets', style: GoogleFonts.poppins(fontSize: 11.5)),
+                  label: Text(
+                    'Tickets',
+                    style: GoogleFonts.poppins(fontSize: 11.5),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.primaryOrange,
                     side: const BorderSide(color: VendorColors.primaryOrange),
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -169,12 +185,20 @@ class VendorEventCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onSchedule,
                   icon: const Icon(Icons.schedule_rounded, size: 13),
-                  label: Text('Agenda', style: GoogleFonts.poppins(fontSize: 11.5)),
+                  label: Text(
+                    'Agenda',
+                    style: GoogleFonts.poppins(fontSize: 11.5),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VendorColors.secondaryText,
                     side: const BorderSide(color: VendorColors.border),
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),

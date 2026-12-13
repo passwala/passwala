@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
 /// Coupon code lifecycle status.
-enum CouponStatus {
-  draft,
-  scheduled,
-  activePreview,
-  paused,
-  expired,
-}
+enum CouponStatus { draft, scheduled, activePreview, paused, expired }
 
 extension CouponStatusExtension on CouponStatus {
   String get label {

@@ -5,15 +5,13 @@ import '../../../../core/theme/vendor_colors.dart';
 class PasswordStrengthIndicator extends StatelessWidget {
   final String password;
 
-  const PasswordStrengthIndicator({
-    super.key,
-    required this.password,
-  });
+  const PasswordStrengthIndicator({super.key, required this.password});
 
   bool get _hasMinLength => password.length >= 8;
   bool get _hasNumber => password.contains(RegExp(r'[0-9]'));
   bool get _hasUppercase => password.contains(RegExp(r'[A-Z]'));
-  bool get _hasSpecialChar => password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
+  bool get _hasSpecialChar =>
+      password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
 
   int get _score {
     int score = 0;
@@ -120,14 +118,18 @@ class PasswordStrengthIndicator extends StatelessWidget {
         color: isMet ? VendorColors.successLight : VendorColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: isMet ? VendorColors.success.withValues(alpha: 0.3) : VendorColors.borderSubtle,
+          color: isMet
+              ? VendorColors.success.withValues(alpha: 0.3)
+              : VendorColors.borderSubtle,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isMet ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            isMet
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
             size: 12,
             color: isMet ? VendorColors.success : VendorColors.tertiaryText,
           ),

@@ -63,7 +63,8 @@ class ProductCategoryTile extends StatelessWidget {
                     color: VendorColors.primaryText,
                   ),
                 ),
-                if (category.description != null && category.description!.isNotEmpty) ...[
+                if (category.description != null &&
+                    category.description!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     category.description!,
@@ -77,9 +78,14 @@ class ProductCategoryTile extends StatelessWidget {
                 ],
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1.5,
+                  ),
                   decoration: BoxDecoration(
-                    color: productCount > 0 ? VendorColors.lightOrange : VendorColors.surfaceSubtle,
+                    color: productCount > 0
+                        ? VendorColors.lightOrange
+                        : VendorColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -87,7 +93,9 @@ class ProductCategoryTile extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
-                      color: productCount > 0 ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                      color: productCount > 0
+                          ? VendorColors.primaryOrange
+                          : VendorColors.secondaryText,
                     ),
                   ),
                 ),
@@ -95,13 +103,21 @@ class ProductCategoryTile extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 18, color: VendorColors.secondaryText),
+            icon: const Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: VendorColors.secondaryText,
+            ),
             tooltip: 'Edit Category',
             onPressed: onEdit,
             visualDensity: VisualDensity.compact,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFDC2626)),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: 18,
+              color: Color(0xFFDC2626),
+            ),
             tooltip: 'Delete Category',
             onPressed: onDelete,
             visualDensity: VisualDensity.compact,

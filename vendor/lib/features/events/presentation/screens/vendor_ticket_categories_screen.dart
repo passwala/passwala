@@ -13,10 +13,7 @@ import '../widgets/ticket_category_card.dart';
 class VendorTicketCategoriesScreen extends StatefulWidget {
   final String? eventId;
 
-  const VendorTicketCategoriesScreen({
-    super.key,
-    this.eventId,
-  });
+  const VendorTicketCategoriesScreen({super.key, this.eventId});
 
   @override
   State<VendorTicketCategoriesScreen> createState() =>
@@ -40,7 +37,8 @@ class _VendorTicketCategoriesScreenState
   void initState() {
     super.initState();
     final events = VendorEventStore.instance.events;
-    if (widget.eventId != null && VendorEventStore.instance.findEventById(widget.eventId!) != null) {
+    if (widget.eventId != null &&
+        VendorEventStore.instance.findEventById(widget.eventId!) != null) {
       _selectedEventId = widget.eventId;
     } else if (events.isNotEmpty) {
       _selectedEventId = events.first.id;
@@ -56,15 +54,17 @@ class _VendorTicketCategoriesScreenState
     final priceCtrl = TextEditingController(
       text: category != null
           ? (category.price.truncateToDouble() == category.price
-              ? category.price.toInt().toString()
-              : category.price.toString())
+                ? category.price.toInt().toString()
+                : category.price.toString())
           : '0',
     );
     final capacityCtrl = TextEditingController(
       text: category?.capacity != null ? category!.capacity.toString() : '',
     );
     final perCustomerCtrl = TextEditingController(
-      text: category?.perCustomerLimit != null ? category!.perCustomerLimit.toString() : '4',
+      text: category?.perCustomerLimit != null
+          ? category!.perCustomerLimit.toString()
+          : '4',
     );
 
     final formKey = GlobalKey<FormState>();
@@ -105,7 +105,9 @@ class _VendorTicketCategoriesScreenState
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isEdit ? 'Edit Ticket Category' : 'Add Ticket Category Draft',
+                        isEdit
+                            ? 'Edit Ticket Category'
+                            : 'Add Ticket Category Draft',
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -154,20 +156,33 @@ class _VendorTicketCategoriesScreenState
                       // Category Name
                       Text(
                         'Tier Name *',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: nameCtrl,
-                        decoration: _modalInputDecoration(hint: 'e.g. VIP Pass / General Admission'),
+                        decoration: _modalInputDecoration(
+                          hint: 'e.g. VIP Pass / General Admission',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Category name is required';
-                          final existing = VendorEventStore.instance.getTicketCategoriesForEvent(_selectedEventId!);
-                          final isDuplicate = existing.any((c) =>
-                              c.categoryName.toLowerCase() == val.trim().toLowerCase() &&
-                              c.id != category?.id);
-                          if (isDuplicate) return 'This category name already exists for this event';
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Category name is required';
+                          }
+                          final existing = VendorEventStore.instance
+                              .getTicketCategoriesForEvent(_selectedEventId!);
+                          final isDuplicate = existing.any(
+                            (c) =>
+                                c.categoryName.toLowerCase() ==
+                                    val.trim().toLowerCase() &&
+                                c.id != category?.id,
+                          );
+                          if (isDuplicate) {
+                            return 'This category name already exists for this event';
+                          }
                           return null;
                         },
                       ),
@@ -183,18 +198,30 @@ class _VendorTicketCategoriesScreenState
                               children: [
                                 Text(
                                   'Price (₹) *',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: priceCtrl,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: _modalInputDecoration(hint: '0 for Free'),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  decoration: _modalInputDecoration(
+                                    hint: '0 for Free',
+                                  ),
                                   style: GoogleFonts.poppins(fontSize: 13),
                                   validator: (val) {
-                                    if (val == null || val.trim().isEmpty) return 'Required';
+                                    if (val == null || val.trim().isEmpty) {
+                                      return 'Required';
+                                    }
                                     final p = double.tryParse(val.trim());
-                                    if (p == null || p < 0) return 'Invalid price';
+                                    if (p == null || p < 0) {
+                                      return 'Invalid price';
+                                    }
                                     return null;
                                   },
                                 ),
@@ -208,18 +235,25 @@ class _VendorTicketCategoriesScreenState
                               children: [
                                 Text(
                                   'Limit / Buyer',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: perCustomerCtrl,
                                   keyboardType: TextInputType.number,
-                                  decoration: _modalInputDecoration(hint: 'e.g. 4 passes'),
+                                  decoration: _modalInputDecoration(
+                                    hint: 'e.g. 4 passes',
+                                  ),
                                   style: GoogleFonts.poppins(fontSize: 13),
                                   validator: (val) {
                                     if (val != null && val.trim().isNotEmpty) {
                                       final l = int.tryParse(val.trim());
-                                      if (l == null || l <= 0) return 'Must be > 0';
+                                      if (l == null || l <= 0) {
+                                        return 'Must be > 0';
+                                      }
                                     }
                                     return null;
                                   },
@@ -235,18 +269,25 @@ class _VendorTicketCategoriesScreenState
                       // Capacity Quota
                       Text(
                         'Total Pass Quota (Optional)',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: capacityCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: _modalInputDecoration(hint: 'e.g. 200 (Leave empty for unlimited)'),
+                        decoration: _modalInputDecoration(
+                          hint: 'e.g. 200 (Leave empty for unlimited)',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
                           if (val != null && val.trim().isNotEmpty) {
                             final c = int.tryParse(val.trim());
-                            if (c == null || c <= 0) return 'Must be a positive whole number';
+                            if (c == null || c <= 0) {
+                              return 'Must be a positive whole number';
+                            }
                           }
                           return null;
                         },
@@ -257,20 +298,28 @@ class _VendorTicketCategoriesScreenState
                       // Description
                       Text(
                         'Perks / Tier Description (Optional)',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 2,
-                        decoration: _modalInputDecoration(hint: 'e.g. Includes front-row seating and complimentary mocktail'),
+                        decoration: _modalInputDecoration(
+                          hint:
+                              'e.g. Includes front-row seating and complimentary mocktail',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13),
                       ),
 
                       const SizedBox(height: 20),
 
                       PrimaryButton(
-                        text: isEdit ? 'Update Ticket Tier' : 'Save Ticket Tier Draft',
+                        text: isEdit
+                            ? 'Update Ticket Tier'
+                            : 'Save Ticket Tier Draft',
                         onPressed: () {
                           if (!formKey.currentState!.validate()) return;
 
@@ -285,18 +334,24 @@ class _VendorTicketCategoriesScreenState
                           if (isEdit) {
                             final updated = category.copyWith(
                               categoryName: nameCtrl.text.trim(),
-                              description: descCtrl.text.trim().isNotEmpty ? descCtrl.text.trim() : null,
+                              description: descCtrl.text.trim().isNotEmpty
+                                  ? descCtrl.text.trim()
+                                  : null,
                               price: p,
                               capacity: cap,
                               perCustomerLimit: lim,
                             );
-                            VendorEventStore.instance.updateTicketCategory(updated);
+                            VendorEventStore.instance.updateTicketCategory(
+                              updated,
+                            );
                           } else {
                             final newCat = VendorTicketCategoryDraft(
                               id: 'TC-${DateTime.now().millisecondsSinceEpoch}',
                               eventId: _selectedEventId!,
                               categoryName: nameCtrl.text.trim(),
-                              description: descCtrl.text.trim().isNotEmpty ? descCtrl.text.trim() : null,
+                              description: descCtrl.text.trim().isNotEmpty
+                                  ? descCtrl.text.trim()
+                                  : null,
                               price: p,
                               capacity: cap,
                               perCustomerLimit: lim,
@@ -324,7 +379,9 @@ class _VendorTicketCategoriesScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Delete Ticket Category?',
             style: GoogleFonts.poppins(
@@ -343,7 +400,10 @@ class _VendorTicketCategoriesScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -354,7 +414,9 @@ class _VendorTicketCategoriesScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Delete'),
             ),
@@ -391,7 +453,11 @@ class _VendorTicketCategoriesScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.style_outlined, size: 48, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.style_outlined,
+                  size: 48,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'No Event Drafts Available',
@@ -405,7 +471,10 @@ class _VendorTicketCategoriesScreenState
                 Text(
                   'Create an event draft first before configuring ticket categories and access passes.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -419,7 +488,9 @@ class _VendorTicketCategoriesScreenState
       );
     }
 
-    final currentEvent = store.findEventById(_selectedEventId ?? events.first.id);
+    final currentEvent = store.findEventById(
+      _selectedEventId ?? events.first.id,
+    );
     final categories = currentEvent != null
         ? store.getTicketCategoriesForEvent(currentEvent.id)
         : <VendorTicketCategoryDraft>[];
@@ -467,7 +538,10 @@ class _VendorTicketCategoriesScreenState
                   child: DropdownButton<String>(
                     value: currentEvent?.id,
                     isExpanded: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 20,
+                    ),
                     items: events.map((e) {
                       return DropdownMenuItem(
                         value: e.id,
@@ -500,7 +574,11 @@ class _VendorTicketCategoriesScreenState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -531,7 +609,10 @@ class _VendorTicketCategoriesScreenState
                   ),
                   TextButton.icon(
                     onPressed: () => _showAddOrEditCategoryModal(),
-                    icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
+                    icon: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 16,
+                    ),
                     label: Text(
                       'Add Tier',
                       style: GoogleFonts.poppins(
@@ -553,7 +634,11 @@ class _VendorTicketCategoriesScreenState
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.confirmation_number_outlined, size: 38, color: VendorColors.secondaryText),
+                            const Icon(
+                              Icons.confirmation_number_outlined,
+                              size: 38,
+                              color: VendorColors.secondaryText,
+                            ),
                             const SizedBox(height: 10),
                             Text(
                               'No Ticket Categories Configured',
@@ -567,19 +652,24 @@ class _VendorTicketCategoriesScreenState
                             Text(
                               'Add tiers like VIP, Early Bird, or General Admission for this event.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: VendorColors.secondaryText,
+                              ),
                             ),
                           ],
                         ),
                       )
                     : ListView.separated(
                         itemCount: categories.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final cat = categories[index];
                           return TicketCategoryCard(
                             category: cat,
-                            onEdit: () => _showAddOrEditCategoryModal(category: cat),
+                            onEdit: () =>
+                                _showAddOrEditCategoryModal(category: cat),
                             onDelete: () => _confirmDeleteCategory(cat),
                           );
                         },

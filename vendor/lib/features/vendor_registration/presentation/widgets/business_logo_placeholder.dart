@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/photo_picker.dart';
 
 class BusinessLogoPlaceholder extends StatelessWidget {
   final String? logoPreview;
@@ -12,143 +13,14 @@ class BusinessLogoPlaceholder extends StatelessWidget {
     required this.onLogoChanged,
   });
 
-  void _showMockPicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: VendorColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Select Business Logo',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.primaryText,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Choose a sample brand emblem for UI demonstration:',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: VendorColors.secondaryText,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildOption(
-                    ctx,
-                    label: 'Store Crest',
-                    icon: Icons.storefront_rounded,
-                    color: VendorColors.primaryOrange,
-                    value: 'crest',
-                  ),
-                  _buildOption(
-                    ctx,
-                    label: 'Service Star',
-                    icon: Icons.star_rounded,
-                    color: const Color(0xFF059669),
-                    value: 'star',
-                  ),
-                  _buildOption(
-                    ctx,
-                    label: 'Event Ticket',
-                    icon: Icons.confirmation_number_rounded,
-                    color: const Color(0xFFEA580C),
-                    value: 'ticket',
-                  ),
-                  _buildOption(
-                    ctx,
-                    label: 'Remove',
-                    icon: Icons.delete_outline_rounded,
-                    color: const Color(0xFFDC2626),
-                    value: null,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildOption(
-    BuildContext ctx, {
-    required String label,
-    required IconData icon,
-    required Color color,
-    required String? value,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.pop(ctx);
-        onLogoChanged(value);
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 26),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: VendorColors.primaryText,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData _getPreviewIcon(String? preview) {
-    switch (preview) {
-      case 'crest':
-        return Icons.storefront_rounded;
-      case 'star':
-        return Icons.star_rounded;
-      case 'ticket':
-        return Icons.confirmation_number_rounded;
-      default:
-        return Icons.add_photo_alternate_outlined;
-    }
+  Future<void> _pick(BuildContext context) async {
+    final path = await pickVendorPhoto(context, title: 'Add business logo');
+    if (path != null) onLogoChanged(path);
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasLogo = logoPreview != null;
+    final hasLogo = logoPreview != null && logoPreview!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,7 +48,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         InkWell(
-          onTap: () => _showMockPicker(context),
+          onTap: () => _pick(context),
           borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -184,7 +56,9 @@ class BusinessLogoPlaceholder extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: hasLogo ? VendorColors.primaryOrange : VendorColors.border,
+                color: hasLogo
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: hasLogo ? 1.6 : 1.2,
               ),
               boxShadow: [
@@ -206,13 +80,14 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                         : VendorColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    _getPreviewIcon(logoPreview),
-                    size: 26,
-                    color: hasLogo
-                        ? VendorColors.primaryOrange
-                        : VendorColors.secondaryText,
-                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: hasLogo
+                      ? LocalPhoto(path: logoPreview!, iconSize: 24)
+                      : const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 26,
+                          color: VendorColors.secondaryText,
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -220,7 +95,7 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        hasLogo ? 'Brand Emblem Selected' : 'Upload Business Logo',
+                        hasLogo ? 'Logo added' : 'Upload Business Logo',
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -230,8 +105,8 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         hasLogo
-                            ? 'Tap to change or remove emblem'
-                            : 'PNG or JPG, up to 5MB (Square 1:1 ratio recommended)',
+                            ? 'Tap to change'
+                            : 'Take a photo or choose from gallery (square looks best)',
                         style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w400,
@@ -241,11 +116,22 @@ class BusinessLogoPlaceholder extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  hasLogo ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                  color: hasLogo ? VendorColors.success : VendorColors.primaryOrange,
-                  size: 20,
-                ),
+                hasLogo
+                    ? IconButton(
+                        tooltip: 'Remove logo',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 20,
+                        ),
+                        onPressed: () => onLogoChanged(null),
+                      )
+                    : const Icon(
+                        Icons.upload_file_rounded,
+                        color: VendorColors.primaryOrange,
+                        size: 20,
+                      ),
               ],
             ),
           ),

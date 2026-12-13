@@ -12,24 +12,21 @@ import '../../../vendor_registration/data/models/vendor_registration_draft.dart'
 class VendorBusinessProfilePreviewScreen extends StatelessWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorBusinessProfilePreviewScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorBusinessProfilePreviewScreen({super.key, required this.draft});
 
   @override
   Widget build(BuildContext context) {
     final businessTitle = draft.businessDisplayName?.isNotEmpty == true
         ? draft.businessDisplayName!
         : (draft.businessName.isNotEmpty
-            ? draft.businessName
-            : 'Unspecified Business Name');
+              ? draft.businessName
+              : 'Unspecified Business Name');
 
     final categoryLabel = draft.customBusinessCategory?.isNotEmpty == true
         ? draft.customBusinessCategory!
         : (draft.businessCategory.isNotEmpty
-            ? draft.businessCategory
-            : draft.vendorType.title);
+              ? draft.businessCategory
+              : draft.vendorType.title);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -134,7 +131,10 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                               top: 12,
                               right: 12,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.4),
                                   borderRadius: BorderRadius.circular(20),
@@ -171,10 +171,15 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: VendorColors.border, width: 2),
+                                      border: Border.all(
+                                        color: VendorColors.border,
+                                        width: 2,
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.08),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.08,
+                                          ),
                                           blurRadius: 8,
                                           offset: const Offset(0, 3),
                                         ),
@@ -193,12 +198,22 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                     child: Padding(
                                       padding: const EdgeInsets.only(bottom: 6),
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: draft.verificationStatus.backgroundColor,
-                                          borderRadius: BorderRadius.circular(8),
+                                          color: draft
+                                              .verificationStatus
+                                              .backgroundColor,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                           border: Border.all(
-                                            color: draft.verificationStatus.color.withValues(alpha: 0.3),
+                                            color: draft
+                                                .verificationStatus
+                                                .color
+                                                .withValues(alpha: 0.3),
                                           ),
                                         ),
                                         child: Row(
@@ -207,7 +222,9 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                             Icon(
                                               draft.verificationStatus.icon,
                                               size: 13,
-                                              color: draft.verificationStatus.color,
+                                              color: draft
+                                                  .verificationStatus
+                                                  .color,
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
@@ -215,7 +232,9 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                               style: GoogleFonts.poppins(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
-                                                color: draft.verificationStatus.color,
+                                                color: draft
+                                                    .verificationStatus
+                                                    .color,
                                               ),
                                             ),
                                           ],
@@ -256,9 +275,11 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                         : 'No business description provided yet. Add an informative description in your registration details.',
                                     style: GoogleFonts.poppins(
                                       fontSize: 13,
-                                      color: draft.businessDescription.isNotEmpty
+                                      color:
+                                          draft.businessDescription.isNotEmpty
                                           ? VendorColors.secondaryText
-                                          : VendorColors.secondaryText.withValues(alpha: 0.6),
+                                          : VendorColors.secondaryText
+                                                .withValues(alpha: 0.6),
                                       height: 1.45,
                                     ),
                                   ),
@@ -306,7 +327,10 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(10),
@@ -363,7 +387,9 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                                   : 'Closed',
                               style: GoogleFonts.poppins(
                                 fontSize: 12.5,
-                                fontWeight: schedule.isOpen ? FontWeight.w600 : FontWeight.w500,
+                                fontWeight: schedule.isOpen
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
                                 color: schedule.isOpen
                                     ? VendorColors.primaryText
                                     : const Color(0xFFDC2626),
@@ -389,14 +415,18 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                         label: 'Business Phone',
                         value: draft.businessContactMobile.isNotEmpty
                             ? '+91 ${draft.businessContactMobile}'
-                            : (draft.ownerMobile.isNotEmpty ? '+91 ${draft.ownerMobile}' : '--'),
+                            : (draft.ownerMobile.isNotEmpty
+                                  ? '+91 ${draft.ownerMobile}'
+                                  : '--'),
                       ),
                       _buildContactRow(
                         icon: Icons.email_outlined,
                         label: 'Support Email',
                         value: draft.businessContactEmail.isNotEmpty
                             ? draft.businessContactEmail
-                            : (draft.ownerEmail.isNotEmpty ? draft.ownerEmail : '--'),
+                            : (draft.ownerEmail.isNotEmpty
+                                  ? draft.ownerEmail
+                                  : '--'),
                       ),
                       if (draft.whatsappNumber?.isNotEmpty == true)
                         _buildContactRow(

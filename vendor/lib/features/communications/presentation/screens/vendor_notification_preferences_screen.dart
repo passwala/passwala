@@ -90,9 +90,7 @@ class _VendorNotificationPreferencesScreenState
     _store.resetSettingsToDefault();
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Preferences reset to platform defaults.'),
-      ),
+      const SnackBar(content: Text('Preferences reset to platform defaults.')),
     );
   }
 
@@ -102,10 +100,7 @@ class _VendorNotificationPreferencesScreenState
       appBar: AppBar(
         title: Text(
           'Notification Preferences',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           TextButton(
@@ -196,7 +191,10 @@ class _VendorNotificationPreferencesScreenState
                         activeTrackColor: VendorColors.primaryOrange,
                         onChanged: (val) => setState(() => _inAppAlerts = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Push Notifications',
@@ -207,7 +205,7 @@ class _VendorNotificationPreferencesScreenState
                           ),
                         ),
                         subtitle: Text(
-                          'Simulate lock-screen push alerts for critical events.',
+                          'Show alerts on the lock screen for important updates.',
                           style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.secondaryText,
@@ -217,7 +215,10 @@ class _VendorNotificationPreferencesScreenState
                         activeTrackColor: VendorColors.primaryOrange,
                         onChanged: (val) => setState(() => _pushAlerts = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Email Notifications',
@@ -268,7 +269,10 @@ class _VendorNotificationPreferencesScreenState
                         activeTrackColor: VendorColors.primaryOrange,
                         onChanged: (val) => setState(() => _orderUpdates = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Appointments & Client Visits',
@@ -283,7 +287,10 @@ class _VendorNotificationPreferencesScreenState
                         onChanged: (val) =>
                             setState(() => _appointmentReminders = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Event Ticket Sales & Gate Passes',
@@ -297,7 +304,10 @@ class _VendorNotificationPreferencesScreenState
                         activeTrackColor: VendorColors.primaryOrange,
                         onChanged: (val) => setState(() => _ticketSales = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Settlement & Payout Milestones',
@@ -312,7 +322,10 @@ class _VendorNotificationPreferencesScreenState
                         onChanged: (val) =>
                             setState(() => _paymentSettlements = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Customer Inquiries & Messages',
@@ -327,7 +340,10 @@ class _VendorNotificationPreferencesScreenState
                         onChanged: (val) =>
                             setState(() => _customerInquiries = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'New Customer Reviews',
@@ -341,7 +357,10 @@ class _VendorNotificationPreferencesScreenState
                         activeTrackColor: VendorColors.primaryOrange,
                         onChanged: (val) => setState(() => _reviewAlerts = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Promotional & Seasonal Tips',

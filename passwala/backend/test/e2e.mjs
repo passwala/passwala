@@ -57,11 +57,18 @@ await client.query(`create function public.set_updated_at() returns trigger lang
 const schema = fs.readFileSync(path.join(BACKEND, 'database/schema.sql'), 'utf8');
 await client.query(schema);
 await client.query(schema); // must be safe to run twice
+const listingCount = async () => (await client.query(`select (select count(*) from app_shops) + (select count(*) from app_products)
+  + (select count(*) from app_services) + (select count(*) from app_events) n`)).rows[0].n;
+ok('real schema adds no made-up shops, products, services or events', Number(await listingCount()) === 0);
+// Test-only listings (never run in the real project).
+const testSeed = fs.readFileSync(path.join(BACKEND, 'database/test_seed.sql'), 'utf8');
+await client.query(testSeed);
+await client.query(testSeed);
 const counts = (await client.query(`select (select count(*) from app_shops) s, (select count(*) from app_products) p,
   (select count(*) from app_services) v, (select count(*) from app_events) e, (select count(*) from app_categories) c`)).rows[0];
 const oldLeft = (await client.query(`select ${OLD.map((t) => `(select count(*) from public.${t} where note = 'old')`).join(' + ')} n`)).rows[0].n;
 ok('existing tables with the same names left untouched', Number(oldLeft) === OLD.length);
-ok('schema runs twice without duplicating seed data', counts.s == 3 && counts.p == 6 && counts.v == 4 && counts.e == 3 && counts.c == 12, JSON.stringify(counts));
+ok('schema runs twice without duplicating seed data', counts.s == 3 && counts.p == 6 && counts.v == 4 && counts.e == 3 && counts.c == 29, JSON.stringify(counts));
 
 // PostgREST + a proxy that adds Supabase's /rest/v1 prefix.
 fs.writeFileSync(path.join(HERE, '.data', 'pgrst.conf'), `db-uri = "postgres://authenticator:pw@127.0.0.1:${PG_PORT}/app"
@@ -189,7 +196,7 @@ try {
   r = await call('POST', '/me/addresses', { label: 'Home', fullAddress: 'x', postalCode: '12' }, token); ok('bad pin rejected', r.status === 400);
 
   // ---- catalog
-  r = await call('GET', '/categories?kind=shop'); ok('categories', r.status === 200 && r.json.categories.length === 4);
+  r = await call('GET', '/categories?kind=shop'); ok('categories', r.status === 200 && r.json.categories.length === 9 && r.json.categories.every((c) => c.name !== 'Restaurants'));
   r = await call('GET', '/shops'); ok('shops with category', r.status === 200 && r.json.shops.length === 3 && r.json.shops[0].category?.name, JSON.stringify(r).slice(0, 300));
   const cityMart = r.json.shops.find((s) => s.name === 'City Mart Supermarket');
   r = await call('GET', '/shops?q=bake'); ok('shop search', r.json.shops.length === 1 && r.json.shops[0].name === 'Fresh Bake House');
@@ -334,6 +341,19 @@ try {
   const body = JSON.parse(Buffer.from(forged[1], 'base64url').toString()); body.sid = crypto.randomUUID();
   r = await call('GET', '/me', null, `${forged[0]}.${Buffer.from(JSON.stringify(body)).toString('base64url')}.${forged[2]}`);
   ok('edited token rejected', r.status === 401);
+
+  // ---- removing the old made-up listings from a real project
+  const removeDemo = fs.readFileSync(path.join(BACKEND, 'database/remove_demo_data.sql'), 'utf8');
+  const booked = (await client.query(`select distinct shop_id from app_bookings where shop_id is not null`)).rows.map((x) => x.shop_id);
+  await client.query(removeDemo);
+  await client.query(removeDemo); // safe to run again
+  const left = (await client.query(`select (select count(*) from app_shops where is_active) s, (select count(*) from app_services where is_active) v,
+    (select count(*) from app_events where is_active) e, (select count(*) from app_shops) all_shops, (select count(*) from app_categories) c`)).rows[0];
+  ok('demo cleanup: nothing made-up stays visible, categories kept', left.s == 0 && left.v == 0 && left.e == 0 && left.c == 29, JSON.stringify(left));
+  ok('demo cleanup: shops with orders are hidden, not deleted', Number(left.all_shops) === booked.length && booked.length > 0, JSON.stringify({ left, booked }));
+  r = await call('GET', `/bookings/${order.id}`, null, token);
+  ok('demo cleanup: old orders still open', r.status === 200 && r.json.booking.shop?.name === 'City Mart Supermarket', JSON.stringify(r).slice(0, 300));
+  r = await call('GET', '/shops'); ok('demo cleanup: customer app shows no made-up shops', r.json.shops.length === 0);
 
   // ---- delete account
   r = await call('DELETE', '/me', null, token); ok('delete needs confirmation', r.status === 400);

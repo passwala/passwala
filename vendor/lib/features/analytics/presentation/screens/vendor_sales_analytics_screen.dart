@@ -19,10 +19,7 @@ import '../widgets/analytics_time_range_selector.dart';
 class VendorSalesAnalyticsScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorSalesAnalyticsScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorSalesAnalyticsScreen({super.key, this.draft});
 
   @override
   State<VendorSalesAnalyticsScreen> createState() =>
@@ -36,20 +33,21 @@ class _VendorSalesAnalyticsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final vendorType = widget.draft?.vendorType ?? VendorCategoryType.retailShop;
+    final vendorType =
+        widget.draft?.vendorType ?? VendorCategoryType.retailShop;
     final hasTransactions = _financeStore.transactions.isNotEmpty;
 
     final String grossLabel = vendorType == VendorCategoryType.eventOrganizer
         ? 'Gross Ticket Revenue'
         : vendorType == VendorCategoryType.localServices
-            ? 'Gross Service Billing'
-            : 'Gross Store Sales';
+        ? 'Gross Service Billing'
+        : 'Gross Store Sales';
 
     final String volumeLabel = vendorType == VendorCategoryType.eventOrganizer
         ? 'Passes Sold'
         : vendorType == VendorCategoryType.localServices
-            ? 'Appointments Fulfilled'
-            : 'Completed Orders';
+        ? 'Appointments Fulfilled'
+        : 'Completed Orders';
 
     final int volumeCount = vendorType == VendorCategoryType.eventOrganizer
         ? VendorTicketOrderStore.instance.totalOrdersCount
@@ -71,10 +69,7 @@ class _VendorSalesAnalyticsScreenState
       appBar: AppBar(
         title: Text(
           'Sales & Revenue',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -269,7 +264,10 @@ class _VendorSalesAnalyticsScreenState
                             : '--',
                         color: VendorColors.primaryText,
                       ),
-                      const Divider(height: 20, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 20,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildPipelineRow(
                         label: 'Platform Fee & Commission',
                         value: hasPlatformFeeRecord
@@ -277,7 +275,10 @@ class _VendorSalesAnalyticsScreenState
                             : '--',
                         color: VendorColors.warning,
                       ),
-                      const Divider(height: 20, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 20,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildPipelineRow(
                         label: 'Withdrawn Payouts',
                         value: hasTransactions
@@ -285,7 +286,10 @@ class _VendorSalesAnalyticsScreenState
                             : '--',
                         color: const Color(0xFFFF6B00),
                       ),
-                      const Divider(height: 20, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 20,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildPipelineRow(
                         label: 'Available Settlement Balance',
                         value: hasTransactions

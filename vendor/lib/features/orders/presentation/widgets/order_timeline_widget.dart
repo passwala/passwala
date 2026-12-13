@@ -28,7 +28,11 @@ class OrderTimelineWidget extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.cancel_outlined, color: Color(0xFFDC2626), size: 20),
+            const Icon(
+              Icons.cancel_outlined,
+              color: Color(0xFFDC2626),
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -72,9 +76,13 @@ class OrderTimelineWidget extends StatelessWidget {
                   height: 20,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDone ? VendorColors.primaryOrange : VendorColors.surfaceSubtle,
+                    color: isDone
+                        ? VendorColors.primaryOrange
+                        : VendorColors.surfaceSubtle,
                     border: Border.all(
-                      color: isDone ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isDone
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: 2,
                     ),
                   ),
@@ -103,13 +111,20 @@ class OrderTimelineWidget extends StatelessWidget {
                       step['title'] as String,
                       style: GoogleFonts.poppins(
                         fontSize: 13,
-                        fontWeight: isCurrent ? FontWeight.w700 : (isDone ? FontWeight.w600 : FontWeight.w500),
-                        color: isDone ? VendorColors.primaryText : VendorColors.secondaryText,
+                        fontWeight: isCurrent
+                            ? FontWeight.w700
+                            : (isDone ? FontWeight.w600 : FontWeight.w500),
+                        color: isDone
+                            ? VendorColors.primaryText
+                            : VendorColors.secondaryText,
                       ),
                     ),
                     if (isCurrent)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.lightOrange,
                           borderRadius: BorderRadius.circular(4),

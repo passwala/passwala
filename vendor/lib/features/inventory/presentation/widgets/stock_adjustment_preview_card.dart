@@ -20,22 +20,32 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final beforeText = currentStock != null ? '$currentStock $unitLabel' : 'Not Configured';
-    final afterText = targetQuantity != null ? '$targetQuantity $unitLabel' : '--';
+    final beforeText = currentStock != null
+        ? '$currentStock $unitLabel'
+        : 'Not Configured';
+    final afterText = targetQuantity != null
+        ? '$targetQuantity $unitLabel'
+        : '--';
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: VendorColors.lightOrange.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: VendorColors.primaryOrange.withValues(alpha: 0.3),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.compare_arrows_rounded, size: 18, color: VendorColors.primaryOrange),
+              const Icon(
+                Icons.compare_arrows_rounded,
+                size: 18,
+                color: VendorColors.primaryOrange,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Stock After Change',
@@ -107,7 +117,9 @@ class StockAdjustmentPreviewCard extends StatelessWidget {
                       style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: targetQuantity == 0 ? const Color(0xFFDC2626) : VendorColors.primaryOrange,
+                        color: targetQuantity == 0
+                            ? const Color(0xFFDC2626)
+                            : VendorColors.primaryOrange,
                       ),
                     ),
                   ],

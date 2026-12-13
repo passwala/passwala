@@ -58,12 +58,7 @@ extension TransactionTypeExtension on TransactionType {
   }
 }
 
-enum TransactionStatus {
-  pending,
-  completed,
-  processing,
-  failed,
-}
+enum TransactionStatus { pending, completed, processing, failed }
 
 extension TransactionStatusExtension on TransactionStatus {
   String get label {

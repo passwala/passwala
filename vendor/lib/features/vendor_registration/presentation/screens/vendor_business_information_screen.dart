@@ -17,10 +17,7 @@ import 'vendor_contact_information_screen.dart';
 class VendorBusinessInformationScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorBusinessInformationScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorBusinessInformationScreen({super.key, required this.draft});
 
   @override
   State<VendorBusinessInformationScreen> createState() =>
@@ -39,7 +36,8 @@ class _VendorBusinessInformationScreenState
 
   // Type specific selections
   ShopType _shopType = ShopType.physicalStore;
-  ServiceBusinessType _serviceBusinessType = ServiceBusinessType.individualProfessional;
+  ServiceBusinessType _serviceBusinessType =
+      ServiceBusinessType.individualProfessional;
   OrganizerType _organizerType = OrganizerType.individualOrganizer;
 
   String? _businessNameError;
@@ -49,19 +47,30 @@ class _VendorBusinessInformationScreenState
   @override
   void initState() {
     super.initState();
-    _businessNameController = TextEditingController(text: widget.draft.businessName);
-    _displayNameController = TextEditingController(text: widget.draft.businessDisplayName ?? '');
-    _descriptionController = TextEditingController(text: widget.draft.businessDescription);
-    _yearController = TextEditingController(text: widget.draft.establishmentYear ?? '');
+    _businessNameController = TextEditingController(
+      text: widget.draft.businessName,
+    );
+    _displayNameController = TextEditingController(
+      text: widget.draft.businessDisplayName ?? '',
+    );
+    _descriptionController = TextEditingController(
+      text: widget.draft.businessDescription,
+    );
+    _yearController = TextEditingController(
+      text: widget.draft.establishmentYear ?? '',
+    );
     _logoPreview = widget.draft.businessLogoPreview;
 
     if (widget.draft.shopType != null) _shopType = widget.draft.shopType!;
     if (widget.draft.serviceBusinessType != null) {
       _serviceBusinessType = widget.draft.serviceBusinessType!;
     }
-    if (widget.draft.organizerType != null) _organizerType = widget.draft.organizerType!;
+    if (widget.draft.organizerType != null) {
+      _organizerType = widget.draft.organizerType!;
+    }
 
-    final existingSpec = widget.draft.productSpecialization ??
+    final existingSpec =
+        widget.draft.productSpecialization ??
         widget.draft.primaryServiceDescription ??
         widget.draft.eventSpecialization;
     _specializationController = TextEditingController(text: existingSpec ?? '');
@@ -102,7 +111,8 @@ class _VendorBusinessInformationScreenState
       }
 
       // Check type-specific specialization requirement
-      if (widget.draft.vendorType != VendorCategoryType.retailShop && spec.isEmpty) {
+      if (widget.draft.vendorType != VendorCategoryType.retailShop &&
+          spec.isEmpty) {
         _specializationError = 'This field is required for customer cataloging';
         isValid = false;
       } else {
@@ -128,34 +138,43 @@ class _VendorBusinessInformationScreenState
       establishmentYear: _yearController.text.trim().isNotEmpty
           ? _yearController.text.trim()
           : null,
-      shopType: widget.draft.vendorType == VendorCategoryType.retailShop ? _shopType : null,
-      productSpecialization: widget.draft.vendorType == VendorCategoryType.retailShop
+      shopType: widget.draft.vendorType == VendorCategoryType.retailShop
+          ? _shopType
+          : null,
+      productSpecialization:
+          widget.draft.vendorType == VendorCategoryType.retailShop
           ? (specText.isNotEmpty ? specText : null)
           : null,
-      serviceBusinessType: widget.draft.vendorType == VendorCategoryType.localServices
+      serviceBusinessType:
+          widget.draft.vendorType == VendorCategoryType.localServices
           ? _serviceBusinessType
           : null,
-      primaryServiceDescription: widget.draft.vendorType == VendorCategoryType.localServices
+      primaryServiceDescription:
+          widget.draft.vendorType == VendorCategoryType.localServices
           ? specText
           : null,
-      organizerType: widget.draft.vendorType == VendorCategoryType.eventOrganizer
+      organizerType:
+          widget.draft.vendorType == VendorCategoryType.eventOrganizer
           ? _organizerType
           : null,
-      eventSpecialization: widget.draft.vendorType == VendorCategoryType.eventOrganizer
+      eventSpecialization:
+          widget.draft.vendorType == VendorCategoryType.eventOrganizer
           ? specText
           : null,
     );
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorContactInformationScreen(draft: updatedDraft),
+        builder: (context) =>
+            VendorContactInformationScreen(draft: updatedDraft),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final categoryLabel = widget.draft.customBusinessCategory ?? widget.draft.businessCategory;
+    final categoryLabel =
+        widget.draft.customBusinessCategory ?? widget.draft.businessCategory;
 
     return Scaffold(
       appBar: AppBar(
@@ -202,7 +221,10 @@ class _VendorBusinessInformationScreenState
 
               // Selected Category Indicator Chip
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange,
                   borderRadius: BorderRadius.circular(8),
@@ -210,7 +232,11 @@ class _VendorBusinessInformationScreenState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.storefront_rounded, size: 16, color: VendorColors.primaryOrange),
+                    const Icon(
+                      Icons.storefront_rounded,
+                      size: 16,
+                      color: VendorColors.primaryOrange,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Category: $categoryLabel',
@@ -243,7 +269,9 @@ class _VendorBusinessInformationScreenState
                 isRequired: true,
                 errorText: _businessNameError,
                 onChanged: (_) {
-                  if (_businessNameError != null) setState(() => _businessNameError = null);
+                  if (_businessNameError != null) {
+                    setState(() => _businessNameError = null);
+                  }
                 },
               ),
 
@@ -281,10 +309,7 @@ class _VendorBusinessInformationScreenState
               const SizedBox(height: 24),
 
               // Continue CTA
-              PrimaryButton(
-                text: 'Continue',
-                onPressed: _handleContinue,
-              ),
+              PrimaryButton(text: 'Continue', onPressed: _handleContinue),
 
               const SizedBox(height: 12),
             ],
@@ -329,7 +354,9 @@ class _VendorBusinessInformationScreenState
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: currentLength > 300 ? const Color(0xFFDC2626) : VendorColors.tertiaryText,
+                color: currentLength > 300
+                    ? const Color(0xFFDC2626)
+                    : VendorColors.tertiaryText,
               ),
             ),
           ],
@@ -364,7 +391,8 @@ class _VendorBusinessInformationScreenState
               counterText: '',
               contentPadding: const EdgeInsets.all(14),
               border: InputBorder.none,
-              hintText: 'Describe your products, services, store specialty, and what makes your business unique...',
+              hintText:
+                  'Describe your products, services, store specialty, and what makes your business unique...',
               hintStyle: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
@@ -426,13 +454,17 @@ class _VendorBusinessInformationScreenState
               selectedColor: VendorColors.lightOrange,
               backgroundColor: Colors.white,
               side: BorderSide(
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
               labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.primaryText,
               ),
               onSelected: (val) {
                 if (val) setState(() => _shopType = type);
@@ -474,13 +506,17 @@ class _VendorBusinessInformationScreenState
               selectedColor: VendorColors.lightOrange,
               backgroundColor: Colors.white,
               side: BorderSide(
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
               labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.primaryText,
               ),
               onSelected: (val) {
                 if (val) setState(() => _serviceBusinessType = type);
@@ -496,7 +532,9 @@ class _VendorBusinessInformationScreenState
           isRequired: true,
           errorText: _specializationError,
           onChanged: (_) {
-            if (_specializationError != null) setState(() => _specializationError = null);
+            if (_specializationError != null) {
+              setState(() => _specializationError = null);
+            }
           },
         ),
       ],
@@ -527,13 +565,17 @@ class _VendorBusinessInformationScreenState
               selectedColor: VendorColors.lightOrange,
               backgroundColor: Colors.white,
               side: BorderSide(
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
               labelStyle: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.primaryText,
               ),
               onSelected: (val) {
                 if (val) setState(() => _organizerType = type);
@@ -544,12 +586,15 @@ class _VendorBusinessInformationScreenState
         const SizedBox(height: 16),
         VendorTextField(
           label: 'Event Specialization *',
-          hintText: 'e.g. Live concerts, Tech conferences, Navratri garba passes',
+          hintText:
+              'e.g. Live concerts, Tech conferences, Navratri garba passes',
           controller: _specializationController,
           isRequired: true,
           errorText: _specializationError,
           onChanged: (_) {
-            if (_specializationError != null) setState(() => _specializationError = null);
+            if (_specializationError != null) {
+              setState(() => _specializationError = null);
+            }
           },
         ),
       ],

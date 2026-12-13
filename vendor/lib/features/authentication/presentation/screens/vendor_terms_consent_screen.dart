@@ -134,7 +134,10 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: VendorColors.primaryText,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -148,9 +151,7 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               const SizedBox(height: 16),
 
               // Document Emblem with Green Verified Badge
-              const Center(
-                child: AuthDocumentBadge(size: 88),
-              ),
+              const Center(child: AuthDocumentBadge(size: 88)),
 
               const SizedBox(height: 24),
 
@@ -203,7 +204,8 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
               _buildCheckboxRow(
                 value: _agreePrivacy,
                 label: 'I agree to Privacy Policy',
-                onChanged: (val) => setState(() => _agreePrivacy = val ?? false),
+                onChanged: (val) =>
+                    setState(() => _agreePrivacy = val ?? false),
                 onInfoTap: () => _showPolicyModal(
                   title: 'Privacy Policy',
                   body:
@@ -273,12 +275,18 @@ class _VendorTermsConsentScreenState extends State<VendorTermsConsentScreen> {
                 color: value ? VendorColors.primaryOrange : Colors.white,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: value ? VendorColors.primaryOrange : VendorColors.border,
+                  color: value
+                      ? VendorColors.primaryOrange
+                      : VendorColors.border,
                   width: 1.5,
                 ),
               ),
               child: value
-                  ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ),

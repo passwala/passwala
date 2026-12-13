@@ -15,7 +15,8 @@ class DashboardEmptyState extends StatelessWidget {
     super.key,
     this.icon = Icons.inbox_outlined,
     this.title = 'No Activity Yet',
-    this.message = 'Your business activity will appear here once your account is activated.',
+    this.message =
+        'Your business activity will appear here once your account is activated.',
     this.actionLabel,
     this.onActionPressed,
   });
@@ -61,7 +62,10 @@ class DashboardEmptyState extends StatelessWidget {
             TextButton(
               onPressed: onActionPressed,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                   side: const BorderSide(color: VendorColors.border),

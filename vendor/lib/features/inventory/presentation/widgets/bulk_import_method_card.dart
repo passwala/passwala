@@ -56,7 +56,10 @@ class BulkImportMethodCard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: VendorColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(6),

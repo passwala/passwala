@@ -21,10 +21,7 @@ import '../../../settings/presentation/screens/vendor_app_settings_screen.dart';
 class VendorAccountScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorAccountScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorAccountScreen({super.key, this.draft});
 
   @override
   State<VendorAccountScreen> createState() => _VendorAccountScreenState();
@@ -55,14 +52,14 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
     final ownerName = _draft.ownerDisplayName?.isNotEmpty == true
         ? _draft.ownerDisplayName!
         : (_draft.ownerLegalName.isNotEmpty
-            ? _draft.ownerLegalName
-            : 'Vendor Partner');
+              ? _draft.ownerLegalName
+              : 'Vendor Partner');
 
     final businessName = _draft.businessDisplayName?.isNotEmpty == true
         ? _draft.businessDisplayName!
         : (_draft.businessName.isNotEmpty
-            ? _draft.businessName
-            : 'Registered Business');
+              ? _draft.businessName
+              : 'Registered Business');
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -117,7 +114,9 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                             ),
                             child: Center(
                               child: Text(
-                                ownerName.isNotEmpty ? ownerName[0].toUpperCase() : 'V',
+                                ownerName.isNotEmpty
+                                    ? ownerName[0].toUpperCase()
+                                    : 'V',
                                 style: GoogleFonts.poppins(
                                   fontSize: 25,
                                   fontWeight: FontWeight.w800,
@@ -150,7 +149,10 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(20),
@@ -158,7 +160,11 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(status.icon, size: 12, color: status.color),
+                                      Icon(
+                                        status.icon,
+                                        size: 12,
+                                        color: status.color,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         status.label,
@@ -225,11 +231,13 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                   title: 'Personal Profile',
                   subtitle: 'Owner name, role, email and contact number',
                   onTap: () async {
-                    final updated = await Navigator.of(context).push<VendorRegistrationDraft>(
-                      MaterialPageRoute(
-                        builder: (context) => VendorEditProfileScreen(draft: _draft),
-                      ),
-                    );
+                    final updated = await Navigator.of(context)
+                        .push<VendorRegistrationDraft>(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorEditProfileScreen(draft: _draft),
+                          ),
+                        );
                     if (updated != null && mounted) {
                       _refreshDraft();
                     }
@@ -238,11 +246,13 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 AccountMenuCard(
                   icon: Icons.storefront_outlined,
                   title: 'Business Profile & Listing',
-                  subtitle: 'Public catalog listing as seen by Passwala customers',
+                  subtitle:
+                      'Public catalog listing as seen by Passwala customers',
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorBusinessProfilePreviewScreen(draft: _draft),
+                        builder: (context) =>
+                            VendorBusinessProfilePreviewScreen(draft: _draft),
                       ),
                     );
                   },
@@ -255,7 +265,8 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 AccountMenuCard(
                   icon: Icons.badge_outlined,
                   title: 'Team Management',
-                  subtitle: 'Staff members, role permissions and access controls',
+                  subtitle:
+                      'Staff members, role permissions and access controls',
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -276,7 +287,8 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => const VendorSecurityPrivacyScreen(),
+                        builder: (context) =>
+                            const VendorSecurityPrivacyScreen(),
                       ),
                     );
                   },
@@ -301,7 +313,8 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
                 AccountMenuCard(
                   icon: Icons.help_outline_rounded,
                   title: 'Help Center & FAQs',
-                  subtitle: 'Search questions, view guidelines, or submit request',
+                  subtitle:
+                      'Search questions, view guidelines, or submit request',
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(

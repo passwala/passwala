@@ -12,10 +12,7 @@ import '../../data/vendor_appointment_store.dart';
 class VendorAppointmentActionScreen extends StatefulWidget {
   final String appointmentId;
 
-  const VendorAppointmentActionScreen({
-    super.key,
-    required this.appointmentId,
-  });
+  const VendorAppointmentActionScreen({super.key, required this.appointmentId});
 
   @override
   State<VendorAppointmentActionScreen> createState() =>
@@ -24,7 +21,8 @@ class VendorAppointmentActionScreen extends StatefulWidget {
 
 class _VendorAppointmentActionScreenState
     extends State<VendorAppointmentActionScreen> {
-  AppointmentRejectionReason _selectedReason = AppointmentRejectionReason.timeNotAvailable;
+  AppointmentRejectionReason _selectedReason =
+      AppointmentRejectionReason.timeNotAvailable;
   final TextEditingController _notesController = TextEditingController();
 
   @override
@@ -38,12 +36,18 @@ class _VendorAppointmentActionScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Row(
             children: [
               Icon(
-                isAccept ? Icons.check_circle_outline_rounded : Icons.highlight_off_rounded,
-                color: isAccept ? VendorColors.success : const Color(0xFFDC2626),
+                isAccept
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.highlight_off_rounded,
+                color: isAccept
+                    ? VendorColors.success
+                    : const Color(0xFFDC2626),
                 size: 22,
               ),
               const SizedBox(width: 8),
@@ -81,11 +85,17 @@ class _VendorAppointmentActionScreenState
                 _applyDecision(isAccept: isAccept);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: isAccept ? VendorColors.primaryOrange : const Color(0xFFDC2626),
+                backgroundColor: isAccept
+                    ? VendorColors.primaryOrange
+                    : const Color(0xFFDC2626),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              child: Text(isAccept ? 'Confirm Acceptance' : 'Confirm Rejection'),
+              child: Text(
+                isAccept ? 'Confirm Acceptance' : 'Confirm Rejection',
+              ),
             ),
           ],
         );
@@ -94,8 +104,12 @@ class _VendorAppointmentActionScreenState
   }
 
   void _applyDecision({required bool isAccept}) {
-    final status = isAccept ? AppointmentStatus.confirmed : AppointmentStatus.rejected;
-    final notes = _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null;
+    final status = isAccept
+        ? AppointmentStatus.confirmed
+        : AppointmentStatus.rejected;
+    final notes = _notesController.text.trim().isNotEmpty
+        ? _notesController.text.trim()
+        : null;
     final reason = !isAccept ? _selectedReason.label : null;
 
     VendorAppointmentStore.instance.updateAppointmentStatus(
@@ -108,12 +122,12 @@ class _VendorAppointmentActionScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isAccept
-              ? 'Appointment confirmed.'
-              : 'Appointment rejected.',
+          isAccept ? 'Appointment confirmed.' : 'Appointment rejected.',
           style: GoogleFonts.poppins(color: Colors.white),
         ),
-        backgroundColor: isAccept ? VendorColors.success : const Color(0xFFDC2626),
+        backgroundColor: isAccept
+            ? VendorColors.success
+            : const Color(0xFFDC2626),
       ),
     );
 
@@ -122,7 +136,9 @@ class _VendorAppointmentActionScreenState
 
   @override
   Widget build(BuildContext context) {
-    final apt = VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId);
+    final apt = VendorAppointmentStore.instance.findAppointmentById(
+      widget.appointmentId,
+    );
 
     if (apt == null) {
       return Scaffold(
@@ -204,7 +220,10 @@ class _VendorAppointmentActionScreenState
                           color: VendorColors.primaryText,
                         ),
                       ),
-                      const Divider(height: 18, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 18,
+                        color: VendorColors.borderSubtle,
+                      ),
                       Text(
                         apt.serviceDetails.serviceTitle,
                         style: GoogleFonts.poppins(
@@ -233,7 +252,9 @@ class _VendorAppointmentActionScreenState
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: VendorColors.success.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: VendorColors.success.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +288,8 @@ class _VendorAppointmentActionScreenState
                       const SizedBox(height: 12),
                       PrimaryButton(
                         text: 'Accept Request',
-                        onPressed: () => _showConfirmDecisionModal(isAccept: true),
+                        onPressed: () =>
+                            _showConfirmDecisionModal(isAccept: true),
                         icon: Icons.check_rounded,
                       ),
                     ],
@@ -282,7 +304,9 @@ class _VendorAppointmentActionScreenState
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: const Color(0xFFDC2626).withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,11 +361,16 @@ class _VendorAppointmentActionScreenState
                             items: AppointmentRejectionReason.values.map((r) {
                               return DropdownMenuItem(
                                 value: r,
-                                child: Text(r.label, style: GoogleFonts.poppins(fontSize: 12.5)),
+                                child: Text(
+                                  r.label,
+                                  style: GoogleFonts.poppins(fontSize: 12.5),
+                                ),
                               );
                             }).toList(),
                             onChanged: (val) {
-                              if (val != null) setState(() => _selectedReason = val);
+                              if (val != null) {
+                                setState(() => _selectedReason = val);
+                              }
                             },
                           ),
                         ),
@@ -360,12 +389,15 @@ class _VendorAppointmentActionScreenState
                         controller: _notesController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: 'Add internal comments or specific details...',
+                          hintText:
+                              'Add internal comments or specific details...',
                           filled: true,
                           fillColor: VendorColors.surfaceSubtle,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: VendorColors.border),
+                            borderSide: const BorderSide(
+                              color: VendorColors.border,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.all(12),
                         ),
@@ -373,17 +405,22 @@ class _VendorAppointmentActionScreenState
                       ),
                       const SizedBox(height: 14),
                       OutlinedButton.icon(
-                        onPressed: () => _showConfirmDecisionModal(isAccept: false),
+                        onPressed: () =>
+                            _showConfirmDecisionModal(isAccept: false),
                         icon: const Icon(Icons.close_rounded, size: 16),
                         label: Text(
                           'Decline Request',
-                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFDC2626),
                           side: const BorderSide(color: Color(0xFFDC2626)),
                           minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ],

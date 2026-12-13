@@ -4,10 +4,7 @@ import '../../../../core/theme/vendor_colors.dart';
 class SettingsGroupCard extends StatelessWidget {
   final List<Widget> children;
 
-  const SettingsGroupCard({
-    super.key,
-    required this.children,
-  });
+  const SettingsGroupCard({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +24,7 @@ class SettingsGroupCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: Column(
-          children: _buildSeparatedChildren(),
-        ),
+        child: Column(children: _buildSeparatedChildren()),
       ),
     );
   }

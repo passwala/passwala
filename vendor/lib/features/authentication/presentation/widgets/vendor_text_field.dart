@@ -96,8 +96,8 @@ class _VendorTextFieldState extends State<VendorTextField> {
               color: hasError
                   ? const Color(0xFFDC2626)
                   : _isFocused
-                      ? VendorColors.primaryOrange
-                      : VendorColors.border,
+                  ? VendorColors.primaryOrange
+                  : VendorColors.border,
               width: _isFocused ? 1.6 : 1.2,
             ),
             boxShadow: _isFocused
@@ -126,7 +126,10 @@ class _VendorTextFieldState extends State<VendorTextField> {
             ),
             decoration: InputDecoration(
               isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 15,
+              ),
               border: InputBorder.none,
               hintText: widget.hintText,
               hintStyle: GoogleFonts.poppins(
@@ -138,7 +141,9 @@ class _VendorTextFieldState extends State<VendorTextField> {
                   ? Icon(
                       widget.prefixIcon,
                       size: 20,
-                      color: _isFocused ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                      color: _isFocused
+                          ? VendorColors.primaryOrange
+                          : VendorColors.secondaryText,
                     )
                   : null,
               suffixIcon: widget.suffixIcon,
@@ -151,7 +156,11 @@ class _VendorTextFieldState extends State<VendorTextField> {
             padding: const EdgeInsets.only(left: 4),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 13,
+                  color: Color(0xFFDC2626),
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(

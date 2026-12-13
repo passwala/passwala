@@ -15,10 +15,7 @@ import 'vendor_edit_offer_screen.dart';
 class VendorOfferDetailsScreen extends StatefulWidget {
   final String offerId;
 
-  const VendorOfferDetailsScreen({
-    super.key,
-    required this.offerId,
-  });
+  const VendorOfferDetailsScreen({super.key, required this.offerId});
 
   @override
   State<VendorOfferDetailsScreen> createState() =>
@@ -51,10 +48,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Delete Offer Draft?',
-          style: GoogleFonts.poppins(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         content: Text(
           'This will remove this promotion draft from your local records. This action cannot be undone.',
@@ -137,10 +131,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
       appBar: AppBar(
         title: Text(
           'Offer Details',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -156,8 +147,11 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded,
-                color: Color(0xFFDC2626), size: 22),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Color(0xFFDC2626),
+              size: 22,
+            ),
             tooltip: 'Delete Draft',
             onPressed: () => _confirmDelete(context),
           ),
@@ -237,7 +231,9 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: VendorColors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(6),
@@ -275,7 +271,9 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                       const SizedBox(height: 14),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.lightOrange,
                           borderRadius: BorderRadius.circular(10),
@@ -332,13 +330,20 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             '${_formatDate(offer.startDate)} – ${_formatDate(offer.endDate)}',
                         icon: Icons.date_range_outlined,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         label: 'Applicable Category',
-                        value: offer.applicableCategory?.title ?? 'All Categories',
+                        value:
+                            offer.applicableCategory?.title ?? 'All Categories',
                         icon: Icons.category_outlined,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         label: 'Minimum Order Value',
                         value: offer.minimumOrderValue != null
@@ -346,7 +351,10 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             : 'No Minimum',
                         icon: Icons.shopping_cart_outlined,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         label: 'Max Discount Cap',
                         value: offer.maximumDiscountCap != null
@@ -354,7 +362,10 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                             : 'No Cap',
                         icon: Icons.lock_outline_rounded,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         label: 'Total Usage Limit',
                         value: offer.usageLimit != null
@@ -363,7 +374,10 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                         icon: Icons.people_outline_rounded,
                       ),
                       if (offer.couponCode != null) ...[
-                        const Divider(height: 16, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 16,
+                          color: VendorColors.borderSubtle,
+                        ),
                         _buildDetailRow(
                           label: 'Coupon Code',
                           value: offer.couponCode!,
@@ -528,7 +542,11 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.preview_rounded, size: 14, color: Colors.white),
+                const Icon(
+                  Icons.preview_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'HOW CUSTOMERS SEE IT',
@@ -604,7 +622,9 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: VendorColors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(8),
@@ -692,7 +712,9 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
             letterSpacing: isCode ? 0.8 : 0,
-            color: isCode ? VendorColors.primaryOrange : VendorColors.primaryText,
+            color: isCode
+                ? VendorColors.primaryOrange
+                : VendorColors.primaryText,
           ),
         ),
       ],
@@ -712,7 +734,7 @@ class _VendorOfferDetailsScreenState extends State<VendorOfferDetailsScreen> {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

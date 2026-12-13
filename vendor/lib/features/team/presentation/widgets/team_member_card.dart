@@ -7,11 +7,7 @@ class TeamMemberCard extends StatelessWidget {
   final VendorTeamMember member;
   final VoidCallback onTap;
 
-  const TeamMemberCard({
-    super.key,
-    required this.member,
-    required this.onTap,
-  });
+  const TeamMemberCard({super.key, required this.member, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +49,9 @@ class TeamMemberCard extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
+                      member.name.isNotEmpty
+                          ? member.name[0].toUpperCase()
+                          : 'M',
                       style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -84,7 +82,10 @@ class TeamMemberCard extends StatelessWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: member.role.backgroundColor,
                               borderRadius: BorderRadius.circular(6),
@@ -119,7 +120,9 @@ class TeamMemberCard extends StatelessWidget {
                           Icon(
                             Icons.shield_outlined,
                             size: 13,
-                            color: VendorColors.secondaryText.withValues(alpha: 0.8),
+                            color: VendorColors.secondaryText.withValues(
+                              alpha: 0.8,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           Text(

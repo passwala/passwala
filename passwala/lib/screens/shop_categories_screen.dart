@@ -30,7 +30,6 @@ import 'shop_listing_screen.dart';
 ///    - Responsive 2-column grid
 ///    - 10 categories with authentic icons, names, and short descriptions:
 ///      1. Grocery – Daily essentials
-///      2. Restaurants – Food and dining
 ///      3. Fashion – Clothing and accessories
 ///      4. Electronics – Gadgets and devices
 ///      5. Pharmacy – Health essentials
@@ -98,12 +97,6 @@ class _ShopCategoriesScreenState extends State<ShopCategoriesScreen> {
       name: 'Grocery',
       description: 'Daily essentials',
       icon: Icons.local_grocery_store_rounded,
-    ),
-    CategoryItemData(
-      id: 'restaurants',
-      name: 'Restaurants',
-      description: 'Food and dining',
-      icon: Icons.restaurant_rounded,
     ),
     CategoryItemData(
       id: 'fashion',

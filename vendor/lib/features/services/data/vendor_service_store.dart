@@ -18,8 +18,10 @@ class VendorServiceStore {
   late VendorServiceAvailabilityPreferences _availabilityPreferences;
 
   List<VendorServiceDraft> get services => List.unmodifiable(_services);
-  List<ServiceDaySchedule> get weeklySchedule => List.unmodifiable(_weeklySchedule);
-  VendorServiceAvailabilityPreferences get availabilityPreferences => _availabilityPreferences;
+  List<ServiceDaySchedule> get weeklySchedule =>
+      List.unmodifiable(_weeklySchedule);
+  VendorServiceAvailabilityPreferences get availabilityPreferences =>
+      _availabilityPreferences;
 
   // Honest metrics derived strictly from actual local draft records (starts at 0)
   int get totalCount => _services.length;

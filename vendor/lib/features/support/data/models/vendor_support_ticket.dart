@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import 'faq_item.dart';
 
-enum SupportPriority {
-  normal,
-  urgent,
-}
+enum SupportPriority { normal, urgent }
 
 extension SupportPriorityExtension on SupportPriority {
   String get label {
@@ -27,11 +24,7 @@ extension SupportPriorityExtension on SupportPriority {
   }
 }
 
-enum TicketStatus {
-  submittedPreview,
-  underReviewPreview,
-  resolvedPreview,
-}
+enum TicketStatus { submittedPreview, underReviewPreview, resolvedPreview }
 
 extension TicketStatusExtension on TicketStatus {
   String get label {

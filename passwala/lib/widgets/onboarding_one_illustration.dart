@@ -95,8 +95,8 @@ class OnboardingOneIllustration extends StatelessWidget {
             child: _buildCategoryBadge(
               icon: FeatureFlags.showMovies
                   ? Icons.confirmation_number_rounded
-                  : Icons.restaurant_rounded,
-              label: FeatureFlags.showMovies ? 'Shows' : 'Food',
+                  : Icons.local_pharmacy_rounded,
+              label: FeatureFlags.showMovies ? 'Shows' : 'Pharmacy',
               accentColor: const Color(0xFFFF5200),
               bgTint: const Color(0xFFFFEDD5),
             ),

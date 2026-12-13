@@ -24,15 +24,24 @@ class BusinessContactPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayTitle = businessName.isNotEmpty ? businessName : 'Your Business Name';
-    final displayPhone = businessMobile.isNotEmpty ? '+91 $businessMobile' : '+91 98*** *****';
-    final displayEmail = businessEmail.isNotEmpty ? businessEmail : 'contact@business.com';
+    final displayTitle = businessName.isNotEmpty
+        ? businessName
+        : 'Your Business Name';
+    final displayPhone = businessMobile.isNotEmpty
+        ? '+91 $businessMobile'
+        : 'Mobile not added';
+    final displayEmail = businessEmail.isNotEmpty
+        ? businessEmail
+        : 'contact@business.com';
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.35), width: 1.4),
+        border: Border.all(
+          color: VendorColors.primaryOrange.withValues(alpha: 0.35),
+          width: 1.4,
+        ),
         boxShadow: [
           BoxShadow(
             color: VendorColors.primaryOrange.withValues(alpha: 0.08),
@@ -69,7 +78,10 @@ class BusinessContactPreview extends StatelessWidget {
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(6),

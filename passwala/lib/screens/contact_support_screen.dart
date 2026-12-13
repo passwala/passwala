@@ -372,7 +372,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: _inputDecoration(
-                    hintText: '+91 98765 43210',
+                    hintText: '10-digit mobile number',
                     prefixIcon: Icons.phone_outlined,
                   ),
                   validator: (val) {

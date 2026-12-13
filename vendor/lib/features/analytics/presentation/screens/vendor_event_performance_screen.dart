@@ -36,10 +36,7 @@ class _VendorEventPerformanceScreenState
       appBar: AppBar(
         title: Text(
           'Event Performance',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -244,7 +241,9 @@ class _VendorEventPerformanceScreenState
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: VendorColors.surfaceSubtle,
                                   borderRadius: BorderRadius.circular(6),

@@ -30,7 +30,10 @@ class AttendeeEmptyState extends StatelessWidget {
           EmptyIllustration(
             icon: Icons.groups_rounded,
             size: 130,
-            accents: const [Icons.qr_code_rounded, Icons.person_add_alt_1_rounded],
+            accents: const [
+              Icons.qr_code_rounded,
+              Icons.person_add_alt_1_rounded,
+            ],
           ),
           const SizedBox(height: 14),
           Text(
@@ -64,7 +67,11 @@ class AttendeeEmptyState extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.security_outlined, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.security_outlined,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'No attendees yet',

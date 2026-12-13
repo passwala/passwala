@@ -4,7 +4,8 @@ import 'models/vendor_appointment_draft.dart';
 /// In-memory state store for Service Provider Appointments.
 /// Strictly follows the honest data policy: starts with an empty collection.
 class VendorAppointmentStore {
-  static final VendorAppointmentStore instance = VendorAppointmentStore._internal();
+  static final VendorAppointmentStore instance =
+      VendorAppointmentStore._internal();
 
   VendorAppointmentStore._internal() {
     _appointments = []; // Strictly empty: no fabricated bookings or customers
@@ -12,20 +13,25 @@ class VendorAppointmentStore {
 
   late List<VendorAppointmentDraft> _appointments;
 
-  List<VendorAppointmentDraft> get appointments => List.unmodifiable(_appointments);
+  List<VendorAppointmentDraft> get appointments =>
+      List.unmodifiable(_appointments);
 
   // Honest metrics derived strictly from actual local appointment records (starts at 0)
   int get totalCount => _appointments.length;
   int get pendingCount =>
       _appointments.where((a) => a.status == AppointmentStatus.pending).length;
-  int get confirmedCount =>
-      _appointments.where((a) => a.status == AppointmentStatus.confirmed).length;
-  int get inProgressCount =>
-      _appointments.where((a) => a.status == AppointmentStatus.inProgress).length;
-  int get completedCount =>
-      _appointments.where((a) => a.status == AppointmentStatus.completed).length;
-  int get cancelledCount =>
-      _appointments.where((a) => a.status == AppointmentStatus.cancelled).length;
+  int get confirmedCount => _appointments
+      .where((a) => a.status == AppointmentStatus.confirmed)
+      .length;
+  int get inProgressCount => _appointments
+      .where((a) => a.status == AppointmentStatus.inProgress)
+      .length;
+  int get completedCount => _appointments
+      .where((a) => a.status == AppointmentStatus.completed)
+      .length;
+  int get cancelledCount => _appointments
+      .where((a) => a.status == AppointmentStatus.cancelled)
+      .length;
   int get rejectedCount =>
       _appointments.where((a) => a.status == AppointmentStatus.rejected).length;
 
@@ -112,7 +118,10 @@ class VendorAppointmentStore {
       newTimeline.add(
         AppointmentTimelineEvent(
           title: 'Service Completed',
-          description: completionNotes ?? vendorRemarks ?? 'Marked as completed locally.',
+          description:
+              completionNotes ??
+              vendorRemarks ??
+              'Marked as completed locally.',
           timestamp: DateTime.now(),
           icon: AppointmentStatus.completed.icon,
         ),

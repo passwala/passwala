@@ -106,8 +106,11 @@ class _VendorSecurityPrivacyScreenState
                         obscureText: obscureCurrent,
                         decoration: InputDecoration(
                           hintText: 'Enter current password',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded,
-                              size: 18, color: VendorColors.secondaryText),
+                          prefixIcon: const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 18,
+                            color: VendorColors.secondaryText,
+                          ),
                           suffixIcon: IconButton(
                             icon: Icon(
                               obscureCurrent
@@ -117,14 +120,18 @@ class _VendorSecurityPrivacyScreenState
                               color: VendorColors.secondaryText,
                             ),
                             onPressed: () => setModalState(
-                                () => obscureCurrent = !obscureCurrent),
+                              () => obscureCurrent = !obscureCurrent,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: VendorColors.border),
+                            borderSide: const BorderSide(
+                              color: VendorColors.border,
+                            ),
                           ),
                         ),
                         validator: (v) => (v == null || v.trim().isEmpty)
@@ -140,8 +147,11 @@ class _VendorSecurityPrivacyScreenState
                         obscureText: obscureNew,
                         decoration: InputDecoration(
                           hintText: 'Enter new secure password',
-                          prefixIcon: const Icon(Icons.lock_reset_rounded,
-                              size: 18, color: VendorColors.secondaryText),
+                          prefixIcon: const Icon(
+                            Icons.lock_reset_rounded,
+                            size: 18,
+                            color: VendorColors.secondaryText,
+                          ),
                           suffixIcon: IconButton(
                             icon: Icon(
                               obscureNew
@@ -154,11 +164,14 @@ class _VendorSecurityPrivacyScreenState
                                 setModalState(() => obscureNew = !obscureNew),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: VendorColors.border),
+                            borderSide: const BorderSide(
+                              color: VendorColors.border,
+                            ),
                           ),
                         ),
                         validator: (v) {
@@ -177,8 +190,11 @@ class _VendorSecurityPrivacyScreenState
                         obscureText: obscureConfirm,
                         decoration: InputDecoration(
                           hintText: 'Re-enter new password',
-                          prefixIcon: const Icon(Icons.check_circle_outline_rounded,
-                              size: 18, color: VendorColors.secondaryText),
+                          prefixIcon: const Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 18,
+                            color: VendorColors.secondaryText,
+                          ),
                           suffixIcon: IconButton(
                             icon: Icon(
                               obscureConfirm
@@ -188,14 +204,18 @@ class _VendorSecurityPrivacyScreenState
                               color: VendorColors.secondaryText,
                             ),
                             onPressed: () => setModalState(
-                                () => obscureConfirm = !obscureConfirm),
+                              () => obscureConfirm = !obscureConfirm,
+                            ),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: VendorColors.border),
+                            borderSide: const BorderSide(
+                              color: VendorColors.border,
+                            ),
                           ),
                         ),
                         validator: (v) {
@@ -219,8 +239,7 @@ class _VendorSecurityPrivacyScreenState
                                 SnackBar(
                                   content: Text(
                                     'Password updated.',
-                                    style: GoogleFonts.poppins(
-                                        fontSize: 13),
+                                    style: GoogleFonts.poppins(fontSize: 13),
                                   ),
                                   backgroundColor: VendorColors.primaryOrange,
                                   behavior: SnackBarBehavior.floating,
@@ -276,8 +295,9 @@ class _VendorSecurityPrivacyScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Request Account Deactivation?',
             style: GoogleFonts.poppins(
@@ -370,7 +390,10 @@ class _VendorSecurityPrivacyScreenState
               children: [
                 // Session Banner
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF1E6),
@@ -433,8 +456,11 @@ class _VendorSecurityPrivacyScreenState
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                     SwitchListTile.adaptive(
                       value: security.biometricLoginEnabled,
@@ -546,7 +572,9 @@ class _VendorSecurityPrivacyScreenState
                       ),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.successLight,
                           borderRadius: BorderRadius.circular(6),
@@ -581,8 +609,11 @@ class _VendorSecurityPrivacyScreenState
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.privacy_tip_outlined,
-                              size: 18, color: VendorColors.primaryOrange),
+                          const Icon(
+                            Icons.privacy_tip_outlined,
+                            size: 18,
+                            color: VendorColors.primaryOrange,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Data Access & Security Principles',
@@ -643,8 +674,11 @@ class _VendorSecurityPrivacyScreenState
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: Color(0xFFDC2626)),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Color(0xFFDC2626),
+                      ),
                     ),
                   ],
                 ),

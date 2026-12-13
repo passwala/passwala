@@ -18,11 +18,7 @@ class VendorOrderPreparationScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
   final VendorOrder? order;
 
-  const VendorOrderPreparationScreen({
-    super.key,
-    this.draft,
-    this.order,
-  });
+  const VendorOrderPreparationScreen({super.key, this.draft, this.order});
 
   @override
   State<VendorOrderPreparationScreen> createState() =>
@@ -46,7 +42,8 @@ class _VendorOrderPreparationScreenState
         _notesController.text = widget.order!.preparationNotes!;
       }
       if (widget.order!.estimatedPrepMinutes != null) {
-        _prepTimeController.text = widget.order!.estimatedPrepMinutes.toString();
+        _prepTimeController.text = widget.order!.estimatedPrepMinutes
+            .toString();
       }
     } else {
       _items = [];
@@ -81,7 +78,9 @@ class _VendorOrderPreparationScreenState
     VendorOrderStore.instance.updatePreparationDetails(
       o.id,
       prepStatus: _prepStatus,
-      prepNotes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      prepNotes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
       estimatedMinutes: minutes,
       updatedItems: _items,
     );
@@ -121,7 +120,9 @@ class _VendorOrderPreparationScreenState
         showAmbientGlow: false,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: o == null ? _buildNoOrderAvailable() : _buildPreparationForm(o),
+          child: o == null
+              ? _buildNoOrderAvailable()
+              : _buildPreparationForm(o),
         ),
       ),
     );
@@ -131,7 +132,8 @@ class _VendorOrderPreparationScreenState
     return Column(
       children: [
         const OrderPreviewBanner(
-          message: 'No active order selected for preparation. Once real customer orders are accepted, their packaging checklist will be managed here.',
+          message:
+              'No active order selected for preparation. Once real customer orders are accepted, their packaging checklist will be managed here.',
         ),
         const Spacer(),
         const OrderEmptyState(
@@ -197,11 +199,16 @@ class _VendorOrderPreparationScreenState
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _prepStatus.color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: _prepStatus.color.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: _prepStatus.color.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     _prepStatus.label,
@@ -256,10 +263,14 @@ class _VendorOrderPreparationScreenState
                     OrderItemTile(
                       item: item,
                       showCheckbox: true,
-                      onCheckboxChanged: (val) => _toggleItemPrepared(index, val),
+                      onCheckboxChanged: (val) =>
+                          _toggleItemPrepared(index, val),
                     ),
                     if (index != _items.length - 1)
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                   ],
                 );
               }),
@@ -292,13 +303,19 @@ class _VendorOrderPreparationScreenState
                     selectedColor: VendorColors.lightOrange,
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
                     labelStyle: GoogleFonts.poppins(
                       fontSize: 11.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.primaryText,
                     ),
                     onSelected: (val) {
                       if (val) setState(() => _prepStatus = status);
@@ -326,7 +343,10 @@ class _VendorOrderPreparationScreenState
             style: GoogleFonts.poppins(fontSize: 14),
             decoration: InputDecoration(
               hintText: 'e.g. 15 (Minutes to complete packing)',
-              hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 13,
+                color: VendorColors.secondaryText,
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -339,9 +359,15 @@ class _VendorOrderPreparationScreenState
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                borderSide: const BorderSide(
+                  color: VendorColors.primaryOrange,
+                  width: 1.6,
+                ),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -361,8 +387,12 @@ class _VendorOrderPreparationScreenState
             maxLines: 2,
             style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'e.g. Double bag fragile items, pack cold drinks separately...',
-              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintText:
+                  'e.g. Double bag fragile items, pack cold drinks separately...',
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 12.5,
+                color: VendorColors.secondaryText,
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -375,7 +405,10 @@ class _VendorOrderPreparationScreenState
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                borderSide: const BorderSide(
+                  color: VendorColors.primaryOrange,
+                  width: 1.6,
+                ),
               ),
               contentPadding: const EdgeInsets.all(12),
             ),

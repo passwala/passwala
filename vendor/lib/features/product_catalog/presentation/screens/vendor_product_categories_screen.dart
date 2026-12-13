@@ -14,10 +14,7 @@ import '../widgets/product_category_tile.dart';
 class VendorProductCategoriesScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorProductCategoriesScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorProductCategoriesScreen({super.key, required this.draft});
 
   @override
   State<VendorProductCategoriesScreen> createState() =>
@@ -28,7 +25,9 @@ class _VendorProductCategoriesScreenState
     extends State<VendorProductCategoriesScreen> {
   void _showAddOrEditCategoryModal({ProductCategoryDraft? existing}) {
     final nameController = TextEditingController(text: existing?.name ?? '');
-    final descController = TextEditingController(text: existing?.description ?? '');
+    final descController = TextEditingController(
+      text: existing?.description ?? '',
+    );
     String? errorMessage;
 
     showModalBottomSheet(
@@ -104,17 +103,27 @@ class _VendorProductCategoriesScreenState
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                        borderSide: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                          width: 1.6,
+                        ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                     ),
                   ),
 
@@ -147,7 +156,8 @@ class _VendorProductCategoriesScreenState
                     maxLines: 2,
                     style: GoogleFonts.poppins(fontSize: 13.5),
                     decoration: InputDecoration(
-                      hintText: 'Short summary of items included in this category...',
+                      hintText:
+                          'Short summary of items included in this category...',
                       hintStyle: GoogleFonts.poppins(
                         fontSize: 13,
                         color: VendorColors.secondaryText,
@@ -156,15 +166,22 @@ class _VendorProductCategoriesScreenState
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                        borderSide: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                          width: 1.6,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.all(12),
                     ),
@@ -174,34 +191,51 @@ class _VendorProductCategoriesScreenState
 
                   // Actions
                   PrimaryButton(
-                    text: existing != null ? 'Save Category Changes' : 'Save Category Draft',
+                    text: existing != null
+                        ? 'Save Category Changes'
+                        : 'Save Category Draft',
                     onPressed: () {
                       final name = nameController.text.trim();
                       if (name.isEmpty) {
-                        setModalState(() => errorMessage = 'Please enter a category name');
+                        setModalState(
+                          () => errorMessage = 'Please enter a category name',
+                        );
                         return;
                       }
 
                       if (existing != null) {
                         final updated = existing.copyWith(
                           name: name,
-                          description: descController.text.trim().isNotEmpty ? descController.text.trim() : null,
+                          description: descController.text.trim().isNotEmpty
+                              ? descController.text.trim()
+                              : null,
                         );
-                        final success = VendorCatalogStore.instance.updateCategory(updated);
+                        final success = VendorCatalogStore.instance
+                            .updateCategory(updated);
                         if (!success) {
-                          setModalState(() => errorMessage = 'A category with this name already exists');
+                          setModalState(
+                            () => errorMessage =
+                                'A category with this name already exists',
+                          );
                           return;
                         }
                       } else {
                         final newCategory = ProductCategoryDraft(
                           id: 'cat_${DateTime.now().millisecondsSinceEpoch}',
                           name: name,
-                          description: descController.text.trim().isNotEmpty ? descController.text.trim() : null,
+                          description: descController.text.trim().isNotEmpty
+                              ? descController.text.trim()
+                              : null,
                           icon: Icons.category_rounded,
                         );
-                        final success = VendorCatalogStore.instance.addCategory(newCategory);
+                        final success = VendorCatalogStore.instance.addCategory(
+                          newCategory,
+                        );
                         if (!success) {
-                          setModalState(() => errorMessage = 'A category with this name already exists');
+                          setModalState(
+                            () => errorMessage =
+                                'A category with this name already exists',
+                          );
                           return;
                         }
                       }
@@ -213,10 +247,17 @@ class _VendorProductCategoriesScreenState
                         SnackBar(
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: VendorColors.primaryText,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           content: Text(
-                            existing != null ? 'Category updated successfully.' : 'Category "$name" created.',
-                            style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                            existing != null
+                                ? 'Category updated successfully.'
+                                : 'Category "$name" created.',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12.5,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       );
@@ -238,13 +279,17 @@ class _VendorProductCategoriesScreenState
   }
 
   void _confirmDeleteCategory(ProductCategoryDraft cat) {
-    final assignedCount = VendorCatalogStore.instance.getCategoryProductCount(cat.name);
+    final assignedCount = VendorCatalogStore.instance.getCategoryProductCount(
+      cat.name,
+    );
 
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           title: Text(
             'Delete "${cat.name}"?',
             style: GoogleFonts.poppins(
@@ -268,7 +313,10 @@ class _VendorProductCategoriesScreenState
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Keep',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.secondaryText,
+                ),
               ),
             ),
             TextButton(
@@ -280,17 +328,25 @@ class _VendorProductCategoriesScreenState
                   SnackBar(
                     behavior: SnackBarBehavior.floating,
                     backgroundColor: VendorColors.primaryText,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     content: Text(
                       'Category "${cat.name}" removed.',
-                      style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 );
               },
               child: Text(
                 'Delete',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFDC2626),
+                ),
               ),
             ),
           ],
@@ -331,7 +387,11 @@ class _VendorProductCategoriesScreenState
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded, size: 26, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.add_rounded,
+              size: 26,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Add Category',
             onPressed: () => _showAddOrEditCategoryModal(),
           ),
@@ -351,11 +411,17 @@ class _VendorProductCategoriesScreenState
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: VendorColors.primaryOrange.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: VendorColors.primaryOrange),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: VendorColors.primaryOrange,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -390,11 +456,13 @@ class _VendorProductCategoriesScreenState
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
                           final cat = categories[index];
-                          final count = VendorCatalogStore.instance.getCategoryProductCount(cat.name);
+                          final count = VendorCatalogStore.instance
+                              .getCategoryProductCount(cat.name);
                           return ProductCategoryTile(
                             category: cat,
                             productCount: count,
-                            onEdit: () => _showAddOrEditCategoryModal(existing: cat),
+                            onEdit: () =>
+                                _showAddOrEditCategoryModal(existing: cat),
                             onDelete: () => _confirmDeleteCategory(cat),
                           );
                         },

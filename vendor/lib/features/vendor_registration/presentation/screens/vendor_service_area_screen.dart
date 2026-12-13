@@ -15,10 +15,7 @@ import 'vendor_business_setup_review_screen.dart';
 class VendorServiceAreaScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorServiceAreaScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorServiceAreaScreen({super.key, required this.draft});
 
   @override
   State<VendorServiceAreaScreen> createState() =>
@@ -55,7 +52,9 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
     _maxTravelDistanceKm = widget.draft.maxTravelDistanceKm;
 
     _eventCoverageType = widget.draft.eventCoverageType;
-    _primaryCity = widget.draft.primaryCity.isNotEmpty ? widget.draft.primaryCity : 'Ahmedabad';
+    _primaryCity = widget.draft.primaryCity.isNotEmpty
+        ? widget.draft.primaryCity
+        : 'Ahmedabad';
     _coveredCities = List.from(widget.draft.coveredCities);
   }
 
@@ -101,7 +100,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorBusinessSetupReviewScreen(draft: updatedDraft),
+        builder: (context) =>
+            VendorBusinessSetupReviewScreen(draft: updatedDraft),
       ),
     );
   }
@@ -154,7 +154,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
               // Dynamic section per vendor type
               if (widget.draft.vendorType == VendorCategoryType.retailShop)
                 _buildShopAreaSection()
-              else if (widget.draft.vendorType == VendorCategoryType.localServices)
+              else if (widget.draft.vendorType ==
+                  VendorCategoryType.localServices)
                 _buildServiceAreaSection()
               else
                 _buildEventAreaSection(),
@@ -196,18 +197,28 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.delivery_dining_rounded, color: VendorColors.primaryOrange, size: 22),
+                      const Icon(
+                        Icons.delivery_dining_rounded,
+                        color: VendorColors.primaryOrange,
+                        size: 22,
+                      ),
                       const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Local Store Delivery',
-                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           Text(
                             'Dispatch products to nearby customer homes',
-                            style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
                         ],
                       ),
@@ -216,7 +227,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                   Switch(
                     value: _deliveryAvailable,
                     activeThumbColor: VendorColors.primaryOrange,
-                    onChanged: (val) => setState(() => _deliveryAvailable = val),
+                    onChanged: (val) =>
+                        setState(() => _deliveryAvailable = val),
                   ),
                 ],
               ),
@@ -226,18 +238,28 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.storefront_rounded, color: Color(0xFF059669), size: 22),
+                      const Icon(
+                        Icons.storefront_rounded,
+                        color: Color(0xFF059669),
+                        size: 22,
+                      ),
                       const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Customer In-Store Pickup',
-                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           Text(
                             'Customers collect ordered items at your shop',
-                            style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
                         ],
                       ),
@@ -246,7 +268,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                   Switch(
                     value: _storePickupAvailable,
                     activeThumbColor: VendorColors.primaryOrange,
-                    onChanged: (val) => setState(() => _storePickupAvailable = val),
+                    onChanged: (val) =>
+                        setState(() => _storePickupAvailable = val),
                   ),
                 ],
               ),
@@ -259,7 +282,10 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
         if (_deliveryAvailable) ...[
           Text(
             'Max Delivery Radius (from your store pin) *',
-            style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -273,13 +299,17 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 selectedColor: VendorColors.lightOrange,
                 backgroundColor: Colors.white,
                 side: BorderSide(
-                  color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                  color: isSelected
+                      ? VendorColors.primaryOrange
+                      : VendorColors.border,
                   width: isSelected ? 1.6 : 1.0,
                 ),
                 labelStyle: GoogleFonts.poppins(
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                  color: isSelected
+                      ? VendorColors.primaryOrange
+                      : VendorColors.primaryText,
                 ),
                 onSelected: (val) {
                   if (val) setState(() => _deliveryRadiusKm = km);
@@ -293,7 +323,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
         _buildAreaPreviewCard(
           title: 'Retail Reach Summary',
-          detail: 'Serving customers within $_deliveryRadiusKm km of ${widget.draft.city}. Local delivery & store pickup active.',
+          detail:
+              'Serving customers within $_deliveryRadiusKm km of ${widget.draft.city}. Local delivery & store pickup active.',
         ),
       ],
     );
@@ -320,13 +351,17 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
               selectedColor: VendorColors.lightOrange,
               backgroundColor: Colors.white,
               side: BorderSide(
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
               labelStyle: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.primaryText,
               ),
               onSelected: (val) {
                 if (val) setState(() => _serviceRadiusKm = km);
@@ -358,7 +393,10 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                   style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: const InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
                     border: InputBorder.none,
                     hintText: 'Add another locality (e.g. Maninagar)',
                   ),
@@ -369,7 +407,9 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
             IconButton.filled(
               style: IconButton.styleFrom(
                 backgroundColor: VendorColors.primaryOrange,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               icon: const Icon(Icons.add, color: Colors.white),
               onPressed: _addLocality,
@@ -392,7 +432,10 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 setState(() => _localities.remove(loc));
               },
               side: const BorderSide(color: VendorColors.border),
-              labelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             );
           }).toList(),
         ),
@@ -401,7 +444,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
         _buildAreaPreviewCard(
           title: 'Service Area Summary',
-          detail: 'Available within $_serviceRadiusKm km across ${_localities.length} key localities in ${widget.draft.city}.',
+          detail:
+              'Available within $_serviceRadiusKm km across ${_localities.length} key localities in ${widget.draft.city}.',
         ),
       ],
     );
@@ -428,13 +472,17 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
               selectedColor: VendorColors.lightOrange,
               backgroundColor: Colors.white,
               side: BorderSide(
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.border,
                 width: isSelected ? 1.6 : 1.0,
               ),
               labelStyle: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.primaryText,
               ),
               onSelected: (val) {
                 if (val) setState(() => _eventCoverageType = type);
@@ -466,7 +514,10 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                   style: GoogleFonts.poppins(fontSize: 13.5),
                   decoration: const InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
                     border: InputBorder.none,
                     hintText: 'Add city name (e.g. Rajkot)',
                   ),
@@ -477,7 +528,9 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
             IconButton.filled(
               style: IconButton.styleFrom(
                 backgroundColor: VendorColors.primaryOrange,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               icon: const Icon(Icons.add, color: Colors.white),
               onPressed: _addCity,
@@ -500,7 +553,10 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
                 setState(() => _coveredCities.remove(city));
               },
               side: const BorderSide(color: VendorColors.border),
-              labelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             );
           }).toList(),
         ),
@@ -509,7 +565,8 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
 
         _buildAreaPreviewCard(
           title: 'Event Operations Scope',
-          detail: '${_eventCoverageType.label} coverage across ${_coveredCities.join(", ")}.',
+          detail:
+              '${_eventCoverageType.label} coverage across ${_coveredCities.join(", ")}.',
         ),
       ],
     );
@@ -524,12 +581,18 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
       decoration: BoxDecoration(
         color: VendorColors.lightOrange.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: VendorColors.primaryOrange.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.map_rounded, color: VendorColors.primaryOrange, size: 20),
+          const Icon(
+            Icons.map_rounded,
+            color: VendorColors.primaryOrange,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

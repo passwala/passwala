@@ -34,7 +34,9 @@ class _VendorForgotPasswordScreenState
       return;
     }
     if (mobile.length != 10) {
-      setState(() => _errorMessage = 'Enter a valid 10-digit registered number');
+      setState(
+        () => _errorMessage = 'Enter a valid 10-digit registered number',
+      );
       return;
     }
 
@@ -58,7 +60,10 @@ class _VendorForgotPasswordScreenState
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: VendorColors.primaryText,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -82,9 +87,7 @@ class _VendorForgotPasswordScreenState
                   const SizedBox(height: 16),
 
                   // Circular Lock Emblem
-                  const Center(
-                    child: AuthLockBadge(size: 88),
-                  ),
+                  const Center(child: AuthLockBadge(size: 88)),
 
                   const SizedBox(height: 24),
 
@@ -124,29 +127,39 @@ class _VendorForgotPasswordScreenState
                       hintText: 'Mobile Number',
                       hintStyle: GoogleFonts.poppins(
                         fontSize: 14,
-                        color: VendorColors.secondaryText.withValues(alpha: 0.7),
+                        color: VendorColors.secondaryText.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                       prefixIcon: const Icon(
                         Icons.phone_android_rounded,
                         size: 20,
                         color: VendorColors.secondaryText,
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(
-                            color: VendorColors.primaryOrange, width: 1.5),
+                          color: VendorColors.primaryOrange,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                     style: GoogleFonts.poppins(fontSize: 14.5),

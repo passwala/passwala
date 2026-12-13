@@ -13,10 +13,7 @@ import '../../data/vendor_account_store.dart';
 class VendorEditProfileScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorEditProfileScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorEditProfileScreen({super.key, required this.draft});
 
   @override
   State<VendorEditProfileScreen> createState() =>
@@ -37,14 +34,17 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _legalNameController =
-        TextEditingController(text: widget.draft.ownerLegalName);
-    _displayNameController =
-        TextEditingController(text: widget.draft.ownerDisplayName ?? '');
+    _legalNameController = TextEditingController(
+      text: widget.draft.ownerLegalName,
+    );
+    _displayNameController = TextEditingController(
+      text: widget.draft.ownerDisplayName ?? '',
+    );
     _emailController = TextEditingController(text: widget.draft.ownerEmail);
     _mobileController = TextEditingController(text: widget.draft.ownerMobile);
-    _alternateMobileController =
-        TextEditingController(text: widget.draft.alternateMobile ?? '');
+    _alternateMobileController = TextEditingController(
+      text: widget.draft.alternateMobile ?? '',
+    );
     _selectedRole = widget.draft.ownerRole;
   }
 
@@ -141,7 +141,9 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: VendorColors.primaryOrange.withValues(alpha: 0.25),
+                        color: VendorColors.primaryOrange.withValues(
+                          alpha: 0.25,
+                        ),
                       ),
                     ),
                     child: Row(
@@ -180,14 +182,17 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                                 color: VendorColors.lightOrange,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: VendorColors.primaryOrange.withValues(alpha: 0.4),
+                                  color: VendorColors.primaryOrange.withValues(
+                                    alpha: 0.4,
+                                  ),
                                   width: 2,
                                 ),
                               ),
                               child: Center(
                                 child: Text(
                                   _legalNameController.text.isNotEmpty
-                                      ? _legalNameController.text[0].toUpperCase()
+                                      ? _legalNameController.text[0]
+                                            .toUpperCase()
                                       : 'P',
                                   style: GoogleFonts.poppins(
                                     fontSize: 32,
@@ -205,7 +210,10 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                                 decoration: BoxDecoration(
                                   color: VendorColors.primaryOrange,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
                                 ),
                                 child: const Icon(
                                   Icons.camera_alt_rounded,
@@ -235,7 +243,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                   TextFormField(
                     controller: _legalNameController,
                     decoration: _inputDecoration(
-                      hintText: 'e.g. Ramesh Kumar Patel',
+                      hintText: 'Full name as on your ID',
                       prefixIcon: Icons.badge_outlined,
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),
@@ -254,7 +262,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                   TextFormField(
                     controller: _displayNameController,
                     decoration: _inputDecoration(
-                      hintText: 'e.g. Ramesh Patel',
+                      hintText: 'Name customers will see',
                       prefixIcon: Icons.person_outline_rounded,
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),
@@ -337,7 +345,8 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       if (val == null || val.trim().isEmpty) {
                         return 'Mobile number is required';
                       }
-                      if (val.trim().length != 10 || int.tryParse(val.trim()) == null) {
+                      if (val.trim().length != 10 ||
+                          int.tryParse(val.trim()) == null) {
                         return 'Enter a valid 10-digit Indian phone number';
                       }
                       return null;
@@ -454,7 +463,10 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.5,
+        ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

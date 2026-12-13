@@ -20,10 +20,7 @@ import 'vendor_service_pricing_screen.dart';
 class VendorServiceCatalogScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorServiceCatalogScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorServiceCatalogScreen({super.key, this.draft});
 
   @override
   State<VendorServiceCatalogScreen> createState() =>
@@ -61,10 +58,8 @@ class _VendorServiceCatalogScreenState
   void _navigateToEditService(VendorServiceDraft service) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorEditServiceScreen(
-          draft: widget.draft,
-          service: service,
-        ),
+        builder: (context) =>
+            VendorEditServiceScreen(draft: widget.draft, service: service),
       ),
     );
     if (result == true && mounted) {
@@ -86,7 +81,8 @@ class _VendorServiceCatalogScreenState
   void _navigateToAvailability() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorServiceAvailabilityScreen(draft: widget.draft),
+        builder: (context) =>
+            VendorServiceAvailabilityScreen(draft: widget.draft),
       ),
     );
     if (result == true && mounted) {
@@ -129,8 +125,12 @@ class _VendorServiceCatalogScreenState
                         _navigateToEditService(service);
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: VendorColors.primaryOrange),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        side: const BorderSide(
+                          color: VendorColors.primaryOrange,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text(
@@ -148,7 +148,9 @@ class _VendorServiceCatalogScreenState
                       onPressed: () => Navigator.pop(ctx),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: VendorColors.primaryOrange,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text(
@@ -260,7 +262,10 @@ class _VendorServiceCatalogScreenState
               // Local Draft / Preview Only Banner
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF1E6),
                   borderRadius: BorderRadius.circular(12),
@@ -268,7 +273,11 @@ class _VendorServiceCatalogScreenState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: Color(0xFFFF6B00),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -329,7 +338,11 @@ class _VendorServiceCatalogScreenState
                     fontSize: 13,
                     color: VendorColors.secondaryText,
                   ),
-                  prefixIcon: const Icon(Icons.search, size: 20, color: VendorColors.secondaryText),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: VendorColors.secondaryText,
+                  ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear, size: 18),
@@ -351,9 +364,15 @@ class _VendorServiceCatalogScreenState
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                    borderSide: const BorderSide(
+                      color: VendorColors.primaryOrange,
+                      width: 1.6,
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -372,12 +391,18 @@ class _VendorServiceCatalogScreenState
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedFilterIndex = index);

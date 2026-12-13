@@ -64,11 +64,7 @@ class InventorySummaryCard extends StatelessWidget {
                       color: accentColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      size: 15,
-                      color: accentColor,
-                    ),
+                    child: Icon(icon, size: 15, color: accentColor),
                   ),
                 ],
               ),

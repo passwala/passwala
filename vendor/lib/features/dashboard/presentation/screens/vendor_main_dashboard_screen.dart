@@ -40,6 +40,8 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
   void initState() {
     super.initState();
     _draft = widget.draft;
+    // Account and other screens read the same details from the store.
+    VendorAccountStore.instance.updateDraft(_draft);
   }
 
   void _navigateToCategoryDashboard() {
@@ -347,10 +349,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
               sliver: SliverList.list(
                 children: [
-                  _AddMainCard(
-                    type: _draft.vendorType,
-                    onTap: _openMainAdd,
-                  ),
+                  _AddMainCard(type: _draft.vendorType, onTap: _openMainAdd),
                   const SizedBox(height: 22),
                   Row(
                     children: [
@@ -425,7 +424,8 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     if (mounted) setState(() {});
   }
 
-  String get _itemsLabel {    switch (_draft.vendorType) {
+  String get _itemsLabel {
+    switch (_draft.vendorType) {
       case VendorCategoryType.retailShop:
         return 'Products';
       case VendorCategoryType.localServices:

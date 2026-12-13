@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 
-enum ProductDraftStatus {
-  draft,
-  inactive,
-}
+enum ProductDraftStatus { draft, inactive }
 
-enum StockStatus {
-  notConfigured,
-  inStock,
-  lowStock,
-  outOfStock,
-}
+enum StockStatus { notConfigured, inStock, lowStock, outOfStock }
 
 extension StockStatusExtension on StockStatus {
   String get label {
@@ -53,11 +45,7 @@ extension StockStatusExtension on StockStatus {
   }
 }
 
-enum StockAdjustmentType {
-  add,
-  reduce,
-  set,
-}
+enum StockAdjustmentType { add, reduce, set }
 
 extension StockAdjustmentTypeExtension on StockAdjustmentType {
   String get label {
@@ -125,15 +113,7 @@ extension ProductDraftStatusExtension on ProductDraftStatus {
   }
 }
 
-enum ProductUnit {
-  piece,
-  kg,
-  gram,
-  litre,
-  pack,
-  box,
-  other,
-}
+enum ProductUnit { piece, kg, gram, litre, pack, box, other }
 
 extension ProductUnitExtension on ProductUnit {
   String get label {
@@ -259,7 +239,7 @@ class VendorProductDraft {
   final double? mrp;
   final ProductUnit unit;
   final String? variants;
-  final String? mockImageName;
+  final String? imagePath;
   final bool isAvailable;
   final ProductDraftStatus draftStatus;
   final DateTime createdAt;
@@ -281,7 +261,7 @@ class VendorProductDraft {
     this.mrp,
     this.unit = ProductUnit.piece,
     this.variants,
-    this.mockImageName,
+    this.imagePath,
     this.isAvailable = true,
     this.draftStatus = ProductDraftStatus.draft,
     required this.createdAt,
@@ -338,7 +318,7 @@ class VendorProductDraft {
     double? mrp,
     ProductUnit? unit,
     String? variants,
-    String? mockImageName,
+    String? imagePath,
     bool? isAvailable,
     ProductDraftStatus? draftStatus,
     DateTime? createdAt,
@@ -361,13 +341,17 @@ class VendorProductDraft {
       mrp: mrp ?? this.mrp,
       unit: unit ?? this.unit,
       variants: variants ?? this.variants,
-      mockImageName: mockImageName ?? this.mockImageName,
+      imagePath: imagePath ?? this.imagePath,
       isAvailable: isAvailable ?? this.isAvailable,
       draftStatus: draftStatus ?? this.draftStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      stockQuantity: setStockNull ? null : (stockQuantity ?? this.stockQuantity),
-      reorderThreshold: setThresholdNull ? null : (reorderThreshold ?? this.reorderThreshold),
+      stockQuantity: setStockNull
+          ? null
+          : (stockQuantity ?? this.stockQuantity),
+      reorderThreshold: setThresholdNull
+          ? null
+          : (reorderThreshold ?? this.reorderThreshold),
       costPrice: setCostPriceNull ? null : (costPrice ?? this.costPrice),
       adjustmentHistory: adjustmentHistory ?? this.adjustmentHistory,
     );

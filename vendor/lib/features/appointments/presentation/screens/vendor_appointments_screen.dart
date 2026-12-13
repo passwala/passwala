@@ -16,10 +16,7 @@ import 'vendor_appointment_details_screen.dart';
 class VendorAppointmentsScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorAppointmentsScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorAppointmentsScreen({super.key, this.draft});
 
   @override
   State<VendorAppointmentsScreen> createState() =>
@@ -49,16 +46,23 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
     final store = VendorAppointmentStore.instance;
     return store.appointments.where((apt) {
       // Status filter
-      if (_selectedStatusFilter != null && apt.status != _selectedStatusFilter) {
+      if (_selectedStatusFilter != null &&
+          apt.status != _selectedStatusFilter) {
         return false;
       }
 
       // Search query
       final query = _searchController.text.trim().toLowerCase();
       if (query.isNotEmpty) {
-        final matchesRef = apt.appointmentReference.toLowerCase().contains(query);
-        final matchesTitle = apt.serviceDetails.serviceTitle.toLowerCase().contains(query);
-        final matchesCustomer = apt.customerDetails.customerName.toLowerCase().contains(query);
+        final matchesRef = apt.appointmentReference.toLowerCase().contains(
+          query,
+        );
+        final matchesTitle = apt.serviceDetails.serviceTitle
+            .toLowerCase()
+            .contains(query);
+        final matchesCustomer = apt.customerDetails.customerName
+            .toLowerCase()
+            .contains(query);
         if (!matchesRef && !matchesTitle && !matchesCustomer) return false;
       }
 
@@ -71,7 +75,11 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
       // Date filter
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final aptDate = DateTime(apt.appointmentDate.year, apt.appointmentDate.month, apt.appointmentDate.day);
+      final aptDate = DateTime(
+        apt.appointmentDate.year,
+        apt.appointmentDate.month,
+        apt.appointmentDate.day,
+      );
 
       if (_selectedDateFilter == 'Today' && !aptDate.isAtSameMomentAs(today)) {
         return false;
@@ -205,7 +213,10 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: VendorColors.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                 ),
                 style: GoogleFonts.poppins(fontSize: 13),
               ),
@@ -228,7 +239,10 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                         child: DropdownButton<String>(
                           value: _selectedDateFilter,
                           isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                          ),
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -241,7 +255,9 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                             );
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedDateFilter = val);
+                            if (val != null) {
+                              setState(() => _selectedDateFilter = val);
+                            }
                           },
                         ),
                       ),
@@ -264,7 +280,10 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                               ? _selectedCategoryFilter
                               : 'All Categories',
                           isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                          ),
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -277,7 +296,9 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                             );
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedCategoryFilter = val);
+                            if (val != null) {
+                              setState(() => _selectedCategoryFilter = val);
+                            }
                           },
                         ),
                       ),
@@ -329,12 +350,18 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                           selectedColor: status.color.withValues(alpha: 0.15),
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? status.color : VendorColors.border,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? status.color : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
                             setState(() {
@@ -362,20 +389,24 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final apt = filtered[index];
                           return VendorAppointmentCard(
                             appointment: apt,
                             onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorAppointmentDetailsScreen(
-                                    appointmentId: apt.id,
-                                    draft: widget.draft,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorAppointmentDetailsScreen(
+                                            appointmentId: apt.id,
+                                            draft: widget.draft,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                           );
                         },

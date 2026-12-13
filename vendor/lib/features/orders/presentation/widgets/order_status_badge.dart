@@ -6,10 +6,7 @@ import '../../data/models/vendor_order.dart';
 class OrderStatusBadge extends StatelessWidget {
   final OrderStatus status;
 
-  const OrderStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const OrderStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {

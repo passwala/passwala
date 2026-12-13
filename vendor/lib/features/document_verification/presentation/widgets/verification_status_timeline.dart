@@ -6,10 +6,7 @@ import '../../../vendor_registration/data/models/vendor_registration_draft.dart'
 class VerificationStatusTimeline extends StatelessWidget {
   final VendorVerificationStatus status;
 
-  const VerificationStatusTimeline({
-    super.key,
-    required this.status,
-  });
+  const VerificationStatusTimeline({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -50,13 +47,17 @@ class VerificationStatusTimeline extends StatelessWidget {
           _buildTimelineStep(
             index: '2',
             title: 'Document & Identity Check',
-            time: status == VendorVerificationStatus.underReview || status == VendorVerificationStatus.submitted
+            time:
+                status == VendorVerificationStatus.underReview ||
+                    status == VendorVerificationStatus.submitted
                 ? 'Under Review'
                 : status == VendorVerificationStatus.approved
-                    ? 'Verified'
-                    : 'Pending Review',
+                ? 'Verified'
+                : 'Pending Review',
             isDone: status == VendorVerificationStatus.approved,
-            isCurrent: status == VendorVerificationStatus.underReview || status == VendorVerificationStatus.submitted,
+            isCurrent:
+                status == VendorVerificationStatus.underReview ||
+                status == VendorVerificationStatus.submitted,
             isLast: false,
           ),
           _buildTimelineStep(
@@ -70,7 +71,9 @@ class VerificationStatusTimeline extends StatelessWidget {
           _buildTimelineStep(
             index: '4',
             title: 'Admin Activation & Store Live',
-            time: status == VendorVerificationStatus.approved ? 'Approved' : 'Awaiting Admin Approval',
+            time: status == VendorVerificationStatus.approved
+                ? 'Approved'
+                : 'Awaiting Admin Approval',
             isDone: false,
             isCurrent: false,
             isLast: true,
@@ -101,14 +104,14 @@ class VerificationStatusTimeline extends StatelessWidget {
                 color: isDone
                     ? VendorColors.success
                     : isCurrent
-                        ? VendorColors.primaryOrange
-                        : VendorColors.surfaceSubtle,
+                    ? VendorColors.primaryOrange
+                    : VendorColors.surfaceSubtle,
                 border: Border.all(
                   color: isDone
                       ? VendorColors.success
                       : isCurrent
-                          ? VendorColors.primaryOrange
-                          : VendorColors.border,
+                      ? VendorColors.primaryOrange
+                      : VendorColors.border,
                 ),
               ),
               child: Center(
@@ -119,7 +122,9 @@ class VerificationStatusTimeline extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isCurrent ? Colors.white : VendorColors.secondaryText,
+                          color: isCurrent
+                              ? Colors.white
+                              : VendorColors.secondaryText,
                         ),
                       ),
               ),
@@ -143,8 +148,12 @@ class VerificationStatusTimeline extends StatelessWidget {
                   title,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
-                    fontWeight: isCurrent || isDone ? FontWeight.w700 : FontWeight.w500,
-                    color: isCurrent || isDone ? VendorColors.primaryText : VendorColors.secondaryText,
+                    fontWeight: isCurrent || isDone
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: isCurrent || isDone
+                        ? VendorColors.primaryText
+                        : VendorColors.secondaryText,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -156,8 +165,8 @@ class VerificationStatusTimeline extends StatelessWidget {
                     color: isDone
                         ? VendorColors.success
                         : isCurrent
-                            ? VendorColors.primaryOrange
-                            : VendorColors.tertiaryText,
+                        ? VendorColors.primaryOrange
+                        : VendorColors.tertiaryText,
                   ),
                 ),
               ],

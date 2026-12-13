@@ -56,7 +56,8 @@ class AccountMenuCard extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: iconBackgroundColor ??
+                    color:
+                        iconBackgroundColor ??
                         (isDestructive
                             ? const Color(0xFFFEF2F2)
                             : VendorColors.lightOrange),
@@ -65,7 +66,8 @@ class AccountMenuCard extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: 20,
-                    color: iconColor ??
+                    color:
+                        iconColor ??
                         (isDestructive
                             ? const Color(0xFFDC2626)
                             : VendorColors.primaryOrange),

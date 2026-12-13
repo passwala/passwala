@@ -83,8 +83,8 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
               color: hasError
                   ? const Color(0xFFDC2626)
                   : _isFocused
-                      ? VendorColors.primaryOrange
-                      : VendorColors.border,
+                  ? VendorColors.primaryOrange
+                  : VendorColors.border,
               width: _isFocused ? 1.6 : 1.2,
             ),
             boxShadow: _isFocused
@@ -101,7 +101,10 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
             children: [
               // +91 Country Code Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(
                   border: Border(
                     right: BorderSide(color: VendorColors.border, width: 1.2),
@@ -110,10 +113,7 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      '🇮🇳',
-                      style: GoogleFonts.poppins(fontSize: 18),
-                    ),
+                    Text('🇮🇳', style: GoogleFonts.poppins(fontSize: 18)),
                     const SizedBox(width: 8),
                     Text(
                       '+91',
@@ -147,7 +147,10 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
                   ),
                   decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 15,
+                    ),
                     border: InputBorder.none,
                     hintText: 'Enter 10-digit number',
                     hintStyle: GoogleFonts.poppins(
@@ -168,7 +171,11 @@ class _VendorPhoneFieldState extends State<VendorPhoneField> {
             padding: const EdgeInsets.only(left: 4),
             child: Row(
               children: [
-                const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  size: 13,
+                  color: Color(0xFFDC2626),
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(

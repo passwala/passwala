@@ -8,11 +8,7 @@ class InquiryCard extends StatelessWidget {
   final VendorInquiry inquiry;
   final VoidCallback onTap;
 
-  const InquiryCard({
-    super.key,
-    required this.inquiry,
-    required this.onTap,
-  });
+  const InquiryCard({super.key, required this.inquiry, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +41,9 @@ class InquiryCard extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: VendorColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(6),
@@ -138,7 +136,7 @@ class InquiryCard extends StatelessWidget {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

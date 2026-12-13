@@ -42,7 +42,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
   late ProductUnit _selectedUnit;
   late bool _isAvailable;
   late ProductDraftStatus _selectedStatus;
-  String? _mockImageName;
+  String? _imagePath;
 
   @override
   void initState() {
@@ -59,8 +59,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
     _mrpController = TextEditingController(
       text: p.mrp != null
           ? (p.mrp!.truncateToDouble() == p.mrp!
-              ? p.mrp!.toInt().toString()
-              : p.mrp!.toString())
+                ? p.mrp!.toInt().toString()
+                : p.mrp!.toString())
           : '',
     );
     _variantsController = TextEditingController(text: p.variants ?? '');
@@ -69,7 +69,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
     _selectedUnit = p.unit;
     _isAvailable = p.isAvailable;
     _selectedStatus = p.draftStatus;
-    _mockImageName = p.mockImageName;
+    _imagePath = p.imagePath;
   }
 
   @override
@@ -131,7 +131,10 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(6),
@@ -192,12 +195,16 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
       productName: _nameController.text.trim(),
       description: _descController.text.trim(),
       categoryName: _selectedCategory,
-      brandName: _brandController.text.trim().isNotEmpty ? _brandController.text.trim() : null,
+      brandName: _brandController.text.trim().isNotEmpty
+          ? _brandController.text.trim()
+          : null,
       sellingPrice: _parsedSellingPrice,
       mrp: _parsedMrp,
       unit: _selectedUnit,
-      variants: _variantsController.text.trim().isNotEmpty ? _variantsController.text.trim() : null,
-      mockImageName: _mockImageName,
+      variants: _variantsController.text.trim().isNotEmpty
+          ? _variantsController.text.trim()
+          : null,
+      imagePath: _imagePath,
       isAvailable: _isAvailable,
       draftStatus: _selectedStatus,
       updatedAt: DateTime.now(),
@@ -250,11 +257,11 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     title: 'Product photo',
                     subtitle: 'A clear photo sells faster',
                     children: [
-                  ProductImagePlaceholder(
-                    imageName: _mockImageName,
-                    onImageSelected: (img) => setState(() => _mockImageName = img),
-                  ),
-
+                      ProductImagePlaceholder(
+                        imageName: _imagePath,
+                        onImageSelected: (img) =>
+                            setState(() => _imagePath = img),
+                      ),
                     ],
                   ),
                   FormSectionCard(
@@ -263,88 +270,101 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     title: 'Basic details',
                     subtitle: 'Name, category and description',
                     children: [
-                  _buildFieldLabel('Product Name *'),
-                  TextFormField(
-                    controller: _nameController,
-                    style: GoogleFonts.poppins(fontSize: 14),
-                    decoration: _inputDecoration('Product Name'),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Please enter product name';
-                      }
-                      if (val.trim().length < 3) {
-                        return 'Product name must be at least 3 characters';
-                      }
-                      return null;
-                    },
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  _buildFieldLabel('Product Category *'),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: VendorColors.border),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: categories.any((c) => c.name == _selectedCategory)
-                            ? _selectedCategory
-                            : (categories.isNotEmpty ? categories.first.name : _selectedCategory),
-                        isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.primaryText,
-                        ),
-                        items: categories.map((cat) {
-                          return DropdownMenuItem<String>(
-                            value: cat.name,
-                            child: Row(
-                              children: [
-                                Icon(cat.icon, size: 18, color: VendorColors.primaryOrange),
-                                const SizedBox(width: 10),
-                                Text(cat.name),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (val) {
-                          if (val != null) setState(() => _selectedCategory = val);
+                      _buildFieldLabel('Product Name *'),
+                      TextFormField(
+                        controller: _nameController,
+                        style: GoogleFonts.poppins(fontSize: 14),
+                        decoration: _inputDecoration('Product Name'),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Please enter product name';
+                          }
+                          if (val.trim().length < 3) {
+                            return 'Product name must be at least 3 characters';
+                          }
+                          return null;
                         },
                       ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 14),
+                      const SizedBox(height: 14),
 
-                  _buildFieldLabel('Brand / Manufacturer (Optional)'),
-                  TextFormField(
-                    controller: _brandController,
-                    style: GoogleFonts.poppins(fontSize: 14),
-                    decoration: _inputDecoration('Brand Name'),
-                  ),
+                      _buildFieldLabel('Product Category *'),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: VendorColors.border),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value:
+                                categories.any(
+                                  (c) => c.name == _selectedCategory,
+                                )
+                                ? _selectedCategory
+                                : (categories.isNotEmpty
+                                      ? categories.first.name
+                                      : _selectedCategory),
+                            isExpanded: true,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: VendorColors.secondaryText,
+                            ),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: VendorColors.primaryText,
+                            ),
+                            items: categories.map((cat) {
+                              return DropdownMenuItem<String>(
+                                value: cat.name,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      cat.icon,
+                                      size: 18,
+                                      color: VendorColors.primaryOrange,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(cat.name),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() => _selectedCategory = val);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
 
-                  const SizedBox(height: 14),
+                      const SizedBox(height: 14),
 
-                  _buildFieldLabel('Product Description *'),
-                  TextFormField(
-                    controller: _descController,
-                    maxLines: 3,
-                    style: GoogleFonts.poppins(fontSize: 13.5),
-                    decoration: _inputDecoration('Description...'),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Please enter description';
-                      }
-                      return null;
-                    },
-                  ),
+                      _buildFieldLabel('Brand / Manufacturer (Optional)'),
+                      TextFormField(
+                        controller: _brandController,
+                        style: GoogleFonts.poppins(fontSize: 14),
+                        decoration: _inputDecoration('Brand Name'),
+                      ),
 
+                      const SizedBox(height: 14),
+
+                      _buildFieldLabel('Product Description *'),
+                      TextFormField(
+                        controller: _descController,
+                        maxLines: 3,
+                        style: GoogleFonts.poppins(fontSize: 13.5),
+                        decoration: _inputDecoration('Description...'),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Please enter description';
+                          }
+                          return null;
+                        },
+                      ),
                     ],
                   ),
                   FormSectionCard(
@@ -353,93 +373,109 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     title: 'Price & unit',
                     subtitle: 'What customers pay',
                     children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildFieldLabel('Selling Price (₹) *'),
-                            TextFormField(
-                              controller: _sellingPriceController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700),
-                              decoration: _inputDecoration('Selling Price'),
-                              onChanged: (_) => setState(() {}),
-                              validator: (val) {
-                                if (val == null || val.trim().isEmpty) {
-                                  return 'Enter price';
-                                }
-                                final p = double.tryParse(val.trim());
-                                if (p == null || p <= 0) {
-                                  return 'Price > 0';
-                                }
-                                return null;
-                              },
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFieldLabel('Selling Price (₹) *'),
+                                TextFormField(
+                                  controller: _sellingPriceController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  decoration: _inputDecoration('Selling Price'),
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (val) {
+                                    if (val == null || val.trim().isEmpty) {
+                                      return 'Enter price';
+                                    }
+                                    final p = double.tryParse(val.trim());
+                                    if (p == null || p <= 0) {
+                                      return 'Price > 0';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildFieldLabel('Standard MRP (₹)'),
-                            TextFormField(
-                              controller: _mrpController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              style: GoogleFonts.poppins(fontSize: 14),
-                              decoration: _inputDecoration('MRP (Optional)'),
-                              onChanged: (_) => setState(() {}),
-                              validator: (val) {
-                                if (val != null && val.trim().isNotEmpty) {
-                                  final m = double.tryParse(val.trim());
-                                  if (m == null || m <= 0) {
-                                    return 'MRP > 0';
-                                  }
-                                  final sp = _parsedSellingPrice;
-                                  if (sp > 0 && m < sp) {
-                                    return 'MRP ≥ Selling';
-                                  }
-                                }
-                                return null;
-                              },
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildFieldLabel('Standard MRP (₹)'),
+                                TextFormField(
+                                  controller: _mrpController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  style: GoogleFonts.poppins(fontSize: 14),
+                                  decoration: _inputDecoration(
+                                    'MRP (Optional)',
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (val) {
+                                    if (val != null && val.trim().isNotEmpty) {
+                                      final m = double.tryParse(val.trim());
+                                      if (m == null || m <= 0) {
+                                        return 'MRP > 0';
+                                      }
+                                      final sp = _parsedSellingPrice;
+                                      if (sp > 0 && m < sp) {
+                                        return 'MRP ≥ Selling';
+                                      }
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
 
-                  const SizedBox(height: 14),
+                      const SizedBox(height: 14),
 
-                  _buildFieldLabel('Product Unit *'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: ProductUnit.values.map((u) {
-                      final isSelected = _selectedUnit == u;
-                      return ChoiceChip(
-                        label: Text(u.label),
-                        selected: isSelected,
-                        selectedColor: VendorColors.lightOrange,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
-                        ),
-                        onSelected: (val) {
-                          if (val) setState(() => _selectedUnit = u);
-                        },
-                      );
-                    }).toList(),
-                  ),
-
+                      _buildFieldLabel('Product Unit *'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: ProductUnit.values.map((u) {
+                          final isSelected = _selectedUnit == u;
+                          return ChoiceChip(
+                            label: Text(u.label),
+                            selected: isSelected,
+                            selectedColor: VendorColors.lightOrange,
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.border,
+                            ),
+                            labelStyle: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.primaryText,
+                            ),
+                            onSelected: (val) {
+                              if (val) setState(() => _selectedUnit = u);
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ],
                   ),
                   FormSectionCard(
@@ -448,105 +484,131 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
                     title: 'Variants & stock',
                     subtitle: 'Sizes, status and availability',
                     children: [
-                  _buildFieldLabel('Variants (optional)'),
-                  TextFormField(
-                    controller: _variantsController,
-                    style: GoogleFonts.poppins(fontSize: 13.5),
-                    decoration: _inputDecoration('e.g. 500g, 1kg or Large, Medium'),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Draft Status Selection
-                  _buildFieldLabel('Status'),
-                  Row(
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Draft'),
-                        selected: _selectedStatus == ProductDraftStatus.draft,
-                        selectedColor: VendorColors.lightOrange,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: _selectedStatus == ProductDraftStatus.draft
-                              ? VendorColors.primaryOrange
-                              : VendorColors.border,
+                      _buildFieldLabel('Variants (optional)'),
+                      TextFormField(
+                        controller: _variantsController,
+                        style: GoogleFonts.poppins(fontSize: 13.5),
+                        decoration: _inputDecoration(
+                          'e.g. 500g, 1kg or Large, Medium',
                         ),
-                        labelStyle: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: _selectedStatus == ProductDraftStatus.draft ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedStatus == ProductDraftStatus.draft ? VendorColors.primaryOrange : VendorColors.primaryText,
-                        ),
-                        onSelected: (val) {
-                          if (val) setState(() => _selectedStatus = ProductDraftStatus.draft);
-                        },
                       ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text('Hidden'),
-                        selected: _selectedStatus == ProductDraftStatus.inactive,
-                        selectedColor: VendorColors.surfaceSubtle,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: _selectedStatus == ProductDraftStatus.inactive
-                              ? VendorColors.secondaryText
-                              : VendorColors.border,
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: _selectedStatus == ProductDraftStatus.inactive ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedStatus == ProductDraftStatus.inactive ? VendorColors.primaryText : VendorColors.secondaryText,
-                        ),
-                        onSelected: (val) {
-                          if (val) setState(() => _selectedStatus = ProductDraftStatus.inactive);
-                        },
-                      ),
-                    ],
-                  ),
 
-                  const SizedBox(height: 14),
+                      const SizedBox(height: 14),
 
-                  // Availability Switch
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: formPageColor,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'In stock',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: VendorColors.primaryText,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Turn off when this item runs out.',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  color: VendorColors.secondaryText,
-                                ),
-                              ),
-                            ],
+                      // Draft Status Selection
+                      _buildFieldLabel('Status'),
+                      Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Draft'),
+                            selected:
+                                _selectedStatus == ProductDraftStatus.draft,
+                            selectedColor: VendorColors.lightOrange,
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color: _selectedStatus == ProductDraftStatus.draft
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.border,
+                            ),
+                            labelStyle: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight:
+                                  _selectedStatus == ProductDraftStatus.draft
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: _selectedStatus == ProductDraftStatus.draft
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.primaryText,
+                            ),
+                            onSelected: (val) {
+                              if (val) {
+                                setState(
+                                  () => _selectedStatus =
+                                      ProductDraftStatus.draft,
+                                );
+                              }
+                            },
                           ),
-                        ),
-                        Switch(
-                          value: _isAvailable,
-                          activeThumbColor: VendorColors.primaryOrange,
-                          activeTrackColor: VendorColors.lightOrange,
-                          onChanged: (val) => setState(() => _isAvailable = val),
-                        ),
-                      ],
-                    ),
-                  ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: const Text('Hidden'),
+                            selected:
+                                _selectedStatus == ProductDraftStatus.inactive,
+                            selectedColor: VendorColors.surfaceSubtle,
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color:
+                                  _selectedStatus == ProductDraftStatus.inactive
+                                  ? VendorColors.secondaryText
+                                  : VendorColors.border,
+                            ),
+                            labelStyle: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight:
+                                  _selectedStatus == ProductDraftStatus.inactive
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color:
+                                  _selectedStatus == ProductDraftStatus.inactive
+                                  ? VendorColors.primaryText
+                                  : VendorColors.secondaryText,
+                            ),
+                            onSelected: (val) {
+                              if (val) {
+                                setState(
+                                  () => _selectedStatus =
+                                      ProductDraftStatus.inactive,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
 
+                      const SizedBox(height: 14),
+
+                      // Availability Switch
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: formPageColor,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'In stock',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: VendorColors.primaryText,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Turn off when this item runs out.',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11,
+                                      color: VendorColors.secondaryText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _isAvailable,
+                              activeThumbColor: VendorColors.primaryOrange,
+                              activeTrackColor: VendorColors.lightOrange,
+                              onChanged: (val) =>
+                                  setState(() => _isAvailable = val),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -598,7 +660,10 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.6,
+        ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

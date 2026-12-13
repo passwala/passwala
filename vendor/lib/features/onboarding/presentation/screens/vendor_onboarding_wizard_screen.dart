@@ -180,8 +180,8 @@ class _VendorOnboardingWizardScreenState
     final cat = _businessCategories[_selectedCategoryIndex];
     final updatedDraft = VendorRegistrationDraft(
       ownerLegalName: _fullNameController.text.trim(),
-      ownerMobile: widget.initialPhone ?? '9876543210',
-      ownerEmail: widget.initialEmail ?? 'partner@passwala.com',
+      ownerMobile: widget.initialPhone ?? '',
+      ownerEmail: widget.initialEmail ?? '',
       vendorType: cat['vendorType'] as VendorCategoryType,
       businessCategory: cat['categoryLabel'] as String,
       customBusinessCategory: cat['title'] as String,
@@ -490,7 +490,7 @@ class _VendorOnboardingWizardScreenState
         TextField(
           controller: _fullNameController,
           decoration: InputDecoration(
-            hintText: 'e.g. Rahul Patel',
+            hintText: 'Your full name',
             prefixIcon: const Icon(
               Icons.person_outline_rounded,
               size: 20,

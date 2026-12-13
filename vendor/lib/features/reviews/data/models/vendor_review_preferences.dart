@@ -36,8 +36,7 @@ class VendorReviewPreferences {
           displayReviewsOnStorefront ?? this.displayReviewsOnStorefront,
       sortReviewsBy: sortReviewsBy ?? this.sortReviewsBy,
       autoReplyGreeting: autoReplyGreeting ?? this.autoReplyGreeting,
-      defaultReplyTemplate:
-          defaultReplyTemplate ?? this.defaultReplyTemplate,
+      defaultReplyTemplate: defaultReplyTemplate ?? this.defaultReplyTemplate,
     );
   }
 }

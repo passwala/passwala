@@ -41,13 +41,18 @@ class TicketCategoryCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  category.price == 0 ? 'Free Entry' : '₹${category.price.toStringAsFixed(2)}',
+                  category.price == 0
+                      ? 'Free Entry'
+                      : '₹${category.price.toStringAsFixed(2)}',
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -57,7 +62,8 @@ class TicketCategoryCard extends StatelessWidget {
               ),
             ],
           ),
-          if (category.description != null && category.description!.isNotEmpty) ...[
+          if (category.description != null &&
+              category.description!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               category.description!,
@@ -71,20 +77,34 @@ class TicketCategoryCard extends StatelessWidget {
           Row(
             children: [
               if (category.capacity != null) ...[
-                const Icon(Icons.people_outline_rounded, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.people_outline_rounded,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   'Cap: ${category.capacity} passes',
-                  style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(width: 12),
               ],
               if (category.perCustomerLimit != null) ...[
-                const Icon(Icons.pin_outlined, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.pin_outlined,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   'Max ${category.perCustomerLimit}/person',
-                  style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
               ],
               const Spacer(),

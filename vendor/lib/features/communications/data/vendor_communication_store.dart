@@ -9,8 +9,7 @@ import 'models/vendor_notification_settings.dart';
 /// Starts with zero messages, zero fake inquiries, zero fabricated notifications.
 class VendorCommunicationStore extends ChangeNotifier {
   VendorCommunicationStore._();
-  static final VendorCommunicationStore instance =
-      VendorCommunicationStore._();
+  static final VendorCommunicationStore instance = VendorCommunicationStore._();
 
   final List<VendorConversation> _conversations = [];
   final List<VendorInquiry> _inquiries = [];

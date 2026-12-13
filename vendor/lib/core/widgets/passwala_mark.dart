@@ -106,11 +106,19 @@ class PasswalaWordmark extends StatelessWidget {
     return stacked
         ? Column(
             mainAxisSize: MainAxisSize.min,
-            children: [word, SizedBox(height: fontSize * 0.22), pill],
+            children: [
+              word,
+              SizedBox(height: fontSize * 0.22),
+              pill,
+            ],
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
-            children: [word, SizedBox(width: fontSize * 0.3), pill],
+            children: [
+              word,
+              SizedBox(width: fontSize * 0.3),
+              pill,
+            ],
           );
   }
 }

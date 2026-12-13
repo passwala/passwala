@@ -18,9 +18,7 @@ class VendorBottomNavigation extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: VendorColors.border, width: 1),
-        ),
+        border: Border(top: BorderSide(color: VendorColors.border, width: 1)),
       ),
       child: SafeArea(
         top: false,
@@ -29,9 +27,24 @@ class VendorBottomNavigation extends StatelessWidget {
           child: Row(
             children: [
               _buildNavItem(0, Icons.home_rounded, Icons.home_outlined, 'Home'),
-              _buildNavItem(1, Icons.storefront_rounded, Icons.storefront_outlined, 'Business'),
-              _buildNavItem(2, Icons.analytics_rounded, Icons.analytics_outlined, 'Activity'),
-              _buildNavItem(3, Icons.person_rounded, Icons.person_outline_rounded, 'Profile'),
+              _buildNavItem(
+                1,
+                Icons.storefront_rounded,
+                Icons.storefront_outlined,
+                'Business',
+              ),
+              _buildNavItem(
+                2,
+                Icons.analytics_rounded,
+                Icons.analytics_outlined,
+                'Activity',
+              ),
+              _buildNavItem(
+                3,
+                Icons.person_rounded,
+                Icons.person_outline_rounded,
+                'Profile',
+              ),
             ],
           ),
         ),
@@ -39,9 +52,16 @@ class VendorBottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(int index, IconData activeIcon, IconData inactiveIcon, String label) {
+  Widget _buildNavItem(
+    int index,
+    IconData activeIcon,
+    IconData inactiveIcon,
+    String label,
+  ) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText;
+    final color = isSelected
+        ? VendorColors.primaryOrange
+        : VendorColors.secondaryText;
 
     return Expanded(
       child: InkWell(
@@ -53,7 +73,9 @@ class VendorBottomNavigation extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
               decoration: BoxDecoration(
-                color: isSelected ? VendorColors.lightOrange : Colors.transparent,
+                color: isSelected
+                    ? VendorColors.lightOrange
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Icon(

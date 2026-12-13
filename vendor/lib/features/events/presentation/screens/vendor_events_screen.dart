@@ -18,10 +18,7 @@ import 'vendor_ticket_categories_screen.dart';
 class VendorEventsScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorEventsScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorEventsScreen({super.key, this.draft});
 
   @override
   State<VendorEventsScreen> createState() => _VendorEventsScreenState();
@@ -98,7 +95,10 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(8),
@@ -142,7 +142,8 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
               _buildModalRow(
                 icon: Icons.calendar_month_outlined,
                 label: 'Dates & Timings',
-                value: '$dateStr • ${event.startTime} - ${event.endTime} (${event.timezone})',
+                value:
+                    '$dateStr • ${event.startTime} - ${event.endTime} (${event.timezone})',
               ),
               const SizedBox(height: 8),
               _buildModalRow(
@@ -152,7 +153,8 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     ? 'Online Stream'
                     : '${event.venueName ?? "To be announced"}${event.city != null ? ", ${event.city!}" : ""}',
               ),
-              if (event.organizerName != null && event.organizerName!.isNotEmpty) ...[
+              if (event.organizerName != null &&
+                  event.organizerName!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _buildModalRow(
                   icon: Icons.badge_outlined,
@@ -228,11 +230,14 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
             icon: const Icon(Icons.add_box_rounded, size: 22),
             tooltip: 'Create event',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => VendorCreateEventScreen(draft: widget.draft),
-                ),
-              ).then((_) => setState(() {}));
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          VendorCreateEventScreen(draft: widget.draft),
+                    ),
+                  )
+                  .then((_) => setState(() {}));
             },
           ),
           const SizedBox(width: 8),
@@ -340,7 +345,10 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: VendorColors.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                 ),
                 style: GoogleFonts.poppins(fontSize: 13),
               ),
@@ -361,20 +369,22 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                         ? _selectedCategoryFilter
                         : 'All Categories',
                     isExpanded: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                    ),
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: VendorColors.primaryText,
                     ),
                     items: categories.map((cat) {
-                      return DropdownMenuItem(
-                        value: cat,
-                        child: Text(cat),
-                      );
+                      return DropdownMenuItem(value: cat, child: Text(cat));
                     }).toList(),
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedCategoryFilter = val);
+                      if (val != null) {
+                        setState(() => _selectedCategoryFilter = val);
+                      }
                     },
                   ),
                 ),
@@ -401,8 +411,12 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
-                          fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: _selectedStatusFilter == null
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: _selectedStatusFilter == null
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedStatusFilter = null);
@@ -419,12 +433,18 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                           selectedColor: status.color.withValues(alpha: 0.15),
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? status.color : VendorColors.border,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? status.color : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
                             setState(() {
@@ -446,49 +466,64 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                     ? SingleChildScrollView(
                         child: EventEmptyState(
                           onAddEvent: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => VendorCreateEventScreen(draft: widget.draft),
-                              ),
-                            ).then((_) => setState(() {}));
+                            Navigator.of(context)
+                                .push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        VendorCreateEventScreen(
+                                          draft: widget.draft,
+                                        ),
+                                  ),
+                                )
+                                .then((_) => setState(() {}));
                           },
                         ),
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final event = filtered[index];
                           return VendorEventCard(
                             event: event,
                             onEdit: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorEditEventScreen(
-                                    eventId: event.id,
-                                    draft: widget.draft,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorEditEventScreen(
+                                            eventId: event.id,
+                                            draft: widget.draft,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                             onView: () => _showEventPreviewModal(event),
                             onTickets: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorTicketCategoriesScreen(
-                                    eventId: event.id,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorTicketCategoriesScreen(
+                                            eventId: event.id,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                             onSchedule: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorEventScheduleScreen(
-                                    eventId: event.id,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorEventScheduleScreen(
+                                            eventId: event.id,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                           );
                         },

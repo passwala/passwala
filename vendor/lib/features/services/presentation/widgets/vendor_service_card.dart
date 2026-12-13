@@ -123,13 +123,21 @@ class VendorServiceCard extends StatelessWidget {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 20, color: VendorColors.secondaryText),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 20,
+                          color: VendorColors.secondaryText,
+                        ),
                         tooltip: 'Edit Service',
                         onPressed: onEdit,
                         visualDensity: VisualDensity.compact,
                       ),
                       IconButton(
-                        icon: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: VendorColors.primaryOrange),
+                        icon: const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: VendorColors.primaryOrange,
+                        ),
                         tooltip: 'View Details',
                         onPressed: onView,
                         visualDensity: VisualDensity.compact,

@@ -40,7 +40,15 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _mobile, _email, _business, _gst, _licence, _aadhaar]) {
+    for (final c in [
+      _name,
+      _mobile,
+      _email,
+      _business,
+      _gst,
+      _licence,
+      _aadhaar,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -62,7 +70,9 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
       businessName: _business.text.trim(),
       businessContactMobile: mobile,
       businessContactEmail: _email.text.trim(),
-      gstNumber: _gst.text.trim().isEmpty ? null : _gst.text.trim().toUpperCase(),
+      gstNumber: _gst.text.trim().isEmpty
+          ? null
+          : _gst.text.trim().toUpperCase(),
       licenceNumber: _licence.text.trim().isEmpty ? null : _licence.text.trim(),
       aadhaarLast4: aadhaar.substring(aadhaar.length - 4),
     );
@@ -208,7 +218,9 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
                     validator: IdValidators.optionalLicence,
                     capitalization: TextCapitalization.characters,
                     formatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9/\-]')),
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[A-Za-z0-9/\-]'),
+                      ),
                       LengthLimitingTextInputFormatter(25),
                     ],
                     last: true,
@@ -267,7 +279,9 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const VendorLoginScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const VendorLoginScreen(),
+                    ),
                   ),
                   child: Text.rich(
                     TextSpan(
@@ -386,7 +400,9 @@ class _TypeOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? VendorColors.primaryOrange : VendorColors.border,
+              color: selected
+                  ? VendorColors.primaryOrange
+                  : VendorColors.border,
               width: selected ? 1.8 : 1,
             ),
           ),
@@ -493,7 +509,10 @@ class _FieldState extends State<_Field> {
               if (widget.optional) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: formPageColor,
                     borderRadius: BorderRadius.circular(10),
@@ -529,8 +548,9 @@ class _FieldState extends State<_Field> {
             keyboardType: widget.keyboard,
             textCapitalization: widget.capitalization,
             obscureText: _hidden,
-            textInputAction:
-                widget.last ? TextInputAction.done : TextInputAction.next,
+            textInputAction: widget.last
+                ? TextInputAction.done
+                : TextInputAction.next,
             style: GoogleFonts.poppins(
               fontSize: 14.5,
               fontWeight: FontWeight.w500,
@@ -612,7 +632,9 @@ class _AgreeBox extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: showError ? const Color(0xFFDC2626) : const Color(0xFFF6E7DA),
+            color: showError
+                ? const Color(0xFFDC2626)
+                : const Color(0xFFF6E7DA),
           ),
         ),
         child: Row(

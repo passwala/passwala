@@ -6,10 +6,7 @@ class BusinessCategoryItem {
   final String title;
   final IconData icon;
 
-  const BusinessCategoryItem({
-    required this.title,
-    required this.icon,
-  });
+  const BusinessCategoryItem({required this.title, required this.icon});
 }
 
 class BusinessCategoryCard extends StatelessWidget {
@@ -29,7 +26,9 @@ class BusinessCategoryCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: isSelected ? VendorColors.lightOrange.withValues(alpha: 0.6) : Colors.white,
+        color: isSelected
+            ? VendorColors.lightOrange.withValues(alpha: 0.6)
+            : Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
@@ -58,7 +57,9 @@ class BusinessCategoryCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : VendorColors.surfaceSubtle,
+                    color: isSelected
+                        ? Colors.white
+                        : VendorColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected
@@ -69,7 +70,9 @@ class BusinessCategoryCard extends StatelessWidget {
                   child: Icon(
                     item.icon,
                     size: 20,
-                    color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                    color: isSelected
+                        ? VendorColors.primaryOrange
+                        : VendorColors.primaryText,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -78,7 +81,9 @@ class BusinessCategoryCard extends StatelessWidget {
                     item.title,
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                       color: VendorColors.primaryText,
                     ),
                   ),
@@ -89,9 +94,13 @@ class BusinessCategoryCard extends StatelessWidget {
                   height: 20,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? VendorColors.primaryOrange : Colors.white,
+                    color: isSelected
+                        ? VendorColors.primaryOrange
+                        : Colors.white,
                     border: Border.all(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: 1.6,
                     ),
                   ),

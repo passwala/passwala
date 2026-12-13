@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -41,10 +42,8 @@ class _VendorProductDetailsScreenState
   void _navigateToEdit() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorEditProductScreen(
-          draft: widget.draft,
-          product: _product,
-        ),
+        builder: (context) =>
+            VendorEditProductScreen(draft: widget.draft, product: _product),
       ),
     );
     if (result == true && mounted) {
@@ -62,7 +61,9 @@ class _VendorProductDetailsScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           title: Text(
             'Delete Product Draft?',
             style: GoogleFonts.poppins(
@@ -73,14 +74,20 @@ class _VendorProductDetailsScreenState
           ),
           content: Text(
             'Are you sure you want to remove "${_product.productName}" from your local catalog drafts?',
-            style: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: VendorColors.secondaryText,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.secondaryText,
+                ),
               ),
             ),
             TextButton(
@@ -92,17 +99,25 @@ class _VendorProductDetailsScreenState
                   SnackBar(
                     behavior: SnackBarBehavior.floating,
                     backgroundColor: VendorColors.primaryText,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     content: Text(
                       'Product "${_product.productName}" deleted.',
-                      style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 );
               },
               child: Text(
                 'Delete',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: const Color(0xFFDC2626)),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFDC2626),
+                ),
               ),
             ),
           ],
@@ -121,12 +136,20 @@ class _VendorProductDetailsScreenState
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFDC2626)),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: 22,
+              color: Color(0xFFDC2626),
+            ),
             tooltip: 'Delete Draft',
             onPressed: _confirmDelete,
           ),
           IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 22, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.edit_outlined,
+              size: 22,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Edit Product',
             onPressed: _navigateToEdit,
           ),
@@ -153,7 +176,11 @@ class _VendorProductDetailsScreenState
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFFFF6B00)),
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        size: 20,
+                        color: Color(0xFFFF6B00),
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -191,15 +218,21 @@ class _VendorProductDetailsScreenState
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: VendorColors.borderSubtle),
                         ),
-                        child: Center(
-                          child: Icon(
-                            _product.mockImageName != null
-                                ? Icons.image_rounded
-                                : Icons.inventory_2_outlined,
-                            size: 32,
-                            color: VendorColors.primaryOrange,
-                          ),
-                        ),
+                        child: _product.imagePath != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(14 - 1),
+                                child: LocalPhoto(
+                                  path: _product.imagePath!,
+                                  iconSize: 32,
+                                ),
+                              )
+                            : const Center(
+                                child: Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 32,
+                                  color: VendorColors.primaryOrange,
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -218,7 +251,8 @@ class _VendorProductDetailsScreenState
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              _product.brandName != null && _product.brandName!.isNotEmpty
+                              _product.brandName != null &&
+                                      _product.brandName!.isNotEmpty
                                   ? '${_product.brandName} • ${_product.categoryName}'
                                   : _product.categoryName,
                               style: GoogleFonts.poppins(
@@ -275,20 +309,26 @@ class _VendorProductDetailsScreenState
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       const SizedBox(height: 12),
                       _buildDetailRow('Measurement Unit', _product.unit.label),
                       const SizedBox(height: 8),
                       _buildDetailRow(
                         'Variants Configured',
-                        _product.variants != null && _product.variants!.isNotEmpty
+                        _product.variants != null &&
+                                _product.variants!.isNotEmpty
                             ? _product.variants!
                             : 'Standard / Single Option',
                       ),
                       const SizedBox(height: 8),
                       _buildDetailRow(
                         'Draft Availability',
-                        _product.isAvailable ? 'Marked Available' : 'Marked Unavailable',
+                        _product.isAvailable
+                            ? 'Marked Available'
+                            : 'Marked Unavailable',
                       ),
                     ],
                   ),
@@ -306,7 +346,11 @@ class _VendorProductDetailsScreenState
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lock_clock_rounded, size: 18, color: VendorColors.secondaryText),
+                      const Icon(
+                        Icons.lock_clock_rounded,
+                        size: 18,
+                        color: VendorColors.secondaryText,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(

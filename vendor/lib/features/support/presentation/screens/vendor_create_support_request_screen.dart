@@ -14,10 +14,7 @@ import 'vendor_support_request_details_screen.dart';
 class VendorCreateSupportRequestScreen extends StatefulWidget {
   final FaqCategory? initialCategory;
 
-  const VendorCreateSupportRequestScreen({
-    super.key,
-    this.initialCategory,
-  });
+  const VendorCreateSupportRequestScreen({super.key, this.initialCategory});
 
   @override
   State<VendorCreateSupportRequestScreen> createState() =>
@@ -38,7 +35,8 @@ class _VendorCreateSupportRequestScreenState
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategory ?? FaqCategory.accountVerification;
+    _selectedCategory =
+        widget.initialCategory ?? FaqCategory.accountVerification;
     _subjectController = TextEditingController();
     _descriptionController = TextEditingController();
   }
@@ -85,9 +83,8 @@ class _VendorCreateSupportRequestScreenState
     // Replace current screen with ticket details
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => VendorSupportRequestDetailsScreen(
-          ticketId: newTicket.id,
-        ),
+        builder: (context) =>
+            VendorSupportRequestDetailsScreen(ticketId: newTicket.id),
       ),
     );
   }
@@ -248,16 +245,22 @@ class _VendorCreateSupportRequestScreenState
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                            color: VendorColors.primaryOrange, width: 1.5),
+                          color: VendorColors.primaryOrange,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                     style: GoogleFonts.poppins(fontSize: 13.5),
@@ -275,7 +278,9 @@ class _VendorCreateSupportRequestScreenState
                   const SizedBox(height: 16),
 
                   // Attachment Placeholder (No filesystem access)
-                  _buildFieldLabel('Supporting Document / Screenshot (Optional)'),
+                  _buildFieldLabel(
+                    'Supporting Document / Screenshot (Optional)',
+                  ),
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -336,7 +341,9 @@ class _VendorCreateSupportRequestScreenState
                         TextButton(
                           onPressed: _toggleAttachmentPlaceholder,
                           child: Text(
-                            _attachmentPlaceholder != null ? 'Remove' : 'Select',
+                            _attachmentPlaceholder != null
+                                ? 'Remove'
+                                : 'Select',
                             style: GoogleFonts.poppins(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -415,15 +422,15 @@ class _VendorCreateSupportRequestScreenState
           decoration: BoxDecoration(
             color: isSelected
                 ? (priority == SupportPriority.urgent
-                    ? const Color(0xFFFEF2F2)
-                    : VendorColors.lightOrange)
+                      ? const Color(0xFFFEF2F2)
+                      : VendorColors.lightOrange)
                 : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected
                   ? (priority == SupportPriority.urgent
-                      ? const Color(0xFFDC2626)
-                      : VendorColors.primaryOrange)
+                        ? const Color(0xFFDC2626)
+                        : VendorColors.primaryOrange)
                   : VendorColors.border,
               width: isSelected ? 1.5 : 1,
             ),
@@ -431,12 +438,14 @@ class _VendorCreateSupportRequestScreenState
           child: Row(
             children: [
               Icon(
-                isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                isSelected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
                 size: 18,
                 color: isSelected
                     ? (priority == SupportPriority.urgent
-                        ? const Color(0xFFDC2626)
-                        : VendorColors.primaryOrange)
+                          ? const Color(0xFFDC2626)
+                          : VendorColors.primaryOrange)
                     : VendorColors.secondaryText,
               ),
               const SizedBox(width: 8),
@@ -487,8 +496,10 @@ class _VendorCreateSupportRequestScreenState
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide:
-            const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.5,
+        ),
       ),
     );
   }

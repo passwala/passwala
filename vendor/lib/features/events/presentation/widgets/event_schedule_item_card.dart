@@ -72,11 +72,16 @@ class EventScheduleItemCard extends StatelessWidget {
                     color: VendorColors.primaryText,
                   ),
                 ),
-                if (item.speakerOrPerformer != null && item.speakerOrPerformer!.isNotEmpty) ...[
+                if (item.speakerOrPerformer != null &&
+                    item.speakerOrPerformer!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(Icons.mic_none_rounded, size: 12, color: VendorColors.secondaryText),
+                      const Icon(
+                        Icons.mic_none_rounded,
+                        size: 12,
+                        color: VendorColors.secondaryText,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -91,11 +96,16 @@ class EventScheduleItemCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (item.stageOrArea != null && item.stageOrArea!.isNotEmpty) ...[
+                if (item.stageOrArea != null &&
+                    item.stageOrArea!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(Icons.place_outlined, size: 12, color: VendorColors.secondaryText),
+                      const Icon(
+                        Icons.place_outlined,
+                        size: 12,
+                        color: VendorColors.secondaryText,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
@@ -109,7 +119,8 @@ class EventScheduleItemCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (item.description != null && item.description!.isNotEmpty) ...[
+                if (item.description != null &&
+                    item.description!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     item.description!,

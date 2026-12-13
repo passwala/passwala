@@ -67,8 +67,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
       if (_searchQuery.trim().isNotEmpty) {
         final query = _searchQuery.trim().toLowerCase();
         final matchText = review.reviewText.toLowerCase().contains(query);
-        final matchTitle =
-            review.title?.toLowerCase().contains(query) ?? false;
+        final matchTitle = review.title?.toLowerCase().contains(query) ?? false;
         final matchCustomer =
             review.customerDisplayName?.toLowerCase().contains(query) ?? false;
         final matchItem =
@@ -90,10 +89,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
       appBar: AppBar(
         title: Text(
           'Reviews & Feedback',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -149,7 +145,7 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Passwala Authentic Review Policy: Only verified buyers and event attendees can leave feedback. Zero artificial or simulated ratings.',
+                        'Only customers who bought from you or attended your event can leave a review.',
                         style: GoogleFonts.poppins(
                           fontSize: 11.5,
                           color: VendorColors.primaryText,
@@ -268,8 +264,9 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -294,38 +291,38 @@ class _VendorReviewsScreenState extends State<VendorReviewsScreen> {
                             'Verified customer ratings, feedback, and reviews will appear here once your store and offerings are publicly launched on Passwala.',
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No reviews match your selected filter.',
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No reviews match your selected filter.',
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final review = filtered[index];
-                              return ReviewCard(
-                                review: review,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          VendorReviewDetailsScreen(
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final review = filtered[index];
+                          return ReviewCard(
+                            review: review,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      VendorReviewDetailsScreen(
                                         reviewId: review.id,
                                       ),
-                                    ),
-                                  );
-                                },
+                                ),
                               );
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

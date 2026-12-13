@@ -25,10 +25,7 @@ import '../../../analytics/presentation/screens/vendor_analytics_overview_screen
 class VendorShopDashboardScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorShopDashboardScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorShopDashboardScreen({super.key, required this.draft});
 
   @override
   State<VendorShopDashboardScreen> createState() =>
@@ -47,9 +44,11 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final draft = widget.draft;
-    final businessTitle =
-        draft.businessName.isNotEmpty ? draft.businessName : 'Your Retail Store';
-    final categoryLabel = draft.customBusinessCategory ?? draft.businessCategory;
+    final businessTitle = draft.businessName.isNotEmpty
+        ? draft.businessName
+        : 'Your Retail Store';
+    final categoryLabel =
+        draft.customBusinessCategory ?? draft.businessCategory;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +63,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => VendorBusinessOverviewScreen(draft: draft),
+                  builder: (context) =>
+                      VendorBusinessOverviewScreen(draft: draft),
                 ),
               );
             },
@@ -204,7 +204,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorAddProductScreen(draft: draft),
+                        builder: (context) =>
+                            VendorAddProductScreen(draft: draft),
                       ),
                     );
                   },
@@ -217,7 +218,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorProductCatalogScreen(draft: draft),
+                        builder: (context) =>
+                            VendorProductCatalogScreen(draft: draft),
                       ),
                     );
                   },
@@ -230,7 +232,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorProductCategoriesScreen(draft: draft),
+                        builder: (context) =>
+                            VendorProductCategoriesScreen(draft: draft),
                       ),
                     );
                   },
@@ -243,7 +246,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorInventoryScreen(draft: draft),
+                        builder: (context) =>
+                            VendorInventoryScreen(draft: draft),
                       ),
                     );
                   },
@@ -256,7 +260,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorStockAlertsScreen(draft: draft),
+                        builder: (context) =>
+                            VendorStockAlertsScreen(draft: draft),
                       ),
                     );
                   },
@@ -303,7 +308,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 const SizedBox(height: 8),
                 DashboardQuickActionCard(
                   title: 'Messages & Customer Inquiries',
-                  subtitle: 'Direct customer communications and pre-sales questions',
+                  subtitle:
+                      'Direct customer communications and pre-sales questions',
                   icon: Icons.chat_outlined,
                   onTap: () {
                     Navigator.of(context).push(
@@ -316,7 +322,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 const SizedBox(height: 8),
                 DashboardQuickActionCard(
                   title: 'Sales & Inventory Analytics',
-                  subtitle: 'Revenue metrics, sales velocity, and inventory reports',
+                  subtitle:
+                      'Revenue metrics, sales velocity, and inventory reports',
                   icon: Icons.analytics_outlined,
                   onTap: () {
                     Navigator.of(context).push(
@@ -346,7 +353,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => VendorOrdersScreen(draft: draft),
+                            builder: (context) =>
+                                VendorOrdersScreen(draft: draft),
                           ),
                         );
                       },
@@ -376,15 +384,25 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                           selectedColor: VendorColors.lightOrange,
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
-                            if (val) setState(() => _selectedOrderFilterIndex = entry.key);
+                            if (val) {
+                              setState(
+                                () => _selectedOrderFilterIndex = entry.key,
+                              );
+                            }
                           },
                         ),
                       );
@@ -397,7 +415,8 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 const DashboardEmptyState(
                   icon: Icons.shopping_basket_outlined,
                   title: 'No Orders In This Queue',
-                  message: 'Your customer orders will appear here once your retail store is activated by the admin.',
+                  message:
+                      'Your customer orders will appear here once your retail store is activated by the admin.',
                 ),
 
                 const SizedBox(height: 22),
@@ -437,7 +456,10 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                             ? 'Open 24 Hours'
                             : '${draft.weeklySchedule.where((d) => d.isOpen).length} Active Days/Week',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildOperationRow(
                         icon: Icons.delivery_dining_outlined,
                         label: 'Local Delivery',
@@ -445,17 +467,26 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                             ? 'Enabled (${draft.deliveryRadiusKm} km radius)'
                             : 'Disabled',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildOperationRow(
                         icon: Icons.store_mall_directory_outlined,
                         label: 'Customer Store Pickup',
-                        value: draft.storePickupAvailable ? 'Enabled' : 'Disabled',
+                        value: draft.storePickupAvailable
+                            ? 'Enabled'
+                            : 'Disabled',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildOperationRow(
                         icon: Icons.location_on_outlined,
                         label: 'Store Location',
-                        value: '${draft.streetRoad.isNotEmpty ? draft.streetRoad : draft.areaLocality}, ${draft.city}',
+                        value:
+                            '${draft.streetRoad.isNotEmpty ? draft.streetRoad : draft.areaLocality}, ${draft.city}',
                       ),
                     ],
                   ),

@@ -21,10 +21,7 @@ import '../widgets/dashboard_preview_banner.dart';
 class VendorBusinessOverviewScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorBusinessOverviewScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorBusinessOverviewScreen({super.key, required this.draft});
 
   @override
   State<VendorBusinessOverviewScreen> createState() =>
@@ -69,7 +66,10 @@ class _VendorBusinessOverviewScreenState
     if (_currentDraft.streetRoad.isNotEmpty) count++;
     if (_currentDraft.mapLocationConfirmed) count++;
     if (_currentDraft.weeklySchedule.isNotEmpty) count++;
-    if (_currentDraft.serviceRadiusKm > 0 || _currentDraft.coveredCities.isNotEmpty) count++;
+    if (_currentDraft.serviceRadiusKm > 0 ||
+        _currentDraft.coveredCities.isNotEmpty) {
+      count++;
+    }
     if (_currentDraft.isBusinessProofUploaded) count++;
     if (_currentDraft.isIdentityProofUploaded) count++;
     if (_currentDraft.isPayoutConfigured) count++;
@@ -89,8 +89,9 @@ class _VendorBusinessOverviewScreenState
   Widget build(BuildContext context) {
     final d = _currentDraft;
     final completion = _calculateCompletion();
-    final businessTitle =
-        d.businessName.isNotEmpty ? d.businessName : 'Your Business';
+    final businessTitle = d.businessName.isNotEmpty
+        ? d.businessName
+        : 'Your Business';
     final categoryLabel = d.customBusinessCategory ?? d.businessCategory;
 
     return Scaffold(
@@ -110,9 +111,8 @@ class _VendorBusinessOverviewScreenState
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => VendorBusinessProfilePreviewScreen(
-                    draft: _currentDraft,
-                  ),
+                  builder: (context) =>
+                      VendorBusinessProfilePreviewScreen(draft: _currentDraft),
                 ),
               );
             },
@@ -154,7 +154,10 @@ class _VendorBusinessOverviewScreenState
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: VendorColors.lightOrange,
                               borderRadius: BorderRadius.circular(6),
@@ -177,7 +180,9 @@ class _VendorBusinessOverviewScreenState
                           value: completion,
                           minHeight: 6,
                           backgroundColor: VendorColors.borderSubtle,
-                          valueColor: const AlwaysStoppedAnimation<Color>(VendorColors.primaryOrange),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            VendorColors.primaryOrange,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -199,13 +204,24 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '1. Business Identity',
                   icon: Icons.store_rounded,
-                  onEdit: () => _navigateToEdit(VendorBusinessInformationScreen(draft: d)),
+                  onEdit: () => _navigateToEdit(
+                    VendorBusinessInformationScreen(draft: d),
+                  ),
                   children: [
                     _buildRow('Business Legal Name', businessTitle),
-                    _buildRow('Display Name', d.businessDisplayName ?? businessTitle),
+                    _buildRow(
+                      'Display Name',
+                      d.businessDisplayName ?? businessTitle,
+                    ),
                     _buildRow('Vendor Type', d.vendorType.title),
-                    _buildRow('Primary Category', categoryLabel.isNotEmpty ? categoryLabel : 'Unspecified'),
-                    _buildRow('Establishment Year', d.establishmentYear ?? 'Not Provided'),
+                    _buildRow(
+                      'Primary Category',
+                      categoryLabel.isNotEmpty ? categoryLabel : 'Unspecified',
+                    ),
+                    _buildRow(
+                      'Establishment Year',
+                      d.establishmentYear ?? 'Not Provided',
+                    ),
                     if (d.businessDescription.isNotEmpty)
                       _buildRow('About Store', d.businessDescription),
                   ],
@@ -217,9 +233,15 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '2. Owner Credentials (Masked)',
                   icon: Icons.person_rounded,
-                  onEdit: () => _navigateToEdit(VendorOwnerDetailsScreen(draft: d)),
+                  onEdit: () =>
+                      _navigateToEdit(VendorOwnerDetailsScreen(draft: d)),
                   children: [
-                    _buildRow('Owner Legal Name', d.ownerLegalName.isNotEmpty ? d.ownerLegalName : 'Not Set'),
+                    _buildRow(
+                      'Owner Legal Name',
+                      d.ownerLegalName.isNotEmpty
+                          ? d.ownerLegalName
+                          : 'Not Set',
+                    ),
                     _buildRow('Role in Business', d.ownerRole.label),
                     _buildRow('Personal Mobile', _maskPhone(d.ownerMobile)),
                     _buildRow('Personal Email', _maskEmail(d.ownerEmail)),
@@ -232,13 +254,39 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '3. Public Business Contact',
                   icon: Icons.contact_phone_rounded,
-                  onEdit: () => _navigateToEdit(VendorContactInformationScreen(draft: d)),
+                  onEdit: () =>
+                      _navigateToEdit(VendorContactInformationScreen(draft: d)),
                   children: [
-                    _buildRow('Support Mobile', d.businessContactMobile.isNotEmpty ? d.businessContactMobile : 'Not Set'),
-                    _buildRow('Support Email', d.businessContactEmail.isNotEmpty ? d.businessContactEmail : 'Not Set'),
-                    _buildRow('WhatsApp Number', d.whatsappNumber != null && d.whatsappNumber!.isNotEmpty ? d.whatsappNumber! : 'Not Set'),
-                    _buildRow('Website Link', d.website != null && d.website!.isNotEmpty ? d.website! : 'Not Added'),
-                    _buildRow('Instagram Handle', d.instagram != null && d.instagram!.isNotEmpty ? '@${d.instagram}' : 'Not Added'),
+                    _buildRow(
+                      'Support Mobile',
+                      d.businessContactMobile.isNotEmpty
+                          ? d.businessContactMobile
+                          : 'Not Set',
+                    ),
+                    _buildRow(
+                      'Support Email',
+                      d.businessContactEmail.isNotEmpty
+                          ? d.businessContactEmail
+                          : 'Not Set',
+                    ),
+                    _buildRow(
+                      'WhatsApp Number',
+                      d.whatsappNumber != null && d.whatsappNumber!.isNotEmpty
+                          ? d.whatsappNumber!
+                          : 'Not Set',
+                    ),
+                    _buildRow(
+                      'Website Link',
+                      d.website != null && d.website!.isNotEmpty
+                          ? d.website!
+                          : 'Not Added',
+                    ),
+                    _buildRow(
+                      'Instagram Handle',
+                      d.instagram != null && d.instagram!.isNotEmpty
+                          ? '@${d.instagram}'
+                          : 'Not Added',
+                    ),
                   ],
                 ),
 
@@ -248,18 +296,31 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '4. Physical Address & Location',
                   icon: Icons.place_rounded,
-                  onEdit: () => _navigateToEdit(VendorBusinessAddressScreen(draft: d)),
+                  onEdit: () =>
+                      _navigateToEdit(VendorBusinessAddressScreen(draft: d)),
                   secondaryEditLabel: 'Edit Pin',
-                  onSecondaryEdit: () => _navigateToEdit(VendorMapLocationScreen(draft: d)),
+                  onSecondaryEdit: () =>
+                      _navigateToEdit(VendorMapLocationScreen(draft: d)),
                   children: [
                     _buildRow('Address Type', d.addressType.label),
-                    _buildRow('Street Address', '${d.buildingName} ${d.streetRoad}'.trim()),
-                    _buildRow('Area / Locality', d.areaLocality.isNotEmpty ? d.areaLocality : 'Not Set'),
+                    _buildRow(
+                      'Street Address',
+                      '${d.buildingName} ${d.streetRoad}'.trim(),
+                    ),
+                    _buildRow(
+                      'Area / Locality',
+                      d.areaLocality.isNotEmpty ? d.areaLocality : 'Not Set',
+                    ),
                     _buildRow('City & State', '${d.city}, ${d.state}'),
-                    _buildRow('PIN Code', d.pinCode.isNotEmpty ? d.pinCode : 'Not Set'),
+                    _buildRow(
+                      'PIN Code',
+                      d.pinCode.isNotEmpty ? d.pinCode : 'Not Set',
+                    ),
                     _buildRow(
                       'GPS Pin Location',
-                      d.mapLocationConfirmed ? 'Confirmed Pin on Map' : 'Estimated Base Point',
+                      d.mapLocationConfirmed
+                          ? 'Confirmed Pin on Map'
+                          : 'Estimated Base Point',
                     ),
                   ],
                 ),
@@ -270,9 +331,11 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '5. Working Hours & Operations',
                   icon: Icons.schedule_rounded,
-                  onEdit: () => _navigateToEdit(VendorWorkingHoursScreen(draft: d)),
+                  onEdit: () =>
+                      _navigateToEdit(VendorWorkingHoursScreen(draft: d)),
                   secondaryEditLabel: 'Edit Area',
-                  onSecondaryEdit: () => _navigateToEdit(VendorServiceAreaScreen(draft: d)),
+                  onSecondaryEdit: () =>
+                      _navigateToEdit(VendorServiceAreaScreen(draft: d)),
                   children: [
                     _buildRow(
                       'Operating Schedule',
@@ -281,12 +344,28 @@ class _VendorBusinessOverviewScreenState
                           : '${d.weeklySchedule.where((day) => day.isOpen).length} Working Days Configured',
                     ),
                     if (d.vendorType == VendorCategoryType.retailShop) ...[
-                      _buildRow('Local Delivery', d.localDeliveryAvailable ? 'Active (${d.deliveryRadiusKm} km)' : 'Disabled'),
-                      _buildRow('Store Pickup', d.storePickupAvailable ? 'Enabled' : 'Disabled'),
-                    ] else if (d.vendorType == VendorCategoryType.localServices) ...[
-                      _buildRow('Service Radius', '${d.serviceRadiusKm} km coverage'),
-                      _buildRow('Coverage Localities', d.serviceLocalities.join(', ')),
-                    ] else if (d.vendorType == VendorCategoryType.eventOrganizer) ...[
+                      _buildRow(
+                        'Local Delivery',
+                        d.localDeliveryAvailable
+                            ? 'Active (${d.deliveryRadiusKm} km)'
+                            : 'Disabled',
+                      ),
+                      _buildRow(
+                        'Store Pickup',
+                        d.storePickupAvailable ? 'Enabled' : 'Disabled',
+                      ),
+                    ] else if (d.vendorType ==
+                        VendorCategoryType.localServices) ...[
+                      _buildRow(
+                        'Service Radius',
+                        '${d.serviceRadiusKm} km coverage',
+                      ),
+                      _buildRow(
+                        'Coverage Localities',
+                        d.serviceLocalities.join(', '),
+                      ),
+                    ] else if (d.vendorType ==
+                        VendorCategoryType.eventOrganizer) ...[
                       _buildRow('Scope Scope', d.eventCoverageType.label),
                       _buildRow('Primary City', d.primaryCity),
                       if (d.coveredCities.isNotEmpty)
@@ -301,12 +380,31 @@ class _VendorBusinessOverviewScreenState
                 _buildSectionCard(
                   title: '6. Compliance & Documents',
                   icon: Icons.verified_user_rounded,
-                  onEdit: () => _navigateToEdit(VendorDocumentChecklistScreen(draft: d)),
+                  onEdit: () =>
+                      _navigateToEdit(VendorDocumentChecklistScreen(draft: d)),
                   children: [
-                    _buildRow('Business Proof', d.isBusinessProofUploaded ? d.businessProofType : 'Pending Attachment'),
-                    _buildRow('Owner Identity Proof', d.isIdentityProofUploaded ? d.identityProofType : 'Pending Attachment'),
-                    _buildRow('Payout Setup', d.isPayoutConfigured ? '${d.payoutMethod} (Preference Noted)' : 'Later Setup / Pending Integration'),
-                    _buildRow('Audit Lifecycle Status', d.verificationStatus.label),
+                    _buildRow(
+                      'Business Proof',
+                      d.isBusinessProofUploaded
+                          ? d.businessProofType
+                          : 'Pending Attachment',
+                    ),
+                    _buildRow(
+                      'Owner Identity Proof',
+                      d.isIdentityProofUploaded
+                          ? d.identityProofType
+                          : 'Pending Attachment',
+                    ),
+                    _buildRow(
+                      'Payout Setup',
+                      d.isPayoutConfigured
+                          ? '${d.payoutMethod} (Preference Noted)'
+                          : 'Later Setup / Pending Integration',
+                    ),
+                    _buildRow(
+                      'Audit Lifecycle Status',
+                      d.verificationStatus.label,
+                    ),
                   ],
                 ),
 
@@ -357,11 +455,18 @@ class _VendorBusinessOverviewScreenState
                   onTap: onSecondaryEdit,
                   borderRadius: BorderRadius.circular(6),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.edit_location_alt_outlined, size: 13, color: VendorColors.secondaryText),
+                        const Icon(
+                          Icons.edit_location_alt_outlined,
+                          size: 13,
+                          color: VendorColors.secondaryText,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           secondaryEditLabel,
@@ -381,11 +486,18 @@ class _VendorBusinessOverviewScreenState
                 onTap: onEdit,
                 borderRadius: BorderRadius.circular(6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.edit_outlined, size: 13, color: VendorColors.primaryOrange),
+                      const Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: VendorColors.primaryOrange,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         editLabel,

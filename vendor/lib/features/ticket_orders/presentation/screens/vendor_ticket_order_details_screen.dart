@@ -16,10 +16,7 @@ import 'vendor_ticket_order_action_screen.dart';
 class VendorTicketOrderDetailsScreen extends StatefulWidget {
   final String orderId;
 
-  const VendorTicketOrderDetailsScreen({
-    super.key,
-    required this.orderId,
-  });
+  const VendorTicketOrderDetailsScreen({super.key, required this.orderId});
 
   @override
   State<VendorTicketOrderDetailsScreen> createState() =>
@@ -41,17 +38,27 @@ class _VendorTicketOrderDetailsScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.receipt_long_outlined, size: 48, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 48,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'Order Record Unavailable',
-                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local ticket order record matches this identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -66,8 +73,11 @@ class _VendorTicketOrderDetailsScreenState
     }
 
     final d = order.createdAt;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} at ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    final attendees = VendorAttendeeStore.instance.getAttendeesForOrder(order.id);
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} at ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final attendees = VendorAttendeeStore.instance.getAttendeesForOrder(
+      order.id,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -100,7 +110,10 @@ class _VendorTicketOrderDetailsScreenState
                         children: [
                           Text(
                             'Order Reference',
-                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -125,13 +138,29 @@ class _VendorTicketOrderDetailsScreenState
                   title: 'Event & Pass Details',
                   icon: Icons.confirmation_number_outlined,
                   children: [
-                    _buildRow(icon: Icons.celebration_outlined, label: 'Event', value: order.eventTitle),
+                    _buildRow(
+                      icon: Icons.celebration_outlined,
+                      label: 'Event',
+                      value: order.eventTitle,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.style_outlined, label: 'Ticket Tier', value: order.ticketCategoryName),
+                    _buildRow(
+                      icon: Icons.style_outlined,
+                      label: 'Ticket Tier',
+                      value: order.ticketCategoryName,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.groups_outlined, label: 'Quantity', value: '${order.quantity} passes'),
+                    _buildRow(
+                      icon: Icons.groups_outlined,
+                      label: 'Quantity',
+                      value: '${order.quantity} passes',
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.calendar_today_outlined, label: 'Booked On', value: dateStr),
+                    _buildRow(
+                      icon: Icons.calendar_today_outlined,
+                      label: 'Booked On',
+                      value: dateStr,
+                    ),
                   ],
                 ),
 
@@ -142,12 +171,28 @@ class _VendorTicketOrderDetailsScreenState
                   title: 'Purchaser Information',
                   icon: Icons.person_outline_rounded,
                   children: [
-                    _buildRow(icon: Icons.badge_outlined, label: 'Name', value: order.customerName),
+                    _buildRow(
+                      icon: Icons.badge_outlined,
+                      label: 'Name',
+                      value: order.customerName,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.phone_outlined, label: 'Mobile', value: order.customerPhone),
-                    if (order.customerEmail != null && order.customerEmail!.isNotEmpty) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.email_outlined, label: 'Email', value: order.customerEmail!),
+                    _buildRow(
+                      icon: Icons.phone_outlined,
+                      label: 'Mobile',
+                      value: order.customerPhone,
+                    ),
+                    if (order.customerEmail != null &&
+                        order.customerEmail!.isNotEmpty) ...[
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.email_outlined,
+                        label: 'Email',
+                        value: order.customerEmail!,
+                      ),
                     ],
                   ],
                 ),
@@ -167,8 +212,10 @@ class _VendorTicketOrderDetailsScreenState
                     const Divider(height: 16, color: VendorColors.borderSubtle),
                     _buildRow(
                       icon: Icons.calculate_outlined,
-                      label: 'Subtotal (${order.quantity} × ₹${order.unitPrice.toStringAsFixed(0)})',
-                      value: '₹${(order.unitPrice * order.quantity).toStringAsFixed(2)}',
+                      label:
+                          'Subtotal (${order.quantity} × ₹${order.unitPrice.toStringAsFixed(0)})',
+                      value:
+                          '₹${(order.unitPrice * order.quantity).toStringAsFixed(2)}',
                     ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
                     _buildRow(
@@ -204,7 +251,11 @@ class _VendorTicketOrderDetailsScreenState
                                 shape: BoxShape.circle,
                                 border: Border.all(color: VendorColors.border),
                               ),
-                              child: Icon(event.icon, size: 14, color: VendorColors.primaryOrange),
+                              child: Icon(
+                                event.icon,
+                                size: 14,
+                                color: VendorColors.primaryOrange,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -222,7 +273,10 @@ class _VendorTicketOrderDetailsScreenState
                                   const SizedBox(height: 2),
                                   Text(
                                     event.description,
-                                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11.5,
+                                      color: VendorColors.secondaryText,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -261,25 +315,33 @@ class _VendorTicketOrderDetailsScreenState
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => VendorTicketOrderActionScreen(
-                                  orderId: order.id,
-                                  isRefund: false,
-                                ),
-                              ),
-                            ).then((_) => setState(() {}));
+                            Navigator.of(context)
+                                .push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        VendorTicketOrderActionScreen(
+                                          orderId: order.id,
+                                          isRefund: false,
+                                        ),
+                                  ),
+                                )
+                                .then((_) => setState(() {}));
                           },
                           icon: const Icon(Icons.cancel_outlined, size: 15),
                           label: Text(
                             'Cancel Order',
-                            style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: const Color(0xFFDC2626),
                             side: const BorderSide(color: Color(0xFFDC2626)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ),
@@ -287,25 +349,35 @@ class _VendorTicketOrderDetailsScreenState
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => VendorTicketOrderActionScreen(
-                                  orderId: order.id,
-                                  isRefund: true,
-                                ),
-                              ),
-                            ).then((_) => setState(() {}));
+                            Navigator.of(context)
+                                .push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        VendorTicketOrderActionScreen(
+                                          orderId: order.id,
+                                          isRefund: true,
+                                        ),
+                                  ),
+                                )
+                                .then((_) => setState(() {}));
                           },
                           icon: const Icon(Icons.replay_rounded, size: 15),
                           label: Text(
                             'Refund',
-                            style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12),
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.primaryOrange,
-                            side: const BorderSide(color: VendorColors.primaryOrange),
+                            side: const BorderSide(
+                              color: VendorColors.primaryOrange,
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ),

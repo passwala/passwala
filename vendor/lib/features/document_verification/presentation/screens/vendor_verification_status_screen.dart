@@ -13,10 +13,7 @@ import '../widgets/verification_status_timeline.dart';
 class VendorVerificationStatusScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorVerificationStatusScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorVerificationStatusScreen({super.key, required this.draft});
 
   @override
   State<VendorVerificationStatusScreen> createState() =>
@@ -31,7 +28,8 @@ class _VendorVerificationStatusScreenState
   void initState() {
     super.initState();
     // Default initial status upon completing verification submission
-    _currentStatus = widget.draft.verificationStatus != VendorVerificationStatus.draft
+    _currentStatus =
+        widget.draft.verificationStatus != VendorVerificationStatus.draft
         ? widget.draft.verificationStatus
         : VendorVerificationStatus.submitted;
   }
@@ -71,7 +69,7 @@ class _VendorVerificationStatusScreenState
               ),
               const SizedBox(height: 6),
               Text(
-                'Compliance helpdesk assistance will be accessible through the central support portal after backend integration.',
+                'For help with verification, open Account → Help & Support in your dashboard.',
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
@@ -109,7 +107,7 @@ class _VendorVerificationStatusScreenState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Generic contact support placeholder action',
+                            'Account → Help & Support',
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w400,
@@ -123,23 +121,7 @@ class _VendorVerificationStatusScreenState
                 ),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(
-                text: 'Contact Support (Placeholder)',
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      backgroundColor: VendorColors.primaryText,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      content: Text(
-                        'Support request sent.',
-                        style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
-                      ),
-                    ),
-                  );
-                },
-              ),
+              PrimaryButton(text: 'OK', onPressed: () => Navigator.pop(ctx)),
             ],
           ),
         );
@@ -193,13 +175,16 @@ class _VendorVerificationStatusScreenState
               ),
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: _currentStatus.backgroundColor,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Demo State: ${_currentStatus.label}',
+                  'Status: ${_currentStatus.label}',
                   style: GoogleFonts.poppins(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
@@ -209,7 +194,7 @@ class _VendorVerificationStatusScreenState
               ),
               const SizedBox(height: 14),
               Text(
-                'DEMO PREVIEW RESTRICTION: Your business profile for "${widget.draft.businessName}" is restricted to this demonstration preview. Even when Approved is selected in the demo switcher, real vendor operations (customer orders, store catalog publishing, booking appointments, and revenue payouts) remain strictly locked. Actual approval must be granted by the future secure Passwala Admin system.',
+                'You can set up ${widget.draft.businessName.isNotEmpty ? widget.draft.businessName : 'your business'} now. Customers see it once the Passwala team has verified your details.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 12,
@@ -228,9 +213,8 @@ class _VendorVerificationStatusScreenState
                   );
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => VendorMainDashboardScreen(
-                        draft: updatedDraft,
-                      ),
+                      builder: (context) =>
+                          VendorMainDashboardScreen(draft: updatedDraft),
                     ),
                   );
                 },
@@ -296,7 +280,11 @@ class _VendorVerificationStatusScreenState
                           decoration: BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
-                            border: Border.all(color: _currentStatus.color.withValues(alpha: 0.3)),
+                            border: Border.all(
+                              color: _currentStatus.color.withValues(
+                                alpha: 0.3,
+                              ),
+                            ),
                           ),
                           child: Icon(
                             _currentStatus.icon,
@@ -329,23 +317,6 @@ class _VendorVerificationStatusScreenState
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: _currentStatus.color.withValues(alpha: 0.35)),
-                          ),
-                          child: Text(
-                            'DEMO ONLY',
-                            style: GoogleFonts.poppins(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: _currentStatus.color,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -363,60 +334,6 @@ class _VendorVerificationStatusScreenState
               ),
 
               const SizedBox(height: 18),
-
-              // Interactive Status State Switcher (Demo Feature)
-              Row(
-                children: [
-                  Text(
-                    'DEMO PREVIEW: Switch State',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.primaryOrange,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '(Simulation Only)',
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: VendorColors.secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: VendorVerificationStatus.values.map((status) {
-                    final isSelected = _currentStatus == status;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(status.name),
-                        selected: isSelected,
-                        selectedColor: VendorColors.lightOrange,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          fontSize: 11,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
-                        ),
-                        onSelected: (val) {
-                          if (val) setState(() => _currentStatus = status);
-                        },
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              const SizedBox(height: 20),
 
               // Checklist Summary Card
               Container(
@@ -452,7 +369,7 @@ class _VendorVerificationStatusScreenState
                     const Divider(height: 16, color: VendorColors.borderSubtle),
                     _buildChecklistItem(
                       'Settlement Payout',
-                      'Later Setup / Pending Integration',
+                      'Add later',
                       false,
                     ),
                   ],
@@ -477,11 +394,15 @@ class _VendorVerificationStatusScreenState
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Review Guidance: Verification is reviewed after backend integration. Turnaround times depend on document validity. No automated immediate approval is provided.',
+                        'The Passwala team checks every business by hand. How long it takes depends on your documents.',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
@@ -523,19 +444,19 @@ class _VendorVerificationStatusScreenState
   String _getStatusDescription(VendorVerificationStatus status) {
     switch (status) {
       case VendorVerificationStatus.draft:
-        return 'DEMO ONLY: Document checklist is incomplete. Please attach sample business and identity proofs.';
+        return 'Your document checklist is not complete yet. Add your business and identity proofs.';
       case VendorVerificationStatus.submitted:
-        return 'DEMO ONLY: Verification package simulated as submitted. Real review will be processed after backend integration.';
+        return 'Your details are saved. The Passwala team will check them and update this status.';
       case VendorVerificationStatus.underReview:
-        return 'DEMO ONLY: Status simulated as under administrative review.';
+        return 'The Passwala team is checking your documents.';
       case VendorVerificationStatus.changesRequired:
-        return 'DEMO ONLY: Action simulated as requiring document revision or re-attachment.';
+        return 'Some documents need a change. Please update them and send again.';
       case VendorVerificationStatus.approved:
-        return 'DEMO PREVIEW ONLY: Simulated Approved state. Live operations, customer orders, and payouts remain strictly locked until real Admin activation.';
+        return 'Your business is verified.';
       case VendorVerificationStatus.rejected:
-        return 'DEMO ONLY: Status simulated as rejected for demonstration of compliance feedback.';
+        return 'Your verification was not approved. Please contact Passwala support.';
       case VendorVerificationStatus.suspended:
-        return 'DEMO ONLY: Status simulated as suspended for demonstration purposes.';
+        return 'Your business account is suspended. Please contact Passwala support.';
     }
   }
 
@@ -543,7 +464,9 @@ class _VendorVerificationStatusScreenState
     return Row(
       children: [
         Icon(
-          isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+          isDone
+              ? Icons.check_circle_rounded
+              : Icons.radio_button_unchecked_rounded,
           size: 16,
           color: isDone ? VendorColors.success : VendorColors.secondaryText,
         ),

@@ -7,12 +7,7 @@ import '../../../product_catalog/data/vendor_catalog_store.dart';
 import '../widgets/stock_alert_card.dart';
 import 'vendor_stock_adjustment_screen.dart';
 
-enum AlertFilter {
-  all,
-  outOfStock,
-  lowStock,
-  notConfigured,
-}
+enum AlertFilter { all, outOfStock, lowStock, notConfigured }
 
 /// Screen 40: Stock Alerts Center.
 /// Displays dynamic alerts for products requiring stock intervention.
@@ -22,7 +17,8 @@ class VendorStockAlertsScreen extends StatefulWidget {
   const VendorStockAlertsScreen({super.key, this.draft});
 
   @override
-  State<VendorStockAlertsScreen> createState() => _VendorStockAlertsScreenState();
+  State<VendorStockAlertsScreen> createState() =>
+      _VendorStockAlertsScreenState();
 }
 
 class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
@@ -35,21 +31,23 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
         // Return products that have an active alert (out of stock, low stock, or not configured)
         return all.where((p) => p.stockStatus != StockStatus.inStock).toList();
       case AlertFilter.outOfStock:
-        return all.where((p) => p.stockStatus == StockStatus.outOfStock).toList();
+        return all
+            .where((p) => p.stockStatus == StockStatus.outOfStock)
+            .toList();
       case AlertFilter.lowStock:
         return all.where((p) => p.stockStatus == StockStatus.lowStock).toList();
       case AlertFilter.notConfigured:
-        return all.where((p) => p.stockStatus == StockStatus.notConfigured).toList();
+        return all
+            .where((p) => p.stockStatus == StockStatus.notConfigured)
+            .toList();
     }
   }
 
   void _navigateToStockAdjustment(VendorProductDraft product) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => VendorStockAdjustmentScreen(
-          draft: widget.draft,
-          product: product,
-        ),
+        builder: (_) =>
+            VendorStockAdjustmentScreen(draft: widget.draft, product: product),
       ),
     );
     if (mounted) {
@@ -86,7 +84,11 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
             color: VendorColors.surfaceSubtle,
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, size: 16, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -110,7 +112,8 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
               child: Row(
                 children: [
                   _buildFilterChip(
-                    label: 'All Alerts (${store.outOfStockCount + store.lowStockCount + store.notConfiguredCount})',
+                    label:
+                        'All Alerts (${store.outOfStockCount + store.lowStockCount + store.notConfiguredCount})',
                     filter: AlertFilter.all,
                   ),
                   const SizedBox(width: 8),
@@ -173,7 +176,9 @@ class _VendorStockAlertsScreenState extends State<VendorStockAlertsScreen> {
           color: isSelected ? VendorColors.primaryOrange : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+            color: isSelected
+                ? VendorColors.primaryOrange
+                : VendorColors.border,
           ),
         ),
         child: Text(

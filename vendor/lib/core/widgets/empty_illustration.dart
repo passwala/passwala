@@ -73,7 +73,10 @@ class EmptyIllustration extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: VendorColors.lightOrange, width: 1.5),
+                  border: Border.all(
+                    color: VendorColors.lightOrange,
+                    width: 1.5,
+                  ),
                 ),
                 child: Icon(
                   accents[i],

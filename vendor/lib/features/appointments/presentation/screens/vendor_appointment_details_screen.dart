@@ -33,7 +33,9 @@ class _VendorAppointmentDetailsScreenState
     extends State<VendorAppointmentDetailsScreen> {
   @override
   Widget build(BuildContext context) {
-    final apt = VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId);
+    final apt = VendorAppointmentStore.instance.findAppointmentById(
+      widget.appointmentId,
+    );
 
     if (apt == null) {
       return Scaffold(
@@ -80,7 +82,9 @@ class _VendorAppointmentDetailsScreenState
                     style: ElevatedButton.styleFrom(
                       backgroundColor: VendorColors.primaryOrange,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     child: const Text('Back to Appointments'),
                   ),
@@ -93,7 +97,8 @@ class _VendorAppointmentDetailsScreenState
     }
 
     final d = apt.appointmentDate;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return Scaffold(
       appBar: AppBar(
@@ -229,8 +234,14 @@ class _VendorAppointmentDetailsScreenState
                       value: apt.customerDetails.customerPhone,
                     ),
                     if (apt.customerDetails.specialInstructions != null &&
-                        apt.customerDetails.specialInstructions!.isNotEmpty) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                        apt
+                            .customerDetails
+                            .specialInstructions!
+                            .isNotEmpty) ...[
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildRow(
                         icon: Icons.notes_rounded,
                         label: 'Instructions',
@@ -254,7 +265,10 @@ class _VendorAppointmentDetailsScreenState
                           value: '₹${apt.totalPrice!.toStringAsFixed(2)}',
                         ),
                       if (apt.paymentStatus != null) ...[
-                        const Divider(height: 16, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 16,
+                          color: VendorColors.borderSubtle,
+                        ),
                         _buildRow(
                           icon: Icons.payments_outlined,
                           label: 'Payment Method',
@@ -291,9 +305,15 @@ class _VendorAppointmentDetailsScreenState
                                 decoration: BoxDecoration(
                                   color: VendorColors.surfaceSubtle,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: VendorColors.border),
+                                  border: Border.all(
+                                    color: VendorColors.border,
+                                  ),
                                 ),
-                                child: Icon(event.icon, size: 14, color: VendorColors.primaryOrange),
+                                child: Icon(
+                                  event.icon,
+                                  size: 14,
+                                  color: VendorColors.primaryOrange,
+                                ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -341,13 +361,16 @@ class _VendorAppointmentDetailsScreenState
                   PrimaryButton(
                     text: 'Accept or Reject Request',
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => VendorAppointmentActionScreen(
-                            appointmentId: apt.id,
-                          ),
-                        ),
-                      ).then((_) => setState(() {}));
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  VendorAppointmentActionScreen(
+                                    appointmentId: apt.id,
+                                  ),
+                            ),
+                          )
+                          .then((_) => setState(() {}));
                     },
                     icon: Icons.rule_rounded,
                   ),
@@ -358,13 +381,16 @@ class _VendorAppointmentDetailsScreenState
                     apt.status == AppointmentStatus.confirmed) ...[
                   OutlinedButton.icon(
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => VendorAppointmentRescheduleScreen(
-                            appointmentId: apt.id,
-                          ),
-                        ),
-                      ).then((_) => setState(() {}));
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  VendorAppointmentRescheduleScreen(
+                                    appointmentId: apt.id,
+                                  ),
+                            ),
+                          )
+                          .then((_) => setState(() {}));
                     },
                     icon: const Icon(Icons.schedule_send_rounded, size: 16),
                     label: Text(
@@ -375,7 +401,9 @@ class _VendorAppointmentDetailsScreenState
                       foregroundColor: VendorColors.primaryOrange,
                       side: const BorderSide(color: VendorColors.primaryOrange),
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -386,13 +414,16 @@ class _VendorAppointmentDetailsScreenState
                   PrimaryButton(
                     text: 'Complete Appointment',
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => VendorAppointmentCompletionScreen(
-                            appointmentId: apt.id,
-                          ),
-                        ),
-                      ).then((_) => setState(() {}));
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  VendorAppointmentCompletionScreen(
+                                    appointmentId: apt.id,
+                                  ),
+                            ),
+                          )
+                          .then((_) => setState(() {}));
                     },
                     icon: Icons.verified_outlined,
                   ),

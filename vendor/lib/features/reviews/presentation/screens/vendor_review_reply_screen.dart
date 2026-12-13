@@ -12,10 +12,7 @@ import '../widgets/review_rating_stars.dart';
 class VendorReviewReplyScreen extends StatefulWidget {
   final String reviewId;
 
-  const VendorReviewReplyScreen({
-    super.key,
-    required this.reviewId,
-  });
+  const VendorReviewReplyScreen({super.key, required this.reviewId});
 
   @override
   State<VendorReviewReplyScreen> createState() =>
@@ -226,10 +223,7 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
       appBar: AppBar(
         title: Text(
           review.hasReply ? 'Edit Response' : 'Compose Response',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -255,14 +249,10 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                       children: [
                         Row(
                           children: [
-                            ReviewRatingStars(
-                              rating: review.rating,
-                              size: 15,
-                            ),
+                            ReviewRatingStars(rating: review.rating, size: 15),
                             const Spacer(),
                             Text(
-                              review.customerDisplayName ??
-                                  'Verified Customer',
+                              review.customerDisplayName ?? 'Verified Customer',
                               style: GoogleFonts.poppins(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -342,13 +332,15 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                       contentPadding: const EdgeInsets.all(16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: VendorColors.border),
+                        borderSide: const BorderSide(
+                          color: VendorColors.border,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -378,8 +370,9 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color:
-                            VendorColors.primaryOrange.withValues(alpha: 0.2),
+                        color: VendorColors.primaryOrange.withValues(
+                          alpha: 0.2,
+                        ),
                       ),
                     ),
                     child: Row(

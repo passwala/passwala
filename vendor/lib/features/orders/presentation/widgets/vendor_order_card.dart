@@ -9,11 +9,7 @@ class VendorOrderCard extends StatelessWidget {
   final VendorOrder order;
   final VoidCallback onTap;
 
-  const VendorOrderCard({
-    super.key,
-    required this.order,
-    required this.onTap,
-  });
+  const VendorOrderCard({super.key, required this.order, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

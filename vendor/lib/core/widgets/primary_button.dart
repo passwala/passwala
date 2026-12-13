@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
 
-enum ButtonVariant {
-  primary,
-  secondary,
-  outline,
-  text,
-}
+enum ButtonVariant { primary, secondary, outline, text }
 
 class PrimaryButton extends StatefulWidget {
   final String text;
@@ -83,10 +78,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         decoration = BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(widget.borderRadius),
-          border: Border.all(
-            color: VendorColors.border,
-            width: 1.2,
-          ),
+          border: Border.all(color: VendorColors.border, width: 1.2),
         );
         break;
 

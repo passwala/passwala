@@ -76,7 +76,9 @@ class VendorRegistrationProgress extends StatelessWidget {
             value: progress,
             minHeight: 5,
             backgroundColor: VendorColors.borderSubtle,
-            valueColor: const AlwaysStoppedAnimation<Color>(VendorColors.primaryOrange),
+            valueColor: const AlwaysStoppedAnimation<Color>(
+              VendorColors.primaryOrange,
+            ),
           ),
         ),
       ],

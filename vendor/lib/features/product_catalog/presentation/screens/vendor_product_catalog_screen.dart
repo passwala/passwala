@@ -20,10 +20,7 @@ import '../../../inventory/presentation/screens/vendor_inventory_screen.dart';
 class VendorProductCatalogScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorProductCatalogScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorProductCatalogScreen({super.key, required this.draft});
 
   @override
   State<VendorProductCatalogScreen> createState() =>
@@ -61,7 +58,8 @@ class _VendorProductCatalogScreenState
   void _navigateToCategories() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorProductCategoriesScreen(draft: widget.draft),
+        builder: (context) =>
+            VendorProductCategoriesScreen(draft: widget.draft),
       ),
     );
     if (mounted) {
@@ -72,10 +70,8 @@ class _VendorProductCatalogScreenState
   void _navigateToProductDetails(VendorProductDraft product) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorProductDetailsScreen(
-          draft: widget.draft,
-          product: product,
-        ),
+        builder: (context) =>
+            VendorProductDetailsScreen(draft: widget.draft, product: product),
       ),
     );
     if (result == true && mounted) {
@@ -86,10 +82,8 @@ class _VendorProductCatalogScreenState
   void _navigateToEditProduct(VendorProductDraft product) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => VendorEditProductScreen(
-          draft: widget.draft,
-          product: product,
-        ),
+        builder: (context) =>
+            VendorEditProductScreen(draft: widget.draft, product: product),
       ),
     );
     if (result == true && mounted) {
@@ -106,13 +100,18 @@ class _VendorProductCatalogScreenState
     // Filter by Tab
     if (_selectedFilterIndex == 1) {
       // Recently added (sorted by createdAt desc)
-      list = List.from(allProducts)..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      list = List.from(allProducts)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     } else if (_selectedFilterIndex == 2) {
       // Drafts
-      list = allProducts.where((p) => p.draftStatus == ProductDraftStatus.draft).toList();
+      list = allProducts
+          .where((p) => p.draftStatus == ProductDraftStatus.draft)
+          .toList();
     } else if (_selectedFilterIndex == 3) {
       // Inactive
-      list = allProducts.where((p) => p.draftStatus == ProductDraftStatus.inactive).toList();
+      list = allProducts
+          .where((p) => p.draftStatus == ProductDraftStatus.inactive)
+          .toList();
     }
 
     // Filter by Search Query
@@ -161,7 +160,11 @@ class _VendorProductCatalogScreenState
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.inventory_rounded, size: 22, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.inventory_rounded,
+              size: 22,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Inventory & Stock',
             onPressed: () async {
               await Navigator.of(context).push(
@@ -173,12 +176,20 @@ class _VendorProductCatalogScreenState
             },
           ),
           IconButton(
-            icon: const Icon(Icons.category_rounded, size: 22, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.category_rounded,
+              size: 22,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Manage Categories',
             onPressed: _navigateToCategories,
           ),
           IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded, size: 24, color: VendorColors.primaryOrange),
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              size: 24,
+              color: VendorColors.primaryOrange,
+            ),
             tooltip: 'Add Product',
             onPressed: _navigateToAddProduct,
           ),
@@ -216,7 +227,11 @@ class _VendorProductCatalogScreenState
                       fontSize: 13,
                       color: VendorColors.secondaryText,
                     ),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: VendorColors.secondaryText,
+                    ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.close_rounded, size: 18),
@@ -248,15 +263,23 @@ class _VendorProductCatalogScreenState
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
-                          if (val) setState(() => _selectedFilterIndex = entry.key);
+                          if (val) {
+                            setState(() => _selectedFilterIndex = entry.key);
+                          }
                         },
                       ),
                     );

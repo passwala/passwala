@@ -6,7 +6,7 @@ import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
-import '../widgets/mock_upload_card.dart';
+import '../widgets/document_upload_card.dart';
 import '../widgets/verification_progress_header.dart';
 import 'vendor_identity_proof_screen.dart';
 
@@ -15,10 +15,7 @@ import 'vendor_identity_proof_screen.dart';
 class VendorBusinessProofScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorBusinessProofScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorBusinessProofScreen({super.key, required this.draft});
 
   @override
   State<VendorBusinessProofScreen> createState() =>
@@ -50,7 +47,9 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: VendorColors.primaryText,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           content: Text(
             'Please attach your business proof document to proceed',
             style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
@@ -85,7 +84,8 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
             final updatedDraft = widget.draft.copyWith(
               businessProofType: _selectedDocType,
               businessProofFileName: _uploadedFileName,
-              isBusinessProofUploaded: _uploadedFileName != null && _uploadedFileName!.isNotEmpty,
+              isBusinessProofUploaded:
+                  _uploadedFileName != null && _uploadedFileName!.isNotEmpty,
             );
             Navigator.of(context).pop(updatedDraft);
           },
@@ -101,36 +101,6 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
             children: [
               // Progress (Step 2 of 4)
               const VerificationProgressHeader(currentStep: 2),
-
-              const SizedBox(height: 16),
-
-              // Demo Only Notice Banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: VendorColors.lightOrange,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: VendorColors.primaryOrange),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'DEMO ONLY: Simulated document workflow. No actual documents, camera, or local storage are accessed. Document numbers are not collected.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.primaryOrange,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
               const SizedBox(height: 16),
 
@@ -176,13 +146,19 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
                     selectedColor: VendorColors.lightOrange,
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
                     labelStyle: GoogleFonts.poppins(
                       fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.primaryText,
                     ),
                     onSelected: (val) {
                       if (val) setState(() => _selectedDocType = type);
@@ -193,10 +169,10 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
 
               const SizedBox(height: 20),
 
-              // Mock Upload Card
-              MockUploadCard(
+              // Document photo
+              DocumentUploadCard(
                 title: _selectedDocType,
-                subtitle: 'Attach official document in PDF, JPG, or PNG format',
+                subtitle: 'Take a clear photo of the document',
                 uploadedFileName: _uploadedFileName,
                 onFileUploaded: (file) {
                   setState(() => _uploadedFileName = file);
@@ -235,9 +211,12 @@ class _VendorBusinessProofScreenState extends State<VendorBusinessProofScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    _buildGuidelineItem('Trade name on certificate must match "${widget.draft.businessName}".'),
-                    _buildGuidelineItem('Document should be clearly legible with official municipal or government seals.'),
-                    _buildGuidelineItem('DEMO ONLY: No genuine document numbers (GSTIN/Trade License) or files are collected.'),
+                    _buildGuidelineItem(
+                      'Trade name on certificate must match "${widget.draft.businessName}".',
+                    ),
+                    _buildGuidelineItem(
+                      'Document should be clearly legible with official municipal or government seals.',
+                    ),
                   ],
                 ),
               ),

@@ -89,7 +89,10 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
                   children: [
                     // Floating Address Tooltip
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       margin: const EdgeInsets.only(bottom: 4),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.8),
@@ -125,7 +128,9 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
                           height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: VendorColors.primaryOrange.withValues(alpha: 0.25),
+                            color: VendorColors.primaryOrange.withValues(
+                              alpha: 0.25,
+                            ),
                           ),
                         ),
                         const Icon(
@@ -145,7 +150,10 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
               top: 12,
               left: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(20),
@@ -180,15 +188,9 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildControlBtn(
-                    icon: Icons.add_rounded,
-                    onTap: _zoomIn,
-                  ),
+                  _buildControlBtn(icon: Icons.add_rounded, onTap: _zoomIn),
                   const SizedBox(height: 6),
-                  _buildControlBtn(
-                    icon: Icons.remove_rounded,
-                    onTap: _zoomOut,
-                  ),
+                  _buildControlBtn(icon: Icons.remove_rounded, onTap: _zoomOut),
                 ],
               ),
             ),
@@ -198,7 +200,10 @@ class _MapPreviewWidgetState extends State<MapPreviewWidget> {
               bottom: 12,
               left: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(8),
@@ -249,14 +254,23 @@ class _MockVectorMapPainter extends CustomPainter {
     // Green zone / park area
     final parkPaint = Paint()..color = const Color(0xFFE5F5E0);
     final parkPath = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.05, 30, size.width * 0.35, 90),
-        const Radius.circular(16),
-      ))
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.65, size.height * 0.55, size.width * 0.3, 80),
-        const Radius.circular(14),
-      ));
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(size.width * 0.05, 30, size.width * 0.35, 90),
+          const Radius.circular(16),
+        ),
+      )
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * 0.65,
+            size.height * 0.55,
+            size.width * 0.3,
+            80,
+          ),
+          const Radius.circular(14),
+        ),
+      );
     canvas.drawPath(parkPath, parkPaint);
 
     // Water channel / river

@@ -45,8 +45,9 @@ class _VendorReviewSettingsScreenState
     _displayOnStorefront = p.displayReviewsOnStorefront;
     _sortReviewsBy = p.sortReviewsBy;
     _autoReplyGreeting = p.autoReplyGreeting;
-    _defaultTemplateController =
-        TextEditingController(text: p.defaultReplyTemplate);
+    _defaultTemplateController = TextEditingController(
+      text: p.defaultReplyTemplate,
+    );
   }
 
   @override
@@ -84,10 +85,7 @@ class _VendorReviewSettingsScreenState
       appBar: AppBar(
         title: Text(
           'Review Preferences',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -165,7 +163,10 @@ class _VendorReviewSettingsScreenState
                         onChanged: (val) =>
                             setState(() => _allowCustomerReviews = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Display Reviews on Public Profile',
@@ -225,7 +226,10 @@ class _VendorReviewSettingsScreenState
                         onChanged: (val) =>
                             setState(() => _notifyOnNewReview = val),
                       ),
-                      const Divider(height: 1, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       SwitchListTile.adaptive(
                         title: Text(
                           'Priority Alert for Negative Reviews',
@@ -258,7 +262,9 @@ class _VendorReviewSettingsScreenState
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 4),
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -268,8 +274,10 @@ class _VendorReviewSettingsScreenState
                     child: DropdownButton<String>(
                       value: _sortReviewsBy,
                       isExpanded: true,
-                      icon: const Icon(Icons.arrow_drop_down_rounded,
-                          color: VendorColors.secondaryText),
+                      icon: const Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: VendorColors.secondaryText,
+                      ),
                       items: _sortOptions.map((opt) {
                         return DropdownMenuItem<String>(
                           value: opt,
@@ -331,12 +339,14 @@ class _VendorReviewSettingsScreenState
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(
-                                color: VendorColors.borderSubtle),
+                              color: VendorColors.borderSubtle,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(
-                                color: VendorColors.borderSubtle),
+                              color: VendorColors.borderSubtle,
+                            ),
                           ),
                         ),
                       ),

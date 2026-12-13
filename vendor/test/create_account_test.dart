@@ -55,7 +55,7 @@ void main() {
     await open(tester);
     await _type(tester, 'As on your Aadhaar', 'Karan Patel');
     await _type(tester, '10-digit mobile number', '9876501234');
-    await _type(tester, 'e.g. Patel AC Repair', 'Patel AC Repair');
+    await _type(tester, 'Your business name', 'Patel AC Repair');
     await _type(tester, '15 characters, e.g. 24ABCDE1234F1Z5', '27aapfu0939f1za');
     await _type(tester, '1234 5678 9012', '234567890123');
 

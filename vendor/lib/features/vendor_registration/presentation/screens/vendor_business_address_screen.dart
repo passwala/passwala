@@ -16,10 +16,7 @@ import 'vendor_map_location_screen.dart';
 class VendorBusinessAddressScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorBusinessAddressScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorBusinessAddressScreen({super.key, required this.draft});
 
   @override
   State<VendorBusinessAddressScreen> createState() =>
@@ -51,11 +48,17 @@ class _VendorBusinessAddressScreenState
   @override
   void initState() {
     super.initState();
-    _buildingController = TextEditingController(text: widget.draft.buildingName);
-    _unitController = TextEditingController(text: widget.draft.unitNumber ?? '');
+    _buildingController = TextEditingController(
+      text: widget.draft.buildingName,
+    );
+    _unitController = TextEditingController(
+      text: widget.draft.unitNumber ?? '',
+    );
     _streetController = TextEditingController(text: widget.draft.streetRoad);
     _areaController = TextEditingController(text: widget.draft.areaLocality);
-    _landmarkController = TextEditingController(text: widget.draft.landmark ?? '');
+    _landmarkController = TextEditingController(
+      text: widget.draft.landmark ?? '',
+    );
     _cityController = TextEditingController(text: widget.draft.city);
     _stateController = TextEditingController(text: widget.draft.state);
     _pinController = TextEditingController(text: widget.draft.pinCode);
@@ -144,14 +147,20 @@ class _VendorBusinessAddressScreenState
     final updatedDraft = widget.draft.copyWith(
       addressType: _selectedAddressType,
       buildingName: _buildingController.text.trim(),
-      unitNumber: _unitController.text.trim().isNotEmpty ? _unitController.text.trim() : null,
+      unitNumber: _unitController.text.trim().isNotEmpty
+          ? _unitController.text.trim()
+          : null,
       streetRoad: _streetController.text.trim(),
       areaLocality: _areaController.text.trim(),
-      landmark: _landmarkController.text.trim().isNotEmpty ? _landmarkController.text.trim() : null,
+      landmark: _landmarkController.text.trim().isNotEmpty
+          ? _landmarkController.text.trim()
+          : null,
       city: _cityController.text.trim(),
       state: _stateController.text.trim(),
       pinCode: _pinController.text.trim(),
-      country: _countryController.text.trim().isNotEmpty ? _countryController.text.trim() : 'India',
+      country: _countryController.text.trim().isNotEmpty
+          ? _countryController.text.trim()
+          : 'India',
       useSameAsOwnerAddress: _useSameAsOwner,
     );
 
@@ -228,13 +237,19 @@ class _VendorBusinessAddressScreenState
                     selectedColor: VendorColors.lightOrange,
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
                     labelStyle: GoogleFonts.poppins(
                       fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.primaryText,
                     ),
                     onSelected: (val) {
                       if (val) setState(() => _selectedAddressType = type);
@@ -254,7 +269,9 @@ class _VendorBusinessAddressScreenState
                 isRequired: true,
                 errorText: _buildingError,
                 onChanged: (_) {
-                  if (_buildingError != null) setState(() => _buildingError = null);
+                  if (_buildingError != null) {
+                    setState(() => _buildingError = null);
+                  }
                 },
               ),
 
@@ -323,7 +340,9 @@ class _VendorBusinessAddressScreenState
                       isRequired: true,
                       errorText: _cityError,
                       onChanged: (_) {
-                        if (_cityError != null) setState(() => _cityError = null);
+                        if (_cityError != null) {
+                          setState(() => _cityError = null);
+                        }
                       },
                     ),
                   ),
@@ -337,7 +356,9 @@ class _VendorBusinessAddressScreenState
                       isRequired: true,
                       errorText: _stateError,
                       onChanged: (_) {
-                        if (_stateError != null) setState(() => _stateError = null);
+                        if (_stateError != null) {
+                          setState(() => _stateError = null);
+                        }
                       },
                     ),
                   ),
@@ -380,7 +401,9 @@ class _VendorBusinessAddressScreenState
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _pinError != null ? const Color(0xFFDC2626) : VendorColors.border,
+                              color: _pinError != null
+                                  ? const Color(0xFFDC2626)
+                                  : VendorColors.border,
                               width: 1.2,
                             ),
                           ),
@@ -392,7 +415,9 @@ class _VendorBusinessAddressScreenState
                               LengthLimitingTextInputFormatter(6),
                             ],
                             onChanged: (_) {
-                              if (_pinError != null) setState(() => _pinError = null);
+                              if (_pinError != null) {
+                                setState(() => _pinError = null);
+                              }
                             },
                             style: GoogleFonts.poppins(
                               fontSize: 15,
@@ -400,7 +425,10 @@ class _VendorBusinessAddressScreenState
                             ),
                             decoration: InputDecoration(
                               isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 14,
+                              ),
                               border: InputBorder.none,
                               hintText: '6-digit PIN',
                               hintStyle: GoogleFonts.poppins(
@@ -447,8 +475,13 @@ class _VendorBusinessAddressScreenState
                     child: Checkbox(
                       value: _useSameAsOwner,
                       activeColor: VendorColors.primaryOrange,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      side: const BorderSide(color: VendorColors.border, width: 1.4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: const BorderSide(
+                        color: VendorColors.border,
+                        width: 1.4,
+                      ),
                       onChanged: (val) {
                         setState(() => _useSameAsOwner = val ?? false);
                       },

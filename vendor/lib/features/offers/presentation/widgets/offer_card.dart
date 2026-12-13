@@ -8,11 +8,7 @@ class OfferCard extends StatelessWidget {
   final VendorOffer offer;
   final VoidCallback onTap;
 
-  const OfferCard({
-    super.key,
-    required this.offer,
-    required this.onTap,
-  });
+  const OfferCard({super.key, required this.offer, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +104,9 @@ class OfferCard extends StatelessWidget {
                         offer.couponCode!.isNotEmpty) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(6),
@@ -179,7 +177,7 @@ class OfferCard extends StatelessWidget {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

@@ -26,10 +26,7 @@ import 'vendor_business_overview_screen.dart';
 class VendorServiceDashboardScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorServiceDashboardScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorServiceDashboardScreen({super.key, required this.draft});
 
   @override
   State<VendorServiceDashboardScreen> createState() =>
@@ -49,14 +46,17 @@ class _VendorServiceDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final draft = widget.draft;
-    final businessTitle =
-        draft.businessName.isNotEmpty ? draft.businessName : 'Your Service Business';
-    final categoryLabel = draft.customBusinessCategory ?? draft.businessCategory;
-    final providerName = draft.ownerDisplayName != null && draft.ownerDisplayName!.isNotEmpty
+    final businessTitle = draft.businessName.isNotEmpty
+        ? draft.businessName
+        : 'Your Service Business';
+    final categoryLabel =
+        draft.customBusinessCategory ?? draft.businessCategory;
+    final providerName =
+        draft.ownerDisplayName != null && draft.ownerDisplayName!.isNotEmpty
         ? draft.ownerDisplayName!
         : draft.ownerLegalName.isNotEmpty
-            ? draft.ownerLegalName
-            : 'Service Partner';
+        ? draft.ownerLegalName
+        : 'Service Partner';
 
     return Scaffold(
       appBar: AppBar(
@@ -71,7 +71,8 @@ class _VendorServiceDashboardScreenState
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => VendorBusinessOverviewScreen(draft: draft),
+                  builder: (context) =>
+                      VendorBusinessOverviewScreen(draft: draft),
                 ),
               );
             },
@@ -174,7 +175,8 @@ class _VendorServiceDashboardScreenState
                     ),
                     DashboardSummaryCard(
                       title: 'New Requests',
-                      emptyValue: VendorAppointmentStore.instance.pendingCount > 0
+                      emptyValue:
+                          VendorAppointmentStore.instance.pendingCount > 0
                           ? '${VendorAppointmentStore.instance.pendingCount}'
                           : '--',
                       subtitle: VendorAppointmentStore.instance.pendingCount > 0
@@ -217,11 +219,14 @@ class _VendorServiceDashboardScreenState
                   icon: Icons.add_task_rounded,
                   isHighlight: true,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorAddServiceScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorAddServiceScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -230,11 +235,14 @@ class _VendorServiceDashboardScreenState
                   subtitle: 'Package tiers and visiting charges',
                   icon: Icons.medical_services_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorServiceCatalogScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorServiceCatalogScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -243,11 +251,14 @@ class _VendorServiceDashboardScreenState
                   subtitle: 'Hourly, flat-rate, or inspection fees',
                   icon: Icons.price_change_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorServicePricingScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorServicePricingScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -256,11 +267,14 @@ class _VendorServiceDashboardScreenState
                   subtitle: 'Configure daily visiting time windows',
                   icon: Icons.schedule_rounded,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorServiceAvailabilityScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorServiceAvailabilityScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -305,7 +319,8 @@ class _VendorServiceDashboardScreenState
                 const SizedBox(height: 8),
                 DashboardQuickActionCard(
                   title: 'Service & Booking Analytics',
-                  subtitle: 'Visit completion rates and slot utilization reports',
+                  subtitle:
+                      'Visit completion rates and slot utilization reports',
                   icon: Icons.analytics_outlined,
                   onTap: () {
                     Navigator.of(context).push(
@@ -333,11 +348,14 @@ class _VendorServiceDashboardScreenState
                     ),
                     TextButton(
                       onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => VendorAppointmentsScreen(draft: draft),
-                          ),
-                        ).then((_) => setState(() {}));
+                        Navigator.of(context)
+                            .push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    VendorAppointmentsScreen(draft: draft),
+                              ),
+                            )
+                            .then((_) => setState(() {}));
                       },
                       child: Text(
                         'View All (Hub)',
@@ -356,7 +374,8 @@ class _VendorServiceDashboardScreenState
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: _appointmentFilters.asMap().entries.map((entry) {
-                      final isSelected = _selectedAppointmentFilterIndex == entry.key;
+                      final isSelected =
+                          _selectedAppointmentFilterIndex == entry.key;
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
@@ -365,15 +384,26 @@ class _VendorServiceDashboardScreenState
                           selectedColor: VendorColors.lightOrange,
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
-                            if (val) setState(() => _selectedAppointmentFilterIndex = entry.key);
+                            if (val) {
+                              setState(
+                                () =>
+                                    _selectedAppointmentFilterIndex = entry.key,
+                              );
+                            }
                           },
                         ),
                       );
@@ -386,7 +416,8 @@ class _VendorServiceDashboardScreenState
                 const DashboardEmptyState(
                   icon: Icons.event_busy_outlined,
                   title: 'No Appointments Found',
-                  message: 'Incoming client appointment requests will appear here once your service profile is approved.',
+                  message:
+                      'Incoming client appointment requests will appear here once your service profile is approved.',
                 ),
 
                 const SizedBox(height: 22),
@@ -424,7 +455,10 @@ class _VendorServiceDashboardScreenState
                         label: 'Service Radius',
                         value: '${draft.serviceRadiusKm} km from base',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         icon: Icons.map_outlined,
                         label: 'Selected Localities',
@@ -432,13 +466,19 @@ class _VendorServiceDashboardScreenState
                             ? draft.serviceLocalities.take(3).join(', ')
                             : draft.city,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         icon: Icons.commute_outlined,
                         label: 'Max Travel Distance',
                         value: '${draft.maxTravelDistanceKm} km',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildDetailRow(
                         icon: Icons.phone_outlined,
                         label: 'Public Contact Number',

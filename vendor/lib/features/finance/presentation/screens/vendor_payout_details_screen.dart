@@ -14,10 +14,7 @@ import '../widgets/transaction_status_badge.dart';
 class VendorPayoutDetailsScreen extends StatelessWidget {
   final String transactionId;
 
-  const VendorPayoutDetailsScreen({
-    super.key,
-    required this.transactionId,
-  });
+  const VendorPayoutDetailsScreen({super.key, required this.transactionId});
 
   void _showStatementNoticeModal(BuildContext context) {
     showModalBottomSheet(
@@ -46,7 +43,11 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  const Icon(Icons.download_done_rounded, color: VendorColors.primaryOrange, size: 22),
+                  const Icon(
+                    Icons.download_done_rounded,
+                    color: VendorColors.primaryOrange,
+                    size: 22,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Statement Download',
@@ -88,17 +89,27 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.receipt_long_outlined, size: 48, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 48,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'Transaction Record Unavailable',
-                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local financial ledger record matches this transaction identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -113,10 +124,13 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
     }
 
     final d = txn.timestamp;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} at ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} at ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
     final isCredit = txn.type.isCredit;
     final amountSign = isCredit ? '+' : '-';
-    final amountColor = isCredit ? VendorColors.success : const Color(0xFFDC2626);
+    final amountColor = isCredit
+        ? VendorColors.success
+        : const Color(0xFFDC2626);
 
     return Scaffold(
       appBar: AppBar(
@@ -151,7 +165,10 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Transaction Reference',
-                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -184,7 +201,10 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Total Transaction Amount',
-                        style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: VendorColors.secondaryText,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -215,16 +235,38 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                   title: 'Transaction Particulars',
                   icon: Icons.receipt_outlined,
                   children: [
-                    _buildRow(icon: Icons.category_outlined, label: 'Entry Type', value: txn.type.label),
+                    _buildRow(
+                      icon: Icons.category_outlined,
+                      label: 'Entry Type',
+                      value: txn.type.label,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.calendar_today_outlined, label: 'Date & Time', value: dateStr),
+                    _buildRow(
+                      icon: Icons.calendar_today_outlined,
+                      label: 'Date & Time',
+                      value: dateStr,
+                    ),
                     if (txn.relatedReference != null) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.tag_rounded, label: 'Associated Order / Job', value: txn.relatedReference!),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.tag_rounded,
+                        label: 'Associated Order / Job',
+                        value: txn.relatedReference!,
+                      ),
                     ],
                     if (txn.notes != null) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.notes_rounded, label: 'Ledger Remarks', value: txn.notes!),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.notes_rounded,
+                        label: 'Ledger Remarks',
+                        value: txn.notes!,
+                      ),
                     ],
                   ],
                 ),
@@ -248,7 +290,11 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: VendorColors.border),
                               ),
-                              child: Icon(event.icon, size: 14, color: VendorColors.primaryOrange),
+                              child: Icon(
+                                event.icon,
+                                size: 14,
+                                color: VendorColors.primaryOrange,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -266,7 +312,10 @@ class VendorPayoutDetailsScreen extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     event.description,
-                                    style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11.5,
+                                      color: VendorColors.secondaryText,
+                                    ),
                                   ),
                                 ],
                               ),

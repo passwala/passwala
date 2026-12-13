@@ -17,8 +17,9 @@ class VendorTeamStore extends ChangeNotifier {
   int get activeMembersCount =>
       _members.where((m) => m.status == MemberStatus.activePreview).length;
 
-  int get pendingInvitesCount =>
-      _members.where((m) => m.status == MemberStatus.invitePendingPreview).length;
+  int get pendingInvitesCount => _members
+      .where((m) => m.status == MemberStatus.invitePendingPreview)
+      .length;
 
   VendorTeamMember? getMemberById(String id) {
     try {

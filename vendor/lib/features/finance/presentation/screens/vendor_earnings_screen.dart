@@ -13,10 +13,7 @@ import 'vendor_transactions_screen.dart';
 class VendorEarningsScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorEarningsScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorEarningsScreen({super.key, this.draft});
 
   @override
   State<VendorEarningsScreen> createState() => _VendorEarningsScreenState();
@@ -24,7 +21,12 @@ class VendorEarningsScreen extends StatefulWidget {
 
 class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
   int _selectedFilterIndex = 3; // Default to 'All Time'
-  static const List<String> _dateFilters = ['7 Days', '30 Days', '90 Days', 'All Time'];
+  static const List<String> _dateFilters = [
+    '7 Days',
+    '30 Days',
+    '90 Days',
+    'All Time',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +50,9 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             tooltip: 'Transaction Log',
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const VendorTransactionsScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const VendorTransactionsScreen(),
+                ),
               );
             },
           ),
@@ -57,7 +61,9 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             tooltip: 'Payout Setup',
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const VendorPayoutMethodsScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const VendorPayoutMethodsScreen(),
+                ),
               );
             },
           ),
@@ -82,7 +88,11 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded, size: 18, color: VendorColors.secondaryText),
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: VendorColors.secondaryText,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -114,15 +124,23 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                           selectedColor: VendorColors.lightOrange,
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
-                            if (val) setState(() => _selectedFilterIndex = entry.key);
+                            if (val) {
+                              setState(() => _selectedFilterIndex = entry.key);
+                            }
                           },
                         ),
                       );
@@ -165,7 +183,10 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
@@ -183,7 +204,9 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        hasData ? '₹${availableBalance.toStringAsFixed(2)}' : '₹0.00',
+                        hasData
+                            ? '₹${availableBalance.toStringAsFixed(2)}'
+                            : '₹0.00',
                         style: GoogleFonts.poppins(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
@@ -208,16 +231,26 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                             child: ElevatedButton.icon(
                               onPressed: () {
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context) => const VendorPayoutMethodsScreen()),
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const VendorPayoutMethodsScreen(),
+                                  ),
                                 );
                               },
-                              icon: const Icon(Icons.account_balance_outlined, size: 16),
+                              icon: const Icon(
+                                Icons.account_balance_outlined,
+                                size: 16,
+                              ),
                               label: const Text('Payout Settings'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: VendorColors.primaryOrange,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                             ),
                           ),
@@ -226,16 +259,25 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () {
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context) => const VendorTransactionsScreen()),
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const VendorTransactionsScreen(),
+                                  ),
                                 );
                               },
                               icon: const Icon(Icons.history_rounded, size: 16),
                               label: const Text('View Ledger'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
-                                side: const BorderSide(color: Color(0xFF475569)),
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                side: const BorderSide(
+                                  color: Color(0xFF475569),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                             ),
                           ),
@@ -258,21 +300,27 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                   children: [
                     _buildMetricCard(
                       title: 'Total Gross Earnings',
-                      amount: hasData ? '₹${totalEarnings.toStringAsFixed(2)}' : '₹0.00',
+                      amount: hasData
+                          ? '₹${totalEarnings.toStringAsFixed(2)}'
+                          : '₹0.00',
                       subtitle: 'Cumulative order income',
                       icon: Icons.trending_up_rounded,
                       color: const Color(0xFF059669),
                     ),
                     _buildMetricCard(
                       title: 'Pending Settlement',
-                      amount: hasData ? '₹${pendingSettlement.toStringAsFixed(2)}' : '₹0.00',
+                      amount: hasData
+                          ? '₹${pendingSettlement.toStringAsFixed(2)}'
+                          : '₹0.00',
                       subtitle: 'In clearance pipeline',
                       icon: Icons.hourglass_top_rounded,
                       color: const Color(0xFFD97706),
                     ),
                     _buildMetricCard(
                       title: 'Total Paid Out',
-                      amount: hasData ? '₹${paidOutTotal.toStringAsFixed(2)}' : '₹0.00',
+                      amount: hasData
+                          ? '₹${paidOutTotal.toStringAsFixed(2)}'
+                          : '₹0.00',
                       subtitle: 'Transferred to bank',
                       icon: Icons.check_circle_outline_rounded,
                       color: const Color(0xFFFF6B00),
@@ -302,7 +350,10 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
 
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 28,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -372,14 +423,20 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                         amount: hasData ? '₹0.00' : '₹0.00',
                         status: 'Zero active orders',
                       ),
-                      const Divider(height: 20, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 20,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildChannelRow(
                         title: 'Home & Local Service Jobs',
                         icon: Icons.handyman_outlined,
                         amount: hasData ? '₹0.00' : '₹0.00',
                         status: 'Zero completed visits',
                       ),
-                      const Divider(height: 20, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 20,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildChannelRow(
                         title: 'Event Ticket Sales & Gate Passes',
                         icon: Icons.festival_outlined,
@@ -486,16 +543,30 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                style: GoogleFonts.poppins(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: VendorColors.primaryText,
+                ),
               ),
               const SizedBox(height: 1),
-              Text(status, style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText)),
+              Text(
+                status,
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  color: VendorColors.secondaryText,
+                ),
+              ),
             ],
           ),
         ),
         Text(
           amount,
-          style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+          style: GoogleFonts.poppins(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: VendorColors.primaryText,
+          ),
         ),
       ],
     );

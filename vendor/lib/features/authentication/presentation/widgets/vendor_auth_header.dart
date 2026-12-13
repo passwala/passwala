@@ -27,10 +27,7 @@ class VendorAuthHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showLogo) ...[
-          VendorLogo(
-            size: logoSize,
-            variant: VendorLogoVariant.horizontal,
-          ),
+          VendorLogo(size: logoSize, variant: VendorLogoVariant.horizontal),
           const SizedBox(height: 20),
         ],
         Text(

@@ -51,7 +51,11 @@ class BusinessReviewSection extends StatelessWidget {
                     color: VendorColors.lightOrange,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, size: 18, color: VendorColors.primaryOrange),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: VendorColors.primaryOrange,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -66,7 +70,11 @@ class BusinessReviewSection extends StatelessWidget {
                 ),
                 TextButton.icon(
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 14, color: VendorColors.primaryOrange),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 14,
+                    color: VendorColors.primaryOrange,
+                  ),
                   label: Text(
                     'Edit',
                     style: GoogleFonts.poppins(
@@ -127,7 +135,8 @@ class BusinessReviewRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: customValue ??
+            child:
+                customValue ??
                 Text(
                   value.isNotEmpty ? value : '—',
                   style: GoogleFonts.poppins(

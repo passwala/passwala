@@ -123,16 +123,18 @@ class OtpInputFieldState extends State<OtpInputField> {
                     color: widget.hasError
                         ? const Color(0xFFDC2626)
                         : focusNode.hasFocus
-                            ? VendorColors.primaryOrange
-                            : controller.text.isNotEmpty
-                                ? VendorColors.primaryText
-                                : VendorColors.border,
+                        ? VendorColors.primaryOrange
+                        : controller.text.isNotEmpty
+                        ? VendorColors.primaryText
+                        : VendorColors.border,
                     width: focusNode.hasFocus ? 2.0 : 1.2,
                   ),
                   boxShadow: focusNode.hasFocus
                       ? [
                           BoxShadow(
-                            color: VendorColors.primaryOrange.withValues(alpha: 0.15),
+                            color: VendorColors.primaryOrange.withValues(
+                              alpha: 0.15,
+                            ),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -147,11 +149,11 @@ class OtpInputFieldState extends State<OtpInputField> {
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: widget.hasError ? const Color(0xFFDC2626) : VendorColors.primaryText,
+                    color: widget.hasError
+                        ? const Color(0xFFDC2626)
+                        : VendorColors.primaryText,
                   ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     counterText: '',

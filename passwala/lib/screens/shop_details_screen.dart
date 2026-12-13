@@ -1379,8 +1379,6 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
     switch (category.toLowerCase()) {
       case 'grocery':
         return Icons.local_grocery_store_outlined;
-      case 'restaurants':
-        return Icons.restaurant_outlined;
       case 'fashion':
         return Icons.checkroom_outlined;
       case 'electronics':

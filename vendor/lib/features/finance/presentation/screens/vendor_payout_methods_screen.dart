@@ -50,7 +50,11 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                       color: VendorColors.lightOrange,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.lock_rounded, size: 20, color: VendorColors.primaryOrange),
+                    child: const Icon(
+                      Icons.lock_rounded,
+                      size: 20,
+                      color: VendorColors.primaryOrange,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -127,7 +131,11 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                           color: VendorColors.lightOrange,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.shield_outlined, size: 20, color: VendorColors.primaryOrange),
+                        child: const Icon(
+                          Icons.shield_outlined,
+                          size: 20,
+                          color: VendorColors.primaryOrange,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -192,9 +200,14 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD97706).withValues(alpha: 0.1),
+                              color: const Color(
+                                0xFFD97706,
+                              ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -246,21 +259,24 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                 _buildChannelOptionTile(
                   icon: Icons.account_balance_rounded,
                   title: 'Direct Bank NEFT / RTGS / IMPS',
-                  subtitle: 'Direct wire deposit to official registered business current/savings accounts.',
+                  subtitle:
+                      'Direct wire deposit to official registered business current/savings accounts.',
                   isAvailable: true,
                 ),
                 const SizedBox(height: 10),
                 _buildChannelOptionTile(
                   icon: Icons.qr_code_2_rounded,
                   title: 'UPI Business Virtual Payment Address',
-                  subtitle: 'Instant merchant UPI VPA routing for instant daily batch settlement.',
+                  subtitle:
+                      'Instant merchant UPI VPA routing for instant daily batch settlement.',
                   isAvailable: true,
                 ),
                 const SizedBox(height: 10),
                 _buildChannelOptionTile(
                   icon: Icons.bolt_rounded,
                   title: 'Instant Node Clearance',
-                  subtitle: 'Real-time settlement for high-frequency retail and festival organizers.',
+                  subtitle:
+                      'Real-time settlement for high-frequency retail and festival organizers.',
                   isAvailable: false,
                 ),
 
@@ -330,7 +346,9 @@ class _VendorPayoutMethodsScreenState extends State<VendorPayoutMethodsScreen> {
                       style: GoogleFonts.poppins(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: isAvailable ? VendorColors.success : VendorColors.secondaryText,
+                        color: isAvailable
+                            ? VendorColors.success
+                            : VendorColors.secondaryText,
                       ),
                     ),
                   ],

@@ -10,10 +10,7 @@ import '../widgets/bulk_import_method_card.dart';
 class VendorBulkImportScreen extends StatelessWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorBulkImportScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorBulkImportScreen({super.key, this.draft});
 
   void _showComingSoonNotice(BuildContext context, String actionName) {
     showDialog<void>(
@@ -22,7 +19,11 @@ class VendorBulkImportScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.cloud_off_rounded, color: VendorColors.primaryOrange, size: 24),
+            const Icon(
+              Icons.cloud_off_rounded,
+              color: VendorColors.primaryOrange,
+              size: 24,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -93,7 +94,11 @@ class VendorBulkImportScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.cloud_off_rounded, color: Color(0xFFD97706), size: 22),
+                  const Icon(
+                    Icons.cloud_off_rounded,
+                    color: Color(0xFFD97706),
+                    size: 22,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -147,19 +152,22 @@ class VendorBulkImportScreen extends StatelessWidget {
             // Import Methods (Disabled Preview)
             const BulkImportMethodCard(
               title: 'Upload Excel Spreadsheet',
-              subtitle: 'Import products using standard .xlsx files (Feature coming soon).',
+              subtitle:
+                  'Import products using standard .xlsx files (Feature coming soon).',
               icon: Icons.table_view_rounded,
               formatHint: 'Disabled • .xlsx supported in future',
             ),
             const BulkImportMethodCard(
               title: 'Upload CSV File',
-              subtitle: 'Lightweight comma-separated format for catalogue syncing (Feature coming soon).',
+              subtitle:
+                  'Lightweight comma-separated format for catalogue syncing (Feature coming soon).',
               icon: Icons.description_outlined,
               formatHint: 'Disabled • .csv supported in future',
             ),
             const BulkImportMethodCard(
-              title: 'Download Sample Template',
-              subtitle: 'Get pre-formatted spreadsheet template with predefined column headings (Feature coming soon).',
+              title: 'Download template',
+              subtitle:
+                  'Get pre-formatted spreadsheet template with predefined column headings (Feature coming soon).',
               icon: Icons.file_download_outlined,
               formatHint: 'Disabled • Template available in future',
             ),
@@ -202,7 +210,11 @@ class VendorBulkImportScreen extends StatelessWidget {
                   const Divider(height: 1),
                   _buildColumnRow('MRP (₹)', 'Optional', false),
                   const Divider(height: 1),
-                  _buildColumnRow('Stock Quantity', 'Optional (Leave blank if unconfigured)', false),
+                  _buildColumnRow(
+                    'Stock Quantity',
+                    'Optional (Leave blank if unconfigured)',
+                    false,
+                  ),
                   const Divider(height: 1),
                   _buildColumnRow('Reorder Alert Level', 'Optional', false),
                   const Divider(height: 1),
@@ -223,7 +235,7 @@ class VendorBulkImportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Shows expected column headings and field requirements only. No fictional products are imported.',
+              'Shows the column headings and what each column needs.',
               style: GoogleFonts.poppins(
                 fontSize: 11.5,
                 color: VendorColors.secondaryText,
@@ -239,7 +251,9 @@ class VendorBulkImportScreen extends StatelessWidget {
                   border: Border.all(color: VendorColors.border),
                 ),
                 child: DataTable(
-                  headingRowColor: WidgetStateProperty.all(VendorColors.surfaceSubtle),
+                  headingRowColor: WidgetStateProperty.all(
+                    VendorColors.surfaceSubtle,
+                  ),
                   headingTextStyle: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 11.5,
@@ -261,16 +275,18 @@ class VendorBulkImportScreen extends StatelessWidget {
                     DataColumn(label: Text('Unit')),
                   ],
                   rows: [
-                    DataRow(cells: [
-                      DataCell(_buildStatusPill('Required', true)),
-                      DataCell(_buildStatusPill('Required', true)),
-                      DataCell(_buildStatusPill('Optional', false)),
-                      DataCell(_buildStatusPill('Required', true)),
-                      DataCell(_buildStatusPill('Optional', false)),
-                      DataCell(_buildStatusPill('Optional', false)),
-                      DataCell(_buildStatusPill('Optional', false)),
-                      DataCell(_buildStatusPill('Required', true)),
-                    ]),
+                    DataRow(
+                      cells: [
+                        DataCell(_buildStatusPill('Required', true)),
+                        DataCell(_buildStatusPill('Required', true)),
+                        DataCell(_buildStatusPill('Optional', false)),
+                        DataCell(_buildStatusPill('Required', true)),
+                        DataCell(_buildStatusPill('Optional', false)),
+                        DataCell(_buildStatusPill('Optional', false)),
+                        DataCell(_buildStatusPill('Optional', false)),
+                        DataCell(_buildStatusPill('Required', true)),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -290,7 +306,11 @@ class VendorBulkImportScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.checklist_rounded, color: VendorColors.primaryOrange, size: 20),
+                      const Icon(
+                        Icons.checklist_rounded,
+                        color: VendorColors.primaryOrange,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Import Preparation Guidelines',
@@ -303,11 +323,21 @@ class VendorBulkImportScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildChecklistItem('File format will support standard .xlsx or UTF-8 .csv'),
-                  _buildChecklistItem('Required columns (Name, Price, Category, Unit) must not be empty'),
-                  _buildChecklistItem('Prices and quantities must contain numbers only without currency symbols'),
-                  _buildChecklistItem('Unconfigured stock items may leave stock quantity column blank'),
-                  _buildChecklistItem('Future imported products will be saved in Draft state for vendor review'),
+                  _buildChecklistItem(
+                    'File format will support standard .xlsx or UTF-8 .csv',
+                  ),
+                  _buildChecklistItem(
+                    'Required columns (Name, Price, Category, Unit) must not be empty',
+                  ),
+                  _buildChecklistItem(
+                    'Prices and quantities must contain numbers only without currency symbols',
+                  ),
+                  _buildChecklistItem(
+                    'Unconfigured stock items may leave stock quantity column blank',
+                  ),
+                  _buildChecklistItem(
+                    'Future imported products will be saved in Draft state for vendor review',
+                  ),
                 ],
               ),
             ),
@@ -318,7 +348,8 @@ class VendorBulkImportScreen extends StatelessWidget {
               width: double.infinity,
               height: 48,
               child: ElevatedButton.icon(
-                onPressed: () => _showComingSoonNotice(context, 'Spreadsheet File Upload'),
+                onPressed: () =>
+                    _showComingSoonNotice(context, 'Spreadsheet File Upload'),
                 icon: const Icon(Icons.cloud_off_rounded, size: 18),
                 label: Text(
                   'Select File to Import (Coming Soon – Not Connected)',
@@ -348,7 +379,9 @@ class VendorBulkImportScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: isRequired ? const Color(0xFFFEE2E2) : VendorColors.surfaceSubtle,
+        color: isRequired
+            ? const Color(0xFFFEE2E2)
+            : VendorColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -356,7 +389,9 @@ class VendorBulkImportScreen extends StatelessWidget {
         style: GoogleFonts.poppins(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
-          color: isRequired ? const Color(0xFFDC2626) : VendorColors.secondaryText,
+          color: isRequired
+              ? const Color(0xFFDC2626)
+              : VendorColors.secondaryText,
         ),
       ),
     );
@@ -390,7 +425,9 @@ class VendorBulkImportScreen extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
-                color: isRequired ? const Color(0xFFDC2626) : VendorColors.secondaryText,
+                color: isRequired
+                    ? const Color(0xFFDC2626)
+                    : VendorColors.secondaryText,
               ),
             ),
           ),
@@ -405,7 +442,11 @@ class VendorBulkImportScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check_circle_rounded, size: 16, color: VendorColors.success),
+          const Icon(
+            Icons.check_circle_rounded,
+            size: 16,
+            color: VendorColors.success,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AttendeeCheckInStatus {
-  notCheckedIn,
-  checkedIn,
-  cancelled,
-}
+enum AttendeeCheckInStatus { notCheckedIn, checkedIn, cancelled }
 
 extension AttendeeCheckInStatusExtension on AttendeeCheckInStatus {
   String get label {

@@ -15,10 +15,7 @@ import 'vendor_verification_status_screen.dart';
 class VendorPayoutDetailsScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorPayoutDetailsScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorPayoutDetailsScreen({super.key, required this.draft});
 
   @override
   State<VendorPayoutDetailsScreen> createState() =>
@@ -46,7 +43,8 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorVerificationStatusScreen(draft: updatedDraft),
+        builder: (context) =>
+            VendorVerificationStatusScreen(draft: updatedDraft),
       ),
     );
   }
@@ -155,7 +153,8 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
 
               PayoutMethodCard(
                 title: 'Bank Account Transfer',
-                subtitle: 'Direct NEFT / RTGS credit to commercial bank account',
+                subtitle:
+                    'Direct NEFT / RTGS credit to commercial bank account',
                 icon: Icons.account_balance_rounded,
                 isSelected: _selectedPayoutMethod == 'Bank Transfer',
                 onTap: () {
@@ -262,13 +261,13 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
         children: [
           _buildDetailRow('Account Beneficiary', ownerName),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Sample Bank', 'State Bank of India'),
+          _buildDetailRow('Bank', 'Not added yet'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Sample Account', '•••• •••• •••• 4821'),
+          _buildDetailRow('Account number', 'Not added yet'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Sample IFSC', 'SBIN000****'),
+          _buildDetailRow('IFSC', 'Not added yet'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Setup Status', 'Pending Backend Integration'),
+          _buildDetailRow('Payouts', 'Start once your shop is live'),
         ],
       ),
     );
@@ -286,9 +285,9 @@ class _VendorPayoutDetailsScreenState extends State<VendorPayoutDetailsScreen> {
         children: [
           _buildDetailRow('Registered Name', ownerName),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Sample VPA', 'vendor.business@okhdfcbank (Fictional)'),
+          _buildDetailRow('UPI ID', 'Not added yet'),
           const Divider(height: 14, color: VendorColors.borderSubtle),
-          _buildDetailRow('Setup Status', 'Pending Backend Integration'),
+          _buildDetailRow('Payouts', 'Start once your shop is live'),
         ],
       ),
     );

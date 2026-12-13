@@ -47,10 +47,7 @@ class _VendorReviewAnalyticsScreenState
       appBar: AppBar(
         title: Text(
           'Feedback Analytics',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -119,10 +116,7 @@ class _VendorReviewAnalyticsScreenState
                             ),
                           ),
                           const SizedBox(height: 4),
-                          ReviewRatingStars(
-                            rating: avg.round(),
-                            size: 16,
-                          ),
+                          ReviewRatingStars(rating: avg.round(), size: 16),
                           const SizedBox(height: 6),
                           Text(
                             total == 0
@@ -418,8 +412,8 @@ class _VendorReviewAnalyticsScreenState
                 stars >= 4
                     ? VendorColors.success
                     : stars == 3
-                        ? const Color(0xFFF59E0B)
-                        : VendorColors.warning,
+                    ? const Color(0xFFF59E0B)
+                    : VendorColors.warning,
               ),
             ),
           ),

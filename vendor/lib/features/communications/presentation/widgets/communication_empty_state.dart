@@ -30,7 +30,10 @@ class CommunicationEmptyState extends StatelessWidget {
             EmptyIllustration(
               icon: icon,
               size: 130,
-              accents: const [Icons.chat_bubble_rounded, Icons.notifications_rounded],
+              accents: const [
+                Icons.chat_bubble_rounded,
+                Icons.notifications_rounded,
+              ],
             ),
             const SizedBox(height: 18),
             Text(

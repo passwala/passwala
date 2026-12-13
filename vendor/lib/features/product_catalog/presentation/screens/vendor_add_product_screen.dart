@@ -36,7 +36,7 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
   late String _selectedCategory;
   ProductUnit _selectedUnit = ProductUnit.piece;
   bool _isAvailable = true;
-  String? _mockImageName;
+  String? _imagePath;
 
   @override
   void initState() {
@@ -189,7 +189,7 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
       variants: _variantsController.text.trim().isNotEmpty
           ? _variantsController.text.trim()
           : null,
-      mockImageName: _mockImageName,
+      imagePath: _imagePath,
       isAvailable: _isAvailable,
       draftStatus: ProductDraftStatus.draft,
       createdAt: DateTime.now(),
@@ -250,9 +250,9 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
                     subtitle: 'A clear photo sells faster',
                     children: [
                       ProductImagePlaceholder(
-                        imageName: _mockImageName,
+                        imageName: _imagePath,
                         onImageSelected: (img) =>
-                            setState(() => _mockImageName = img),
+                            setState(() => _imagePath = img),
                       ),
                     ],
                   ),

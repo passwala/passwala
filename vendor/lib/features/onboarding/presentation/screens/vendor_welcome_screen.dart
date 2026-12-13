@@ -41,9 +41,9 @@ class _VendorWelcomeScreenState extends State<VendorWelcomeScreen> {
     final picked = _picked;
     if (picked == null) return;
     VendorSession.instance.selectedType = picked;
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const VendorGetStartedScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const VendorGetStartedScreen()));
   }
 
   @override
@@ -238,7 +238,11 @@ class _TypeCard extends StatelessWidget {
                     ),
                   ),
                   child: selected
-                      ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        )
                       : null,
                 ),
               ],

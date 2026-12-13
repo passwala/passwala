@@ -20,20 +20,14 @@ class VendorSecuritySettings {
     return VendorSecuritySettings(
       biometricLoginEnabled:
           biometricLoginEnabled ?? this.biometricLoginEnabled,
-      twoFactorAuthEnabled:
-          twoFactorAuthEnabled ?? this.twoFactorAuthEnabled,
+      twoFactorAuthEnabled: twoFactorAuthEnabled ?? this.twoFactorAuthEnabled,
       lastPasswordChange: lastPasswordChange ?? this.lastPasswordChange,
-      activeDeviceSession:
-          activeDeviceSession ?? this.activeDeviceSession,
+      activeDeviceSession: activeDeviceSession ?? this.activeDeviceSession,
     );
   }
 }
 
-enum AppLanguage {
-  english,
-  hindi,
-  gujarati,
-}
+enum AppLanguage { english, hindi, gujarati }
 
 extension AppLanguageExtension on AppLanguage {
   String get displayName {

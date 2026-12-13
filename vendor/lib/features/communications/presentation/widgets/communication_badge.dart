@@ -5,10 +5,7 @@ import '../../data/models/vendor_inquiry.dart';
 class InquiryStatusBadge extends StatelessWidget {
   final InquiryStatus status;
 
-  const InquiryStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const InquiryStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {

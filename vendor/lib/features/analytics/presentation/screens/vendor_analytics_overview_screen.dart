@@ -26,10 +26,7 @@ import 'vendor_service_performance_screen.dart';
 class VendorAnalyticsOverviewScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorAnalyticsOverviewScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorAnalyticsOverviewScreen({super.key, this.draft});
 
   @override
   State<VendorAnalyticsOverviewScreen> createState() =>
@@ -42,16 +39,14 @@ class _VendorAnalyticsOverviewScreenState
 
   @override
   Widget build(BuildContext context) {
-    final vendorType = widget.draft?.vendorType ?? VendorCategoryType.retailShop;
+    final vendorType =
+        widget.draft?.vendorType ?? VendorCategoryType.retailShop;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           'Business Analytics',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -130,9 +125,8 @@ class _VendorAnalyticsOverviewScreenState
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => VendorSalesAnalyticsScreen(
-                          draft: widget.draft,
-                        ),
+                        builder: (context) =>
+                            VendorSalesAnalyticsScreen(draft: widget.draft),
                       ),
                     );
                   },
@@ -293,7 +287,9 @@ class _VendorAnalyticsOverviewScreenState
                     value: hasAppointments
                         ? '₹${financeStore.totalEarnings.toStringAsFixed(0)}'
                         : '--',
-                    subtitle: hasAppointments ? 'Settled income' : 'No visits yet',
+                    subtitle: hasAppointments
+                        ? 'Settled income'
+                        : 'No visits yet',
                     icon: Icons.payments_outlined,
                     iconColor: VendorColors.primaryOrange,
                   ),
@@ -358,7 +354,9 @@ class _VendorAnalyticsOverviewScreenState
                     value: hasTickets
                         ? '₹${financeStore.totalEarnings.toStringAsFixed(0)}'
                         : '--',
-                    subtitle: hasTickets ? 'Gross ticket sales' : 'No ticket sales',
+                    subtitle: hasTickets
+                        ? 'Gross ticket sales'
+                        : 'No ticket sales',
                     icon: Icons.confirmation_number_outlined,
                     iconColor: VendorColors.primaryOrange,
                   ),
@@ -438,7 +436,11 @@ class _VendorAnalyticsOverviewScreenState
                     color: VendorColors.lightOrange,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: VendorColors.primaryOrange, size: 22),
+                  child: Icon(
+                    icon,
+                    color: VendorColors.primaryOrange,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -526,8 +528,9 @@ class _VendorAnalyticsOverviewScreenState
           LinearProgressIndicator(
             value: 0.2,
             backgroundColor: VendorColors.borderSubtle,
-            valueColor:
-                const AlwaysStoppedAnimation<Color>(VendorColors.primaryOrange),
+            valueColor: const AlwaysStoppedAnimation<Color>(
+              VendorColors.primaryOrange,
+            ),
           ),
         ],
       ),

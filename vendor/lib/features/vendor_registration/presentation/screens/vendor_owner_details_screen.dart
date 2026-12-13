@@ -16,13 +16,11 @@ import 'vendor_business_information_screen.dart';
 class VendorOwnerDetailsScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorOwnerDetailsScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorOwnerDetailsScreen({super.key, required this.draft});
 
   @override
-  State<VendorOwnerDetailsScreen> createState() => _VendorOwnerDetailsScreenState();
+  State<VendorOwnerDetailsScreen> createState() =>
+      _VendorOwnerDetailsScreenState();
 }
 
 class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
@@ -43,11 +41,17 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
   void initState() {
     super.initState();
     // Prefill values from Screen 08 Registration
-    _legalNameController = TextEditingController(text: widget.draft.ownerLegalName);
-    _displayNameController = TextEditingController(text: widget.draft.ownerDisplayName ?? '');
+    _legalNameController = TextEditingController(
+      text: widget.draft.ownerLegalName,
+    );
+    _displayNameController = TextEditingController(
+      text: widget.draft.ownerDisplayName ?? '',
+    );
     _mobileController = TextEditingController(text: widget.draft.ownerMobile);
     _emailController = TextEditingController(text: widget.draft.ownerEmail);
-    _altMobileController = TextEditingController(text: widget.draft.alternateMobile ?? '');
+    _altMobileController = TextEditingController(
+      text: widget.draft.alternateMobile ?? '',
+    );
     _selectedRole = widget.draft.ownerRole;
   }
 
@@ -127,7 +131,8 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorBusinessInformationScreen(draft: updatedDraft),
+        builder: (context) =>
+            VendorBusinessInformationScreen(draft: updatedDraft),
       ),
     );
   }
@@ -206,13 +211,15 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
               // Full Legal Name
               VendorTextField(
                 label: 'Full Legal Name (as per Govt ID)',
-                hintText: 'e.g. Rameshchandra Patel',
+                hintText: 'Full name as on your ID',
                 controller: _legalNameController,
                 textCapitalization: TextCapitalization.words,
                 isRequired: true,
                 errorText: _legalNameError,
                 onChanged: (_) {
-                  if (_legalNameError != null) setState(() => _legalNameError = null);
+                  if (_legalNameError != null) {
+                    setState(() => _legalNameError = null);
+                  }
                 },
               ),
 
@@ -221,7 +228,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
               // Display Name (Optional)
               VendorTextField(
                 label: 'Public Display Name (Optional)',
-                hintText: 'e.g. Ramesh Bhai',
+                hintText: 'Short name (optional)',
                 controller: _displayNameController,
                 textCapitalization: TextCapitalization.words,
                 isRequired: false,
@@ -264,7 +271,9 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                 isRequired: false,
                 errorText: _altMobileError,
                 onChanged: (_) {
-                  if (_altMobileError != null) setState(() => _altMobileError = null);
+                  if (_altMobileError != null) {
+                    setState(() => _altMobileError = null);
+                  }
                 },
               ),
 
@@ -291,13 +300,19 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
                     selectedColor: VendorColors.lightOrange,
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
                     labelStyle: GoogleFonts.poppins(
                       fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.primaryText,
                     ),
                     onSelected: (val) {
                       if (val) setState(() => _selectedRole = role);
@@ -344,10 +359,7 @@ class _VendorOwnerDetailsScreenState extends State<VendorOwnerDetailsScreen> {
               const SizedBox(height: 20),
 
               // Continue CTA
-              PrimaryButton(
-                text: 'Continue',
-                onPressed: _handleContinue,
-              ),
+              PrimaryButton(text: 'Continue', onPressed: _handleContinue),
 
               const SizedBox(height: 12),
             ],

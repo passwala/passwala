@@ -6,10 +6,7 @@ import '../../data/models/vendor_service_draft.dart';
 class ServiceDraftStatusBadge extends StatelessWidget {
   final ServiceDraftStatus status;
 
-  const ServiceDraftStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const ServiceDraftStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {

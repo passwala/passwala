@@ -74,7 +74,8 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       _locationType = s.serviceLocationType;
       _pricingType = s.pricingType;
       if (s.priceAmount != null) {
-        _priceController.text = s.priceAmount!.truncateToDouble() == s.priceAmount!
+        _priceController.text =
+            s.priceAmount!.truncateToDouble() == s.priceAmount!
             ? s.priceAmount!.toInt().toString()
             : s.priceAmount!.toString();
       }
@@ -186,7 +187,8 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
         const Spacer(),
         ServiceEmptyState(
           title: 'Service Draft Not Found',
-          message: 'The requested service does not exist in your local draft store or may have been deleted.',
+          message:
+              'The requested service does not exist in your local draft store or may have been deleted.',
           onAddService: () => Navigator.pop(context),
         ),
         const Spacer(),
@@ -212,7 +214,11 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Color(0xFFFF6B00),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -232,7 +238,10 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             _buildFieldLabel('Service Name *'),
             TextFormField(
               controller: _nameController,
-              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
               decoration: _inputDecoration('e.g. Master Bathroom Leak Repair'),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
@@ -257,11 +266,17 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: VendorServiceStore.defaultServiceCategories.contains(_selectedCategory)
+                  value:
+                      VendorServiceStore.defaultServiceCategories.contains(
+                        _selectedCategory,
+                      )
                       ? _selectedCategory
                       : VendorServiceStore.defaultServiceCategories.first,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: VendorColors.secondaryText,
+                  ),
                   items: VendorServiceStore.defaultServiceCategories.map((cat) {
                     return DropdownMenuItem<String>(
                       value: cat,
@@ -289,7 +304,9 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               controller: _shortDescController,
               maxLines: 2,
               style: GoogleFonts.poppins(fontSize: 13),
-              decoration: _inputDecoration('Brief summary of what the service covers...'),
+              decoration: _inputDecoration(
+                'Brief summary of what the service covers...',
+              ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
                   return 'Please enter a short description';
@@ -305,7 +322,9 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               controller: _detailedDescController,
               maxLines: 3,
               style: GoogleFonts.poppins(fontSize: 13),
-              decoration: _inputDecoration('Full procedural scope and details...'),
+              decoration: _inputDecoration(
+                'Full procedural scope and details...',
+              ),
             ),
             const SizedBox(height: 18),
 
@@ -323,18 +342,26 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                       label: Text(
                         loc == ServiceLocationType.atCustomerLocation
                             ? 'Doorstep'
-                            : (loc == ServiceLocationType.atBusinessLocation ? 'Workshop' : 'Both'),
+                            : (loc == ServiceLocationType.atBusinessLocation
+                                  ? 'Workshop'
+                                  : 'Both'),
                       ),
                       selected: isSelected,
                       selectedColor: VendorColors.lightOrange,
                       backgroundColor: Colors.white,
                       side: BorderSide(
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.border,
                       ),
                       labelStyle: GoogleFonts.poppins(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.primaryText,
                       ),
                       onSelected: (val) {
                         if (val) setState(() => _locationType = loc);
@@ -380,12 +407,18 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                       selectedColor: VendorColors.lightOrange,
                       backgroundColor: Colors.white,
                       side: BorderSide(
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.border,
                       ),
                       labelStyle: GoogleFonts.poppins(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.primaryText,
                       ),
                       onSelected: (val) {
                         if (val) setState(() => _pricingType = pt);
@@ -401,8 +434,13 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               _buildFieldLabel('Price (₹) *'),
               TextFormField(
                 controller: _priceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
                 decoration: _inputDecoration('e.g. 350'),
                 validator: (val) {
                   if (_pricingType.requiresPrice) {
@@ -493,7 +531,10 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(
+        fontSize: 13,
+        color: VendorColors.secondaryText,
+      ),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -506,7 +547,10 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.6,
+        ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );

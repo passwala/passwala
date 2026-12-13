@@ -27,7 +27,9 @@ class OrderItemTile extends StatelessWidget {
             Checkbox(
               value: item.isPrepared,
               activeColor: VendorColors.primaryOrange,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
               onChanged: onCheckboxChanged,
             ),
             const SizedBox(width: 4),

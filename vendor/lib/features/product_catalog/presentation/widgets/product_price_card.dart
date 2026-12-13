@@ -45,7 +45,10 @@ class ProductPriceCard extends StatelessWidget {
               ),
               if (discountPercentage != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFDCFCE7),
                     borderRadius: BorderRadius.circular(6),
@@ -113,7 +116,9 @@ class ProductPriceCard extends StatelessWidget {
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: VendorColors.secondaryText,
-                        decoration: mrp! > sellingPrice ? TextDecoration.lineThrough : null,
+                        decoration: mrp! > sellingPrice
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
                     ),
                     Text(

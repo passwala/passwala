@@ -27,10 +27,7 @@ import 'vendor_business_overview_screen.dart';
 class VendorEventDashboardScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorEventDashboardScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorEventDashboardScreen({super.key, required this.draft});
 
   @override
   State<VendorEventDashboardScreen> createState() =>
@@ -50,9 +47,11 @@ class _VendorEventDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final draft = widget.draft;
-    final businessTitle =
-        draft.businessName.isNotEmpty ? draft.businessName : 'Your Event Agency';
-    final categoryLabel = draft.customBusinessCategory ?? draft.businessCategory;
+    final businessTitle = draft.businessName.isNotEmpty
+        ? draft.businessName
+        : 'Your Event Agency';
+    final categoryLabel =
+        draft.customBusinessCategory ?? draft.businessCategory;
 
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +66,8 @@ class _VendorEventDashboardScreenState
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => VendorBusinessOverviewScreen(draft: draft),
+                  builder: (context) =>
+                      VendorBusinessOverviewScreen(draft: draft),
                 ),
               );
             },
@@ -176,10 +176,12 @@ class _VendorEventDashboardScreenState
                     ),
                     DashboardSummaryCard(
                       title: 'Ticket Tiers',
-                      emptyValue: VendorEventStore.instance.ticketCategories.isNotEmpty
+                      emptyValue:
+                          VendorEventStore.instance.ticketCategories.isNotEmpty
                           ? '${VendorEventStore.instance.ticketCategories.length}'
                           : '--',
-                      subtitle: VendorEventStore.instance.ticketCategories.isNotEmpty
+                      subtitle:
+                          VendorEventStore.instance.ticketCategories.isNotEmpty
                           ? '${VendorEventStore.instance.ticketCategories.length} active tiers configured'
                           : 'Tiers not configured',
                       icon: Icons.local_activity_outlined,
@@ -213,11 +215,14 @@ class _VendorEventDashboardScreenState
                   icon: Icons.add_box_outlined,
                   isHighlight: true,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorCreateEventScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorCreateEventScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -226,11 +231,14 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Edit event details, banners & venue maps',
                   icon: Icons.event_available_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorEventsScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorEventsScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -239,11 +247,14 @@ class _VendorEventDashboardScreenState
                   subtitle: 'General, VIP, Early Bird & Group passes',
                   icon: Icons.style_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorTicketCategoriesScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const VendorTicketCategoriesScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -252,11 +263,14 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Single or multi-day artist schedules',
                   icon: Icons.calendar_view_day_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorEventScheduleScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const VendorEventScheduleScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -265,11 +279,14 @@ class _VendorEventDashboardScreenState
                   subtitle: 'View booking passes, buyer contact & status',
                   icon: Icons.receipt_long_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorTicketOrdersScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const VendorTicketOrdersScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -278,11 +295,13 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Guest directory & entry gate check-in station',
                   icon: Icons.groups_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorAttendeesScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) => const VendorAttendeesScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -291,11 +310,13 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Gross ticket earnings, platform fee & settlements',
                   icon: Icons.account_balance_wallet_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorEarningsScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) => const VendorEarningsScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -304,11 +325,14 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Create special package discounts and pass coupons',
                   icon: Icons.local_offer_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => VendorOffersScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorOffersScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -317,11 +341,13 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Guest ratings and public organizer responses',
                   icon: Icons.rate_review_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorReviewsScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) => const VendorReviewsScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
@@ -330,25 +356,30 @@ class _VendorEventDashboardScreenState
                   subtitle: 'Pass-holder messages and gate access inquiries',
                   icon: Icons.chat_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const VendorInboxScreen(),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) => const VendorInboxScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
                 const SizedBox(height: 8),
                 DashboardQuickActionCard(
                   title: 'Event Ticketing & Gate Analytics',
-                  subtitle: 'Pass conversions, revenue velocity, and attendee rates',
+                  subtitle:
+                      'Pass conversions, revenue velocity, and attendee rates',
                   icon: Icons.analytics_outlined,
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            VendorAnalyticsOverviewScreen(draft: draft),
-                      ),
-                    ).then((_) => setState(() {}));
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorAnalyticsOverviewScreen(draft: draft),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
                   },
                 ),
 
@@ -378,15 +409,23 @@ class _VendorEventDashboardScreenState
                           selectedColor: VendorColors.lightOrange,
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
-                            if (val) setState(() => _selectedTicketTab = entry.key);
+                            if (val) {
+                              setState(() => _selectedTicketTab = entry.key);
+                            }
                           },
                         ),
                       );
@@ -399,7 +438,8 @@ class _VendorEventDashboardScreenState
                 const DashboardEmptyState(
                   icon: Icons.confirmation_number_outlined,
                   title: 'No Event Records',
-                  message: 'Your event activity will appear here after your account is activated and events are published.',
+                  message:
+                      'Your event activity will appear here after your account is activated and events are published.',
                 ),
 
                 const SizedBox(height: 22),
@@ -437,13 +477,21 @@ class _VendorEventDashboardScreenState
                         label: 'Coverage Scope',
                         value: draft.eventCoverageType.label,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildCoverageRow(
                         icon: Icons.location_city_rounded,
                         label: 'Primary City',
-                        value: draft.primaryCity.isNotEmpty ? draft.primaryCity : draft.city,
+                        value: draft.primaryCity.isNotEmpty
+                            ? draft.primaryCity
+                            : draft.city,
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildCoverageRow(
                         icon: Icons.map_outlined,
                         label: 'Additional Event Cities',
@@ -451,7 +499,10 @@ class _VendorEventDashboardScreenState
                             ? draft.coveredCities.join(', ')
                             : 'None Selected',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildCoverageRow(
                         icon: Icons.mail_outline_rounded,
                         label: 'Organizer Email',

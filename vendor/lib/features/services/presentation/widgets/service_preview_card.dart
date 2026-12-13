@@ -9,10 +9,7 @@ import 'service_pricing_type_badge.dart';
 class ServicePreviewCard extends StatelessWidget {
   final VendorServiceDraft service;
 
-  const ServicePreviewCard({
-    super.key,
-    required this.service,
-  });
+  const ServicePreviewCard({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {

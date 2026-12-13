@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum TicketOrderStatus {
-  pending,
-  confirmed,
-  cancelled,
-  refunded,
-}
+enum TicketOrderStatus { pending, confirmed, cancelled, refunded }
 
 extension TicketOrderStatusExtension on TicketOrderStatus {
   String get label {

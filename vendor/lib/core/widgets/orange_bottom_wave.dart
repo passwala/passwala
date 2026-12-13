@@ -4,20 +4,14 @@ class OrangeBottomWave extends StatelessWidget {
   final double height;
   final bool isSubtle;
 
-  const OrangeBottomWave({
-    super.key,
-    this.height = 140,
-    this.isSubtle = false,
-  });
+  const OrangeBottomWave({super.key, this.height = 140, this.isSubtle = false});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _WavePainter(isSubtle: isSubtle),
-      ),
+      child: CustomPaint(painter: _WavePainter(isSubtle: isSubtle)),
     );
   }
 }
@@ -40,10 +34,7 @@ class _WavePainter extends CustomPainter {
                 const Color(0xFFFF8A24).withValues(alpha: 0.25),
                 const Color(0xFFFFB067).withValues(alpha: 0.15),
               ]
-            : [
-                const Color(0xFFFF8A24),
-                const Color(0xFFFFB067),
-              ],
+            : [const Color(0xFFFF8A24), const Color(0xFFFFB067)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(Rect.fromLTWH(0, 0, w, h));
@@ -64,10 +55,7 @@ class _WavePainter extends CustomPainter {
                 const Color(0xFFFF6B00).withValues(alpha: 0.4),
                 const Color(0xFFFF8A24).withValues(alpha: 0.3),
               ]
-            : [
-                const Color(0xFFFF6B00),
-                const Color(0xFFFF8A24),
-              ],
+            : [const Color(0xFFFF6B00), const Color(0xFFFF8A24)],
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
       ).createShader(Rect.fromLTWH(0, 0, w, h));
@@ -88,19 +76,14 @@ class _WavePainter extends CustomPainter {
 class CitylineBottomSilhouette extends StatelessWidget {
   final double height;
 
-  const CitylineBottomSilhouette({
-    super.key,
-    this.height = 70,
-  });
+  const CitylineBottomSilhouette({super.key, this.height = 70});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _CitylinePainter(),
-      ),
+      child: CustomPaint(painter: _CitylinePainter()),
     );
   }
 }
@@ -127,10 +110,32 @@ class _CitylinePainter extends CustomPainter {
     // Generate a geometric cityscape silhouette
     final double unit = w / 26;
     final heights = [
-      0.35, 0.45, 0.25, 0.55, 0.40, 0.65, 0.30, 0.50,
-      0.75, 0.45, 0.35, 0.60, 0.40, 0.70, 0.50, 0.30,
-      0.55, 0.45, 0.65, 0.35, 0.50, 0.40, 0.60, 0.30,
-      0.45, 0.25
+      0.35,
+      0.45,
+      0.25,
+      0.55,
+      0.40,
+      0.65,
+      0.30,
+      0.50,
+      0.75,
+      0.45,
+      0.35,
+      0.60,
+      0.40,
+      0.70,
+      0.50,
+      0.30,
+      0.55,
+      0.45,
+      0.65,
+      0.35,
+      0.50,
+      0.40,
+      0.60,
+      0.30,
+      0.45,
+      0.25,
     ];
 
     double currentX = 0;

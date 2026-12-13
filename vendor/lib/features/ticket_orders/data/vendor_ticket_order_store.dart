@@ -4,7 +4,8 @@ import 'models/vendor_ticket_order.dart';
 /// In-memory state store for Event Ticket Orders.
 /// Strictly follows honest data policy: starts with an empty collection.
 class VendorTicketOrderStore {
-  static final VendorTicketOrderStore instance = VendorTicketOrderStore._internal();
+  static final VendorTicketOrderStore instance =
+      VendorTicketOrderStore._internal();
 
   VendorTicketOrderStore._internal() {
     _orders = []; // Strictly empty: zero fabricated orders

@@ -14,10 +14,7 @@ import 'business_category_screen.dart';
 class VendorTypeScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorTypeScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorTypeScreen({super.key, required this.draft});
 
   @override
   State<VendorTypeScreen> createState() => _VendorTypeScreenState();
@@ -38,7 +35,9 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
     final updatedDraft = widget.draft.copyWith(
       vendorType: _selectedType,
       businessCategory: isTypeChanged ? '' : widget.draft.businessCategory,
-      customBusinessCategory: isTypeChanged ? null : widget.draft.customBusinessCategory,
+      customBusinessCategory: isTypeChanged
+          ? null
+          : widget.draft.customBusinessCategory,
     );
 
     Navigator.of(context).push(
@@ -110,7 +109,10 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
 
               // Administrative Re-verification Notice
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(12),
@@ -146,10 +148,7 @@ class _VendorTypeScreenState extends State<VendorTypeScreen> {
               const SizedBox(height: 20),
 
               // Continue CTA
-              PrimaryButton(
-                text: 'Continue',
-                onPressed: _handleContinue,
-              ),
+              PrimaryButton(text: 'Continue', onPressed: _handleContinue),
 
               const SizedBox(height: 12),
             ],

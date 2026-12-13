@@ -19,7 +19,10 @@ import 'global_search_screen.dart';
 import 'nearby_shops_screen.dart';
 import 'profile_screen.dart';
 import 'rides_screen.dart';
+import 'service_details_screen.dart';
+import 'service_listing_screen.dart';
 import 'services_screen.dart';
+import 'shop_details_screen.dart';
 
 /// Passwala – Screen 09: Home Screen
 class HomeScreen extends StatefulWidget {
@@ -77,42 +80,8 @@ class _HomeScreenState extends State<HomeScreen> {
     },
   ];
 
-  // Sample preview items for Popular Near You (clearly labeled)
-  final List<Map<String, dynamic>> _popularPreviews = const [
-    {
-      'title': 'City Mart Supermarket',
-      'category': 'Near Shops',
-      'distance': '0.4 km',
-      'rating': '4.8',
-      'icon': Icons.shopping_basket_rounded,
-    },
-    {
-      'title': 'Express Home Repairs',
-      'category': 'Services',
-      'distance': '1.2 km',
-      'rating': '4.9',
-      'icon': Icons.handyman_rounded,
-    },
-    if (FeatureFlags.showRides)
-      {
-        'title': 'City Cab & Auto Stand',
-        'category': 'Ride',
-        'distance': '0.2 km',
-        'rating': '4.7',
-        'icon': Icons.local_taxi_rounded,
-      },
-    if (FeatureFlags.showMovies)
-      {
-        'title': 'Grand Screen Cinema',
-        'category': 'Shows & Movies',
-        'distance': '2.0 km',
-        'rating': '4.6',
-        'icon': Icons.movie_creation_rounded,
-      },
-  ];
-
-  // Top shops and services from the server; null until loaded (then the
-  // sample cards above are shown, labelled "Sample Preview").
+  // Top shops and services from the server. Empty until loaded; the section
+  // is hidden when there is nothing real to show.
   List<Map<String, dynamic>>? _livePopular;
 
   @override
@@ -176,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
       'rating': (double.tryParse(raw['rating']?.toString() ?? '') ?? 0)
           .toStringAsFixed(1),
       'icon': icon,
-      'live': true,
+      'raw': Map<String, dynamic>.from(raw),
     };
     final shops = (results[0].data['shops'] as List? ?? [])
         .take(3)
@@ -185,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .take(3)
         .map((x) => card(x as Map, 'Services', Icons.handyman_rounded));
     final live = [...shops, ...services];
-    if (live.isNotEmpty) setState(() => _livePopular = live);
+    setState(() => _livePopular = live);
   }
 
   void _showNotificationSheet() {
@@ -396,8 +365,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
               _buildFeaturedBanner(),
               const SizedBox(height: 26),
-              _buildPopularNearYouSection(),
-              const SizedBox(height: 26),
+              if ((_livePopular ?? const []).isNotEmpty) ...[
+                _buildPopularNearYouSection(),
+                const SizedBox(height: 26),
+              ],
               _buildQuickDiscoverySection(),
             ]),
           ),
@@ -755,7 +726,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openPopular(Map<String, dynamic> item) {
+    final raw = item['raw'] as Map<String, dynamic>;
+    final page = item['category'] == 'Services'
+        ? ServiceDetailsScreen(provider: ServiceProvider.fromServer(raw))
+        : ShopDetailsScreen(shop: ShopItem.fromServer(raw));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  }
+
   Widget _buildPopularNearYouSection() {
+    final items = _livePopular ?? const <Map<String, dynamic>>[];
+    if (items.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -769,132 +750,135 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            itemCount: (_livePopular ?? _popularPreviews).length,
+            itemCount: items.length,
             separatorBuilder: (context, index) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
-              final item = (_livePopular ?? _popularPreviews)[index];
+              final item = items[index];
 
-              return Container(
-                width: 210,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: const Color(0xFFEDEDED),
-                    width: 1.1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+              return GestureDetector(
+                onTap: () => _openPopular(item),
+                child: Container(
+                  width: 210,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFEDEDED),
+                      width: 1.1,
                     ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        PasswalaServiceIcon(
-                          icon: item['icon'] as IconData,
-                          size: 36,
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PasswalaServiceIcon(
+                            icon: item['icon'] as IconData,
+                            size: 36,
                           ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            item['live'] == true
-                                ? 'Top Rated'
-                                : 'Sample Preview',
-                            style: GoogleFonts.poppins(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF5F5F5),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              item['category'] == 'Services'
+                                  ? 'Service'
+                                  : 'Shop',
+                              style: GoogleFonts.poppins(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item['title'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['title'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                item['category'] as String,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  item['category'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11.5,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Text(
-                              ' • ',
-                              style: TextStyle(color: Color(0xFFD4D4D4)),
-                            ),
-                            Text(
-                              item['distance'] as String,
-                              maxLines: 1,
-                              style: GoogleFonts.poppins(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
+                              const Text(
+                                ' • ',
+                                style: TextStyle(color: Color(0xFFD4D4D4)),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 15,
-                          color: Color(0xFFF59E0B),
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          item['rating'] as String,
-                          style: GoogleFonts.poppins(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                              Text(
+                                item['distance'] as String,
+                                maxLines: 1,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const Spacer(),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 15,
+                            color: Color(0xFFF59E0B),
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            item['rating'] as String,
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

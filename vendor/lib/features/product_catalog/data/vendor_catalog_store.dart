@@ -19,13 +19,21 @@ class VendorCatalogStore {
   int get totalCount => _products.length;
 
   // Batch 08 Inventory Metrics (Calculated strictly from actual local records)
-  int get stockConfiguredCount => _products.where((p) => p.isStockConfigured).length;
-  int get lowStockCount => _products.where((p) => p.stockStatus == StockStatus.lowStock).length;
-  int get outOfStockCount => _products.where((p) => p.stockStatus == StockStatus.outOfStock).length;
-  int get notConfiguredCount => _products.where((p) => p.stockStatus == StockStatus.notConfigured).length;
+  int get stockConfiguredCount =>
+      _products.where((p) => p.isStockConfigured).length;
+  int get lowStockCount =>
+      _products.where((p) => p.stockStatus == StockStatus.lowStock).length;
+  int get outOfStockCount =>
+      _products.where((p) => p.stockStatus == StockStatus.outOfStock).length;
+  int get notConfiguredCount =>
+      _products.where((p) => p.stockStatus == StockStatus.notConfigured).length;
 
   int getCategoryProductCount(String categoryName) {
-    return _products.where((p) => p.categoryName.toLowerCase() == categoryName.toLowerCase()).length;
+    return _products
+        .where(
+          (p) => p.categoryName.toLowerCase() == categoryName.toLowerCase(),
+        )
+        .length;
   }
 
   VendorProductDraft? findProductById(String id) {
@@ -48,11 +56,15 @@ class VendorCatalogStore {
     _products.removeWhere((p) => p.id == id);
   }
 
-  void recordStockAdjustment(String productId, StockAdjustmentDraft adjustment) {
+  void recordStockAdjustment(
+    String productId,
+    StockAdjustmentDraft adjustment,
+  ) {
     final index = _products.indexWhere((p) => p.id == productId);
     if (index != -1) {
       final p = _products[index];
-      final history = List<StockAdjustmentDraft>.from(p.adjustmentHistory)..add(adjustment);
+      final history = List<StockAdjustmentDraft>.from(p.adjustmentHistory)
+        ..add(adjustment);
       _products[index] = p.copyWith(
         stockQuantity: adjustment.newQuantity,
         adjustmentHistory: history,
@@ -61,7 +73,12 @@ class VendorCatalogStore {
     }
   }
 
-  void updateProductPricing(String productId, {required double sellingPrice, double? mrp, double? costPrice}) {
+  void updateProductPricing(
+    String productId, {
+    required double sellingPrice,
+    double? mrp,
+    double? costPrice,
+  }) {
     final index = _products.indexWhere((p) => p.id == productId);
     if (index != -1) {
       final p = _products[index];
@@ -100,7 +117,9 @@ class VendorCatalogStore {
     if (index != -1) {
       // Check duplicate name on other categories
       final duplicate = _categories.any(
-        (c) => c.id != updated.id && c.name.trim().toLowerCase() == updated.name.trim().toLowerCase(),
+        (c) =>
+            c.id != updated.id &&
+            c.name.trim().toLowerCase() == updated.name.trim().toLowerCase(),
       );
       if (duplicate) return false;
       _categories[index] = updated;

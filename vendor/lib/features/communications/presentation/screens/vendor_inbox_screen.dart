@@ -26,12 +26,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  static const List<String> _filters = [
-    'All',
-    'Inquiries',
-    'Orders',
-    'Unread',
-  ];
+  static const List<String> _filters = ['All', 'Inquiries', 'Orders', 'Unread'];
 
   @override
   void initState() {
@@ -83,10 +78,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
       appBar: AppBar(
         title: Text(
           'Customer Messages',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -95,8 +87,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) =>
-                      const VendorCustomerInquiriesScreen(),
+                  builder: (context) => const VendorCustomerInquiriesScreen(),
                 ),
               );
             },
@@ -107,8 +98,7 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) =>
-                      const VendorNotificationCenterScreen(),
+                  builder: (context) => const VendorNotificationCenterScreen(),
                 ),
               );
             },
@@ -218,8 +208,9 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -254,38 +245,38 @@ class _VendorInboxScreenState extends State<VendorInboxScreen> {
                         },
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No conversations match your current filter.',
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No conversations match your current filter.',
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final conv = filtered[index];
-                              return ConversationTile(
-                                conversation: conv,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          VendorConversationDetailsScreen(
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final conv = filtered[index];
+                          return ConversationTile(
+                            conversation: conv,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      VendorConversationDetailsScreen(
                                         conversationId: conv.id,
                                       ),
-                                    ),
-                                  );
-                                },
+                                ),
                               );
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

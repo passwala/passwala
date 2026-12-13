@@ -65,7 +65,8 @@ class FaqItem {
       FaqItem(
         id: 'FAQ-03',
         category: FaqCategory.accountVerification,
-        question: 'Can I change my registered business category after registration?',
+        question:
+            'Can I change my registered business category after registration?',
         answer:
             'Business categories are bound to your registration contract. If you need to expand from retail shop to services or event hosting, contact Passwala merchant support for profile migration.',
       ),
@@ -138,7 +139,8 @@ class FaqItem {
       FaqItem(
         id: 'FAQ-12',
         category: FaqCategory.earningsPayouts,
-        question: 'When are settled earnings transferred to vendor bank accounts?',
+        question:
+            'When are settled earnings transferred to vendor bank accounts?',
         answer:
             'Eligible net settlement balances from fulfilled orders, completed appointments, and event sales are processed through automated NEFT/RTGS/UPI payout cycles.',
       ),

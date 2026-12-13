@@ -63,11 +63,7 @@ class AnalyticsMetricCard extends StatelessWidget {
                   color: effectiveIconColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(
-                  icon,
-                  size: 16,
-                  color: effectiveIconColor,
-                ),
+                child: Icon(icon, size: 16, color: effectiveIconColor),
               ),
             ],
           ),

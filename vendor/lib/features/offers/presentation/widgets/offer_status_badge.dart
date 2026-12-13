@@ -5,10 +5,7 @@ import '../../data/models/vendor_offer.dart';
 class OfferStatusBadge extends StatelessWidget {
   final OfferStatus status;
 
-  const OfferStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const OfferStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +14,7 @@ class OfferStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: status.backgroundColor,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: status.color.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: status.color.withValues(alpha: 0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

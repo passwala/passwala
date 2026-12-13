@@ -52,13 +52,7 @@ extension OfferTypeExtension on OfferType {
 }
 
 /// Local lifecycle status of an offer draft.
-enum OfferStatus {
-  draft,
-  scheduled,
-  activePreview,
-  paused,
-  expired,
-}
+enum OfferStatus { draft, scheduled, activePreview, paused, expired }
 
 extension OfferStatusExtension on OfferStatus {
   String get label {

@@ -51,7 +51,9 @@ class DashboardQuickActionCard extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 22,
-                  color: isHighlight ? Colors.white : VendorColors.primaryOrange,
+                  color: isHighlight
+                      ? Colors.white
+                      : VendorColors.primaryOrange,
                 ),
               ),
               const SizedBox(width: 12),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../product_catalog/data/models/vendor_product_draft.dart';
 import 'stock_status_badge.dart';
@@ -51,15 +52,21 @@ class InventoryProductCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: VendorColors.borderSubtle),
                 ),
-                child: Center(
-                  child: Icon(
-                    product.mockImageName != null
-                        ? Icons.image_rounded
-                        : Icons.inventory_2_outlined,
-                    size: 24,
-                    color: VendorColors.primaryOrange,
-                  ),
-                ),
+                child: product.imagePath != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(10 - 1),
+                        child: LocalPhoto(
+                          path: product.imagePath!,
+                          iconSize: 24,
+                        ),
+                      )
+                    : const Center(
+                        child: Icon(
+                          Icons.inventory_2_outlined,
+                          size: 24,
+                          color: VendorColors.primaryOrange,
+                        ),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -111,11 +118,15 @@ class InventoryProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    isConfigured ? '${product.stockQuantity} ${product.unit.label}' : 'Not Configured',
+                    isConfigured
+                        ? '${product.stockQuantity} ${product.unit.label}'
+                        : 'Not Configured',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: isConfigured ? VendorColors.primaryText : VendorColors.secondaryText,
+                      color: isConfigured
+                          ? VendorColors.primaryText
+                          : VendorColors.secondaryText,
                     ),
                   ),
                 ],
@@ -152,8 +163,13 @@ class InventoryProductCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   foregroundColor: VendorColors.primaryOrange,
                   side: const BorderSide(color: VendorColors.primaryOrange),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   textStyle: GoogleFonts.poppins(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,

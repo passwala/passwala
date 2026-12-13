@@ -5,10 +5,7 @@ import '../../data/models/vendor_event_draft.dart';
 class EventStatusBadge extends StatelessWidget {
   final EventDraftStatus status;
 
-  const EventStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const EventStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +16,7 @@ class EventStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -37,10 +37,7 @@ class _VendorServicePerformanceScreenState
       appBar: AppBar(
         title: Text(
           'Service Performance',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -71,7 +68,7 @@ class _VendorServicePerformanceScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Service Analytics: Metrics reflect actual client appointment requests and service catalog items. No simulated client bookings are added.',
+                          'These numbers come only from your real bookings and services.',
                           style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             color: VendorColors.primaryText,
@@ -274,7 +271,10 @@ class _VendorServicePerformanceScreenState
     if (services.isEmpty) return '0';
     final priced = services.where((s) => s.priceAmount != null).toList();
     if (priced.isEmpty) return '0';
-    final sum = priced.fold<double>(0.0, (acc, s) => acc + (s.priceAmount ?? 0.0));
+    final sum = priced.fold<double>(
+      0.0,
+      (acc, s) => acc + (s.priceAmount ?? 0.0),
+    );
     return (sum / priced.length).toStringAsFixed(0);
   }
 }

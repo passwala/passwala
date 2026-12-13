@@ -77,7 +77,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: VendorColors.primaryText,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -140,7 +143,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                       size: 20,
                       color: VendorColors.secondaryText,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -153,7 +159,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: VendorColors.primaryOrange,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   style: GoogleFonts.poppins(fontSize: 14.5),
@@ -187,13 +196,19 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
                         size: 20,
                         color: VendorColors.secondaryText,
                       ),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -206,7 +221,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: VendorColors.primaryOrange,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   style: GoogleFonts.poppins(fontSize: 14.5),
@@ -233,7 +251,8 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const VendorForgotPasswordScreen(),
+                          builder: (context) =>
+                              const VendorForgotPasswordScreen(),
                         ),
                       );
                     },
@@ -313,7 +332,10 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     },
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+                      side: const BorderSide(
+                        color: Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
@@ -321,7 +343,11 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.phone_iphone_rounded, size: 19, color: VendorColors.primaryText),
+                        const Icon(
+                          Icons.phone_iphone_rounded,
+                          size: 19,
+                          color: VendorColors.primaryText,
+                        ),
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Phone Number',
@@ -346,13 +372,17 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const VendorRegistrationScreen(),
+                          builder: (context) =>
+                              const VendorRegistrationScreen(),
                         ),
                       );
                     },
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+                      side: const BorderSide(
+                        color: Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
@@ -393,7 +423,8 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const VendorRegistrationScreen(),
+                              builder: (context) =>
+                                  const VendorRegistrationScreen(),
                             ),
                           );
                         },

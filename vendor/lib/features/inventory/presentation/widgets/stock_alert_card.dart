@@ -23,17 +23,20 @@ class StockAlertCard extends StatelessWidget {
 
     switch (product.stockStatus) {
       case StockStatus.outOfStock:
-        alertMessage = 'Critical: Stock quantity is 0. Customers cannot place orders for this item once live.';
+        alertMessage =
+            'Critical: Stock quantity is 0. Customers cannot place orders for this item once live.';
         alertIcon = Icons.error_outline_rounded;
         alertColor = const Color(0xFFDC2626);
         break;
       case StockStatus.lowStock:
-        alertMessage = 'Warning: Stock (${product.stockQuantity}) has fallen below reorder threshold (${product.reorderThreshold}).';
+        alertMessage =
+            'Warning: Stock (${product.stockQuantity}) has fallen below reorder threshold (${product.reorderThreshold}).';
         alertIcon = Icons.warning_amber_rounded;
         alertColor = const Color(0xFFD97706);
         break;
       case StockStatus.notConfigured:
-        alertMessage = 'Notice: Product stock has not been configured. Set initial stock to begin tracking.';
+        alertMessage =
+            'Notice: Product stock has not been configured. Set initial stock to begin tracking.';
         alertIcon = Icons.help_outline_rounded;
         alertColor = const Color(0xFF6B7280);
         break;
@@ -113,8 +116,13 @@ class StockAlertCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   foregroundColor: VendorColors.primaryOrange,
                   side: const BorderSide(color: VendorColors.primaryOrange),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   textStyle: GoogleFonts.poppins(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,

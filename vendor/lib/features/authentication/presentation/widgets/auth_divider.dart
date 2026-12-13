@@ -5,10 +5,7 @@ import '../../../../core/theme/vendor_colors.dart';
 class AuthDivider extends StatelessWidget {
   final String text;
 
-  const AuthDivider({
-    super.key,
-    this.text = 'or continue with',
-  });
+  const AuthDivider({super.key, this.text = 'or continue with'});
 
   @override
   Widget build(BuildContext context) {

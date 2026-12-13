@@ -35,12 +35,12 @@ class VendorReviewStore extends ChangeNotifier {
   int get pendingRepliesCount => _reviews.where((r) => !r.hasReply).length;
 
   Map<int, int> get ratingDistribution => {
-        5: fiveStarCount,
-        4: fourStarCount,
-        3: threeStarCount,
-        2: twoStarCount,
-        1: oneStarCount,
-      };
+    5: fiveStarCount,
+    4: fourStarCount,
+    3: threeStarCount,
+    2: twoStarCount,
+    1: oneStarCount,
+  };
 
   VendorReview? getReviewById(String id) {
     try {
@@ -50,10 +50,7 @@ class VendorReviewStore extends ChangeNotifier {
     }
   }
 
-  void addReply({
-    required String reviewId,
-    required String replyText,
-  }) {
+  void addReply({required String reviewId, required String replyText}) {
     final index = _reviews.indexWhere((r) => r.id == reviewId);
     if (index != -1) {
       final current = _reviews[index];
@@ -73,10 +70,7 @@ class VendorReviewStore extends ChangeNotifier {
     }
   }
 
-  void updateReply({
-    required String reviewId,
-    required String replyText,
-  }) {
+  void updateReply({required String reviewId, required String replyText}) {
     final index = _reviews.indexWhere((r) => r.id == reviewId);
     if (index != -1) {
       final current = _reviews[index];
@@ -96,9 +90,7 @@ class VendorReviewStore extends ChangeNotifier {
     final index = _reviews.indexWhere((r) => r.id == reviewId);
     if (index != -1) {
       final current = _reviews[index];
-      _reviews[index] = current.copyWith(
-        status: ReviewStatus.unreplied,
-      );
+      _reviews[index] = current.copyWith(status: ReviewStatus.unreplied);
       // We also need to clear reply field. Since copyWith uses this.reply when null, let's construct fresh:
       _reviews[index] = VendorReview(
         id: current.id,
@@ -117,10 +109,7 @@ class VendorReviewStore extends ChangeNotifier {
     }
   }
 
-  void reportReviewPreview({
-    required String reviewId,
-    required String reason,
-  }) {
+  void reportReviewPreview({required String reviewId, required String reason}) {
     final index = _reviews.indexWhere((r) => r.id == reviewId);
     if (index != -1) {
       final current = _reviews[index];

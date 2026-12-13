@@ -29,13 +29,48 @@ class ServiceDaySchedule {
 
   static List<ServiceDaySchedule> defaultWeek() {
     return const [
-      ServiceDaySchedule(dayName: 'Monday', isOpen: true, openingTime: '09:00 AM', closingTime: '07:00 PM'),
-      ServiceDaySchedule(dayName: 'Tuesday', isOpen: true, openingTime: '09:00 AM', closingTime: '07:00 PM'),
-      ServiceDaySchedule(dayName: 'Wednesday', isOpen: true, openingTime: '09:00 AM', closingTime: '07:00 PM'),
-      ServiceDaySchedule(dayName: 'Thursday', isOpen: true, openingTime: '09:00 AM', closingTime: '07:00 PM'),
-      ServiceDaySchedule(dayName: 'Friday', isOpen: true, openingTime: '09:00 AM', closingTime: '07:00 PM'),
-      ServiceDaySchedule(dayName: 'Saturday', isOpen: true, openingTime: '09:00 AM', closingTime: '08:00 PM'),
-      ServiceDaySchedule(dayName: 'Sunday', isOpen: false, openingTime: '10:00 AM', closingTime: '04:00 PM'),
+      ServiceDaySchedule(
+        dayName: 'Monday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '07:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Tuesday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '07:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Wednesday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '07:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Thursday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '07:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Friday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '07:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Saturday',
+        isOpen: true,
+        openingTime: '09:00 AM',
+        closingTime: '08:00 PM',
+      ),
+      ServiceDaySchedule(
+        dayName: 'Sunday',
+        isOpen: false,
+        openingTime: '10:00 AM',
+        closingTime: '04:00 PM',
+      ),
     ];
   }
 }

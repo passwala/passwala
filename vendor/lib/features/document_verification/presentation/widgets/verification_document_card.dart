@@ -90,25 +90,29 @@ class VerificationDocumentCard extends StatelessWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: badgeLabel == 'Later Setup'
                                   ? const Color(0xFFFFF1E6)
                                   : isRequired
-                                      ? const Color(0xFFFEF2F2)
-                                      : VendorColors.surfaceSubtle,
+                                  ? const Color(0xFFFEF2F2)
+                                  : VendorColors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              badgeLabel ?? (isRequired ? 'Required' : 'Optional'),
+                              badgeLabel ??
+                                  (isRequired ? 'Required' : 'Optional'),
                               style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: badgeLabel == 'Later Setup'
                                     ? const Color(0xFFFF6B00)
                                     : isRequired
-                                        ? const Color(0xFFDC2626)
-                                        : VendorColors.secondaryText,
+                                    ? const Color(0xFFDC2626)
+                                    : VendorColors.secondaryText,
                               ),
                             ),
                           ),
@@ -128,17 +132,24 @@ class VerificationDocumentCard extends StatelessWidget {
                       Row(
                         children: [
                           Icon(
-                            isCompleted ? Icons.check_circle_rounded : Icons.pending_actions_rounded,
+                            isCompleted
+                                ? Icons.check_circle_rounded
+                                : Icons.pending_actions_rounded,
                             size: 14,
-                            color: isCompleted ? VendorColors.success : VendorColors.primaryOrange,
+                            color: isCompleted
+                                ? VendorColors.success
+                                : VendorColors.primaryOrange,
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            statusLabel ?? (isCompleted ? 'Added' : 'Pending Upload'),
+                            statusLabel ??
+                                (isCompleted ? 'Added' : 'Pending Upload'),
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: isCompleted ? VendorColors.success : VendorColors.primaryOrange,
+                              color: isCompleted
+                                  ? VendorColors.success
+                                  : VendorColors.primaryOrange,
                             ),
                           ),
                         ],

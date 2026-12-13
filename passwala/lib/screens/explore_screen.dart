@@ -46,8 +46,7 @@ import 'services_screen.dart';
 ///    - Button: "Start Exploring"
 /// 6. Popular Searches:
 ///    - Section: "Popular Searches"
-///    - 8 interactive chips: Restaurants, Grocery Stores, Electricians, Plumbers,
-///      Car Rentals, Events, Movie Shows, Beauty Services
+///    - Chips: Grocery Stores, Electricians, Plumbers, Events, Beauty Services
 ///    - Tapping populates search input directly without fake results
 /// 7. Bottom Navigation:
 ///    - 4 tabs: Home, Explore (Active), Bookings, Profile
@@ -119,7 +118,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   ];
 
   final List<String> _popularSearchKeywords = const [
-    'Restaurants',
     'Grocery Stores',
     'Electricians',
     'Plumbers',

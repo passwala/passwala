@@ -16,7 +16,7 @@ import 'shop_details_screen.dart';
 /// 1. Header Section:
 ///    - Back navigation button
 ///    - Passwala branding (P logo)
-///    - Dynamic title (e.g. "Grocery Shops", "Restaurants", "Fashion Shops", or "Shops")
+///    - Dynamic title (e.g. "Grocery Shops", "Fashion Shops", or "Shops")
 ///    - Subtitle: "Find the right shop near you."
 ///    - Location selector & Notification icon
 /// 2. Search Bar:
@@ -24,7 +24,7 @@ import 'shop_details_screen.dart';
 ///    - Search icon, text input & dynamic clear-text button
 ///    - Frontend search-ready structure without fabricated results
 /// 3. Category Filter Chips:
-///    - Horizontally scrollable chips: All, Grocery, Restaurants, Fashion,
+///    - Horizontally scrollable chips: All, Grocery, Fashion,
 ///      Electronics, Pharmacy, Bakery, Beauty, Stationery, Hardware, Other Shops
 ///    - Selected category highlighted in Passwala orange (#FF6B00)
 ///    - Preserves category navigation from Screen 14
@@ -95,7 +95,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
   final List<String> _categoryFilters = const [
     'All',
     'Grocery',
-    'Restaurants',
     'Fashion',
     'Electronics',
     'Pharmacy',
@@ -159,8 +158,7 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
     if (_selectedCategory == 'All') {
       return 'Shops';
     }
-    if (_selectedCategory == 'Restaurants' ||
-        _selectedCategory == 'Other Shops') {
+    if (_selectedCategory == 'Other Shops') {
       return _selectedCategory;
     }
     return '$_selectedCategory Shops';

@@ -16,8 +16,10 @@ class VendorEventStore {
   late List<VendorEventScheduleItem> _scheduleItems;
 
   List<VendorEventDraft> get events => List.unmodifiable(_events);
-  List<VendorTicketCategoryDraft> get ticketCategories => List.unmodifiable(_ticketCategories);
-  List<VendorEventScheduleItem> get scheduleItems => List.unmodifiable(_scheduleItems);
+  List<VendorTicketCategoryDraft> get ticketCategories =>
+      List.unmodifiable(_ticketCategories);
+  List<VendorEventScheduleItem> get scheduleItems =>
+      List.unmodifiable(_scheduleItems);
 
   static const List<String> defaultEventCategories = [
     'Concerts',

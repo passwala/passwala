@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/state/vendor_session.dart';
 import '../../vendor_registration/data/models/vendor_registration_draft.dart';
 
 /// In-memory store for active vendor profile draft and session preview state.
@@ -10,18 +11,11 @@ class VendorAccountStore extends ChangeNotifier {
 
   VendorRegistrationDraft? _activeDraft;
 
+  /// The logged-in vendor's details. Before any are known this is an empty
+  /// draft (no made-up names or numbers), with the type picked at the start.
   VendorRegistrationDraft get activeDraft =>
       _activeDraft ??
-      VendorRegistrationDraft(
-        ownerLegalName: 'Karan Shah',
-        ownerDisplayName: 'Karan',
-        ownerMobile: '9876543210',
-        ownerEmail: 'karan@example.com',
-        businessName: 'Passwala Partner Store',
-        businessCategory: 'Retail Shop',
-        city: 'Ahmedabad',
-        state: 'Gujarat',
-      );
+      VendorRegistrationDraft(vendorType: VendorSession.instance.type);
 
   bool get hasExplicitDraft => _activeDraft != null;
 

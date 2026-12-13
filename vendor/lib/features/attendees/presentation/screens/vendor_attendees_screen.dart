@@ -16,10 +16,7 @@ import 'vendor_attendee_details_screen.dart';
 class VendorAttendeesScreen extends StatefulWidget {
   final String? initialEventId;
 
-  const VendorAttendeesScreen({
-    super.key,
-    this.initialEventId,
-  });
+  const VendorAttendeesScreen({super.key, this.initialEventId});
 
   @override
   State<VendorAttendeesScreen> createState() => _VendorAttendeesScreenState();
@@ -49,7 +46,8 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
         return false;
       }
 
-      if (_selectedStatusFilter != null && a.checkInStatus != _selectedStatusFilter) {
+      if (_selectedStatusFilter != null &&
+          a.checkInStatus != _selectedStatusFilter) {
         return false;
       }
 
@@ -82,13 +80,15 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
             icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
             tooltip: 'Check-in Gate',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => VendorAttendeeCheckinScreen(
-                    initialEventId: _selectedEventId,
-                  ),
-                ),
-              ).then((_) => setState(() {}));
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute(
+                      builder: (context) => VendorAttendeeCheckinScreen(
+                        initialEventId: _selectedEventId,
+                      ),
+                    ),
+                  )
+                  .then((_) => setState(() {}));
             },
           ),
           const SizedBox(width: 8),
@@ -111,12 +111,19 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_outlined, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Attendee Registry • Records reflect verified ticket holders. Real-time scanning activates on event launch.',
-                        style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(
+                          fontSize: 11.5,
+                          color: VendorColors.secondaryText,
+                        ),
                       ),
                     ),
                   ],
@@ -182,14 +189,20 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                       isExpanded: true,
                       hint: Text(
                         'All Events (${events.length})',
-                        style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       items: [
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
                             'All Events',
-                            style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         ...events.map((e) {
@@ -234,7 +247,10 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: VendorColors.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                 ),
                 style: GoogleFonts.poppins(fontSize: 13),
               ),
@@ -260,8 +276,12 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
-                          fontWeight: _selectedStatusFilter == null ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedStatusFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: _selectedStatusFilter == null
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: _selectedStatusFilter == null
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedStatusFilter = null);
@@ -278,12 +298,18 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
                           selectedColor: status.color.withValues(alpha: 0.15),
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? status.color : VendorColors.border,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? status.color : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? status.color
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
                             setState(() {
@@ -302,24 +328,26 @@ class _VendorAttendeesScreenState extends State<VendorAttendeesScreen> {
               // Attendees List or Empty State
               Expanded(
                 child: filtered.isEmpty
-                    ? const SingleChildScrollView(
-                        child: AttendeeEmptyState(),
-                      )
+                    ? const SingleChildScrollView(child: AttendeeEmptyState())
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final attendee = filtered[index];
                           return AttendeeCard(
                             attendee: attendee,
                             onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => VendorAttendeeDetailsScreen(
-                                    attendeeId: attendee.id,
-                                  ),
-                                ),
-                              ).then((_) => setState(() {}));
+                              Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          VendorAttendeeDetailsScreen(
+                                            attendeeId: attendee.id,
+                                          ),
+                                    ),
+                                  )
+                                  .then((_) => setState(() {}));
                             },
                           );
                         },

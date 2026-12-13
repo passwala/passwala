@@ -17,10 +17,7 @@ import 'vendor_payout_details_screen.dart';
 class VendorDocumentChecklistScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorDocumentChecklistScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorDocumentChecklistScreen({super.key, required this.draft});
 
   @override
   State<VendorDocumentChecklistScreen> createState() =>
@@ -115,19 +112,25 @@ class _VendorDocumentChecklistScreenState
                 title: 'Business Registration Proof',
                 description: _getBusinessProofDescription(),
                 icon: Icons.verified_user_outlined,
-                isRequired: _draft.vendorType != VendorCategoryType.localServices,
-                badgeLabel: _draft.vendorType == VendorCategoryType.localServices ? 'Optional' : 'Required',
+                isRequired:
+                    _draft.vendorType != VendorCategoryType.localServices,
+                badgeLabel:
+                    _draft.vendorType == VendorCategoryType.localServices
+                    ? 'Optional'
+                    : 'Required',
                 isCompleted: _draft.isBusinessProofUploaded,
                 statusLabel: _draft.isBusinessProofUploaded
                     ? _draft.businessProofType
                     : 'Pending Attachment',
-                onTap: () => _openScreen(VendorBusinessProofScreen(draft: _draft)),
+                onTap: () =>
+                    _openScreen(VendorBusinessProofScreen(draft: _draft)),
               ),
 
               // Checklist Item 2: Owner Identity Proof
               VerificationDocumentCard(
                 title: 'Business Owner Identity Proof',
-                description: 'Government photo identification (PAN, Aadhaar, Passport, DL).',
+                description:
+                    'Government photo identification (PAN, Aadhaar, Passport, DL).',
                 icon: Icons.badge_outlined,
                 isRequired: true,
                 badgeLabel: 'Required',
@@ -135,13 +138,15 @@ class _VendorDocumentChecklistScreenState
                 statusLabel: _draft.isIdentityProofUploaded
                     ? _draft.identityProofType
                     : 'Pending Attachment',
-                onTap: () => _openScreen(VendorIdentityProofScreen(draft: _draft)),
+                onTap: () =>
+                    _openScreen(VendorIdentityProofScreen(draft: _draft)),
               ),
 
               // Checklist Item 3: Payout Setup (Later Setup Step)
               VerificationDocumentCard(
                 title: 'Settlement Payout Configuration',
-                description: 'Secure payout configuration will be set up after backend integration and verification.',
+                description:
+                    'Secure payout configuration will be set up after backend integration and verification.',
                 icon: Icons.account_balance_outlined,
                 isRequired: false,
                 badgeLabel: 'Later Setup',
@@ -149,7 +154,8 @@ class _VendorDocumentChecklistScreenState
                 statusLabel: _draft.isPayoutConfigured
                     ? '${_draft.payoutMethod} (Preference Noted)'
                     : 'Later Setup (Pending Integration)',
-                onTap: () => _openScreen(VendorPayoutDetailsScreen(draft: _draft)),
+                onTap: () =>
+                    _openScreen(VendorPayoutDetailsScreen(draft: _draft)),
               ),
 
               const SizedBox(height: 14),
@@ -160,7 +166,9 @@ class _VendorDocumentChecklistScreenState
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: VendorColors.primaryOrange.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

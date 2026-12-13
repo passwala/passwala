@@ -30,7 +30,10 @@ class FinanceEmptyState extends StatelessWidget {
           EmptyIllustration(
             icon: Icons.account_balance_wallet_rounded,
             size: 130,
-            accents: const [Icons.currency_rupee_rounded, Icons.account_balance_rounded],
+            accents: const [
+              Icons.currency_rupee_rounded,
+              Icons.account_balance_rounded,
+            ],
           ),
           const SizedBox(height: 14),
           Text(
@@ -64,7 +67,11 @@ class FinanceEmptyState extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_clock_outlined, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.lock_clock_outlined,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'No payments yet',

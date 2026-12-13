@@ -115,7 +115,9 @@ class ConversationTile extends StatelessWidget {
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: VendorColors.primaryOrange,
                                 borderRadius: BorderRadius.circular(10),

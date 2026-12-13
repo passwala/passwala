@@ -17,10 +17,13 @@ class TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = transaction.timestamp;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
     final isCredit = transaction.type.isCredit;
     final amountSign = isCredit ? '+' : '-';
-    final amountColor = isCredit ? VendorColors.success : const Color(0xFFDC2626);
+    final amountColor = isCredit
+        ? VendorColors.success
+        : const Color(0xFFDC2626);
 
     return InkWell(
       onTap: onTap,
@@ -55,7 +58,9 @@ class TransactionCard extends StatelessWidget {
                   child: Icon(
                     transaction.type.icon,
                     size: 16,
-                    color: isCredit ? VendorColors.success : VendorColors.primaryOrange,
+                    color: isCredit
+                        ? VendorColors.success
+                        : VendorColors.primaryOrange,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -102,7 +107,11 @@ class TransactionCard extends StatelessWidget {
             const Divider(height: 20, color: VendorColors.borderSubtle),
             Row(
               children: [
-                const Icon(Icons.access_time_rounded, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   dateStr,

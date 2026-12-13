@@ -64,8 +64,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
           coupon.status != CouponStatus.activePreview) {
         return false;
       }
-      if (_selectedFilter == 'Paused' &&
-          coupon.status != CouponStatus.paused) {
+      if (_selectedFilter == 'Paused' && coupon.status != CouponStatus.paused) {
         return false;
       }
       if (_selectedFilter == 'Expired' &&
@@ -107,10 +106,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
       appBar: AppBar(
         title: Text(
           'Coupon Codes',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -229,8 +225,9 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -323,26 +320,26 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                         ),
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No coupons match your current filter.',
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No coupons match your current filter.',
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final coupon = filtered[index];
-                              return _buildCouponCard(coupon);
-                            },
                           ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final coupon = filtered[index];
+                          return _buildCouponCard(coupon);
+                        },
+                      ),
               ),
             ],
           ),
@@ -398,13 +395,16 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                     // Coupon Code Badge
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: VendorColors.lightOrange,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: VendorColors.primaryOrange
-                              .withValues(alpha: 0.4),
+                          color: VendorColors.primaryOrange.withValues(
+                            alpha: 0.4,
+                          ),
                           style: BorderStyle.solid,
                         ),
                       ),
@@ -443,7 +443,9 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: coupon.status.backgroundColor,
                         borderRadius: BorderRadius.circular(6),
@@ -525,7 +527,7 @@ class _VendorCouponCodesScreenState extends State<VendorCouponCodesScreen> {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

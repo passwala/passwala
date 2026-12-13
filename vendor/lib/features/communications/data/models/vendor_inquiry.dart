@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
 /// Status of a customer pre-sales or service inquiry.
-enum InquiryStatus {
-  newInquiry,
-  inProgress,
-  resolved,
-  closed,
-}
+enum InquiryStatus { newInquiry, inProgress, resolved, closed }
 
 extension InquiryStatusExtension on InquiryStatus {
   String get label {
@@ -51,11 +46,7 @@ extension InquiryStatusExtension on InquiryStatus {
 }
 
 /// Priority tier of customer inquiry.
-enum InquiryPriority {
-  normal,
-  high,
-  urgent,
-}
+enum InquiryPriority { normal, high, urgent }
 
 extension InquiryPriorityExtension on InquiryPriority {
   String get label {

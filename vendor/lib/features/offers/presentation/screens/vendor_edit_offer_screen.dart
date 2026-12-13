@@ -13,10 +13,7 @@ import '../../data/vendor_offer_store.dart';
 class VendorEditOfferScreen extends StatefulWidget {
   final String offerId;
 
-  const VendorEditOfferScreen({
-    super.key,
-    required this.offerId,
-  });
+  const VendorEditOfferScreen({super.key, required this.offerId});
 
   @override
   State<VendorEditOfferScreen> createState() => _VendorEditOfferScreenState();
@@ -68,22 +65,22 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
     _discountController = TextEditingController(
       text: o.discountValue != null
           ? (o.discountValue! % 1 == 0
-              ? o.discountValue!.toInt().toString()
-              : o.discountValue!.toString())
+                ? o.discountValue!.toInt().toString()
+                : o.discountValue!.toString())
           : '',
     );
     _minOrderController = TextEditingController(
       text: o.minimumOrderValue != null
           ? (o.minimumOrderValue! % 1 == 0
-              ? o.minimumOrderValue!.toInt().toString()
-              : o.minimumOrderValue!.toString())
+                ? o.minimumOrderValue!.toInt().toString()
+                : o.minimumOrderValue!.toString())
           : '',
     );
     _maxCapController = TextEditingController(
       text: o.maximumDiscountCap != null
           ? (o.maximumDiscountCap! % 1 == 0
-              ? o.maximumDiscountCap!.toInt().toString()
-              : o.maximumDiscountCap!.toString())
+                ? o.maximumDiscountCap!.toInt().toString()
+                : o.maximumDiscountCap!.toString())
           : '',
     );
     _usageLimitController = TextEditingController(
@@ -156,7 +153,9 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
     if (!_endDate.isAfter(_startDate)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Offer end date and time must be later than start date.'),
+          content: Text(
+            'Offer end date and time must be later than start date.',
+          ),
           backgroundColor: VendorColors.warning,
         ),
       );
@@ -224,10 +223,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Delete Offer Draft?',
-          style: GoogleFonts.poppins(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         content: Text(
           'Are you sure you want to delete this promotional draft? Any associated coupon code will also be removed from your local draft registry.',
@@ -270,9 +266,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
             ),
             child: Text(
               'Delete',
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w700,
-              ),
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -331,15 +325,15 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
         backgroundColor: formPageColor,
         title: Text(
           'Edit Offer Draft',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded,
-                color: Color(0xFFDC2626), size: 22),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Color(0xFFDC2626),
+              size: 22,
+            ),
             tooltip: 'Delete Draft',
             onPressed: _confirmDelete,
           ),
@@ -418,7 +412,9 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                               borderRadius: BorderRadius.circular(14),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
                                 child: Row(
                                   children: [
                                     Icon(
@@ -457,7 +453,9 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                             ),
                             if (!isLast)
                               const Divider(
-                                  height: 1, color: VendorColors.borderSubtle),
+                                height: 1,
+                                color: VendorColors.borderSubtle,
+                              ),
                           ],
                         );
                       }).toList(),
@@ -493,9 +491,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                     controller: _descController,
                     maxLines: 2,
                     style: GoogleFonts.poppins(fontSize: 13.5),
-                    decoration: _inputDecoration(
-                      hint: 'Description',
-                    ),
+                    decoration: _inputDecoration(hint: 'Description'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return 'Short description is required.';
@@ -518,11 +514,13 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                     TextFormField(
                       controller: _discountController,
                       keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
+                        decimal: true,
+                      ),
                       style: GoogleFonts.poppins(fontSize: 13.5),
                       decoration: _inputDecoration(
                         hint: 'Discount value',
-                        prefixIcon: _selectedType == OfferType.percentageDiscount
+                        prefixIcon:
+                            _selectedType == OfferType.percentageDiscount
                             ? Icons.percent_rounded
                             : Icons.currency_rupee_rounded,
                       ),
@@ -557,9 +555,9 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                               controller: _minOrderController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                      decimal: true),
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                                    decimal: true,
+                                  ),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 500',
                                 prefixIcon: Icons.shopping_cart_outlined,
@@ -579,9 +577,9 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                               controller: _maxCapController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                      decimal: true),
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                                    decimal: true,
+                                  ),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 200',
                                 prefixIcon: Icons.lock_outline_rounded,
@@ -715,8 +713,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                             TextFormField(
                               controller: _usageLimitController,
                               keyboardType: TextInputType.number,
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 100',
                                 prefixIcon: Icons.people_outline_rounded,
@@ -737,9 +734,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
                     controller: _termsController,
                     maxLines: 4,
                     style: GoogleFonts.poppins(fontSize: 12.5),
-                    decoration: _inputDecoration(
-                      hint: 'Terms and conditions',
-                    ),
+                    decoration: _inputDecoration(hint: 'Terms and conditions'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return 'Terms are required.';
@@ -842,7 +837,7 @@ class _VendorEditOfferScreenState extends State<VendorEditOfferScreen> {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     final hr = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';

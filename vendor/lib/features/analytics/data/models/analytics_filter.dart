@@ -1,11 +1,5 @@
 /// Supported analytics reporting timeframes.
-enum AnalyticsTimeRange {
-  today,
-  thisWeek,
-  thisMonth,
-  last30Days,
-  allTime,
-}
+enum AnalyticsTimeRange { today, thisWeek, thisMonth, last30Days, allTime }
 
 extension AnalyticsTimeRangeExtension on AnalyticsTimeRange {
   String get label {

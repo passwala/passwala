@@ -24,7 +24,12 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
   TransactionType? _selectedTypeFilter;
   String _selectedDateFilter = 'All Time';
 
-  static const List<String> _dateFilters = ['7 Days', '30 Days', '90 Days', 'All Time'];
+  static const List<String> _dateFilters = [
+    '7 Days',
+    '30 Days',
+    '90 Days',
+    'All Time',
+  ];
 
   @override
   void dispose() {
@@ -42,7 +47,9 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
       final query = _searchController.text.trim().toLowerCase();
       if (query.isNotEmpty) {
         final matchesRef = t.referenceId.toLowerCase().contains(query);
-        final matchesRel = (t.relatedReference ?? '').toLowerCase().contains(query);
+        final matchesRel = (t.relatedReference ?? '').toLowerCase().contains(
+          query,
+        );
         final matchesType = t.type.label.toLowerCase().contains(query);
         if (!matchesRef && !matchesRel && !matchesType) return false;
       }
@@ -79,12 +86,19 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_outlined, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Verified Settlement Ledger • Transactions represent settled order payouts and commission debits.',
-                        style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                        style: GoogleFonts.poppins(
+                          fontSize: 11.5,
+                          color: VendorColors.secondaryText,
+                        ),
                       ),
                     ),
                   ],
@@ -115,7 +129,10 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: VendorColors.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                 ),
                 style: GoogleFonts.poppins(fontSize: 13),
               ),
@@ -137,7 +154,10 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                         child: DropdownButton<String>(
                           value: _selectedDateFilter,
                           isExpanded: true,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                          ),
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -147,7 +167,9 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                             return DropdownMenuItem(value: df, child: Text(df));
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedDateFilter = val);
+                            if (val != null) {
+                              setState(() => _selectedDateFilter = val);
+                            }
                           },
                         ),
                       ),
@@ -177,8 +199,12 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 11.5,
-                          fontWeight: _selectedTypeFilter == null ? FontWeight.w700 : FontWeight.w500,
-                          color: _selectedTypeFilter == null ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                          fontWeight: _selectedTypeFilter == null
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: _selectedTypeFilter == null
+                              ? VendorColors.primaryOrange
+                              : VendorColors.secondaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _selectedTypeFilter = null);
@@ -195,12 +221,18 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                           selectedColor: VendorColors.lightOrange,
                           backgroundColor: Colors.white,
                           side: BorderSide(
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.border,
                           ),
                           labelStyle: GoogleFonts.poppins(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? VendorColors.primaryOrange
+                                : VendorColors.secondaryText,
                           ),
                           onSelected: (val) {
                             setState(() {
@@ -228,7 +260,8 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final txn = filtered[index];
                           return TransactionCard(
@@ -236,9 +269,10 @@ class _VendorTransactionsScreenState extends State<VendorTransactionsScreen> {
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => VendorPayoutDetailsScreen(
-                                    transactionId: txn.id,
-                                  ),
+                                  builder: (context) =>
+                                      VendorPayoutDetailsScreen(
+                                        transactionId: txn.id,
+                                      ),
                                 ),
                               );
                             },

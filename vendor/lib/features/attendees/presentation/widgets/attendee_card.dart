@@ -8,11 +8,7 @@ class AttendeeCard extends StatelessWidget {
   final VendorAttendee attendee;
   final VoidCallback onTap;
 
-  const AttendeeCard({
-    super.key,
-    required this.attendee,
-    required this.onTap,
-  });
+  const AttendeeCard({super.key, required this.attendee, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +37,11 @@ class AttendeeCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.badge_outlined, size: 16, color: VendorColors.primaryOrange),
+                    const Icon(
+                      Icons.badge_outlined,
+                      size: 16,
+                      color: VendorColors.primaryOrange,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       attendee.passNumber,
@@ -76,7 +76,11 @@ class AttendeeCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.receipt_long_outlined, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   'Order: ${attendee.orderReference}',
@@ -87,7 +91,11 @@ class AttendeeCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 if (attendee.checkInTimestamp != null) ...[
-                  const Icon(Icons.access_time_rounded, size: 13, color: VendorColors.success),
+                  const Icon(
+                    Icons.access_time_rounded,
+                    size: 13,
+                    color: VendorColors.success,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'Checked in at ${attendee.checkInTimestamp!.hour.toString().padLeft(2, '0')}:${attendee.checkInTimestamp!.minute.toString().padLeft(2, '0')}',

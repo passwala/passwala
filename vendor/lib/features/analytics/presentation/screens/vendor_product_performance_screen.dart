@@ -30,25 +30,25 @@ class _VendorProductPerformanceScreenState
 
     // Derived inventory metrics from authentic local products
     final int totalSkus = products.length;
-    final int configuredStockCount =
-        products.where((p) => p.isStockConfigured).length;
+    final int configuredStockCount = products
+        .where((p) => p.isStockConfigured)
+        .length;
     final int lowStockCount = products
         .where(
-            (p) => p.isStockConfigured && p.stockStatus == StockStatus.lowStock)
+          (p) => p.isStockConfigured && p.stockStatus == StockStatus.lowStock,
+        )
         .length;
     final int outOfStockCount = products
-        .where((p) =>
-            p.isStockConfigured && p.stockStatus == StockStatus.outOfStock)
+        .where(
+          (p) => p.isStockConfigured && p.stockStatus == StockStatus.outOfStock,
+        )
         .length;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           'Product Performance',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -273,8 +273,8 @@ class _VendorProductPerformanceScreenState
                                   color: p.stockStatus == StockStatus.outOfStock
                                       ? const Color(0xFFDC2626)
                                       : p.stockStatus == StockStatus.lowStock
-                                          ? VendorColors.warning
-                                          : const Color(0xFF16A34A),
+                                      ? VendorColors.warning
+                                      : const Color(0xFF16A34A),
                                 ),
                               ),
                             ],

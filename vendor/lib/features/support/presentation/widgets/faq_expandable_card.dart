@@ -6,10 +6,7 @@ import '../../data/models/faq_item.dart';
 class FaqExpandableCard extends StatefulWidget {
   final FaqItem faq;
 
-  const FaqExpandableCard({
-    super.key,
-    required this.faq,
-  });
+  const FaqExpandableCard({super.key, required this.faq});
 
   @override
   State<FaqExpandableCard> createState() => _FaqExpandableCardState();
@@ -61,7 +58,10 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             margin: const EdgeInsets.only(bottom: 6),
                             decoration: BoxDecoration(
                               color: VendorColors.lightOrange,
@@ -92,7 +92,9 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: _isExpanded ? VendorColors.lightOrange : VendorColors.surfaceSubtle,
+                        color: _isExpanded
+                            ? VendorColors.lightOrange
+                            : VendorColors.surfaceSubtle,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -100,7 +102,9 @@ class _FaqExpandableCardState extends State<FaqExpandableCard> {
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
                         size: 20,
-                        color: _isExpanded ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                        color: _isExpanded
+                            ? VendorColors.primaryOrange
+                            : VendorColors.secondaryText,
                       ),
                     ),
                   ],

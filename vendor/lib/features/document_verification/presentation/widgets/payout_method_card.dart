@@ -23,7 +23,9 @@ class PayoutMethodCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: isSelected ? VendorColors.lightOrange.withValues(alpha: 0.6) : Colors.white,
+        color: isSelected
+            ? VendorColors.lightOrange.withValues(alpha: 0.6)
+            : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
@@ -52,13 +54,17 @@ class PayoutMethodCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : VendorColors.surfaceSubtle,
+                    color: isSelected
+                        ? Colors.white
+                        : VendorColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     icon,
                     size: 22,
-                    color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                    color: isSelected
+                        ? VendorColors.primaryOrange
+                        : VendorColors.primaryText,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -93,15 +99,23 @@ class PayoutMethodCard extends StatelessWidget {
                   height: 20,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? VendorColors.primaryOrange : Colors.white,
+                    color: isSelected
+                        ? VendorColors.primaryOrange
+                        : Colors.white,
                     border: Border.all(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: 1.6,
                     ),
                   ),
                   child: isSelected
                       ? const Center(
-                          child: Icon(Icons.check_rounded, size: 14, color: Colors.white),
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          ),
                         )
                       : null,
                 ),

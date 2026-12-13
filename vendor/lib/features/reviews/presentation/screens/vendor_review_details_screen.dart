@@ -13,10 +13,7 @@ import 'vendor_review_reply_screen.dart';
 class VendorReviewDetailsScreen extends StatefulWidget {
   final String reviewId;
 
-  const VendorReviewDetailsScreen({
-    super.key,
-    required this.reviewId,
-  });
+  const VendorReviewDetailsScreen({super.key, required this.reviewId});
 
   @override
   State<VendorReviewDetailsScreen> createState() =>
@@ -128,7 +125,9 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                               borderRadius: BorderRadius.circular(12),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 12),
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
                                 child: Row(
                                   children: [
                                     Icon(
@@ -161,7 +160,9 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                             ),
                             if (!isLast)
                               const Divider(
-                                  height: 1, color: VendorColors.borderSubtle),
+                                height: 1,
+                                color: VendorColors.borderSubtle,
+                              ),
                           ],
                         );
                       }).toList(),
@@ -180,9 +181,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                         Navigator.of(ctx).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
-                              'Review reported.',
-                            ),
+                            content: Text('Review reported.'),
                             backgroundColor: VendorColors.primaryOrange,
                           ),
                         );
@@ -265,10 +264,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
       appBar: AppBar(
         title: Text(
           'Review Details',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           IconButton(
@@ -320,7 +316,9 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: review.status.backgroundColor,
                               borderRadius: BorderRadius.circular(6),
@@ -336,8 +334,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                           ),
                         ],
                       ),
-                      if (review.title != null &&
-                          review.title!.isNotEmpty) ...[
+                      if (review.title != null && review.title!.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Text(
                           review.title!,
@@ -359,7 +356,9 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                       ),
                       const SizedBox(height: 14),
                       const Divider(
-                          height: 1, color: VendorColors.borderSubtle),
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -454,7 +453,9 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                           if (review.hasReply)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: VendorColors.lightOrange,
                                 borderRadius: BorderRadius.circular(6),
@@ -497,8 +498,8 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                                   MaterialPageRoute(
                                     builder: (context) =>
                                         VendorReviewReplyScreen(
-                                      reviewId: review.id,
-                                    ),
+                                          reviewId: review.id,
+                                        ),
                                   ),
                                 );
                               },
@@ -524,8 +525,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      VendorReviewReplyScreen(
+                                  builder: (context) => VendorReviewReplyScreen(
                                     reviewId: review.id,
                                   ),
                                 ),
@@ -608,7 +608,7 @@ class _VendorReviewDetailsScreenState extends State<VendorReviewDetailsScreen> {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }

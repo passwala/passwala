@@ -52,7 +52,9 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
         final query = _searchQuery.toLowerCase();
         final matchesQuestion = faq.question.toLowerCase().contains(query);
         final matchesAnswer = faq.answer.toLowerCase().contains(query);
-        final matchesCategory = faq.category.label.toLowerCase().contains(query);
+        final matchesCategory = faq.category.label.toLowerCase().contains(
+          query,
+        );
         return matchesQuestion || matchesAnswer || matchesCategory;
       }
       return true;
@@ -102,7 +104,10 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(6),
@@ -160,8 +165,8 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                                   MaterialPageRoute(
                                     builder: (context) =>
                                         VendorSupportRequestDetailsScreen(
-                                      ticketId: ticket.id,
-                                    ),
+                                          ticketId: ticket.id,
+                                        ),
                                   ),
                                 );
                               },
@@ -236,7 +241,10 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
             icon: Badge(
               isLabelVisible: _supportStore.totalTicketsCount > 0,
               label: Text('${_supportStore.totalTicketsCount}'),
-              child: const Icon(Icons.inbox_outlined, color: VendorColors.primaryOrange),
+              child: const Icon(
+                Icons.inbox_outlined,
+                color: VendorColors.primaryOrange,
+              ),
             ),
             tooltip: 'My Requests',
             onPressed: _showMyRequestsModal,
@@ -256,10 +264,15 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                   children: [
                     TextField(
                       controller: _searchController,
-                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val.trim()),
                       decoration: InputDecoration(
                         hintText: 'Search merchant guides & FAQs...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: VendorColors.secondaryText),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: VendorColors.secondaryText,
+                        ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
@@ -269,20 +282,30 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                                 },
                               )
                             : null,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: VendorColors.primaryOrange,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                       style: GoogleFonts.poppins(fontSize: 13.5),
@@ -294,10 +317,18 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          _buildFilterChip('All Topics (${_supportStore.faqs.length})', null),
+                          _buildFilterChip(
+                            'All Topics (${_supportStore.faqs.length})',
+                            null,
+                          ),
                           ...FaqCategory.values.map((cat) {
-                            final count = _supportStore.faqs.where((f) => f.category == cat).length;
-                            return _buildFilterChip('${cat.label} ($count)', cat);
+                            final count = _supportStore.faqs
+                                .where((f) => f.category == cat)
+                                .length;
+                            return _buildFilterChip(
+                              '${cat.label} ($count)',
+                              cat,
+                            );
                           }),
                         ],
                       ),
@@ -308,7 +339,10 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
 
               // Quick Action Card for Support Request
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -367,7 +401,10 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: VendorColors.primaryOrange,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           minimumSize: Size.zero,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -460,7 +497,9 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+            color: isSelected
+                ? VendorColors.primaryOrange
+                : VendorColors.border,
           ),
         ),
         onSelected: (_) {

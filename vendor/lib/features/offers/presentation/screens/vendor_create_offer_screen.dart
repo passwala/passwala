@@ -13,10 +13,7 @@ import '../../data/vendor_offer_store.dart';
 class VendorCreateOfferScreen extends StatefulWidget {
   final VendorCategoryType? applicableCategory;
 
-  const VendorCreateOfferScreen({
-    super.key,
-    this.applicableCategory,
-  });
+  const VendorCreateOfferScreen({super.key, this.applicableCategory});
 
   @override
   State<VendorCreateOfferScreen> createState() =>
@@ -33,7 +30,8 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
   final _maxCapController = TextEditingController();
   final _usageLimitController = TextEditingController();
   final _termsController = TextEditingController(
-    text: '• Offer valid during specified promotion window only.\n'
+    text:
+        '• Offer valid during specified promotion window only.\n'
         '• Cannot be combined with other promotional codes.\n'
         '• Subject to vendor availability and inventory limits.',
   );
@@ -111,7 +109,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
     if (!_endDate.isAfter(_startDate)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Offer end date and time must be later than start date.'),
+          content: Text(
+            'Offer end date and time must be later than start date.',
+          ),
           backgroundColor: VendorColors.warning,
         ),
       );
@@ -126,8 +126,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
 
     // Validate coupon uniqueness if provided
     if (couponText.isNotEmpty) {
-      final isUnique =
-          VendorOfferStore.instance.isCouponCodeUnique(couponText);
+      final isUnique = VendorOfferStore.instance.isCouponCodeUnique(couponText);
       if (!isUnique) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -180,10 +179,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
         backgroundColor: formPageColor,
         title: Text(
           'Create offer',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: AppBackground(
@@ -204,8 +200,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                       color: VendorColors.lightOrange,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color:
-                            VendorColors.primaryOrange.withValues(alpha: 0.25),
+                        color: VendorColors.primaryOrange.withValues(
+                          alpha: 0.25,
+                        ),
                       ),
                     ),
                     child: Row(
@@ -254,7 +251,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               borderRadius: BorderRadius.circular(14),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
                                 child: Row(
                                   children: [
                                     Icon(
@@ -293,7 +292,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                             ),
                             if (!isLast)
                               const Divider(
-                                  height: 1, color: VendorColors.borderSubtle),
+                                height: 1,
+                                color: VendorColors.borderSubtle,
+                              ),
                           ],
                         );
                       }).toList(),
@@ -358,13 +359,15 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                     TextFormField(
                       controller: _discountController,
                       keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
+                        decimal: true,
+                      ),
                       style: GoogleFonts.poppins(fontSize: 13.5),
                       decoration: _inputDecoration(
                         hint: _selectedType == OfferType.percentageDiscount
                             ? 'e.g., 20 (for 20% off)'
                             : 'e.g., 150 (for ₹150 off)',
-                        prefixIcon: _selectedType == OfferType.percentageDiscount
+                        prefixIcon:
+                            _selectedType == OfferType.percentageDiscount
                             ? Icons.percent_rounded
                             : Icons.currency_rupee_rounded,
                       ),
@@ -380,8 +383,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                             num > 100) {
                           return 'Percentage discount cannot exceed 100%.';
                         }
-                        final minOrder =
-                            double.tryParse(_minOrderController.text.trim());
+                        final minOrder = double.tryParse(
+                          _minOrderController.text.trim(),
+                        );
                         if (_selectedType == OfferType.fixedDiscount &&
                             minOrder != null &&
                             num > minOrder) {
@@ -406,9 +410,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               controller: _minOrderController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                      decimal: true),
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                                    decimal: true,
+                                  ),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 500',
                                 prefixIcon: Icons.shopping_cart_outlined,
@@ -437,9 +441,9 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                               controller: _maxCapController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                      decimal: true),
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                                    decimal: true,
+                                  ),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 200',
                                 prefixIcon: Icons.lock_outline_rounded,
@@ -645,8 +649,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                             TextFormField(
                               controller: _usageLimitController,
                               keyboardType: TextInputType.number,
-                              style:
-                                  GoogleFonts.poppins(fontSize: 13.5),
+                              style: GoogleFonts.poppins(fontSize: 13.5),
                               decoration: _inputDecoration(
                                 hint: 'e.g., 100',
                                 prefixIcon: Icons.people_outline_rounded,
@@ -677,7 +680,8 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                     maxLines: 4,
                     style: GoogleFonts.poppins(fontSize: 12.5),
                     decoration: _inputDecoration(
-                      hint: 'Specify conditions, exclusions, or refund terms...',
+                      hint:
+                          'Specify conditions, exclusions, or refund terms...',
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
@@ -785,7 +789,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
       'Sep',
       'Oct',
       'Nov',
-      'Dec'
+      'Dec',
     ];
     final hr = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final ampm = dt.hour >= 12 ? 'PM' : 'AM';

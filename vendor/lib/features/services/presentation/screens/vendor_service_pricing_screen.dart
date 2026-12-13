@@ -46,7 +46,11 @@ class _VendorServicePricingScreenState
     final services = VendorServiceStore.instance.services;
     if (services.isNotEmpty) {
       if (widget.initialServiceId != null) {
-        _selectedService = VendorServiceStore.instance.findServiceById(widget.initialServiceId!) ?? services.first;
+        _selectedService =
+            VendorServiceStore.instance.findServiceById(
+              widget.initialServiceId!,
+            ) ??
+            services.first;
       } else {
         _selectedService = services.first;
       }
@@ -57,7 +61,8 @@ class _VendorServicePricingScreenState
   void _populateFields(VendorServiceDraft s) {
     _pricingType = s.pricingType;
     if (s.priceAmount != null) {
-      _priceController.text = s.priceAmount!.truncateToDouble() == s.priceAmount!
+      _priceController.text =
+          s.priceAmount!.truncateToDouble() == s.priceAmount!
           ? s.priceAmount!.toInt().toString()
           : s.priceAmount!.toString();
     } else {
@@ -136,7 +141,9 @@ class _VendorServicePricingScreenState
         color: formPageColor,
         child: ResponsiveLayout(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: services.isEmpty ? _buildNoServicesState() : _buildPricingForm(services),
+          child: services.isEmpty
+              ? _buildNoServicesState()
+              : _buildPricingForm(services),
         ),
       ),
     );
@@ -148,11 +155,13 @@ class _VendorServicePricingScreenState
         const Spacer(),
         ServiceEmptyState(
           title: 'No Services Available to Price',
-          message: 'You have not created any service drafts yet. Add a service draft before configuring rate cards.',
+          message:
+              'You have not created any service drafts yet. Add a service draft before configuring rate cards.',
           onAddService: () async {
             await Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => VendorAddServiceScreen(draft: widget.draft),
+                builder: (context) =>
+                    VendorAddServiceScreen(draft: widget.draft),
               ),
             );
             if (mounted) setState(() {});
@@ -183,7 +192,11 @@ class _VendorServicePricingScreenState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Color(0xFFFF6B00),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -220,7 +233,10 @@ class _VendorServicePricingScreenState
                 child: DropdownButton<String>(
                   value: currentS.id,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: VendorColors.secondaryText,
+                  ),
                   items: services.map((s) {
                     return DropdownMenuItem<String>(
                       value: s.id,
@@ -236,7 +252,9 @@ class _VendorServicePricingScreenState
                   }).toList(),
                   onChanged: (id) {
                     if (id != null) {
-                      final found = services.firstWhere((item) => item.id == id);
+                      final found = services.firstWhere(
+                        (item) => item.id == id,
+                      );
                       setState(() {
                         _selectedService = found;
                         _populateFields(found);
@@ -272,12 +290,18 @@ class _VendorServicePricingScreenState
                       selectedColor: VendorColors.lightOrange,
                       backgroundColor: Colors.white,
                       side: BorderSide(
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.border,
                       ),
                       labelStyle: GoogleFonts.poppins(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.primaryText,
                       ),
                       onSelected: (val) {
                         if (val) setState(() => _pricingType = pt);
@@ -290,7 +314,10 @@ class _VendorServicePricingScreenState
             const SizedBox(height: 6),
             Text(
               _pricingType.description,
-              style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+              style: GoogleFonts.poppins(
+                fontSize: 11.5,
+                color: VendorColors.secondaryText,
+              ),
             ),
             const SizedBox(height: 14),
 
@@ -300,8 +327,8 @@ class _VendorServicePricingScreenState
                 _pricingType == ServicePricingType.fixedPrice
                     ? 'Fixed Price Amount (₹) *'
                     : (_pricingType == ServicePricingType.startingFrom
-                        ? 'Starting Base Amount (₹) *'
-                        : 'Hourly Rate Amount (₹ / hour) *'),
+                          ? 'Starting Base Amount (₹) *'
+                          : 'Hourly Rate Amount (₹ / hour) *'),
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -311,8 +338,13 @@ class _VendorServicePricingScreenState
               const SizedBox(height: 6),
               TextFormField(
                 controller: _priceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
                 onChanged: (_) => setState(() {}),
                 decoration: _inputDecoration('e.g. 400'),
                 validator: (val) {
@@ -338,7 +370,10 @@ class _VendorServicePricingScreenState
                 ),
                 child: Text(
                   'Custom Quote: Exact price is provided after diagnostic inspection. No upfront numeric price required.',
-                  style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -387,7 +422,9 @@ class _VendorServicePricingScreenState
               controller: _pricingNotesController,
               maxLines: 2,
               style: GoogleFonts.poppins(fontSize: 13),
-              decoration: _inputDecoration('e.g. Inspection fee waived if customer approves repair quote...'),
+              decoration: _inputDecoration(
+                'e.g. Inspection fee waived if customer approves repair quote...',
+              ),
             ),
             const SizedBox(height: 18),
 
@@ -464,7 +501,9 @@ class _VendorServicePricingScreenState
     }
     final p = _parsedPrice;
     if (p != null && p > 0) {
-      final formatted = p.truncateToDouble() == p ? p.toInt().toString() : p.toStringAsFixed(2);
+      final formatted = p.truncateToDouble() == p
+          ? p.toInt().toString()
+          : p.toStringAsFixed(2);
       switch (_pricingType) {
         case ServicePricingType.fixedPrice:
           return '₹$formatted Flat';
@@ -482,7 +521,10 @@ class _VendorServicePricingScreenState
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(
+        fontSize: 13,
+        color: VendorColors.secondaryText,
+      ),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -495,7 +537,10 @@ class _VendorServicePricingScreenState
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.6,
+        ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );

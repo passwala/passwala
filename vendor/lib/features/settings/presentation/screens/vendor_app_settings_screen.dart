@@ -104,16 +104,20 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       lang.displayName,
                       style: GoogleFonts.poppins(
                         fontSize: 14,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: isSelected
                             ? VendorColors.primaryOrange
                             : VendorColors.primaryText,
                       ),
                     ),
                     trailing: isSelected
-                        ? const Icon(Icons.check_circle_rounded,
-                            color: VendorColors.primaryOrange, size: 20)
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: VendorColors.primaryOrange,
+                            size: 20,
+                          )
                         : null,
                   ),
                 );
@@ -210,8 +214,9 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Log Out from Vendor Portal?',
             style: GoogleFonts.poppins(
@@ -334,7 +339,9 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       ),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: VendorColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(6),
@@ -378,8 +385,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                     ListTile(
                       onTap: () {
@@ -418,8 +428,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                   ],
                 ),
@@ -434,7 +447,8 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const VendorHelpCenterScreen(),
+                            builder: (context) =>
+                                const VendorHelpCenterScreen(),
                           ),
                         );
                       },
@@ -466,8 +480,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                     ListTile(
                       onTap: () {
@@ -506,8 +523,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.secondaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                   ],
                 ),
@@ -550,8 +570,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.primaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                     ListTile(
                       onTap: () {
@@ -583,8 +606,11 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                           color: VendorColors.primaryText,
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: VendorColors.secondaryText),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: VendorColors.secondaryText,
+                      ),
                     ),
                     ListTile(
                       leading: Container(

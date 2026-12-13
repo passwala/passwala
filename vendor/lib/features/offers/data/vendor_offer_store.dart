@@ -29,8 +29,9 @@ class VendorOfferStore extends ChangeNotifier {
   int get pausedOffersCount =>
       _offers.where((o) => o.status == OfferStatus.paused).length;
 
-  int get expiredOffersCount =>
-      _offers.where((o) => o.status == OfferStatus.expired || o.isExpired).length;
+  int get expiredOffersCount => _offers
+      .where((o) => o.status == OfferStatus.expired || o.isExpired)
+      .length;
 
   int get totalCouponsCount => _coupons.length;
 
@@ -54,8 +55,9 @@ class VendorOfferStore extends ChangeNotifier {
 
   bool isCouponCodeUnique(String code, {String? excludeOfferId}) {
     final normalized = code.trim().toUpperCase();
-    return !_coupons.any((c) =>
-        c.code.toUpperCase() == normalized && c.offerId != excludeOfferId);
+    return !_coupons.any(
+      (c) => c.code.toUpperCase() == normalized && c.offerId != excludeOfferId,
+    );
   }
 
   void createOffer(VendorOffer offer) {

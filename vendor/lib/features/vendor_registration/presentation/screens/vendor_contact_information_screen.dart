@@ -17,10 +17,7 @@ import 'vendor_business_address_screen.dart';
 class VendorContactInformationScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorContactInformationScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorContactInformationScreen({super.key, required this.draft});
 
   @override
   State<VendorContactInformationScreen> createState() =>
@@ -56,10 +53,18 @@ class _VendorContactInformationScreenState
 
     _businessMobileController = TextEditingController(text: initialMobile);
     _businessEmailController = TextEditingController(text: initialEmail);
-    _whatsappController = TextEditingController(text: widget.draft.whatsappNumber ?? '');
-    _websiteController = TextEditingController(text: widget.draft.website ?? '');
-    _instagramController = TextEditingController(text: widget.draft.instagram ?? '');
-    _facebookController = TextEditingController(text: widget.draft.facebook ?? '');
+    _whatsappController = TextEditingController(
+      text: widget.draft.whatsappNumber ?? '',
+    );
+    _websiteController = TextEditingController(
+      text: widget.draft.website ?? '',
+    );
+    _instagramController = TextEditingController(
+      text: widget.draft.instagram ?? '',
+    );
+    _facebookController = TextEditingController(
+      text: widget.draft.facebook ?? '',
+    );
   }
 
   @override
@@ -157,8 +162,6 @@ class _VendorContactInformationScreenState
       );
     });
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -300,13 +303,19 @@ class _VendorContactInformationScreenState
                     child: Checkbox(
                       value: _sameAsMobileForWhatsapp,
                       activeColor: VendorColors.primaryOrange,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      side: const BorderSide(color: VendorColors.border, width: 1.4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: const BorderSide(
+                        color: VendorColors.border,
+                        width: 1.4,
+                      ),
                       onChanged: (val) {
                         setState(() {
                           _sameAsMobileForWhatsapp = val ?? false;
                           if (_sameAsMobileForWhatsapp) {
-                            _whatsappController.text = _businessMobileController.text;
+                            _whatsappController.text =
+                                _businessMobileController.text;
                           }
                         });
                       },
@@ -318,7 +327,8 @@ class _VendorContactInformationScreenState
                       setState(() {
                         _sameAsMobileForWhatsapp = !_sameAsMobileForWhatsapp;
                         if (_sameAsMobileForWhatsapp) {
-                          _whatsappController.text = _businessMobileController.text;
+                          _whatsappController.text =
+                              _businessMobileController.text;
                         }
                       });
                     },

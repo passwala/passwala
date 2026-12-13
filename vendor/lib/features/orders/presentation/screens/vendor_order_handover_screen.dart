@@ -17,11 +17,7 @@ class VendorOrderHandoverScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
   final VendorOrder? order;
 
-  const VendorOrderHandoverScreen({
-    super.key,
-    this.draft,
-    this.order,
-  });
+  const VendorOrderHandoverScreen({super.key, this.draft, this.order});
 
   @override
   State<VendorOrderHandoverScreen> createState() =>
@@ -54,7 +50,11 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.handshake_outlined, color: VendorColors.primaryOrange, size: 24),
+            const Icon(
+              Icons.handshake_outlined,
+              color: VendorColors.primaryOrange,
+              size: 24,
+            ),
             const SizedBox(width: 8),
             Text(
               'Handover',
@@ -89,16 +89,23 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
               Navigator.pop(ctx);
               VendorOrderStore.instance.recordHandover(
                 o.id,
-                handoverNotes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+                handoverNotes: _notesController.text.trim().isNotEmpty
+                    ? _notesController.text.trim()
+                    : null,
               );
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   behavior: SnackBarBehavior.floating,
                   backgroundColor: VendorColors.primaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   content: Text(
                     'Order #${o.id} marked as Completed.',
-                    style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               );
@@ -106,10 +113,12 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: VendorColors.primaryOrange,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
-              'Simulate Handover',
+              'Confirm handover',
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -151,12 +160,14 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
     return Column(
       children: [
         const OrderPreviewBanner(
-          message: 'No active order selected for handover. Once genuine orders are prepared, handover verification will take place here.',
+          message:
+              'No active order selected for handover. Once genuine orders are prepared, handover verification will take place here.',
         ),
         const Spacer(),
         const OrderEmptyState(
           title: 'Handover Workflow Unavailable',
-          message: 'Order dispatch and pickup handovers require an active customer order. Once live backend synchronization is active, prepared packages will be handed over through this interface.',
+          message:
+              'Order dispatch and pickup handovers require an active customer order. Once live backend synchronization is active, prepared packages will be handed over through this interface.',
           icon: Icons.front_hand_outlined,
         ),
         const Spacer(),
@@ -179,7 +190,8 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
         children: [
           // Banner
           const OrderPreviewBanner(
-            message: 'OTP check and delivery tracking start once your shop is live.',
+            message:
+                'OTP check and delivery tracking start once your shop is live.',
           ),
           const SizedBox(height: 14),
 
@@ -346,7 +358,9 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                       Checkbox(
                         value: _checklist[index],
                         activeColor: VendorColors.primaryOrange,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                         onChanged: (val) {
                           setState(() {
                             _checklist[index] = val ?? false;
@@ -388,8 +402,12 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             maxLines: 2,
             style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'e.g. Collected by customer directly, photo id verified...',
-              hintStyle: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+              hintText:
+                  'e.g. Collected by customer directly, photo id verified...',
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 12.5,
+                color: VendorColors.secondaryText,
+              ),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -402,7 +420,10 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+                borderSide: const BorderSide(
+                  color: VendorColors.primaryOrange,
+                  width: 1.6,
+                ),
               ),
               contentPadding: const EdgeInsets.all(12),
             ),

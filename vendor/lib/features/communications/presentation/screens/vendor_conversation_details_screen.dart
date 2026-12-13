@@ -56,9 +56,7 @@ class _VendorConversationDetailsScreenState
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
-          'Message saved.',
-        ),
+        content: Text('Message saved.'),
         backgroundColor: VendorColors.primaryOrange,
         duration: Duration(seconds: 2),
       ),
@@ -173,7 +171,9 @@ class _VendorConversationDetailsScreenState
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 8),
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 color: VendorColors.lightOrange,
                 child: Text(
                   'Customer messages start once your shop is live.',
@@ -235,7 +235,9 @@ class _VendorConversationDetailsScreenState
               // Message Input Composer
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 12),
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border(top: BorderSide(color: VendorColors.border)),
@@ -248,13 +250,13 @@ class _VendorConversationDetailsScreenState
                           decoration: BoxDecoration(
                             color: VendorColors.surfaceSubtle,
                             borderRadius: BorderRadius.circular(20),
-                            border:
-                                Border.all(color: VendorColors.borderSubtle),
+                            border: Border.all(
+                              color: VendorColors.borderSubtle,
+                            ),
                           ),
                           child: TextField(
                             controller: _textController,
-                            style:
-                                GoogleFonts.poppins(fontSize: 13.5),
+                            style: GoogleFonts.poppins(fontSize: 13.5),
                             decoration: InputDecoration(
                               hintText: 'Type a reply...',
                               hintStyle: GoogleFonts.poppins(
@@ -318,8 +320,9 @@ class _VendorConversationDetailsScreenState
           ],
         ),
         child: Column(
-          crossAxisAlignment:
-              isVendor ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isVendor
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             Text(
               msg.text,

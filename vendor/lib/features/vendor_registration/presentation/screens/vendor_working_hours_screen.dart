@@ -15,10 +15,7 @@ import 'vendor_service_area_screen.dart';
 class VendorWorkingHoursScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorWorkingHoursScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorWorkingHoursScreen({super.key, required this.draft});
 
   @override
   State<VendorWorkingHoursScreen> createState() =>
@@ -136,7 +133,9 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
     final openDays = _schedule.where((d) => d.isOpen).length;
     if (_isOpen24Hours) return 'Open 24 Hours • 7 Days a Week';
     if (openDays == 7) return 'Open every day (7 days a week)';
-    if (openDays == 6) return 'Open 6 days a week (Closed on ${_schedule.firstWhere((d) => !d.isOpen).dayName})';
+    if (openDays == 6) {
+      return 'Open 6 days a week (Closed on ${_schedule.firstWhere((d) => !d.isOpen).dayName})';
+    }
     if (openDays == 0) return 'Currently marked closed all days';
     return 'Open $openDays days a week';
   }
@@ -188,15 +187,24 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
 
               // Weekly Summary Banner
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: VendorColors.lightOrange,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: VendorColors.primaryOrange.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.schedule_rounded, color: VendorColors.primaryOrange, size: 20),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      color: VendorColors.primaryOrange,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -220,12 +228,21 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 8,
+                        ),
                         side: const BorderSide(color: VendorColors.border),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: _copyMondayToWeekdays,
-                      icon: const Icon(Icons.copy_rounded, size: 14, color: VendorColors.primaryText),
+                      icon: const Icon(
+                        Icons.copy_rounded,
+                        size: 14,
+                        color: VendorColors.primaryText,
+                      ),
                       label: Text(
                         'Copy Mon to Weekdays',
                         style: GoogleFonts.poppins(
@@ -240,25 +257,38 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                        side: BorderSide(
-                          color: _isOpen24Hours ? VendorColors.primaryOrange : VendorColors.border,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 8,
                         ),
-                        backgroundColor: _isOpen24Hours ? VendorColors.lightOrange : Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        side: BorderSide(
+                          color: _isOpen24Hours
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
+                        ),
+                        backgroundColor: _isOpen24Hours
+                            ? VendorColors.lightOrange
+                            : Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () => _applyOpen24Hours(!_isOpen24Hours),
                       icon: Icon(
                         Icons.all_inclusive_rounded,
                         size: 14,
-                        color: _isOpen24Hours ? VendorColors.primaryOrange : VendorColors.primaryText,
+                        color: _isOpen24Hours
+                            ? VendorColors.primaryOrange
+                            : VendorColors.primaryText,
                       ),
                       label: Text(
                         'Open 24/7 Hours',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: _isOpen24Hours ? VendorColors.primaryOrange : VendorColors.primaryText,
+                          color: _isOpen24Hours
+                              ? VendorColors.primaryOrange
+                              : VendorColors.primaryText,
                         ),
                       ),
                     ),
@@ -277,8 +307,13 @@ class _VendorWorkingHoursScreenState extends State<VendorWorkingHoursScreen> {
                     child: Checkbox(
                       value: _isSameHoursEveryDay,
                       activeColor: VendorColors.primaryOrange,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      side: const BorderSide(color: VendorColors.border, width: 1.4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: const BorderSide(
+                        color: VendorColors.border,
+                        width: 1.4,
+                      ),
                       onChanged: (val) => _applySameHoursEveryDay(val ?? false),
                     ),
                   ),

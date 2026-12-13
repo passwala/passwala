@@ -22,10 +22,7 @@ class ResponsiveLayout extends StatelessWidget {
     Widget content = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
 
@@ -64,7 +61,10 @@ class _FillHeight extends SingleChildRenderObjectWidget {
       _RenderFillHeight(viewportHeight);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderFillHeight renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFillHeight renderObject,
+  ) {
     renderObject.viewportHeight = viewportHeight;
   }
 }

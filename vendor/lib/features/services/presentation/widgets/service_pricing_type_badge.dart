@@ -7,10 +7,7 @@ import '../../data/models/vendor_service_draft.dart';
 class ServicePricingTypeBadge extends StatelessWidget {
   final ServicePricingType pricingType;
 
-  const ServicePricingTypeBadge({
-    super.key,
-    required this.pricingType,
-  });
+  const ServicePricingTypeBadge({super.key, required this.pricingType});
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +21,7 @@ class ServicePricingTypeBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            pricingType.icon,
-            size: 13,
-            color: VendorColors.secondaryText,
-          ),
+          Icon(pricingType.icon, size: 13, color: VendorColors.secondaryText),
           const SizedBox(width: 4),
           Text(
             pricingType.label,

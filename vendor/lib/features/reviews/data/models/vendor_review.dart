@@ -4,11 +4,7 @@ import '../../../../core/widgets/vendor_category_card.dart';
 import 'vendor_review_reply.dart';
 
 /// Review reply and moderation lifecycle status.
-enum ReviewStatus {
-  unreplied,
-  replied,
-  reported,
-}
+enum ReviewStatus { unreplied, replied, reported }
 
 extension ReviewStatusExtension on ReviewStatus {
   String get label {

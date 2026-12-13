@@ -28,7 +28,6 @@ class CategoryStyle {
   static const List<MapEntry<String, CategoryStyle>> _styles = [
     // Shops
     MapEntry('grocery', CategoryStyle(Icons.local_grocery_store_rounded, Color(0xFF16A34A))),
-    MapEntry('restaurant', CategoryStyle(Icons.restaurant_menu_rounded, Color(0xFFDC2626))),
     MapEntry('food', CategoryStyle(Icons.lunch_dining_rounded, Color(0xFFDC2626))),
     MapEntry('fashion', CategoryStyle(Icons.checkroom_rounded, Color(0xFFDB2777))),
     MapEntry('electronic', CategoryStyle(Icons.devices_other_rounded, Color(0xFF2563EB))),

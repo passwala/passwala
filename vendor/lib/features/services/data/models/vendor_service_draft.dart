@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum ServicePricingType {
-  fixedPrice,
-  startingFrom,
-  hourlyRate,
-  customQuote,
-}
+enum ServicePricingType { fixedPrice, startingFrom, hourlyRate, customQuote }
 
 extension ServicePricingTypeExtension on ServicePricingType {
   String get label {
@@ -50,11 +45,7 @@ extension ServicePricingTypeExtension on ServicePricingType {
   }
 }
 
-enum ServiceLocationType {
-  atCustomerLocation,
-  atBusinessLocation,
-  both,
-}
+enum ServiceLocationType { atCustomerLocation, atBusinessLocation, both }
 
 extension ServiceLocationTypeExtension on ServiceLocationType {
   String get label {
@@ -80,10 +71,7 @@ extension ServiceLocationTypeExtension on ServiceLocationType {
   }
 }
 
-enum ServiceDraftStatus {
-  active,
-  inactive,
-}
+enum ServiceDraftStatus { active, inactive }
 
 extension ServiceDraftStatusExtension on ServiceDraftStatus {
   String get label {
@@ -129,7 +117,7 @@ class VendorServiceDraft {
   final String? preparationRequirements;
   final String? inclusions;
   final String? exclusions;
-  final String? mockImageName;
+  final String? imagePath;
   final bool isActiveDraft;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -149,7 +137,7 @@ class VendorServiceDraft {
     this.preparationRequirements,
     this.inclusions,
     this.exclusions,
-    this.mockImageName,
+    this.imagePath,
     this.isActiveDraft = true,
     required this.createdAt,
     required this.updatedAt,
@@ -197,7 +185,7 @@ class VendorServiceDraft {
     String? preparationRequirements,
     String? inclusions,
     String? exclusions,
-    String? mockImageName,
+    String? imagePath,
     bool? isActiveDraft,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -220,7 +208,7 @@ class VendorServiceDraft {
           preparationRequirements ?? this.preparationRequirements,
       inclusions: inclusions ?? this.inclusions,
       exclusions: exclusions ?? this.exclusions,
-      mockImageName: mockImageName ?? this.mockImageName,
+      imagePath: imagePath ?? this.imagePath,
       isActiveDraft: isActiveDraft ?? this.isActiveDraft,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

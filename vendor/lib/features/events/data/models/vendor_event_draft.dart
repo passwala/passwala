@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum EventDraftStatus {
-  draft,
-  scheduled,
-  completed,
-  cancelled,
-}
+enum EventDraftStatus { draft, scheduled, completed, cancelled }
 
 extension EventDraftStatusExtension on EventDraftStatus {
   String get label {
@@ -48,12 +43,7 @@ extension EventDraftStatusExtension on EventDraftStatus {
   }
 }
 
-enum EventVenueType {
-  indoor,
-  outdoor,
-  online,
-  hybrid,
-}
+enum EventVenueType { indoor, outdoor, online, hybrid }
 
 extension EventVenueTypeExtension on EventVenueType {
   String get label {

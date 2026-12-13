@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../data/models/vendor_product_draft.dart';
 import 'product_status_badge.dart';
@@ -54,15 +55,21 @@ class VendorProductCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: VendorColors.borderSubtle),
                   ),
-                  child: Center(
-                    child: Icon(
-                      product.mockImageName != null
-                          ? Icons.image_rounded
-                          : Icons.inventory_2_outlined,
-                      size: 28,
-                      color: VendorColors.primaryOrange,
-                    ),
-                  ),
+                  child: product.imagePath != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(12 - 1),
+                          child: LocalPhoto(
+                            path: product.imagePath!,
+                            iconSize: 28,
+                          ),
+                        )
+                      : const Center(
+                          child: Icon(
+                            Icons.inventory_2_outlined,
+                            size: 28,
+                            color: VendorColors.primaryOrange,
+                          ),
+                        ),
                 ),
                 const SizedBox(width: 14),
 
@@ -92,7 +99,8 @@ class VendorProductCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        product.brandName != null && product.brandName!.isNotEmpty
+                        product.brandName != null &&
+                                product.brandName!.isNotEmpty
                             ? '${product.brandName} • ${product.categoryName}'
                             : product.categoryName,
                         maxLines: 1,
@@ -122,7 +130,8 @@ class VendorProductCard extends StatelessWidget {
                               color: VendorColors.secondaryText,
                             ),
                           ),
-                          if (product.mrp != null && product.mrp! > product.sellingPrice) ...[
+                          if (product.mrp != null &&
+                              product.mrp! > product.sellingPrice) ...[
                             const SizedBox(width: 8),
                             Text(
                               '₹${product.mrp!.toStringAsFixed(product.mrp!.truncateToDouble() == product.mrp! ? 0 : 2)}',
@@ -136,7 +145,10 @@ class VendorProductCard extends StatelessWidget {
                           if (discount != null) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFDCFCE7),
                                 borderRadius: BorderRadius.circular(4),
@@ -160,7 +172,11 @@ class VendorProductCard extends StatelessWidget {
 
                 // Edit Button
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined, size: 18, color: VendorColors.primaryOrange),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: VendorColors.primaryOrange,
+                  ),
                   tooltip: 'Edit Draft',
                   onPressed: onEdit,
                   visualDensity: VisualDensity.compact,

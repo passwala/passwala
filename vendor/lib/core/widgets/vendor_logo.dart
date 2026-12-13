@@ -3,11 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
 import 'passwala_mark.dart';
 
-enum VendorLogoVariant {
-  stacked,
-  horizontal,
-  iconOnly,
-}
+enum VendorLogoVariant { stacked, horizontal, iconOnly }
 
 class VendorLogo extends StatelessWidget {
   final double size;

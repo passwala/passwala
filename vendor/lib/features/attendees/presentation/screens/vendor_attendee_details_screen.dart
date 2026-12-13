@@ -14,10 +14,7 @@ import 'vendor_attendee_checkin_screen.dart';
 class VendorAttendeeDetailsScreen extends StatefulWidget {
   final String attendeeId;
 
-  const VendorAttendeeDetailsScreen({
-    super.key,
-    required this.attendeeId,
-  });
+  const VendorAttendeeDetailsScreen({super.key, required this.attendeeId});
 
   @override
   State<VendorAttendeeDetailsScreen> createState() =>
@@ -28,7 +25,9 @@ class _VendorAttendeeDetailsScreenState
     extends State<VendorAttendeeDetailsScreen> {
   @override
   Widget build(BuildContext context) {
-    final attendee = VendorAttendeeStore.instance.findAttendeeById(widget.attendeeId);
+    final attendee = VendorAttendeeStore.instance.findAttendeeById(
+      widget.attendeeId,
+    );
 
     if (attendee == null) {
       return Scaffold(
@@ -39,17 +38,27 @@ class _VendorAttendeeDetailsScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.person_off_outlined, size: 48, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.person_off_outlined,
+                  size: 48,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'Attendee Record Unavailable',
-                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'No local attendee record matches this identifier.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -63,7 +72,8 @@ class _VendorAttendeeDetailsScreenState
       );
     }
 
-    final isEligibleForCheckin = attendee.checkInStatus == AttendeeCheckInStatus.notCheckedIn;
+    final isEligibleForCheckin =
+        attendee.checkInStatus == AttendeeCheckInStatus.notCheckedIn;
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +106,10 @@ class _VendorAttendeeDetailsScreenState
                         children: [
                           Text(
                             'Entry Pass Identifier',
-                            style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -121,14 +134,34 @@ class _VendorAttendeeDetailsScreenState
                   title: 'Attendee Particulars',
                   icon: Icons.person_outline_rounded,
                   children: [
-                    _buildRow(icon: Icons.badge_outlined, label: 'Full Name', value: attendee.attendeeName),
-                    if (attendee.attendeePhone != null && attendee.attendeePhone!.isNotEmpty) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.phone_outlined, label: 'Contact Phone', value: attendee.attendeePhone!),
+                    _buildRow(
+                      icon: Icons.badge_outlined,
+                      label: 'Full Name',
+                      value: attendee.attendeeName,
+                    ),
+                    if (attendee.attendeePhone != null &&
+                        attendee.attendeePhone!.isNotEmpty) ...[
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.phone_outlined,
+                        label: 'Contact Phone',
+                        value: attendee.attendeePhone!,
+                      ),
                     ],
-                    if (attendee.attendeeEmail != null && attendee.attendeeEmail!.isNotEmpty) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.email_outlined, label: 'Email Address', value: attendee.attendeeEmail!),
+                    if (attendee.attendeeEmail != null &&
+                        attendee.attendeeEmail!.isNotEmpty) ...[
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.email_outlined,
+                        label: 'Email Address',
+                        value: attendee.attendeeEmail!,
+                      ),
                     ],
                   ],
                 ),
@@ -140,11 +173,23 @@ class _VendorAttendeeDetailsScreenState
                   title: 'Pass Tier & Event Allocation',
                   icon: Icons.celebration_outlined,
                   children: [
-                    _buildRow(icon: Icons.festival_outlined, label: 'Event', value: attendee.eventTitle),
+                    _buildRow(
+                      icon: Icons.festival_outlined,
+                      label: 'Event',
+                      value: attendee.eventTitle,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.style_outlined, label: 'Pass Tier', value: attendee.ticketCategoryName),
+                    _buildRow(
+                      icon: Icons.style_outlined,
+                      label: 'Pass Tier',
+                      value: attendee.ticketCategoryName,
+                    ),
                     const Divider(height: 16, color: VendorColors.borderSubtle),
-                    _buildRow(icon: Icons.receipt_long_outlined, label: 'Order Reference', value: attendee.orderReference),
+                    _buildRow(
+                      icon: Icons.receipt_long_outlined,
+                      label: 'Order Reference',
+                      value: attendee.orderReference,
+                    ),
                   ],
                 ),
 
@@ -161,22 +206,37 @@ class _VendorAttendeeDetailsScreenState
                       value: attendee.checkInStatus.label,
                     ),
                     if (attendee.checkInTimestamp != null) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildRow(
                         icon: Icons.access_time_rounded,
                         label: 'Check-in Time',
-                        value: '${attendee.checkInTimestamp!.day}/${attendee.checkInTimestamp!.month}/${attendee.checkInTimestamp!.year} at ${attendee.checkInTimestamp!.hour.toString().padLeft(2, '0')}:${attendee.checkInTimestamp!.minute.toString().padLeft(2, '0')}',
+                        value:
+                            '${attendee.checkInTimestamp!.day}/${attendee.checkInTimestamp!.month}/${attendee.checkInTimestamp!.year} at ${attendee.checkInTimestamp!.hour.toString().padLeft(2, '0')}:${attendee.checkInTimestamp!.minute.toString().padLeft(2, '0')}',
                       ),
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
                       _buildRow(
                         icon: Icons.meeting_room_outlined,
                         label: 'Designated Entry Gate',
                         value: attendee.gateOrEntryName ?? 'Main Gate A',
                       ),
                     ],
-                    if (attendee.internalNotes != null && attendee.internalNotes!.isNotEmpty) ...[
-                      const Divider(height: 16, color: VendorColors.borderSubtle),
-                      _buildRow(icon: Icons.notes_rounded, label: 'Internal Notes', value: attendee.internalNotes!),
+                    if (attendee.internalNotes != null &&
+                        attendee.internalNotes!.isNotEmpty) ...[
+                      const Divider(
+                        height: 16,
+                        color: VendorColors.borderSubtle,
+                      ),
+                      _buildRow(
+                        icon: Icons.notes_rounded,
+                        label: 'Internal Notes',
+                        value: attendee.internalNotes!,
+                      ),
                     ],
                   ],
                 ),
@@ -188,14 +248,16 @@ class _VendorAttendeeDetailsScreenState
                   PrimaryButton(
                     text: 'Proceed to Gate Check-in',
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => VendorAttendeeCheckinScreen(
-                            initialEventId: attendee.eventId,
-                            preselectedAttendeeId: attendee.id,
-                          ),
-                        ),
-                      ).then((_) => setState(() {}));
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (context) => VendorAttendeeCheckinScreen(
+                                initialEventId: attendee.eventId,
+                                preselectedAttendeeId: attendee.id,
+                              ),
+                            ),
+                          )
+                          .then((_) => setState(() {}));
                     },
                     icon: Icons.check_circle_outline_rounded,
                   ),

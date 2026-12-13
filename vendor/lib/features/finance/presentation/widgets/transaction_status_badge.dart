@@ -5,10 +5,7 @@ import '../../data/models/vendor_transaction.dart';
 class TransactionStatusBadge extends StatelessWidget {
   final TransactionStatus status;
 
-  const TransactionStatusBadge({
-    super.key,
-    required this.status,
-  });
+  const TransactionStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +16,7 @@ class TransactionStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         status.label,

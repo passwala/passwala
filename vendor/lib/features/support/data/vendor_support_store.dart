@@ -38,7 +38,8 @@ class VendorSupportStore extends ChangeNotifier {
     final timeStr =
         '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year} at ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
-    final ticketNumber = 'TKT-${now.millisecondsSinceEpoch.toString().substring(7)}';
+    final ticketNumber =
+        'TKT-${now.millisecondsSinceEpoch.toString().substring(7)}';
 
     final initialEvent = TicketTimelineEvent(
       id: 'EV-${now.millisecondsSinceEpoch}',
@@ -66,10 +67,7 @@ class VendorSupportStore extends ChangeNotifier {
     return newTicket;
   }
 
-  void addTimelineNote({
-    required String ticketId,
-    required String noteText,
-  }) {
+  void addTimelineNote({required String ticketId, required String noteText}) {
     final index = _tickets.indexWhere((t) => t.id == ticketId);
     if (index != -1) {
       final now = DateTime.now();
@@ -84,8 +82,9 @@ class VendorSupportStore extends ChangeNotifier {
         isVendorAction: true,
       );
 
-      final updatedTimeline = List<TicketTimelineEvent>.from(_tickets[index].timeline)
-        ..add(newEvent);
+      final updatedTimeline = List<TicketTimelineEvent>.from(
+        _tickets[index].timeline,
+      )..add(newEvent);
 
       _tickets[index] = _tickets[index].copyWith(timeline: updatedTimeline);
       notifyListeners();

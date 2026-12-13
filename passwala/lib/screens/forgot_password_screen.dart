@@ -169,7 +169,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             controller: _inputCtrl,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
-              hintText: 'e.g. name@example.com or 9876543210',
+              hintText: 'Email or 10-digit mobile number',
               hintStyle: GoogleFonts.poppins(
                 fontSize: 13,
                 color: const Color(0xFF9E9E9E),

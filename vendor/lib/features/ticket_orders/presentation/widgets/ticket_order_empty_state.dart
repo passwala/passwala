@@ -30,7 +30,10 @@ class TicketOrderEmptyState extends StatelessWidget {
           EmptyIllustration(
             icon: Icons.confirmation_number_rounded,
             size: 130,
-            accents: const [Icons.qr_code_rounded, Icons.currency_rupee_rounded],
+            accents: const [
+              Icons.qr_code_rounded,
+              Icons.currency_rupee_rounded,
+            ],
           ),
           const SizedBox(height: 14),
           Text(
@@ -64,7 +67,11 @@ class TicketOrderEmptyState extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.info_outline_rounded, size: 13, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 13,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'No ticket orders yet',

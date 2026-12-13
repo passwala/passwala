@@ -40,7 +40,9 @@ class _VendorAppointmentRescheduleScreenState
   @override
   void initState() {
     super.initState();
-    final apt = VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId);
+    final apt = VendorAppointmentStore.instance.findAppointmentById(
+      widget.appointmentId,
+    );
     if (apt != null) {
       // Default proposed date to tomorrow
       _proposedDate = DateTime.now().add(const Duration(days: 1));
@@ -96,7 +98,8 @@ class _VendorAppointmentRescheduleScreenState
     }
 
     // Check if proposed is identical to current
-    final isSameDate = _proposedDate!.year == apt.appointmentDate.year &&
+    final isSameDate =
+        _proposedDate!.year == apt.appointmentDate.year &&
         _proposedDate!.month == apt.appointmentDate.month &&
         _proposedDate!.day == apt.appointmentDate.day;
     final isSameTime = _proposedTimeSlot == apt.timeSlot;
@@ -118,10 +121,13 @@ class _VendorAppointmentRescheduleScreenState
       context: context,
       builder: (ctx) {
         final d = _proposedDate!;
-        final newDateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+        final newDateStr =
+            '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Confirm Reschedule?',
             style: GoogleFonts.poppins(
@@ -154,7 +160,9 @@ class _VendorAppointmentRescheduleScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: VendorColors.primaryOrange,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Confirm Reschedule'),
             ),
@@ -169,8 +177,12 @@ class _VendorAppointmentRescheduleScreenState
       widget.appointmentId,
       _proposedDate!,
       _proposedTimeSlot!,
-      reason: _reasonController.text.trim().isNotEmpty ? _reasonController.text.trim() : null,
-      notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      reason: _reasonController.text.trim().isNotEmpty
+          ? _reasonController.text.trim()
+          : null,
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -188,7 +200,9 @@ class _VendorAppointmentRescheduleScreenState
 
   @override
   Widget build(BuildContext context) {
-    final apt = VendorAppointmentStore.instance.findAppointmentById(widget.appointmentId);
+    final apt = VendorAppointmentStore.instance.findAppointmentById(
+      widget.appointmentId,
+    );
 
     if (apt == null) {
       return Scaffold(
@@ -198,7 +212,8 @@ class _VendorAppointmentRescheduleScreenState
     }
 
     final curD = apt.appointmentDate;
-    final curDateStr = '${curD.day.toString().padLeft(2, '0')}/${curD.month.toString().padLeft(2, '0')}/${curD.year}';
+    final curDateStr =
+        '${curD.day.toString().padLeft(2, '0')}/${curD.month.toString().padLeft(2, '0')}/${curD.year}';
     final propDateStr = _proposedDate != null
         ? '${_proposedDate!.day.toString().padLeft(2, '0')}/${_proposedDate!.month.toString().padLeft(2, '0')}/${_proposedDate!.year}'
         : 'Choose Date';
@@ -268,7 +283,10 @@ class _VendorAppointmentRescheduleScreenState
                           color: VendorColors.primaryText,
                         ),
                       ),
-                      const Divider(height: 18, color: VendorColors.borderSubtle),
+                      const Divider(
+                        height: 18,
+                        color: VendorColors.borderSubtle,
+                      ),
 
                       // Current Schedule
                       Row(
@@ -277,10 +295,16 @@ class _VendorAppointmentRescheduleScreenState
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDC2626).withValues(alpha: 0.1),
+                              color: const Color(
+                                0xFFDC2626,
+                              ).withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.history_rounded, size: 14, color: Color(0xFFDC2626)),
+                            child: const Icon(
+                              Icons.history_rounded,
+                              size: 14,
+                              color: Color(0xFFDC2626),
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -319,10 +343,16 @@ class _VendorAppointmentRescheduleScreenState
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: VendorColors.success.withValues(alpha: 0.1),
+                              color: VendorColors.success.withValues(
+                                alpha: 0.1,
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.arrow_forward_rounded, size: 14, color: VendorColors.success),
+                            child: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 14,
+                              color: VendorColors.success,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -371,7 +401,10 @@ class _VendorAppointmentRescheduleScreenState
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -382,7 +415,11 @@ class _VendorAppointmentRescheduleScreenState
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.calendar_month_outlined, size: 18, color: VendorColors.primaryOrange),
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              size: 18,
+                              color: VendorColors.primaryOrange,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               propDateStr,
@@ -394,7 +431,11 @@ class _VendorAppointmentRescheduleScreenState
                             ),
                           ],
                         ),
-                        const Icon(Icons.edit_calendar_rounded, size: 18, color: VendorColors.secondaryText),
+                        const Icon(
+                          Icons.edit_calendar_rounded,
+                          size: 18,
+                          color: VendorColors.secondaryText,
+                        ),
                       ],
                     ),
                   ),
@@ -428,11 +469,16 @@ class _VendorAppointmentRescheduleScreenState
                       items: _availableSlots.map((slot) {
                         return DropdownMenuItem(
                           value: slot,
-                          child: Text(slot, style: GoogleFonts.poppins(fontSize: 13)),
+                          child: Text(
+                            slot,
+                            style: GoogleFonts.poppins(fontSize: 13),
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
-                        if (val != null) setState(() => _proposedTimeSlot = val);
+                        if (val != null) {
+                          setState(() => _proposedTimeSlot = val);
+                        }
                       },
                     ),
                   ),
@@ -453,14 +499,18 @@ class _VendorAppointmentRescheduleScreenState
                 TextField(
                   controller: _reasonController,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Technician delayed on previous job, weather delay...',
+                    hintText:
+                        'e.g. Technician delayed on previous job, weather delay...',
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(color: VendorColors.border),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                   ),
                   style: GoogleFonts.poppins(fontSize: 13),
                 ),

@@ -55,14 +55,19 @@ class _VendorInventoryPricingScreenState
   }
 
   void _populateFields(VendorProductDraft p) {
-    _sellingPriceController.text = p.sellingPrice.truncateToDouble() == p.sellingPrice
+    _sellingPriceController.text =
+        p.sellingPrice.truncateToDouble() == p.sellingPrice
         ? p.sellingPrice.toInt().toString()
         : p.sellingPrice.toString();
     _mrpController.text = p.mrp != null
-        ? (p.mrp!.truncateToDouble() == p.mrp! ? p.mrp!.toInt().toString() : p.mrp!.toString())
+        ? (p.mrp!.truncateToDouble() == p.mrp!
+              ? p.mrp!.toInt().toString()
+              : p.mrp!.toString())
         : '';
     _costPriceController.text = p.costPrice != null
-        ? (p.costPrice!.truncateToDouble() == p.costPrice! ? p.costPrice!.toInt().toString() : p.costPrice!.toString())
+        ? (p.costPrice!.truncateToDouble() == p.costPrice!
+              ? p.costPrice!.toInt().toString()
+              : p.costPrice!.toString())
         : '';
   }
 
@@ -144,7 +149,10 @@ class _VendorInventoryPricingScreenState
                       children: [
                         // Local Draft Notice Banner
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFF1E6),
                             borderRadius: BorderRadius.circular(12),
@@ -152,7 +160,11 @@ class _VendorInventoryPricingScreenState
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFFF6B00)),
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 18,
+                                color: Color(0xFFFF6B00),
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
@@ -192,7 +204,10 @@ class _VendorInventoryPricingScreenState
                             child: DropdownButton<String>(
                               value: _selectedProduct?.id,
                               isExpanded: true,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: VendorColors.secondaryText),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: VendorColors.secondaryText,
+                              ),
                               items: products.map((p) {
                                 return DropdownMenuItem<String>(
                                   value: p.id,
@@ -208,7 +223,9 @@ class _VendorInventoryPricingScreenState
                               }).toList(),
                               onChanged: (id) {
                                 if (id != null) {
-                                  final p = products.firstWhere((item) => item.id == id);
+                                  final p = products.firstWhere(
+                                    (item) => item.id == id,
+                                  );
                                   setState(() {
                                     _selectedProduct = p;
                                     _populateFields(p);
@@ -233,8 +250,13 @@ class _VendorInventoryPricingScreenState
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _sellingPriceController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                           decoration: _inputDecoration('e.g. 250'),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
@@ -263,9 +285,13 @@ class _VendorInventoryPricingScreenState
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _mrpController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           style: GoogleFonts.poppins(fontSize: 14),
-                          decoration: _inputDecoration('e.g. 300 (Optional standard MRP)'),
+                          decoration: _inputDecoration(
+                            'e.g. 300 (Optional standard MRP)',
+                          ),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
                             if (val != null && val.trim().isNotEmpty) {
@@ -296,14 +322,21 @@ class _VendorInventoryPricingScreenState
                         const SizedBox(height: 4),
                         Text(
                           'Your internal procurement or manufacturing cost per unit. Strictly private; never displayed to shoppers.',
-                          style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _costPriceController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           style: GoogleFonts.poppins(fontSize: 14),
-                          decoration: _inputDecoration('e.g. 180 (Optional procurement cost)'),
+                          decoration: _inputDecoration(
+                            'e.g. 180 (Optional procurement cost)',
+                          ),
                           onChanged: (_) => setState(() {}),
                           validator: (val) {
                             if (val != null && val.trim().isNotEmpty) {
@@ -321,11 +354,15 @@ class _VendorInventoryPricingScreenState
                         // Pricing Preview Card
                         if (_selectedProduct != null) ...[
                           ProductPriceCard(
-                            sellingPrice: _parsedSellingPrice > 0 ? _parsedSellingPrice : _selectedProduct!.sellingPrice,
+                            sellingPrice: _parsedSellingPrice > 0
+                                ? _parsedSellingPrice
+                                : _selectedProduct!.sellingPrice,
                             mrp: _parsedMrp,
                             unitLabel: _selectedProduct!.unit.label,
                           ),
-                          if (_parsedSellingPrice > 0 && _parsedCostPrice != null && _parsedCostPrice! >= 0) ...[
+                          if (_parsedSellingPrice > 0 &&
+                              _parsedCostPrice != null &&
+                              _parsedCostPrice! >= 0) ...[
                             const SizedBox(height: 14),
                             _buildEstimatedMarginCard(
                               sellingPrice: _parsedSellingPrice,
@@ -372,7 +409,11 @@ class _VendorInventoryPricingScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.price_change_outlined, size: 38, color: VendorColors.secondaryText),
+            const Icon(
+              Icons.price_change_outlined,
+              size: 38,
+              color: VendorColors.secondaryText,
+            ),
             const SizedBox(height: 16),
             Text(
               'No Products in Catalog',
@@ -386,7 +427,10 @@ class _VendorInventoryPricingScreenState
             Text(
               'Create products in your catalog before managing pricing and cost details.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+              style: GoogleFonts.poppins(
+                fontSize: 12.5,
+                color: VendorColors.secondaryText,
+              ),
             ),
             const SizedBox(height: 20),
             PrimaryButton(
@@ -403,7 +447,10 @@ class _VendorInventoryPricingScreenState
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.poppins(fontSize: 13, color: VendorColors.secondaryText),
+      hintStyle: GoogleFonts.poppins(
+        fontSize: 13,
+        color: VendorColors.secondaryText,
+      ),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -416,7 +463,10 @@ class _VendorInventoryPricingScreenState
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.6),
+        borderSide: const BorderSide(
+          color: VendorColors.primaryOrange,
+          width: 1.6,
+        ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     );
@@ -428,7 +478,9 @@ class _VendorInventoryPricingScreenState
     required String unitLabel,
   }) {
     final marginDiff = sellingPrice - costPrice;
-    final marginPct = sellingPrice > 0 ? (marginDiff / sellingPrice) * 100 : 0.0;
+    final marginPct = sellingPrice > 0
+        ? (marginDiff / sellingPrice) * 100
+        : 0.0;
     final isPositive = marginDiff >= 0;
 
     return Container(
@@ -449,7 +501,9 @@ class _VendorInventoryPricingScreenState
                   Icon(
                     Icons.calculate_outlined,
                     size: 18,
-                    color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                    color: isPositive
+                        ? const Color(0xFF059669)
+                        : const Color(0xFFDC2626),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -465,7 +519,9 @@ class _VendorInventoryPricingScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isPositive ? const Color(0xFFECFDF5) : const Color(0xFFFEF2F2),
+                  color: isPositive
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -473,7 +529,9 @@ class _VendorInventoryPricingScreenState
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                    color: isPositive
+                        ? const Color(0xFF059669)
+                        : const Color(0xFFDC2626),
                   ),
                 ),
               ),
@@ -488,12 +546,19 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Selling Price',
-                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '₹${sellingPrice.toStringAsFixed(sellingPrice.truncateToDouble() == sellingPrice ? 0 : 2)}',
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: VendorColors.primaryText,
+                    ),
                   ),
                 ],
               ),
@@ -502,12 +567,19 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Cost Price (Private)',
-                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '₹${costPrice.toStringAsFixed(costPrice.truncateToDouble() == costPrice ? 0 : 2)}',
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                 ],
               ),
@@ -516,7 +588,10 @@ class _VendorInventoryPricingScreenState
                 children: [
                   Text(
                     'Estimated Margin',
-                    style: GoogleFonts.poppins(fontSize: 11, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -524,7 +599,9 @@ class _VendorInventoryPricingScreenState
                     style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                      color: isPositive
+                          ? const Color(0xFF059669)
+                          : const Color(0xFFDC2626),
                     ),
                   ),
                 ],

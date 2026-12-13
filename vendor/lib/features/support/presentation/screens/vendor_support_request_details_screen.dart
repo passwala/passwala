@@ -12,10 +12,7 @@ import '../../data/vendor_support_store.dart';
 class VendorSupportRequestDetailsScreen extends StatefulWidget {
   final String ticketId;
 
-  const VendorSupportRequestDetailsScreen({
-    super.key,
-    required this.ticketId,
-  });
+  const VendorSupportRequestDetailsScreen({super.key, required this.ticketId});
 
   @override
   State<VendorSupportRequestDetailsScreen> createState() =>
@@ -48,10 +45,7 @@ class _VendorSupportRequestDetailsScreenState
     final note = _noteController.text.trim();
     if (note.isEmpty) return;
 
-    _store.addTimelineNote(
-      ticketId: widget.ticketId,
-      noteText: note,
-    );
+    _store.addTimelineNote(ticketId: widget.ticketId, noteText: note);
 
     _noteController.clear();
     FocusScope.of(context).unfocus();
@@ -112,13 +106,19 @@ class _VendorSupportRequestDetailsScreenState
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Banner
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF1E6),
@@ -169,13 +169,16 @@ class _VendorSupportRequestDetailsScreenState
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: ticket.status.backgroundColor,
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                      color: ticket.status.color
-                                          .withValues(alpha: 0.3),
+                                      color: ticket.status.color.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                   child: Row(
@@ -227,7 +230,10 @@ class _VendorSupportRequestDetailsScreenState
                               ),
                             ),
                             const SizedBox(height: 12),
-                            const Divider(height: 1, color: VendorColors.border),
+                            const Divider(
+                              height: 1,
+                              color: VendorColors.border,
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               ticket.description,
@@ -241,18 +247,24 @@ class _VendorSupportRequestDetailsScreenState
                               const SizedBox(height: 12),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: VendorColors.surfaceSubtle,
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: VendorColors.border),
+                                  border: Border.all(
+                                    color: VendorColors.border,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.attach_file_rounded,
-                                        size: 14,
-                                        color: VendorColors.secondaryText),
+                                    const Icon(
+                                      Icons.attach_file_rounded,
+                                      size: 14,
+                                      color: VendorColors.secondaryText,
+                                    ),
                                     const SizedBox(width: 6),
                                     Text(
                                       ticket.attachmentPlaceholderName!,
@@ -380,7 +392,9 @@ class _VendorSupportRequestDetailsScreenState
                           decoration: InputDecoration(
                             hintText: 'Add a vendor update note...',
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 12),
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                             filled: true,
                             fillColor: VendorColors.surfaceSubtle,
                             border: OutlineInputBorder(

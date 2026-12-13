@@ -29,7 +29,9 @@ class VendorAttendeeCheckinScreen extends StatefulWidget {
 class _VendorAttendeeCheckinScreenState
     extends State<VendorAttendeeCheckinScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _gateController = TextEditingController(text: 'Main Gate A');
+  final TextEditingController _gateController = TextEditingController(
+    text: 'Main Gate A',
+  );
   final TextEditingController _notesController = TextEditingController();
 
   String? _selectedEventId;
@@ -40,7 +42,9 @@ class _VendorAttendeeCheckinScreenState
     super.initState();
     _selectedEventId = widget.initialEventId;
     if (widget.preselectedAttendeeId != null) {
-      _selectedAttendee = VendorAttendeeStore.instance.findAttendeeById(widget.preselectedAttendeeId!);
+      _selectedAttendee = VendorAttendeeStore.instance.findAttendeeById(
+        widget.preselectedAttendeeId!,
+      );
     }
   }
 
@@ -57,10 +61,16 @@ class _VendorAttendeeCheckinScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: VendorColors.success, size: 22),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: VendorColors.success,
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Confirm Gate Admission?',
@@ -83,7 +93,10 @@ class _VendorAttendeeCheckinScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -93,7 +106,9 @@ class _VendorAttendeeCheckinScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: VendorColors.success,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Admit Attendee'),
             ),
@@ -106,13 +121,19 @@ class _VendorAttendeeCheckinScreenState
   void _applyCheckin(VendorAttendee attendee) {
     final success = VendorAttendeeStore.instance.checkInAttendee(
       attendee.id,
-      gateOrEntryName: _gateController.text.trim().isNotEmpty ? _gateController.text.trim() : 'Main Gate A',
-      notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      gateOrEntryName: _gateController.text.trim().isNotEmpty
+          ? _gateController.text.trim()
+          : 'Main Gate A',
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
     );
 
     if (success) {
       setState(() {
-        _selectedAttendee = VendorAttendeeStore.instance.findAttendeeById(attendee.id);
+        _selectedAttendee = VendorAttendeeStore.instance.findAttendeeById(
+          attendee.id,
+        );
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -184,12 +205,19 @@ class _VendorAttendeeCheckinScreenState
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.qr_code_scanner_rounded, size: 18, color: VendorColors.secondaryText),
+                      const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 18,
+                        color: VendorColors.secondaryText,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Enter the pass number to check a guest in.',
-                          style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ),
                     ],
@@ -202,7 +230,11 @@ class _VendorAttendeeCheckinScreenState
                 if (events.isNotEmpty) ...[
                   Text(
                     'Filter by Event',
-                    style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: VendorColors.secondaryText,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Container(
@@ -218,17 +250,30 @@ class _VendorAttendeeCheckinScreenState
                         isExpanded: true,
                         hint: Text(
                           'All Events (${events.length})',
-                          style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         items: [
                           DropdownMenuItem<String?>(
                             value: null,
-                            child: Text('All Events', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                            child: Text(
+                              'All Events',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                           ...events.map((e) {
                             return DropdownMenuItem<String?>(
                               value: e.id,
-                              child: Text(e.title, style: GoogleFonts.poppins(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                e.title,
+                                style: GoogleFonts.poppins(fontSize: 12.5),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             );
                           }),
                         ],
@@ -247,7 +292,11 @@ class _VendorAttendeeCheckinScreenState
                 // Search Pass Number or Attendee Name
                 Text(
                   'Search Passholder *',
-                  style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.primaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: VendorColors.primaryText,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
@@ -271,13 +320,17 @@ class _VendorAttendeeCheckinScreenState
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(color: VendorColors.border),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                   ),
                   style: GoogleFonts.poppins(fontSize: 13),
                 ),
 
                 // Search Result Dropdown / Chips
-                if (_searchController.text.isNotEmpty && matches.isNotEmpty) ...[
+                if (_searchController.text.isNotEmpty &&
+                    matches.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
                     constraints: const BoxConstraints(maxHeight: 180),
@@ -289,20 +342,31 @@ class _VendorAttendeeCheckinScreenState
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: matches.length,
-                      separatorBuilder: (context, index) => const Divider(height: 1, color: VendorColors.borderSubtle),
+                      separatorBuilder: (context, index) => const Divider(
+                        height: 1,
+                        color: VendorColors.borderSubtle,
+                      ),
                       itemBuilder: (context, index) {
                         final a = matches[index];
                         return ListTile(
                           dense: true,
                           title: Text(
                             a.attendeeName,
-                            style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
                           ),
                           subtitle: Text(
                             '${a.passNumber} • ${a.ticketCategoryName}',
-                            style: GoogleFonts.poppins(fontSize: 11.5, color: VendorColors.secondaryText),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              color: VendorColors.secondaryText,
+                            ),
                           ),
-                          trailing: AttendeeStatusBadge(status: a.checkInStatus),
+                          trailing: AttendeeStatusBadge(
+                            status: a.checkInStatus,
+                          ),
                           onTap: () {
                             setState(() {
                               _selectedAttendee = a;
@@ -321,7 +385,11 @@ class _VendorAttendeeCheckinScreenState
                 if (_selectedAttendee != null) ...[
                   Text(
                     'Selected Pass Details',
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: VendorColors.primaryText,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -342,31 +410,54 @@ class _VendorAttendeeCheckinScreenState
                               children: [
                                 Text(
                                   _selectedAttendee!.passNumber,
-                                  style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w800, color: VendorColors.primaryText),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: VendorColors.primaryText,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   _selectedAttendee!.attendeeName,
-                                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: VendorColors.secondaryText),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: VendorColors.secondaryText,
+                                  ),
                                 ),
                               ],
                             ),
-                            AttendeeStatusBadge(status: _selectedAttendee!.checkInStatus),
+                            AttendeeStatusBadge(
+                              status: _selectedAttendee!.checkInStatus,
+                            ),
                           ],
                         ),
-                        const Divider(height: 20, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 20,
+                          color: VendorColors.borderSubtle,
+                        ),
                         Row(
                           children: [
-                            const Icon(Icons.style_outlined, size: 14, color: VendorColors.secondaryText),
+                            const Icon(
+                              Icons.style_outlined,
+                              size: 14,
+                              color: VendorColors.secondaryText,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               'Tier: ${_selectedAttendee!.ticketCategoryName}',
-                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.primaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: VendorColors.primaryText,
+                              ),
                             ),
                             const Spacer(),
                             Text(
                               'Event: ${_selectedAttendee!.eventTitle}',
-                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: VendorColors.secondaryText,
+                              ),
                             ),
                           ],
                         ),
@@ -375,16 +466,26 @@ class _VendorAttendeeCheckinScreenState
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: VendorColors.success.withValues(alpha: 0.1),
+                              color: VendorColors.success.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.check_circle_rounded, size: 16, color: VendorColors.success),
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 16,
+                                  color: VendorColors.success,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Checked in at ${_selectedAttendee!.checkInTimestamp!.hour.toString().padLeft(2, '0')}:${_selectedAttendee!.checkInTimestamp!.minute.toString().padLeft(2, '0')} (${_selectedAttendee!.gateOrEntryName ?? "Gate A"})',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: VendorColors.success),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: VendorColors.success,
+                                  ),
                                 ),
                               ],
                             ),
@@ -405,7 +506,11 @@ class _VendorAttendeeCheckinScreenState
                           children: [
                             Text(
                               'Entry Gate',
-                              style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.primaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: VendorColors.primaryText,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             TextField(
@@ -414,8 +519,16 @@ class _VendorAttendeeCheckinScreenState
                                 hintText: 'e.g. Gate A',
                                 filled: true,
                                 fillColor: Colors.white,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: VendorColors.border)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: const BorderSide(
+                                    color: VendorColors.border,
+                                  ),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
                               ),
                               style: GoogleFonts.poppins(fontSize: 13),
                             ),
@@ -429,7 +542,11 @@ class _VendorAttendeeCheckinScreenState
                           children: [
                             Text(
                               'Gate Notes (Optional)',
-                              style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.primaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: VendorColors.primaryText,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             TextField(
@@ -438,8 +555,16 @@ class _VendorAttendeeCheckinScreenState
                                 hintText: 'e.g. Wristband provided',
                                 filled: true,
                                 fillColor: Colors.white,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: VendorColors.border)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: const BorderSide(
+                                    color: VendorColors.border,
+                                  ),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
                               ),
                               style: GoogleFonts.poppins(fontSize: 13),
                             ),
@@ -452,10 +577,12 @@ class _VendorAttendeeCheckinScreenState
                   const SizedBox(height: 22),
 
                   // Admission Button
-                  if (_selectedAttendee!.checkInStatus == AttendeeCheckInStatus.notCheckedIn) ...[
+                  if (_selectedAttendee!.checkInStatus ==
+                      AttendeeCheckInStatus.notCheckedIn) ...[
                     PrimaryButton(
                       text: 'Confirm Gate Admission',
-                      onPressed: () => _showConfirmCheckinModal(_selectedAttendee!),
+                      onPressed: () =>
+                          _showConfirmCheckinModal(_selectedAttendee!),
                       icon: Icons.check_circle_outline_rounded,
                     ),
                   ] else ...[
@@ -469,7 +596,8 @@ class _VendorAttendeeCheckinScreenState
                       ),
                       child: Center(
                         child: Text(
-                          _selectedAttendee!.checkInStatus == AttendeeCheckInStatus.checkedIn
+                          _selectedAttendee!.checkInStatus ==
+                                  AttendeeCheckInStatus.checkedIn
                               ? 'Pass Already Admitted'
                               : 'Pass is Cancelled / Invalid',
                           style: GoogleFonts.poppins(
@@ -493,17 +621,28 @@ class _VendorAttendeeCheckinScreenState
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.touch_app_outlined, size: 36, color: VendorColors.secondaryText),
+                        const Icon(
+                          Icons.touch_app_outlined,
+                          size: 36,
+                          color: VendorColors.secondaryText,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           'Select an Attendee',
-                          style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: VendorColors.primaryText,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Search by pass number or customer name above to load attendee verification details.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ],
                     ),

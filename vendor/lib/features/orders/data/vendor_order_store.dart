@@ -17,12 +17,18 @@ class VendorOrderStore {
 
   // Honest metric getters derived from actual local records (initially all 0)
   int get totalCount => _orders.length;
-  int get newOrdersCount => _orders.where((o) => o.status == OrderStatus.newOrder).length;
-  int get acceptedCount => _orders.where((o) => o.status == OrderStatus.accepted).length;
-  int get preparingCount => _orders.where((o) => o.status == OrderStatus.preparing).length;
-  int get readyCount => _orders.where((o) => o.status == OrderStatus.ready).length;
-  int get completedCount => _orders.where((o) => o.status == OrderStatus.completed).length;
-  int get cancelledCount => _orders.where((o) => o.status == OrderStatus.cancelled).length;
+  int get newOrdersCount =>
+      _orders.where((o) => o.status == OrderStatus.newOrder).length;
+  int get acceptedCount =>
+      _orders.where((o) => o.status == OrderStatus.accepted).length;
+  int get preparingCount =>
+      _orders.where((o) => o.status == OrderStatus.preparing).length;
+  int get readyCount =>
+      _orders.where((o) => o.status == OrderStatus.ready).length;
+  int get completedCount =>
+      _orders.where((o) => o.status == OrderStatus.completed).length;
+  int get cancelledCount =>
+      _orders.where((o) => o.status == OrderStatus.cancelled).length;
 
   VendorOrder? getOrderById(String id) {
     final matches = _orders.where((o) => o.id == id);
@@ -30,7 +36,12 @@ class VendorOrderStore {
   }
 
   // Preview-only in-memory status mutators for local UI verification
-  void updateOrderStatus(String id, OrderStatus newStatus, {String? reason, String? notes}) {
+  void updateOrderStatus(
+    String id,
+    OrderStatus newStatus, {
+    String? reason,
+    String? notes,
+  }) {
     final index = _orders.indexWhere((o) => o.id == id);
     if (index != -1) {
       _orders[index] = _orders[index].copyWith(
@@ -56,7 +67,9 @@ class VendorOrderStore {
         preparationNotes: prepNotes,
         estimatedPrepMinutes: estimatedMinutes,
         items: updatedItems,
-        status: prepStatus == OrderPreparationStatus.ready ? OrderStatus.ready : _orders[index].status,
+        status: prepStatus == OrderPreparationStatus.ready
+            ? OrderStatus.ready
+            : _orders[index].status,
         updatedAt: DateTime.now(),
       );
     }

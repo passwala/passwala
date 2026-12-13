@@ -11,10 +11,7 @@ import '../../data/vendor_team_store.dart';
 class VendorTeamMemberDetailsScreen extends StatefulWidget {
   final String memberId;
 
-  const VendorTeamMemberDetailsScreen({
-    super.key,
-    required this.memberId,
-  });
+  const VendorTeamMemberDetailsScreen({super.key, required this.memberId});
 
   @override
   State<VendorTeamMemberDetailsScreen> createState() =>
@@ -91,7 +88,9 @@ class _VendorTeamMemberDetailsScreenState
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Remove Team Member?',
             style: GoogleFonts.poppins(
@@ -193,7 +192,10 @@ class _VendorTeamMemberDetailsScreenState
         iconTheme: const IconThemeData(color: VendorColors.primaryText),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Color(0xFFDC2626),
+            ),
             tooltip: 'Remove Member',
             onPressed: _confirmRemoveMember,
           ),
@@ -210,7 +212,10 @@ class _VendorTeamMemberDetailsScreenState
               children: [
                 // Preview Banner
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF1E6),
@@ -269,7 +274,9 @@ class _VendorTeamMemberDetailsScreenState
                         ),
                         child: Center(
                           child: Text(
-                            member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
+                            member.name.isNotEmpty
+                                ? member.name[0].toUpperCase()
+                                : 'M',
                             style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
@@ -411,8 +418,8 @@ class _VendorTeamMemberDetailsScreenState
                         decoration: BoxDecoration(
                           color: isEnabled
                               ? (permission.isHighSensitivity
-                                  ? const Color(0xFFFFF8F2)
-                                  : VendorColors.lightOrange)
+                                    ? const Color(0xFFFFF8F2)
+                                    : VendorColors.lightOrange)
                               : VendorColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -421,8 +428,8 @@ class _VendorTeamMemberDetailsScreenState
                           size: 19,
                           color: isEnabled
                               ? (permission.isHighSensitivity
-                                  ? const Color(0xFFD97706)
-                                  : VendorColors.primaryOrange)
+                                    ? const Color(0xFFD97706)
+                                    : VendorColors.primaryOrange)
                               : VendorColors.secondaryText,
                         ),
                       ),
@@ -440,11 +447,16 @@ class _VendorTeamMemberDetailsScreenState
                           ),
                           if (permission.isHighSensitivity)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFFF8F2),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: const Color(0xFFFFE0C7)),
+                                border: Border.all(
+                                  color: const Color(0xFFFFE0C7),
+                                ),
                               ),
                               child: Text(
                                 'Sensitive',

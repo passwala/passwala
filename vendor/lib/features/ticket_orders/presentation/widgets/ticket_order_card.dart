@@ -8,16 +8,13 @@ class TicketOrderCard extends StatelessWidget {
   final VendorTicketOrder order;
   final VoidCallback onTap;
 
-  const TicketOrderCard({
-    super.key,
-    required this.order,
-    required this.onTap,
-  });
+  const TicketOrderCard({super.key, required this.order, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final d = order.createdAt;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return InkWell(
       onTap: onTap,
@@ -44,7 +41,11 @@ class TicketOrderCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.tag_rounded, size: 16, color: VendorColors.primaryOrange),
+                    const Icon(
+                      Icons.tag_rounded,
+                      size: 16,
+                      color: VendorColors.primaryOrange,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       order.orderReference,
@@ -80,7 +81,11 @@ class TicketOrderCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.person_outline_rounded, size: 14, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.person_outline_rounded,
+                  size: 14,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -112,7 +117,11 @@ class TicketOrderCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined, size: 13, color: VendorColors.secondaryText),
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 13,
+                    color: VendorColors.secondaryText,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Booked on $dateStr • ${order.paymentStatus}',
@@ -122,7 +131,11 @@ class TicketOrderCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.chevron_right_rounded, size: 16, color: VendorColors.secondaryText),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: VendorColors.secondaryText,
+                  ),
                 ],
               ),
             ),

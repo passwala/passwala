@@ -6,7 +6,7 @@ import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
-import '../widgets/mock_upload_card.dart';
+import '../widgets/document_upload_card.dart';
 import '../widgets/verification_progress_header.dart';
 import 'vendor_payout_details_screen.dart';
 
@@ -15,10 +15,7 @@ import 'vendor_payout_details_screen.dart';
 class VendorIdentityProofScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const VendorIdentityProofScreen({
-    super.key,
-    required this.draft,
-  });
+  const VendorIdentityProofScreen({super.key, required this.draft});
 
   @override
   State<VendorIdentityProofScreen> createState() =>
@@ -50,7 +47,9 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: VendorColors.primaryText,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           content: Text(
             'Please attach your identity proof document to proceed',
             style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
@@ -89,7 +88,8 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
             final updatedDraft = widget.draft.copyWith(
               identityProofType: _selectedIdType,
               identityProofFileName: _uploadedFileName,
-              isIdentityProofUploaded: _uploadedFileName != null && _uploadedFileName!.isNotEmpty,
+              isIdentityProofUploaded:
+                  _uploadedFileName != null && _uploadedFileName!.isNotEmpty,
             );
             Navigator.of(context).pop(updatedDraft);
           },
@@ -105,36 +105,6 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
             children: [
               // Progress (Step 3 of 4)
               const VerificationProgressHeader(currentStep: 3),
-
-              const SizedBox(height: 16),
-
-              // Demo Only Notice Banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: VendorColors.lightOrange,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VendorColors.primaryOrange.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: VendorColors.primaryOrange),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'DEMO ONLY: Real identity numbers (Aadhaar/PAN/Passport) are never requested. Secure identity verification will be implemented later via official verification services.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.primaryOrange,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
               const SizedBox(height: 16),
 
@@ -181,13 +151,19 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
                     selectedColor: VendorColors.lightOrange,
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.border,
                       width: isSelected ? 1.6 : 1.0,
                     ),
                     labelStyle: GoogleFonts.poppins(
                       fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : VendorColors.primaryText,
                     ),
                     onSelected: (val) {
                       if (val) setState(() => _selectedIdType = type);
@@ -198,8 +174,8 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
 
               const SizedBox(height: 20),
 
-              // Mock Upload Card
-              MockUploadCard(
+              // Document photo
+              DocumentUploadCard(
                 title: _selectedIdType,
                 subtitle: 'Front and back side of $ownerName\'s photo ID',
                 uploadedFileName: _uploadedFileName,
@@ -240,9 +216,12 @@ class _VendorIdentityProofScreenState extends State<VendorIdentityProofScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    _buildGuidelineItem('Name on identity card should match owner legal name "$ownerName".'),
-                    _buildGuidelineItem('DEMO ONLY: No real document numbers (Aadhaar/PAN/Passport) are queried, required, or stored.'),
-                    _buildGuidelineItem('Secure identity verification will be implemented later through certified backend compliance services.'),
+                    _buildGuidelineItem(
+                      'Name on identity card should match owner legal name "$ownerName".',
+                    ),
+                    _buildGuidelineItem(
+                      'The Passwala team checks your documents by hand before your business goes live.',
+                    ),
                   ],
                 ),
               ),

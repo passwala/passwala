@@ -141,9 +141,18 @@ class VendorGetStartedScreen extends StatelessWidget {
                       const Spacer(),
                       const Row(
                         children: [
-                          _Perk(icon: Icons.near_me_rounded, text: 'Customers\nnearby'),
-                          _Perk(icon: Icons.notifications_active_rounded, text: 'Instant\norder alerts'),
-                          _Perk(icon: Icons.bar_chart_rounded, text: 'Daily sales\nat a glance'),
+                          _Perk(
+                            icon: Icons.near_me_rounded,
+                            text: 'Customers\nnearby',
+                          ),
+                          _Perk(
+                            icon: Icons.notifications_active_rounded,
+                            text: 'Instant\norder alerts',
+                          ),
+                          _Perk(
+                            icon: Icons.bar_chart_rounded,
+                            text: 'Daily sales\nat a glance',
+                          ),
                         ],
                       ),
                       const Spacer(),
@@ -153,7 +162,10 @@ class VendorGetStartedScreen extends StatelessWidget {
                         child: ElevatedButton.icon(
                           onPressed: () =>
                               _push(context, const VendorPhoneLoginScreen()),
-                          icon: const Icon(Icons.phone_iphone_rounded, size: 20),
+                          icon: const Icon(
+                            Icons.phone_iphone_rounded,
+                            size: 20,
+                          ),
                           label: Text(
                             'Login with phone',
                             style: GoogleFonts.poppins(
@@ -175,7 +187,10 @@ class VendorGetStartedScreen extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () =>
                               _push(context, const VendorLoginScreen()),
-                          icon: const Icon(Icons.alternate_email_rounded, size: 20),
+                          icon: const Icon(
+                            Icons.alternate_email_rounded,
+                            size: 20,
+                          ),
                           label: Text(
                             'Login with email',
                             style: GoogleFonts.poppins(
@@ -197,7 +212,9 @@ class VendorGetStartedScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Expanded(child: Divider(color: VendorColors.border)),
+                          const Expanded(
+                            child: Divider(color: VendorColors.border),
+                          ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Text(
@@ -208,7 +225,9 @@ class VendorGetStartedScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const Expanded(child: Divider(color: VendorColors.border)),
+                          const Expanded(
+                            child: Divider(color: VendorColors.border),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -218,7 +237,10 @@ class VendorGetStartedScreen extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: () =>
                               _push(context, const VendorRegistrationScreen()),
-                          icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                          icon: const Icon(
+                            Icons.person_add_alt_1_rounded,
+                            size: 20,
+                          ),
                           label: Text(
                             'Create account',
                             style: GoogleFonts.poppins(

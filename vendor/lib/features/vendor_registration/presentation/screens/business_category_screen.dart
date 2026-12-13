@@ -15,10 +15,7 @@ import 'vendor_owner_details_screen.dart';
 class BusinessCategoryScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
-  const BusinessCategoryScreen({
-    super.key,
-    required this.draft,
-  });
+  const BusinessCategoryScreen({super.key, required this.draft});
 
   @override
   State<BusinessCategoryScreen> createState() => _BusinessCategoryScreenState();
@@ -26,7 +23,8 @@ class BusinessCategoryScreen extends StatefulWidget {
 
 class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _customCategoryController = TextEditingController();
+  final TextEditingController _customCategoryController =
+      TextEditingController();
 
   late String _selectedCategory;
   String? _customCategoryError;
@@ -52,50 +50,142 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
     switch (type) {
       case VendorCategoryType.retailShop:
         return const [
-          BusinessCategoryItem(title: 'Grocery & Supermarket', icon: Icons.shopping_basket_rounded),
-          BusinessCategoryItem(title: 'Fashion & Clothing', icon: Icons.checkroom_rounded),
-          BusinessCategoryItem(title: 'Electronics', icon: Icons.devices_other_rounded),
-          BusinessCategoryItem(title: 'Mobile & Accessories', icon: Icons.smartphone_rounded),
-          BusinessCategoryItem(title: 'Beauty & Cosmetics', icon: Icons.spa_rounded),
-          BusinessCategoryItem(title: 'Pharmacy & Wellness', icon: Icons.local_pharmacy_rounded),
-          BusinessCategoryItem(title: 'Home & Furniture', icon: Icons.chair_rounded),
-          BusinessCategoryItem(title: 'Food & Bakery', icon: Icons.bakery_dining_rounded),
-          BusinessCategoryItem(title: 'Sports & Fitness', icon: Icons.fitness_center_rounded),
-          BusinessCategoryItem(title: 'Other Retail', icon: Icons.store_rounded),
+          BusinessCategoryItem(
+            title: 'Grocery & Supermarket',
+            icon: Icons.shopping_basket_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Fashion & Clothing',
+            icon: Icons.checkroom_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Electronics',
+            icon: Icons.devices_other_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Mobile & Accessories',
+            icon: Icons.smartphone_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Beauty & Cosmetics',
+            icon: Icons.spa_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Pharmacy & Wellness',
+            icon: Icons.local_pharmacy_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Home & Furniture',
+            icon: Icons.chair_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Food & Bakery',
+            icon: Icons.bakery_dining_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Sports & Fitness',
+            icon: Icons.fitness_center_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Other Retail',
+            icon: Icons.store_rounded,
+          ),
         ];
 
       case VendorCategoryType.localServices:
         return const [
-          BusinessCategoryItem(title: 'Plumbing Services', icon: Icons.plumbing_rounded),
-          BusinessCategoryItem(title: 'Electrician & Wiring', icon: Icons.electrical_services_rounded),
-          BusinessCategoryItem(title: 'Cleaning Services', icon: Icons.cleaning_services_rounded),
-          BusinessCategoryItem(title: 'AC Repair & Service', icon: Icons.ac_unit_rounded),
-          BusinessCategoryItem(title: 'Painting & Polishing', icon: Icons.format_paint_rounded),
-          BusinessCategoryItem(title: 'Carpentry & Woodwork', icon: Icons.handyman_rounded),
-          BusinessCategoryItem(title: 'Home Appliance Repair', icon: Icons.home_repair_service_rounded),
-          BusinessCategoryItem(title: 'Pest Control', icon: Icons.pest_control_rounded),
-          BusinessCategoryItem(title: 'Salon & Personal Care', icon: Icons.face_retouching_natural_rounded),
-          BusinessCategoryItem(title: 'Other Local Services', icon: Icons.build_rounded),
+          BusinessCategoryItem(
+            title: 'Plumbing Services',
+            icon: Icons.plumbing_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Electrician & Wiring',
+            icon: Icons.electrical_services_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Cleaning Services',
+            icon: Icons.cleaning_services_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'AC Repair & Service',
+            icon: Icons.ac_unit_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Painting & Polishing',
+            icon: Icons.format_paint_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Carpentry & Woodwork',
+            icon: Icons.handyman_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Home Appliance Repair',
+            icon: Icons.home_repair_service_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Pest Control',
+            icon: Icons.pest_control_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Salon & Personal Care',
+            icon: Icons.face_retouching_natural_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Other Local Services',
+            icon: Icons.build_rounded,
+          ),
         ];
 
       case VendorCategoryType.eventOrganizer:
         return const [
-          BusinessCategoryItem(title: 'Concerts & Live Music', icon: Icons.music_note_rounded),
-          BusinessCategoryItem(title: 'Cultural & Folk Events', icon: Icons.theater_comedy_rounded),
-          BusinessCategoryItem(title: 'Workshops & Seminars', icon: Icons.psychology_rounded),
-          BusinessCategoryItem(title: 'Sports Events & Tournaments', icon: Icons.sports_soccer_rounded),
-          BusinessCategoryItem(title: 'Exhibitions & Expos', icon: Icons.museum_rounded),
-          BusinessCategoryItem(title: 'Educational Meets', icon: Icons.school_rounded),
-          BusinessCategoryItem(title: 'Stand-up & Comedy Shows', icon: Icons.sentiment_very_satisfied_rounded),
-          BusinessCategoryItem(title: 'Festivals & Carnivals', icon: Icons.celebration_rounded),
-          BusinessCategoryItem(title: 'Community Gatherings', icon: Icons.groups_rounded),
-          BusinessCategoryItem(title: 'Other Events', icon: Icons.event_available_rounded),
+          BusinessCategoryItem(
+            title: 'Concerts & Live Music',
+            icon: Icons.music_note_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Cultural & Folk Events',
+            icon: Icons.theater_comedy_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Workshops & Seminars',
+            icon: Icons.psychology_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Sports Events & Tournaments',
+            icon: Icons.sports_soccer_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Exhibitions & Expos',
+            icon: Icons.museum_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Educational Meets',
+            icon: Icons.school_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Stand-up & Comedy Shows',
+            icon: Icons.sentiment_very_satisfied_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Festivals & Carnivals',
+            icon: Icons.celebration_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Community Gatherings',
+            icon: Icons.groups_rounded,
+          ),
+          BusinessCategoryItem(
+            title: 'Other Events',
+            icon: Icons.event_available_rounded,
+          ),
         ];
     }
   }
 
   bool _isOtherCategory(String cat) {
-    return cat == 'Other Retail' || cat == 'Other Local Services' || cat == 'Other Events';
+    return cat == 'Other Retail' ||
+        cat == 'Other Local Services' ||
+        cat == 'Other Events';
   }
 
   void _handleContinue() {
@@ -104,7 +194,9 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: VendorColors.primaryText,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           content: Text(
             'Please select a category for your business',
             style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
@@ -117,7 +209,9 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
     if (_isOtherCategory(_selectedCategory)) {
       final custom = _customCategoryController.text.trim();
       if (custom.isEmpty) {
-        setState(() => _customCategoryError = 'Please specify your custom category');
+        setState(
+          () => _customCategoryError = 'Please specify your custom category',
+        );
         return;
       }
     }
@@ -140,7 +234,9 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
   Widget build(BuildContext context) {
     final allCategories = _getCategoriesForType(widget.draft.vendorType);
     final filteredCategories = allCategories
-        .where((cat) => cat.title.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .where(
+          (cat) => cat.title.toLowerCase().contains(_searchQuery.toLowerCase()),
+        )
         .toList();
 
     return Scaffold(
@@ -201,7 +297,10 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                   ),
                   decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     border: InputBorder.none,
                     hintText: 'Search categories...',
                     hintStyle: GoogleFonts.poppins(
@@ -243,7 +342,8 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                       )
                     : ListView.separated(
                         itemCount: filteredCategories.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final item = filteredCategories[index];
                           final isSelected = _selectedCategory == item.title;
@@ -261,7 +361,8 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                 },
                               ),
                               // If "Other" selected, show custom category input right below
-                              if (isSelected && _isOtherCategory(item.title)) ...[
+                              if (isSelected &&
+                                  _isOtherCategory(item.title)) ...[
                                 const SizedBox(height: 10),
                                 Container(
                                   padding: const EdgeInsets.all(14),
@@ -271,11 +372,13 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                     border: Border.all(
                                       color: _customCategoryError != null
                                           ? const Color(0xFFDC2626)
-                                          : VendorColors.primaryOrange.withValues(alpha: 0.5),
+                                          : VendorColors.primaryOrange
+                                                .withValues(alpha: 0.5),
                                     ),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Specify Custom Category Name *',
@@ -290,7 +393,9 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                         controller: _customCategoryController,
                                         onChanged: (_) {
                                           if (_customCategoryError != null) {
-                                            setState(() => _customCategoryError = null);
+                                            setState(
+                                              () => _customCategoryError = null,
+                                            );
                                           }
                                         },
                                         style: GoogleFonts.poppins(
@@ -299,17 +404,24 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
                                         ),
                                         decoration: InputDecoration(
                                           isDense: true,
-                                          hintText: 'e.g. Handmade Crafts, Solar Repair',
+                                          hintText:
+                                              'e.g. Handmade Crafts, Solar Repair',
                                           hintStyle: GoogleFonts.poppins(
                                             fontSize: 13,
                                             color: VendorColors.tertiaryText,
                                           ),
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
-                                            borderSide: const BorderSide(color: VendorColors.border),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            borderSide: const BorderSide(
+                                              color: VendorColors.border,
+                                            ),
                                           ),
                                           focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                             borderSide: const BorderSide(
                                               color: VendorColors.primaryOrange,
                                               width: 1.6,
@@ -341,10 +453,7 @@ class _BusinessCategoryScreenState extends State<BusinessCategoryScreen> {
               const SizedBox(height: 16),
 
               // Continue CTA
-              PrimaryButton(
-                text: 'Continue',
-                onPressed: _handleContinue,
-              ),
+              PrimaryButton(text: 'Continue', onPressed: _handleContinue),
 
               const SizedBox(height: 12),
             ],

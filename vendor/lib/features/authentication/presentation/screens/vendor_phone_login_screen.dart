@@ -42,10 +42,8 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
     // Navigate to OTP verification screen (Screen 07)
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => VendorOtpScreen(
-          flow: VendorOtpFlow.login,
-          mobileNumber: phone,
-        ),
+        builder: (context) =>
+            VendorOtpScreen(flow: VendorOtpFlow.login, mobileNumber: phone),
       ),
     );
   }
@@ -58,7 +56,10 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: VendorColors.primaryText,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -125,13 +126,20 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                       margin: const EdgeInsets.only(right: 10),
                       decoration: const BoxDecoration(
                         border: Border(
-                          right: BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+                          right: BorderSide(
+                            color: Color(0xFFE2E8F0),
+                            width: 1.2,
+                          ),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.phone_iphone_rounded, size: 18, color: VendorColors.primaryOrange),
+                          const Icon(
+                            Icons.phone_iphone_rounded,
+                            size: 18,
+                            color: VendorColors.primaryOrange,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             '+91',
@@ -144,7 +152,10 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         ],
                       ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -157,7 +168,10 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: VendorColors.primaryOrange, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: VendorColors.primaryOrange,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   style: GoogleFonts.poppins(
@@ -241,7 +255,10 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     },
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+                      side: const BorderSide(
+                        color: Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
@@ -249,7 +266,11 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.mail_outline_rounded, size: 19, color: VendorColors.primaryText),
+                        const Icon(
+                          Icons.mail_outline_rounded,
+                          size: 19,
+                          color: VendorColors.primaryText,
+                        ),
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Email',
@@ -274,13 +295,17 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => const VendorRegistrationScreen(),
+                          builder: (context) =>
+                              const VendorRegistrationScreen(),
                         ),
                       );
                     },
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+                      side: const BorderSide(
+                        color: Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),
@@ -321,7 +346,8 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const VendorRegistrationScreen(),
+                              builder: (context) =>
+                                  const VendorRegistrationScreen(),
                             ),
                           );
                         },

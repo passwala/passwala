@@ -14,10 +14,7 @@ import '../../data/vendor_service_store.dart';
 class VendorServiceAvailabilityScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorServiceAvailabilityScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorServiceAvailabilityScreen({super.key, this.draft});
 
   @override
   State<VendorServiceAvailabilityScreen> createState() =>
@@ -33,22 +30,23 @@ class _VendorServiceAvailabilityScreenState
   late ServiceLocationType _locationPreference;
 
   final TextEditingController _serviceAreaController = TextEditingController();
-  final TextEditingController _advanceNoticeController = TextEditingController();
-  final TextEditingController _maxDailyCapacityController = TextEditingController();
+  final TextEditingController _advanceNoticeController =
+      TextEditingController();
+  final TextEditingController _maxDailyCapacityController =
+      TextEditingController();
 
   @override
   void initState() {
     super.initState();
     final store = VendorServiceStore.instance;
-    _weeklySchedule = store.weeklySchedule
-        .map((d) => d.copyWith())
-        .toList();
+    _weeklySchedule = store.weeklySchedule.map((d) => d.copyWith()).toList();
 
     final prefs = store.availabilityPreferences;
     _acceptInquiries = prefs.acceptInquiries;
     _locationPreference = prefs.locationPreference;
 
-    _serviceAreaController.text = prefs.serviceAreaReference ??
+    _serviceAreaController.text =
+        prefs.serviceAreaReference ??
         (widget.draft?.city.isNotEmpty == true
             ? 'Within ${widget.draft!.serviceRadiusKm} km of ${widget.draft!.city}'
             : 'Within 15 km of service base');
@@ -100,10 +98,7 @@ class _VendorServiceAvailabilityScreenState
     return _weeklySchedule.any((day) => _isDayTimeOrderInvalid(day));
   }
 
-  Future<void> _pickTime({
-    required int index,
-    required bool isOpening,
-  }) async {
+  Future<void> _pickTime({required int index, required bool isOpening}) async {
     final day = _weeklySchedule[index];
     final currentTimeStr = isOpening ? day.openingTime : day.closingTime;
     final initialTime = _parseTimeOfDay(currentTimeStr);
@@ -203,8 +198,10 @@ class _VendorServiceAvailabilityScreenState
 
     if (!_formKey.currentState!.validate()) return;
 
-    final advanceNotice = int.tryParse(_advanceNoticeController.text.trim()) ?? 2;
-    final maxCapacity = int.tryParse(_maxDailyCapacityController.text.trim()) ?? 6;
+    final advanceNotice =
+        int.tryParse(_advanceNoticeController.text.trim()) ?? 2;
+    final maxCapacity =
+        int.tryParse(_maxDailyCapacityController.text.trim()) ?? 6;
     final serviceArea = _serviceAreaController.text.trim().isNotEmpty
         ? _serviceAreaController.text.trim()
         : null;
@@ -299,7 +296,10 @@ class _VendorServiceAvailabilityScreenState
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: openDaysCount > 0
                               ? VendorColors.success.withValues(alpha: 0.1)
@@ -330,13 +330,23 @@ class _VendorServiceAvailabilityScreenState
                           icon: const Icon(Icons.copy_rounded, size: 14),
                           label: Text(
                             'Copy Monday Hours',
-                            style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.primaryOrange,
-                            side: const BorderSide(color: VendorColors.primaryOrange),
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            side: const BorderSide(
+                              color: VendorColors.primaryOrange,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ),
@@ -347,13 +357,21 @@ class _VendorServiceAvailabilityScreenState
                           icon: const Icon(Icons.weekend_outlined, size: 14),
                           label: Text(
                             'Close Weekends',
-                            style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: VendorColors.secondaryText,
                             side: const BorderSide(color: VendorColors.border),
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ),
@@ -370,16 +388,23 @@ class _VendorServiceAvailabilityScreenState
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
-                        color: day.isOpen ? Colors.white : VendorColors.surfaceSubtle,
+                        color: day.isOpen
+                            ? Colors.white
+                            : VendorColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isInvalid
                               ? const Color(0xFFDC2626)
                               : day.isOpen
-                                  ? VendorColors.primaryOrange.withValues(alpha: 0.3)
-                                  : VendorColors.border,
+                              ? VendorColors.primaryOrange.withValues(
+                                  alpha: 0.3,
+                                )
+                              : VendorColors.border,
                           width: isInvalid || day.isOpen ? 1.3 : 1.0,
                         ),
                         boxShadow: day.isOpen
@@ -426,7 +451,9 @@ class _VendorServiceAvailabilityScreenState
                                 activeTrackColor: VendorColors.lightOrange,
                                 onChanged: (val) {
                                   setState(() {
-                                    _weeklySchedule[index] = day.copyWith(isOpen: val);
+                                    _weeklySchedule[index] = day.copyWith(
+                                      isOpen: val,
+                                    );
                                   });
                                 },
                               ),
@@ -441,7 +468,10 @@ class _VendorServiceAvailabilityScreenState
                                   child: _buildTimePickerBox(
                                     label: 'Start Time',
                                     time: day.openingTime,
-                                    onTap: () => _pickTime(index: index, isOpening: true),
+                                    onTap: () => _pickTime(
+                                      index: index,
+                                      isOpening: true,
+                                    ),
                                   ),
                                 ),
                                 const Padding(
@@ -458,7 +488,10 @@ class _VendorServiceAvailabilityScreenState
                                   child: _buildTimePickerBox(
                                     label: 'End Time',
                                     time: day.closingTime,
-                                    onTap: () => _pickTime(index: index, isOpening: false),
+                                    onTap: () => _pickTime(
+                                      index: index,
+                                      isOpening: false,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -551,7 +584,10 @@ class _VendorServiceAvailabilityScreenState
                           ],
                         ),
 
-                        const Divider(height: 24, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 24,
+                          color: VendorColors.borderSubtle,
+                        ),
 
                         // Service Location Preference
                         Text(
@@ -594,7 +630,10 @@ class _VendorServiceAvailabilityScreenState
                           ],
                         ),
 
-                        const Divider(height: 24, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 24,
+                          color: VendorColors.borderSubtle,
+                        ),
 
                         // Service Area Reference Input
                         Text(
@@ -622,14 +661,22 @@ class _VendorServiceAvailabilityScreenState
                             fillColor: VendorColors.surfaceSubtle,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: VendorColors.border),
+                              borderSide: const BorderSide(
+                                color: VendorColors.border,
+                              ),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                           style: GoogleFonts.poppins(fontSize: 13),
                         ),
 
-                        const Divider(height: 24, color: VendorColors.borderSubtle),
+                        const Divider(
+                          height: 24,
+                          color: VendorColors.borderSubtle,
+                        ),
 
                         // Advance Notice & Max Capacity Row
                         Row(
@@ -665,15 +712,25 @@ class _VendorServiceAvailabilityScreenState
                                       fillColor: VendorColors.surfaceSubtle,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(color: VendorColors.border),
+                                        borderSide: const BorderSide(
+                                          color: VendorColors.border,
+                                        ),
                                       ),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
                                     ),
                                     style: GoogleFonts.poppins(fontSize: 13),
                                     validator: (val) {
-                                      if (val == null || val.trim().isEmpty) return 'Required';
+                                      if (val == null || val.trim().isEmpty) {
+                                        return 'Required';
+                                      }
                                       final parsed = int.tryParse(val.trim());
-                                      if (parsed == null || parsed < 0) return 'Invalid';
+                                      if (parsed == null || parsed < 0) {
+                                        return 'Invalid';
+                                      }
                                       return null;
                                     },
                                   ),
@@ -711,15 +768,25 @@ class _VendorServiceAvailabilityScreenState
                                       fillColor: VendorColors.surfaceSubtle,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(10),
-                                        borderSide: const BorderSide(color: VendorColors.border),
+                                        borderSide: const BorderSide(
+                                          color: VendorColors.border,
+                                        ),
                                       ),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
                                     ),
                                     style: GoogleFonts.poppins(fontSize: 13),
                                     validator: (val) {
-                                      if (val == null || val.trim().isEmpty) return 'Required';
+                                      if (val == null || val.trim().isEmpty) {
+                                        return 'Required';
+                                      }
                                       final parsed = int.tryParse(val.trim());
-                                      if (parsed == null || parsed <= 0) return 'Must be > 0';
+                                      if (parsed == null || parsed <= 0) {
+                                        return 'Must be > 0';
+                                      }
                                       return null;
                                     },
                                   ),
@@ -757,7 +824,8 @@ class _VendorServiceAvailabilityScreenState
                         _buildSummaryRow(
                           icon: Icons.calendar_month_outlined,
                           label: 'Weekly Coverage',
-                          value: '$openDaysCount days active / ${(7 - openDaysCount)} closed',
+                          value:
+                              '$openDaysCount days active / ${(7 - openDaysCount)} closed',
                         ),
                         const Divider(height: 14, color: VendorColors.border),
                         _buildSummaryRow(
@@ -769,13 +837,15 @@ class _VendorServiceAvailabilityScreenState
                         _buildSummaryRow(
                           icon: Icons.timelapse_rounded,
                           label: 'Notice Required',
-                          value: '${_advanceNoticeController.text.trim().isNotEmpty ? _advanceNoticeController.text.trim() : "2"} hours advance',
+                          value:
+                              '${_advanceNoticeController.text.trim().isNotEmpty ? _advanceNoticeController.text.trim() : "2"} hours advance',
                         ),
                         const Divider(height: 14, color: VendorColors.border),
                         _buildSummaryRow(
                           icon: Icons.offline_bolt_outlined,
                           label: 'Daily Workload Limit',
-                          value: '${_maxDailyCapacityController.text.trim().isNotEmpty ? _maxDailyCapacityController.text.trim() : "6"} bookings maximum',
+                          value:
+                              '${_maxDailyCapacityController.text.trim().isNotEmpty ? _maxDailyCapacityController.text.trim() : "6"} bookings maximum',
                         ),
                       ],
                     ),
@@ -865,10 +935,14 @@ class _VendorServiceAvailabilityScreenState
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
-            color: isSelected ? VendorColors.lightOrange : VendorColors.surfaceSubtle,
+            color: isSelected
+                ? VendorColors.lightOrange
+                : VendorColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+              color: isSelected
+                  ? VendorColors.primaryOrange
+                  : VendorColors.border,
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -877,7 +951,9 @@ class _VendorServiceAvailabilityScreenState
               Icon(
                 icon,
                 size: 18,
-                color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                color: isSelected
+                    ? VendorColors.primaryOrange
+                    : VendorColors.secondaryText,
               ),
               const SizedBox(height: 4),
               Text(
@@ -885,7 +961,9 @@ class _VendorServiceAvailabilityScreenState
                 style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                  color: isSelected
+                      ? VendorColors.primaryOrange
+                      : VendorColors.primaryText,
                 ),
               ),
             ],

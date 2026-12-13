@@ -56,10 +56,7 @@ class _VendorNotificationCenterScreenState
       appBar: AppBar(
         title: Text(
           'Notification Center',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           if (hasNotifications)
@@ -144,8 +141,9 @@ class _VendorNotificationCenterScreenState
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? VendorColors.primaryOrange
                               : VendorColors.secondaryText,
@@ -171,30 +169,29 @@ class _VendorNotificationCenterScreenState
                             'You have no pending notifications. Alerts about new customer orders, appointments, ticket scans, and settlement payouts will arrive here.',
                       )
                     : filtered.isEmpty
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Text(
-                                'No notifications found for this category.',
-                                style: TextStyle(
-                                  color: VendorColors.secondaryText,
-                                  fontSize: 13,
-                                ),
-                              ),
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'No notifications found for this category.',
+                            style: TextStyle(
+                              color: VendorColors.secondaryText,
+                              fontSize: 13,
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: filtered.length,
-                            padding: const EdgeInsets.only(bottom: 24),
-                            itemBuilder: (context, index) {
-                              final item = filtered[index];
-                              return NotificationTile(
-                                notification: item,
-                                onTap: () =>
-                                    _store.markNotificationRead(item.id),
-                              );
-                            },
                           ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemBuilder: (context, index) {
+                          final item = filtered[index];
+                          return NotificationTile(
+                            notification: item,
+                            onTap: () => _store.markNotificationRead(item.id),
+                          );
+                        },
+                      ),
               ),
             ],
           ),

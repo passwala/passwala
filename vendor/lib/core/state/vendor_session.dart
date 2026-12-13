@@ -38,11 +38,11 @@ extension VendorTypeWording on VendorCategoryType {
   String get businessNameHint {
     switch (this) {
       case VendorCategoryType.retailShop:
-        return 'e.g. Shree Krishna General Store';
+        return 'Your shop name';
       case VendorCategoryType.localServices:
-        return 'e.g. Patel AC Repair';
+        return 'Your business name';
       case VendorCategoryType.eventOrganizer:
-        return 'e.g. Rangtaali Events';
+        return 'Your event company name';
     }
   }
 

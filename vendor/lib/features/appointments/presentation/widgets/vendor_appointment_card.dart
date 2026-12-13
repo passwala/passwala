@@ -17,7 +17,8 @@ class VendorAppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = appointment.appointmentDate;
-    final dateStr = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final dateStr =
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return InkWell(
       onTap: onTap,

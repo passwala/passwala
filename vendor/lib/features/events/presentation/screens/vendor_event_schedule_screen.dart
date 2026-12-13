@@ -13,10 +13,7 @@ import '../widgets/event_schedule_item_card.dart';
 class VendorEventScheduleScreen extends StatefulWidget {
   final String? eventId;
 
-  const VendorEventScheduleScreen({
-    super.key,
-    this.eventId,
-  });
+  const VendorEventScheduleScreen({super.key, this.eventId});
 
   @override
   State<VendorEventScheduleScreen> createState() =>
@@ -30,7 +27,8 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
   void initState() {
     super.initState();
     final events = VendorEventStore.instance.events;
-    if (widget.eventId != null && VendorEventStore.instance.findEventById(widget.eventId!) != null) {
+    if (widget.eventId != null &&
+        VendorEventStore.instance.findEventById(widget.eventId!) != null) {
       _selectedEventId = widget.eventId;
     } else if (events.isNotEmpty) {
       _selectedEventId = events.first.id;
@@ -80,7 +78,9 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
     final newEndMin = newEt.hour * 60 + newEt.minute;
     final normalizedNewStage = _normalizeStage(stageOrArea);
 
-    final existingItems = VendorEventStore.instance.getScheduleItemsForEvent(_selectedEventId!);
+    final existingItems = VendorEventStore.instance.getScheduleItemsForEvent(
+      _selectedEventId!,
+    );
 
     for (final existing in existingItems) {
       if (excludeId != null && existing.id == excludeId) continue;
@@ -110,7 +110,9 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
     final isEdit = item != null;
     final titleCtrl = TextEditingController(text: item?.sessionTitle ?? '');
     final descCtrl = TextEditingController(text: item?.description ?? '');
-    final speakerCtrl = TextEditingController(text: item?.speakerOrPerformer ?? '');
+    final speakerCtrl = TextEditingController(
+      text: item?.speakerOrPerformer ?? '',
+    );
     final stageCtrl = TextEditingController(text: item?.stageOrArea ?? '');
 
     String startTime = item?.startTime ?? '10:00 AM';
@@ -130,7 +132,8 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
           builder: (ctx, setModalState) {
             final st = _parseTime(startTime);
             final et = _parseTime(endTime);
-            final isInvalidTime = (et.hour * 60 + et.minute) <= (st.hour * 60 + st.minute);
+            final isInvalidTime =
+                (et.hour * 60 + et.minute) <= (st.hour * 60 + st.minute);
             final conflict = !isInvalidTime
                 ? _findConflictingItem(
                     startTime: startTime,
@@ -166,7 +169,9 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        isEdit ? 'Edit Session / Performance' : 'Add Agenda Item Draft',
+                        isEdit
+                            ? 'Edit Session / Performance'
+                            : 'Add Agenda Item Draft',
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -186,15 +191,22 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       // Session Title
                       Text(
                         'Session / Act Title *',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: titleCtrl,
-                        decoration: _modalInputDecoration(hint: 'e.g. Opening Keynote / Acoustic Set'),
+                        decoration: _modalInputDecoration(
+                          hint: 'e.g. Opening Keynote / Acoustic Set',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13),
                         validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Session title is required';
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Session title is required';
+                          }
                           return null;
                         },
                       ),
@@ -210,7 +222,10 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Start Time *',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 InkWell(
@@ -220,21 +235,39 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                                       initialTime: _parseTime(startTime),
                                     );
                                     if (picked != null) {
-                                      setModalState(() => startTime = _formatTime(picked));
+                                      setModalState(
+                                        () => startTime = _formatTime(picked),
+                                      );
                                     }
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: VendorColors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: VendorColors.border),
+                                      border: Border.all(
+                                        color: VendorColors.border,
+                                      ),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(startTime, style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                        const Icon(Icons.access_time_rounded, size: 14, color: VendorColors.primaryOrange),
+                                        Text(
+                                          startTime,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.access_time_rounded,
+                                          size: 14,
+                                          color: VendorColors.primaryOrange,
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -249,7 +282,10 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'End Time *',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 InkWell(
@@ -259,21 +295,39 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                                       initialTime: _parseTime(endTime),
                                     );
                                     if (picked != null) {
-                                      setModalState(() => endTime = _formatTime(picked));
+                                      setModalState(
+                                        () => endTime = _formatTime(picked),
+                                      );
                                     }
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: VendorColors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: VendorColors.border),
+                                      border: Border.all(
+                                        color: VendorColors.border,
+                                      ),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(endTime, style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                        const Icon(Icons.access_time_rounded, size: 14, color: VendorColors.primaryOrange),
+                                        Text(
+                                          endTime,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.access_time_rounded,
+                                          size: 14,
+                                          color: VendorColors.primaryOrange,
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -288,11 +342,18 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              size: 13,
+                              color: Color(0xFFDC2626),
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               'End time must be later than start time',
-                              style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFFDC2626)),
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                color: const Color(0xFFDC2626),
+                              ),
                             ),
                           ],
                         ),
@@ -309,12 +370,17 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Performer / Speaker',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: speakerCtrl,
-                                  decoration: _modalInputDecoration(hint: 'e.g. DJ Shadow / Dr. Roy'),
+                                  decoration: _modalInputDecoration(
+                                    hint: 'e.g. DJ Shadow / Dr. Roy',
+                                  ),
                                   style: GoogleFonts.poppins(fontSize: 13),
                                 ),
                               ],
@@ -327,13 +393,18 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                               children: [
                                 Text(
                                   'Stage / Area',
-                                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 TextFormField(
                                   controller: stageCtrl,
                                   onChanged: (_) => setModalState(() {}),
-                                  decoration: _modalInputDecoration(hint: 'e.g. Main Stage / Arena B'),
+                                  decoration: _modalInputDecoration(
+                                    hint: 'e.g. Main Stage / Arena B',
+                                  ),
                                   style: GoogleFonts.poppins(fontSize: 13),
                                 ),
                               ],
@@ -347,14 +418,24 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDC2626).withValues(alpha: 0.1),
+                            color: const Color(
+                              0xFFDC2626,
+                            ).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.3)),
+                            border: Border.all(
+                              color: const Color(
+                                0xFFDC2626,
+                              ).withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFDC2626)),
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                size: 16,
+                                color: Color(0xFFDC2626),
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -377,20 +458,27 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                       // Description
                       Text(
                         'Session Description (Optional)',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 2,
-                        decoration: _modalInputDecoration(hint: 'Brief synopsis of this performance or track'),
+                        decoration: _modalInputDecoration(
+                          hint: 'Brief synopsis of this performance or track',
+                        ),
                         style: GoogleFonts.poppins(fontSize: 13),
                       ),
 
                       const SizedBox(height: 20),
 
                       PrimaryButton(
-                        text: isEdit ? 'Update Agenda Slot' : 'Save Agenda Slot Draft',
+                        text: isEdit
+                            ? 'Update Agenda Slot'
+                            : 'Save Agenda Slot Draft',
                         onPressed: () {
                           if (!formKey.currentState!.validate()) return;
                           if (isInvalidTime) return;
@@ -403,14 +491,18 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                           );
 
                           if (conflictOnSave != null) {
-                            final stageDisplay = conflictOnSave.stageOrArea?.trim().isNotEmpty == true
+                            final stageDisplay =
+                                conflictOnSave.stageOrArea?.trim().isNotEmpty ==
+                                    true
                                 ? conflictOnSave.stageOrArea!.trim()
                                 : 'Main / General Stage';
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
                                   'Schedule conflict: Overlaps with "${conflictOnSave.sessionTitle}" (${conflictOnSave.startTime} - ${conflictOnSave.endTime}) on $stageDisplay.',
-                                  style: GoogleFonts.poppins(color: Colors.white),
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                  ),
                                 ),
                                 backgroundColor: const Color(0xFFDC2626),
                               ),
@@ -421,23 +513,39 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                           if (isEdit) {
                             final updated = item.copyWith(
                               sessionTitle: titleCtrl.text.trim(),
-                              description: descCtrl.text.trim().isNotEmpty ? descCtrl.text.trim() : null,
+                              description: descCtrl.text.trim().isNotEmpty
+                                  ? descCtrl.text.trim()
+                                  : null,
                               startTime: startTime,
                               endTime: endTime,
-                              speakerOrPerformer: speakerCtrl.text.trim().isNotEmpty ? speakerCtrl.text.trim() : null,
-                              stageOrArea: stageCtrl.text.trim().isNotEmpty ? stageCtrl.text.trim() : null,
+                              speakerOrPerformer:
+                                  speakerCtrl.text.trim().isNotEmpty
+                                  ? speakerCtrl.text.trim()
+                                  : null,
+                              stageOrArea: stageCtrl.text.trim().isNotEmpty
+                                  ? stageCtrl.text.trim()
+                                  : null,
                             );
-                            VendorEventStore.instance.updateScheduleItem(updated);
+                            VendorEventStore.instance.updateScheduleItem(
+                              updated,
+                            );
                           } else {
                             final newItem = VendorEventScheduleItem(
                               id: 'SCH-${DateTime.now().millisecondsSinceEpoch}',
                               eventId: _selectedEventId!,
                               sessionTitle: titleCtrl.text.trim(),
-                              description: descCtrl.text.trim().isNotEmpty ? descCtrl.text.trim() : null,
+                              description: descCtrl.text.trim().isNotEmpty
+                                  ? descCtrl.text.trim()
+                                  : null,
                               startTime: startTime,
                               endTime: endTime,
-                              speakerOrPerformer: speakerCtrl.text.trim().isNotEmpty ? speakerCtrl.text.trim() : null,
-                              stageOrArea: stageCtrl.text.trim().isNotEmpty ? stageCtrl.text.trim() : null,
+                              speakerOrPerformer:
+                                  speakerCtrl.text.trim().isNotEmpty
+                                  ? speakerCtrl.text.trim()
+                                  : null,
+                              stageOrArea: stageCtrl.text.trim().isNotEmpty
+                                  ? stageCtrl.text.trim()
+                                  : null,
                             );
                             VendorEventStore.instance.addScheduleItem(newItem);
                           }
@@ -462,7 +570,9 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             'Delete Agenda Slot?',
             style: GoogleFonts.poppins(
@@ -473,12 +583,18 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
           ),
           content: Text(
             'Remove "${item.sessionTitle}" from this event schedule?',
-            style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+            style: GoogleFonts.poppins(
+              fontSize: 12.5,
+              color: VendorColors.secondaryText,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: GoogleFonts.poppins(color: VendorColors.secondaryText)),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.poppins(color: VendorColors.secondaryText),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -489,7 +605,9 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Delete'),
             ),
@@ -526,7 +644,11 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.schedule_rounded, size: 48, color: VendorColors.secondaryText),
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 48,
+                  color: VendorColors.secondaryText,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'No Event Drafts Available',
@@ -540,7 +662,10 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                 Text(
                   'Create an event draft first before setting up session agendas or artist timings.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
@@ -554,10 +679,13 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
       );
     }
 
-    final currentEvent = store.findEventById(_selectedEventId ?? events.first.id);
+    final currentEvent = store.findEventById(
+      _selectedEventId ?? events.first.id,
+    );
     final items = currentEvent != null
-        ? (List<VendorEventScheduleItem>.from(store.getScheduleItemsForEvent(currentEvent.id))
-          ..sort((a, b) {
+        ? (List<VendorEventScheduleItem>.from(
+            store.getScheduleItemsForEvent(currentEvent.id),
+          )..sort((a, b) {
             final aTime = _parseTime(a.startTime);
             final bTime = _parseTime(b.startTime);
             final aMin = aTime.hour * 60 + aTime.minute;
@@ -609,7 +737,10 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                   child: DropdownButton<String>(
                     value: currentEvent?.id,
                     isExpanded: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 20,
+                    ),
                     items: events.map((e) {
                       return DropdownMenuItem(
                         value: e.id,
@@ -642,7 +773,11 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: VendorColors.secondaryText),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: VendorColors.secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -673,7 +808,10 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                   ),
                   TextButton.icon(
                     onPressed: () => _showAddOrEditScheduleModal(),
-                    icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
+                    icon: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 16,
+                    ),
                     label: Text(
                       'Add Session',
                       style: GoogleFonts.poppins(
@@ -695,7 +833,11 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.event_note_outlined, size: 38, color: VendorColors.secondaryText),
+                            const Icon(
+                              Icons.event_note_outlined,
+                              size: 38,
+                              color: VendorColors.secondaryText,
+                            ),
                             const SizedBox(height: 10),
                             Text(
                               'No Agenda Items Scheduled',
@@ -709,19 +851,24 @@ class _VendorEventScheduleScreenState extends State<VendorEventScheduleScreen> {
                             Text(
                               'Configure performance slots, keynotes, or stage intervals for this event.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText),
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: VendorColors.secondaryText,
+                              ),
                             ),
                           ],
                         ),
                       )
                     : ListView.separated(
                         itemCount: items.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return EventScheduleItemCard(
                             item: item,
-                            onEdit: () => _showAddOrEditScheduleModal(item: item),
+                            onEdit: () =>
+                                _showAddOrEditScheduleModal(item: item),
                             onDelete: () => _confirmDeleteItem(item),
                           );
                         },

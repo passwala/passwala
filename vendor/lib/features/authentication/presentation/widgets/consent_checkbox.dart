@@ -27,7 +27,9 @@ class ConsentCheckbox extends StatelessWidget {
           child: Checkbox(
             value: value,
             activeColor: VendorColors.primaryOrange,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(5),
+            ),
             side: const BorderSide(color: VendorColors.border, width: 1.4),
             onChanged: (val) => onChanged(val ?? false),
           ),

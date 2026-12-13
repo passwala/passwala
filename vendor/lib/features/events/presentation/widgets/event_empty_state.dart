@@ -32,7 +32,10 @@ class EventEmptyState extends StatelessWidget {
           EmptyIllustration(
             icon: Icons.celebration_rounded,
             size: 130,
-            accents: const [Icons.music_note_rounded, Icons.confirmation_number_rounded],
+            accents: const [
+              Icons.music_note_rounded,
+              Icons.confirmation_number_rounded,
+            ],
           ),
           const SizedBox(height: 14),
           Text(
@@ -67,8 +70,13 @@ class EventEmptyState extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: VendorColors.primaryOrange,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ],

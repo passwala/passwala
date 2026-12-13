@@ -14,10 +14,7 @@ import '../../data/vendor_event_store.dart';
 class VendorCreateEventScreen extends StatefulWidget {
   final VendorRegistrationDraft? draft;
 
-  const VendorCreateEventScreen({
-    super.key,
-    this.draft,
-  });
+  const VendorCreateEventScreen({super.key, this.draft});
 
   @override
   State<VendorCreateEventScreen> createState() =>
@@ -221,9 +218,15 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
       endTime: _endTime,
       timezone: _timezone,
       venueType: _venueType,
-      venueName: _venueType.requiresPhysicalAddress ? _venueNameController.text.trim() : null,
-      address: _venueType.requiresPhysicalAddress ? _addressController.text.trim() : null,
-      city: _venueType.requiresPhysicalAddress ? _cityController.text.trim() : null,
+      venueName: _venueType.requiresPhysicalAddress
+          ? _venueNameController.text.trim()
+          : null,
+      address: _venueType.requiresPhysicalAddress
+          ? _addressController.text.trim()
+          : null,
+      city: _venueType.requiresPhysicalAddress
+          ? _cityController.text.trim()
+          : null,
       locationDescription: _locationDescController.text.trim().isNotEmpty
           ? _locationDescController.text.trim()
           : null,
@@ -260,8 +263,10 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final startStr = '${_startDate.day.toString().padLeft(2, '0')}/${_startDate.month.toString().padLeft(2, '0')}/${_startDate.year}';
-    final endStr = '${_endDate.day.toString().padLeft(2, '0')}/${_endDate.month.toString().padLeft(2, '0')}/${_endDate.year}';
+    final startStr =
+        '${_startDate.day.toString().padLeft(2, '0')}/${_startDate.month.toString().padLeft(2, '0')}/${_startDate.year}';
+    final endStr =
+        '${_endDate.day.toString().padLeft(2, '0')}/${_endDate.month.toString().padLeft(2, '0')}/${_endDate.year}';
 
     return Scaffold(
       appBar: AppBar(
@@ -314,18 +319,27 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   const SizedBox(height: 18),
 
                   // Section 1: Basic Information
-                  _buildSectionHeader('1. Basic Event Information', Icons.info_outline_rounded),
+                  _buildSectionHeader(
+                    '1. Basic Event Information',
+                    Icons.info_outline_rounded,
+                  ),
                   const SizedBox(height: 10),
 
                   // Event Title
                   _buildFieldLabel('Event Title *'),
                   TextFormField(
                     controller: _titleController,
-                    decoration: _inputDecoration(hint: 'e.g. Pune Indie Music Fest 2026'),
+                    decoration: _inputDecoration(
+                      hint: 'e.g. Pune Indie Music Fest 2026',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Event title is required';
-                      if (val.trim().length < 3) return 'Must be at least 3 characters';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Event title is required';
+                      }
+                      if (val.trim().length < 3) {
+                        return 'Must be at least 3 characters';
+                      }
                       return null;
                     },
                   ),
@@ -346,10 +360,18 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         value: _selectedCategory,
                         isExpanded: true,
                         items: VendorEventStore.defaultEventCategories.map((c) {
-                          return DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.poppins(fontSize: 13)));
+                          return DropdownMenuItem(
+                            value: c,
+                            child: Text(
+                              c,
+                              style: GoogleFonts.poppins(fontSize: 13),
+                            ),
+                          );
                         }).toList(),
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedCategory = val);
+                          if (val != null) {
+                            setState(() => _selectedCategory = val);
+                          }
                         },
                       ),
                     ),
@@ -361,10 +383,15 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   _buildFieldLabel('Short Summary * (One line overview)'),
                   TextFormField(
                     controller: _shortDescController,
-                    decoration: _inputDecoration(hint: 'e.g. A celebration of local indie artists and acoustic sets.'),
+                    decoration: _inputDecoration(
+                      hint:
+                          'e.g. A celebration of local indie artists and acoustic sets.',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Short summary is required';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Short summary is required';
+                      }
                       return null;
                     },
                   ),
@@ -376,10 +403,15 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   TextFormField(
                     controller: _detailedDescController,
                     maxLines: 3,
-                    decoration: _inputDecoration(hint: 'Provide full details about performers, atmosphere, entry rules, etc.'),
+                    decoration: _inputDecoration(
+                      hint:
+                          'Provide full details about performers, atmosphere, entry rules, etc.',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Detailed description is required';
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Detailed description is required';
+                      }
                       return null;
                     },
                   ),
@@ -387,7 +419,10 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   const SizedBox(height: 22),
 
                   // Section 2: Date & Time
-                  _buildSectionHeader('2. Date & Timing Schedule', Icons.calendar_today_outlined),
+                  _buildSectionHeader(
+                    '2. Date & Timing Schedule',
+                    Icons.calendar_today_outlined,
+                  ),
                   const SizedBox(height: 10),
 
                   Row(
@@ -460,7 +495,11 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded, size: 13, color: Color(0xFFDC2626)),
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          size: 13,
+                          color: Color(0xFFDC2626),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'End time must be later than start time for same-day events',
@@ -487,7 +526,10 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   const SizedBox(height: 22),
 
                   // Section 3: Venue Information
-                  _buildSectionHeader('3. Venue & Format', Icons.place_outlined),
+                  _buildSectionHeader(
+                    '3. Venue & Format',
+                    Icons.place_outlined,
+                  ),
                   const SizedBox(height: 10),
 
                   _buildFieldLabel('Venue Format *'),
@@ -502,7 +544,9 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                             Icon(
                               vt.icon,
                               size: 14,
-                              color: isSelected ? VendorColors.primaryOrange : VendorColors.secondaryText,
+                              color: isSelected
+                                  ? VendorColors.primaryOrange
+                                  : VendorColors.secondaryText,
                             ),
                             const SizedBox(width: 6),
                             Text(vt.label),
@@ -512,12 +556,18 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         selectedColor: VendorColors.lightOrange,
                         backgroundColor: Colors.white,
                         side: BorderSide(
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.border,
                         ),
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? VendorColors.primaryOrange : VendorColors.primaryText,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? VendorColors.primaryOrange
+                              : VendorColors.primaryText,
                         ),
                         onSelected: (val) {
                           if (val) setState(() => _venueType = vt);
@@ -531,10 +581,13 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     _buildFieldLabel('Venue / Ground Name *'),
                     TextFormField(
                       controller: _venueNameController,
-                      decoration: _inputDecoration(hint: 'e.g. Royal Palms Arena / Balewadi Stadium'),
+                      decoration: _inputDecoration(
+                        hint: 'e.g. Royal Palms Arena / Balewadi Stadium',
+                      ),
                       style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
-                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                        if (_venueType.requiresPhysicalAddress &&
+                            (val == null || val.trim().isEmpty)) {
                           return 'Venue name is required';
                         }
                         return null;
@@ -545,10 +598,13 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     _buildFieldLabel('Street Address *'),
                     TextFormField(
                       controller: _addressController,
-                      decoration: _inputDecoration(hint: 'e.g. Survey No. 45, North Main Road'),
+                      decoration: _inputDecoration(
+                        hint: 'e.g. Survey No. 45, North Main Road',
+                      ),
                       style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
-                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                        if (_venueType.requiresPhysicalAddress &&
+                            (val == null || val.trim().isEmpty)) {
                           return 'Address is required';
                         }
                         return null;
@@ -562,7 +618,8 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                       decoration: _inputDecoration(hint: 'e.g. Pune'),
                       style: GoogleFonts.poppins(fontSize: 13),
                       validator: (val) {
-                        if (_venueType.requiresPhysicalAddress && (val == null || val.trim().isEmpty)) {
+                        if (_venueType.requiresPhysicalAddress &&
+                            (val == null || val.trim().isEmpty)) {
                           return 'City is required';
                         }
                         return null;
@@ -590,13 +647,18 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   const SizedBox(height: 22),
 
                   // Section 4: Additional Details
-                  _buildSectionHeader('4. Organizer & Entry Guidelines', Icons.shield_outlined),
+                  _buildSectionHeader(
+                    '4. Organizer & Entry Guidelines',
+                    Icons.shield_outlined,
+                  ),
                   const SizedBox(height: 10),
 
                   _buildFieldLabel('Organizer / Brand Name'),
                   TextFormField(
                     controller: _organizerController,
-                    decoration: _inputDecoration(hint: 'e.g. Blue Mist Productions'),
+                    decoration: _inputDecoration(
+                      hint: 'e.g. Blue Mist Productions',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
@@ -604,16 +666,23 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   _buildFieldLabel('Age Guidance / Restrictions (Optional)'),
                   TextFormField(
                     controller: _ageGuidanceController,
-                    decoration: _inputDecoration(hint: 'e.g. 18+ Only, Family Friendly, All Ages Welcome'),
+                    decoration: _inputDecoration(
+                      hint: 'e.g. 18+ Only, Family Friendly, All Ages Welcome',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
                   const SizedBox(height: 12),
-                  _buildFieldLabel('Event Instructions & Guidelines (Optional)'),
+                  _buildFieldLabel(
+                    'Event Instructions & Guidelines (Optional)',
+                  ),
                   TextFormField(
                     controller: _instructionsController,
                     maxLines: 2,
-                    decoration: _inputDecoration(hint: 'e.g. Gates open 1 hour before start. Outside food prohibited.'),
+                    decoration: _inputDecoration(
+                      hint:
+                          'e.g. Gates open 1 hour before start. Outside food prohibited.',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
@@ -621,7 +690,9 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   _buildFieldLabel('Inquiry Contact Mobile or Email'),
                   TextFormField(
                     controller: _contactController,
-                    decoration: _inputDecoration(hint: 'e.g. events@agency.com / +91 98765 43210'),
+                    decoration: _inputDecoration(
+                      hint: 'Email or 10-digit mobile number',
+                    ),
                     style: GoogleFonts.poppins(fontSize: 13),
                   ),
 

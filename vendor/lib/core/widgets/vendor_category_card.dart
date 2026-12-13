@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
 
-enum VendorCategoryType {
-  retailShop,
-  localServices,
-  eventOrganizer,
-}
+enum VendorCategoryType { retailShop, localServices, eventOrganizer }
 
 extension VendorCategoryTypeExtension on VendorCategoryType {
   String get title {
@@ -107,10 +103,14 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: isSelected ? VendorColors.lightOrange.withValues(alpha: 0.65) : Colors.white,
+          color: isSelected
+              ? VendorColors.lightOrange.withValues(alpha: 0.65)
+              : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+            color: isSelected
+                ? VendorColors.primaryOrange
+                : VendorColors.border,
             width: isSelected ? 2.0 : 1.2,
           ),
           boxShadow: [
@@ -154,7 +154,9 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                     child: Icon(
                       widget.data.icon,
                       size: 26,
-                      color: isSelected ? VendorColors.primaryOrange : widget.data.iconColor,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : widget.data.iconColor,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -192,9 +194,14 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                         ),
                         const SizedBox(height: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.white : VendorColors.surfaceSubtle,
+                            color: isSelected
+                                ? Colors.white
+                                : VendorColors.surfaceSubtle,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -220,9 +227,13 @@ class _VendorCategoryCardState extends State<VendorCategoryCard> {
                     height: 24,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isSelected ? VendorColors.primaryOrange : Colors.white,
+                      color: isSelected
+                          ? VendorColors.primaryOrange
+                          : Colors.white,
                       border: Border.all(
-                        color: isSelected ? VendorColors.primaryOrange : VendorColors.border,
+                        color: isSelected
+                            ? VendorColors.primaryOrange
+                            : VendorColors.border,
                         width: 2,
                       ),
                     ),

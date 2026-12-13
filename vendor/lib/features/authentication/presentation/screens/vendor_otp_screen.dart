@@ -12,11 +12,7 @@ import '../../../vendor_registration/data/models/vendor_registration_draft.dart'
 import 'vendor_login_screen.dart';
 import 'vendor_terms_consent_screen.dart';
 
-enum VendorOtpFlow {
-  login,
-  registration,
-  forgotPassword,
-}
+enum VendorOtpFlow { login, registration, forgotPassword }
 
 /// SCREEN 07 – VENDOR OTP VERIFICATION SCREEN
 /// 6-digit verification interface featuring the security shield badge, masked phone display,
@@ -46,8 +42,10 @@ class VendorOtpScreen extends StatefulWidget {
 }
 
 class _VendorOtpScreenState extends State<VendorOtpScreen> {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
   int _countdown = 30;
@@ -171,7 +169,10 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: VendorColors.primaryText),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: VendorColors.primaryText,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -185,9 +186,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
               const SizedBox(height: 12),
 
               // Shield Icon with Lock & Green Checkmark Badge
-              const Center(
-                child: AuthShieldBadge(size: 90),
-              ),
+              const Center(child: AuthShieldBadge(size: 90)),
 
               const SizedBox(height: 22),
 
@@ -244,11 +243,15 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                         fillColor: const Color(0xFFFFF9F4),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: VendorColors.border),
+                          borderSide: const BorderSide(
+                            color: VendorColors.border,
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
