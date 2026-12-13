@@ -34,6 +34,8 @@ export async function supabaseSendEmailCode(email) {
   if (!error) return null;
   console.error('supabase email code send failed:', error.status, error.code, error.message);
   if (isRateLimit(error)) return { status: 429, message: 'Please wait a minute before asking for another code.' };
+  // "Error sending ... email": Supabase could not log in to the SMTP server set
+  // in Authentication → Emails → SMTP Settings. Its Auth logs have the reason.
   return { status: 502, message: 'Could not send the email right now. Please try again later.' };
 }
 

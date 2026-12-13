@@ -10,6 +10,12 @@ export function errorHandler(err, req, res, next) {
   if (err instanceof HttpError && err.status < 500) {
     return res.status(err.status).json({ success: false, error: err.message });
   }
+  // fail(502/503, '...') carries a message written for the user (for example
+  // "Could not send the email"); only plain 500s hide their details.
+  if (err instanceof HttpError && err.status > 500 && !err.cause) {
+    console.error('API error:', req.method, req.originalUrl, err.status, err.message);
+    return res.status(err.status).json({ success: false, error: err.message });
+  }
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ success: false, error: 'Invalid JSON body.' });
   }
