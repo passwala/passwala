@@ -17,34 +17,6 @@ class OrderInvoiceScreen extends StatelessWidget {
 
   const OrderInvoiceScreen({super.key, this.invoice});
 
-  void _handlePrintPreview(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Invoice print preview: Official printable PDF generation will activate after verified merchant billing integration.',
-          style: GoogleFonts.poppins(fontSize: 12),
-        ),
-        backgroundColor: const Color(0xFF171717),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _handleDownloadPreview(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Invoice download preview: Digital invoice receipts will be downloadable once cloud invoice archiving is connected.',
-          style: GoogleFonts.poppins(fontSize: 12),
-        ),
-        backgroundColor: const Color(0xFF171717),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.of(context).size.width > 600;
@@ -72,7 +44,7 @@ class OrderInvoiceScreen extends StatelessWidget {
               ),
             ),
             Text(
-              'Order Details & Tax Invoice',
+              'Items, charges and payment',
               style: GoogleFonts.poppins(
                 color: const Color(0xFF6B6B6B),
                 fontSize: 11,
@@ -81,23 +53,6 @@ class OrderInvoiceScreen extends StatelessWidget {
             ),
           ],
         ),
-        actions: [
-          if (hasGenuine) ...[
-            IconButton(
-              icon: const Icon(Icons.print_outlined, color: Color(0xFF171717)),
-              tooltip: 'Print Invoice Preview',
-              onPressed: () => _handlePrintPreview(context),
-            ),
-            IconButton(
-              icon: const Icon(
-                Icons.download_outlined,
-                color: Color(0xFF171717),
-              ),
-              tooltip: 'Download Invoice Preview',
-              onPressed: () => _handleDownloadPreview(context),
-            ),
-          ],
-        ],
       ),
       body: hasGenuine
           ? _buildInvoiceContent(context)
@@ -153,7 +108,7 @@ class OrderInvoiceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'No Verified Order Selected',
+              'Order not found',
               style: GoogleFonts.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -162,7 +117,7 @@ class OrderInvoiceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Passwala strictly adheres to financial integrity rules. We do not generate fictitious order IDs, simulated invoice lines, or fake GST registration records. Once an authentic order is placed and confirmed by a partner shop on the live platform, its itemized receipt and tax invoice will appear here.',
+              'We could not load this order. Check your internet and open it again from My Bookings.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 12,
@@ -181,7 +136,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Return to Previous Screen',
+                'Go Back',
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
               ),
             ),
@@ -307,7 +262,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                   )
                 else
                   Text(
-                    'Tax details will appear after verified merchant and tax integration.',
+                    'GST number not provided by the shop.',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
@@ -467,7 +422,7 @@ class OrderInvoiceScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Preview Notice: This document is a digital order breakdown preview and does not constitute a legal tax invoice until commercial activation.',
+                    'This is an order summary, not a GST tax invoice. Ask the shop for a tax invoice if you need one.',
                     style: GoogleFonts.poppins(
                       fontSize: 10.5,
                       color: const Color(0xFF6B6B6B),

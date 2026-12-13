@@ -162,7 +162,10 @@ class ShopItem {
       category: category?['name']?.toString() ?? 'Shop',
       imageUrl: s['image_url']?.toString(),
       isOpen: isOpen,
-      rating: double.tryParse(s['rating']?.toString() ?? ''),
+      // A rating is shown only once someone has reviewed the shop.
+      rating: ((s['rating_count'] as num?) ?? 0) > 0
+          ? double.tryParse(s['rating']?.toString() ?? '')
+          : null,
       reviewCount: s['rating_count'] as int?,
       serverDistanceKm: double.tryParse(s['distance_km']?.toString() ?? ''),
       latitude: double.tryParse(s['latitude']?.toString() ?? ''),
@@ -2073,7 +2076,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                                 Switch(
                                   value: tempOpenNow,
                                   activeThumbColor: Colors.white,
-                    activeTrackColor: AppColors.primary,
+                                  activeTrackColor: AppColors.primary,
                                   onChanged: (val) {
                                     setSheetState(() => tempOpenNow = val);
                                   },

@@ -179,7 +179,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
             ),
             const SizedBox(height: 18),
             Text(
-              'Event Registration Preview',
+              'Not available online',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 18,
@@ -189,7 +189,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Event registration and ticketing are coming soon. Real ticket booking, seat reservation, and attendee confirmation will be available after backend and organizer integration.\n\nNo ticket has been issued and no payment was charged.',
+              'This event is not listed on Passwala, so it cannot be booked here.\n\nNo ticket was issued and no payment was taken.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 13,
@@ -204,36 +204,13 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.confirmation_number_outlined, size: 18),
                 label: Text(
-                  'Preview Event E-Ticket',
+                  'Close',
                   style: GoogleFonts.poppins(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  final pass = EventTicketModel(
-                    event: widget.event,
-                    organizerName: widget.event.organizerName,
-                    organizerContact: widget.event.organizerContact,
-                    ticketType: widget.event.isFree
-                        ? 'Free Pass'
-                        : 'General Admission',
-                    ticketQuantity: _ticketQuantity,
-                    attendeeName: name,
-                    attendeeEmail: email,
-                    attendeePhone: phone,
-                    issuedAt: DateTime.now(),
-                    status: 'Upcoming',
-                  );
-                  EventPassSession.passes.add(pass);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EventETicketScreen(ticket: pass),
-                    ),
-                  );
-                },
+                onPressed: () => Navigator.pop(ctx),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -688,7 +665,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Ticket quantity is for preview only. Actual availability will be confirmed after organizer integration.',
+            'Seats are confirmed when you book. If the event is full, you will see a message.',
             style: GoogleFonts.poppins(
               fontSize: 11.5,
               color: AppColors.textSecondary,
@@ -748,7 +725,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
                 ? 'This event has no registration or ticket fee.'
                 : (hasPrice
                       ? 'Base price: ${widget.event.priceDisplay} × $_ticketQuantity pass(es).'
-                      : 'Final ticket pricing and payment options will be specified when organizer integration completes.'),
+                      : 'The organiser has not set a ticket price yet.'),
             style: GoogleFonts.poppins(
               fontSize: 11.5,
               color: AppColors.textSecondary,
@@ -773,7 +750,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Registration Preview Notice',
+            'Before you book',
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -782,7 +759,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'This screen demonstrates Passwala event registration flow. No live reservations, barcodes, or payments are processed at this stage.',
+            'Your booking ID is shown after booking and saved in My Bookings. Pay at the venue unless the organiser says otherwise. You can cancel from My Bookings before the event starts.',
             style: GoogleFonts.poppins(
               fontSize: 11.5,
               color: AppColors.textSecondary,
@@ -821,12 +798,14 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  'Submit Registration Request',
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                Flexible(
+                  child: Text(
+                    'Confirm Booking',
+                    style: GoogleFonts.poppins(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

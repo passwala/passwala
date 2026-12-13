@@ -390,7 +390,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Backend Integration Pending',
+              'These items cannot be ordered',
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -399,7 +399,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Real order placement and payment gateway integration will be available in an upcoming release. No real order was placed and no payment was processed.',
+              'Some items in your cart are not from a Passwala shop. Remove them, then add items from a shop page to order. No order was placed and no payment was taken.',
               style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
@@ -419,7 +419,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Preview Summary',
+                    'Summary',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

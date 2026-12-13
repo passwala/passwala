@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../utils/quick_actions.dart';
+import '../utils/format.dart';
 import '../controllers/saved_items_controller.dart';
 import '../models/event_model.dart';
 import 'event_booking_screen.dart';
@@ -66,15 +68,14 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
   }
 
   void _shareEvent() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Event link copied to clipboard. (Frontend share preview)',
-          style: GoogleFonts.poppins(fontSize: 12.5),
-        ),
-        backgroundColor: AppColors.textPrimary,
-        duration: const Duration(seconds: 2),
-      ),
+    final e = widget.event;
+    QuickActions.share(
+      [
+        e.title,
+        if (e.startDateTime != null) Fmt.date(e.startDateTime),
+        if (e.venue != null) e.venue!,
+        'Book on the Passwala app.',
+      ].join('\n'),
     );
   }
 
@@ -174,16 +175,12 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     onPressed: selectedReason == null
                         ? null
                         : () {
+                            final messenger = ScaffoldMessenger.of(context);
                             Navigator.pop(ctx);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Report submitted in preview mode. Event moderation will activate after backend integration.',
-                                  style: GoogleFonts.poppins(fontSize: 12.5),
-                                ),
-                                backgroundColor: AppColors.textPrimary,
-                                duration: const Duration(seconds: 3),
-                              ),
+                            QuickActions.report(
+                              messenger,
+                              what: widget.event.title,
+                              reason: selectedReason!,
                             );
                           },
                     style: ElevatedButton.styleFrom(

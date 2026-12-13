@@ -4,14 +4,12 @@ import '../constants/app_colors.dart';
 import '../constants/category_style.dart';
 import '../widgets/passwala_nav_tab.dart';
 import '../models/order_invoice_model.dart';
-import '../models/service_appointment_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'order_invoice_screen.dart';
 import 'profile_screen.dart';
-import 'service_appointment_management_screen.dart';
 
 /// Passwala – Screen 11: Bookings Screen
 ///
@@ -581,23 +579,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(ctx).pop();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => OrderInvoiceScreen(
-                            invoice: OrderInvoiceModel(
-                              orderReference: item.id,
-                              shopName: item.title,
-                              shopAddress: item.location,
-                              items: const [],
-                              paymentStatus:
-                                  item.status == BookingStatus.completed
-                                  ? 'Paid'
-                                  : 'Pending',
-                            ),
-                          ),
-                        ),
-                      );
+                      _openInvoice(item);
                     },
                     icon: const Icon(
                       Icons.receipt_long_outlined,
@@ -605,61 +587,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       color: AppColors.primary,
                     ),
                     label: Text(
-                      'View Order Details & Tax Invoice',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.primary),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (item.category == BookingCategoryType.services) ...[
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ServiceAppointmentManagementScreen(
-                            initialAppointments: [
-                              ServiceAppointmentModel(
-                                id: item.id,
-                                serviceName: item.title,
-                                serviceCategory: 'Home Service',
-                                providerName: 'Assigned Partner Pro',
-                                appointmentDate: DateTime.now(),
-                                appointmentTime: item.time,
-                                location: item.location,
-                                status: item.status == BookingStatus.completed
-                                    ? 'Completed'
-                                    : item.status == BookingStatus.cancelled
-                                    ? 'Cancelled'
-                                    : 'Upcoming',
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(
-                      Icons.calendar_month_outlined,
-                      size: 18,
-                      color: AppColors.primary,
-                    ),
-                    label: Text(
-                      'Manage Appointment & Reschedule',
+                      'View Order Details',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -735,6 +663,51 @@ class _BookingsScreenState extends State<BookingsScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Loads the order from the server and opens its summary.
+  Future<void> _openInvoice(BookingItem item) async {
+    final id = item.serverId;
+    OrderInvoiceModel? invoice;
+    if (id != null) {
+      final r = await ApiService().getBooking(id);
+      final b = r.ok ? r.data['booking'] : null;
+      if (b is Map) {
+        final shop = b['shop'] is Map ? b['shop'] as Map : const {};
+        final paidBy = b['payment_method'] == 'wallet'
+            ? 'Passwala wallet'
+            : 'Cash on delivery';
+        final paid = b['payment_status']?.toString() ?? 'pending';
+        invoice = OrderInvoiceModel(
+          orderReference: b['reference']?.toString(),
+          shopName: shop['name']?.toString() ?? item.title,
+          shopAddress: shop['address']?.toString(),
+          items: [
+            for (final x in (b['items'] as List? ?? const []))
+              if (x is Map)
+                InvoiceItemRecord(
+                  productName: x['product_name']?.toString() ?? 'Item',
+                  quantity: int.tryParse('${x['quantity']}') ?? 1,
+                  unitPrice: Fmt.toDouble(x['unit_price']),
+                ),
+          ],
+          subtotal: Fmt.toDouble(b['subtotal']),
+          deliveryCharge: Fmt.toDouble(b['delivery_fee']),
+          discount: Fmt.toDouble(b['discount']) > 0
+              ? Fmt.toDouble(b['discount'])
+              : null,
+          finalTotal: Fmt.toDouble(b['total']),
+          paymentMethod: paidBy,
+          paymentStatus: paid[0].toUpperCase() + paid.substring(1),
+          orderDate: Fmt.parse(b['created_at']),
+        );
+      }
+    }
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => OrderInvoiceScreen(invoice: invoice)),
     );
   }
 

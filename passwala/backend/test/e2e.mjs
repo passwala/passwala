@@ -141,9 +141,16 @@ try {
   r = await call('GET', '/me'); ok('/me needs login', r.status === 401);
   r = await call('GET', '/me', null, token + 'x'); ok('tampered token rejected', r.status === 401);
   r = await call('GET', '/me', null, token); ok('/me returns user', r.status === 200 && r.json.user.phoneNumber === '+919876543210');
+  r = await call('PATCH', '/me', { fullName: 'Karan D' }, token);
+  ok('update name', r.status === 200 && r.json.user.name === 'Karan D', JSON.stringify(r));
   r = await call('PATCH', '/me', { fullName: 'Karan D', email: 'Karan@Example.com' }, token);
-  ok('update profile', r.status === 200 && r.json.user.email === 'karan@example.com' && r.json.user.name === 'Karan D', JSON.stringify(r));
-  r = await call('PATCH', '/me', { email: 'not-an-email' }, token); ok('bad email rejected', r.status === 400);
+  ok('email is not changed by a plain save (needs a code)', r.status === 400 && /Verify the new email/.test(r.json.error), JSON.stringify(r.json));
+  r = await call('GET', '/me', null, token); ok('email still empty until verified', !r.json.user.email);
+  r = await call('PATCH', '/me', { phone: '9876500001' }, token);
+  ok('mobile is not changed by a plain save (needs OTP)', r.status === 400 && /WhatsApp OTP/.test(r.json.error));
+  r = await call('POST', '/me/email/send-code', { email: 'not-an-email' }, token, '10.5.5.1'); ok('bad email rejected', r.status === 400);
+  // An older account that saved an email before codes were needed.
+  await client.query(`update app_users set email = 'karan@example.com' where phone = '9876543210'`);
 
   // ---- email + password login
   const EIP = '10.8.8.8';
@@ -180,10 +187,43 @@ try {
   r = await loginEmail('karan@example.com', 'Secret123');
   ok('5 wrong passwords lock email login', pwGuesses.filter((g) => g.status === 429).length >= 1 && r.status === 429, JSON.stringify(pwGuesses.map((g) => g.status)));
   await client.query(`update app_users set password_locked_until = null, password_failed = 0 where email='karan@example.com'`);
-  r = await call('PATCH', '/me', { email: 'karan2@example.com' }, token);
-  ok('changing email needs verifying again', r.status === 200 && r.json.user.emailVerified === false);
-  r = await loginEmail('karan2@example.com', 'Secret123'); ok('unverified new email cannot log in', r.status === 400 && /not verified/.test(r.json.error));
-  r = await call('PATCH', '/me', { email: 'karan@example.com' }, token);
+  // ---- change email: code goes to the NEW email, profile keeps the old one until then
+  await client.query(`update app_email_codes set last_sent_at = now() - interval '2 minutes'`);
+  r = await call('POST', '/me/email/send-code', { email: 'Karan2@Example.com' }, token, '10.5.5.2');
+  const changeCode = r.json.code;
+  ok('code sent to the new email', r.status === 200 && r.json.email === 'karan2@example.com' && /^\d{6}$/.test(changeCode), JSON.stringify(r.json));
+  r = await call('GET', '/me', null, token);
+  ok('old email stays (and stays verified) until the new one is verified', r.json.user.email === 'karan@example.com' && r.json.user.emailVerified === true);
+  r = await loginEmail('karan2@example.com', 'Secret123'); ok('new email cannot log in before it is verified', r.status === 404);
+  r = await call('POST', '/me/email/verify', { email: 'karan2@example.com', code: changeCode === '000000' ? '111111' : '000000' }, token);
+  ok('wrong code: email not changed', r.status === 400);
+  r = await call('POST', '/me/email/verify', { email: 'karan@example.com', code: changeCode }, token);
+  ok('code for the new email does not work for another email', r.status === 400);
+  await client.query(`update app_email_codes set last_sent_at = now() - interval '2 minutes'`);
+  r = await call('POST', '/me/email/send-code', { email: 'karan2@example.com' }, token, '10.5.5.3');
+  const changeCode2 = r.json.code;
+  r = await call('POST', '/me/email/verify', { email: 'karan2@example.com', code: changeCode2 }, token);
+  ok('right code changes the email, verified', r.status === 200 && r.json.user.email === 'karan2@example.com' && r.json.user.emailVerified === true, JSON.stringify(r.json));
+  r = await loginEmail('karan2@example.com', 'Secret123'); ok('new email logs in', r.status === 200);
+  r = await loginEmail('karan@example.com', 'Secret123'); ok('old email no longer logs in', r.status === 404);
+  await client.query(`insert into app_users (phone, full_name, email) values ('9876500002', 'Other', 'taken@example.com')`);
+  r = await call('POST', '/me/email/send-code', { email: 'taken@example.com' }, token, '10.5.5.4');
+  ok('email of another account refused', r.status === 409);
+  await client.query(`update app_users set email = 'karan@example.com' where phone = '9876543210'`);
+
+  // ---- change mobile: WhatsApp OTP to the NEW number first
+  r = await call('POST', '/me/phone/send-otp', { phone: '9876543210' }, token, '10.6.6.1'); ok('same number refused', r.status === 400);
+  r = await call('POST', '/me/phone/send-otp', { phone: '9876500002' }, token, '10.6.6.2'); ok('number of another account refused', r.status === 409);
+  r = await call('POST', '/me/phone/send-otp', { phone: '98765 00001' }, token, '10.6.6.3');
+  const phoneOtp = r.json.otp;
+  ok('OTP sent to the new number', r.status === 200 && /^\d{6}$/.test(phoneOtp), JSON.stringify(r.json));
+  r = await call('GET', '/me', null, token); ok('number unchanged until verified', r.json.user.phoneNumber === '+919876543210');
+  r = await call('POST', '/me/phone/verify', { phone: '9876500001', otp: phoneOtp === '111111' ? '222222' : '111111' }, token, '10.6.6.4');
+  ok('wrong OTP: number not changed', r.status === 400);
+  r = await call('POST', '/me/phone/verify', { phone: '9876500001', otp: phoneOtp }, token, '10.6.6.5');
+  ok('right OTP changes the number', r.status === 200 && r.json.user.phoneNumber === '+919876500001', JSON.stringify(r.json));
+  await client.query(`update app_users set phone = '9876543210' where phone = '9876500001'`);
+  await client.query(`delete from app_users where phone = '9876500002'`);
 
   // ---- addresses
   r = await call('POST', '/me/addresses', { label: 'Home', fullAddress: '12 Shanti Nagar', city: 'Ahmedabad', postalCode: '380009' }, token);
@@ -207,6 +247,7 @@ try {
   r = await call('GET', '/events'); ok('upcoming events', r.json.events.length === 3);
   const events = r.json.events;
   r = await call('GET', '/search?q=rice'); ok('search', r.json.products.length === 1);
+  ok('search product carries its shop', r.json.products[0]?.shop?.id && r.json.products[0].shop.category?.name);
   r = await call('GET', '/shops?lat=21.1950&lng=72.7900'); ok('near Surat: no Ahmedabad shops', r.status === 200 && r.json.shops.length === 0);
   r = await call('GET', '/shops?lat=23.0290&lng=72.5570');
   ok('near CG Road: nearest first with distance', r.json.shops.length === 3 && r.json.shops[0].name === 'City Mart Supermarket'

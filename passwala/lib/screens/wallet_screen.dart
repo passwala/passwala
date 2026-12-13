@@ -4,7 +4,6 @@ import '../constants/app_colors.dart';
 import '../models/transaction_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
-import 'payment_methods_screen.dart';
 import 'transaction_history_screen.dart';
 
 /// Screen 93 – Wallet
@@ -100,7 +99,7 @@ class _WalletView extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              'Wallet Top-up Preview',
+              'Adding money is not available yet',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 18,
@@ -110,7 +109,7 @@ class _WalletView extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Passwala Wallet integration is in preview mode. Adding funds, bank transfers, and automated balance top-ups will be enabled once RBI-compliant payment gateway integration is live.',
+              'Refunds from cancelled orders and bookings come back to your wallet, and you can pay for orders with it at checkout.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 13,
@@ -131,7 +130,7 @@ class _WalletView extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Understood',
+                  'OK',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -185,7 +184,7 @@ class _WalletView extends StatelessWidget {
               ),
             ),
             Text(
-              'Wallet Foundation',
+              'Refunds & payments',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -264,7 +263,7 @@ class _WalletView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Preview Mode',
+                          'Passwala',
                           style: GoogleFonts.poppins(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -292,7 +291,7 @@ class _WalletView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Wallet Inactive',
+                          '₹0.00',
                           style: GoogleFonts.poppins(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
@@ -301,7 +300,7 @@ class _WalletView extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Live balance will activate upon payment setup',
+                          'Log in to see your wallet balance',
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             color: const Color(0xFF9E9E9E),
@@ -322,7 +321,7 @@ class _WalletView extends StatelessWidget {
                         size: 18,
                       ),
                       label: Text(
-                        'Add Money (Preview)',
+                        'Add Money',
                         style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -356,26 +355,6 @@ class _WalletView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Shortcut 1: Saved Payment Methods -> Screen 94
-            _buildOptionCard(
-              icon: Icons.credit_card_outlined,
-              iconBg: const Color(0xFFFFF1E6),
-              iconColor: AppColors.primary,
-              title: 'Saved Payment Methods',
-              subtitle: 'UPI, credit/debit cards & payment options',
-              badge: 'Preview',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const PaymentMethodsScreen(),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 12),
-
             // Shortcut 2: Transaction History -> Screen 96 (Future)
             _buildOptionCard(
               icon: Icons.receipt_long_outlined,
@@ -383,7 +362,7 @@ class _WalletView extends StatelessWidget {
               iconColor: const Color(0xFFFF6B00),
               title: 'Transaction History',
               subtitle: 'Statement of debits, refunds & wallet credits',
-              badge: 'Preview',
+              badge: '${transactions?.length ?? 0}',
               onTap: () => _showTransactionHistoryNotice(context),
             ),
 
@@ -400,51 +379,107 @@ class _WalletView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFEDEDED)),
+            if (transactions != null && transactions!.isNotEmpty)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFEDEDED)),
+                ),
+                child: Column(
+                  children: [
+                    for (final tx in transactions!.take(5))
+                      ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: tx.isCredit
+                              ? const Color(0xFFE8F7EE)
+                              : const Color(0xFFFFF1E6),
+                          child: Icon(
+                            tx.isCredit
+                                ? Icons.south_west_rounded
+                                : Icons.north_east_rounded,
+                            size: 18,
+                            color: tx.isCredit
+                                ? const Color(0xFF16A34A)
+                                : AppColors.primary,
+                          ),
+                        ),
+                        title: Text(
+                          tx.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${tx.type} • ${Fmt.date(tx.dateTime)}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: const Color(0xFF6B6B6B),
+                          ),
+                        ),
+                        trailing: Text(
+                          '${tx.isCredit ? '+' : '-'}₹${tx.amount.toStringAsFixed(2)}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: tx.isCredit
+                                ? const Color(0xFF16A34A)
+                                : const Color(0xFF171717),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFEDEDED)),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.history_toggle_off_rounded,
+                        color: Color(0xFF9E9E9E),
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'No Transactions Yet',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF262626),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'When you make payments or receive instant refunds, your wallet transactions will appear here.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: const Color(0xFF6B6B6B),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF5F5F5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.history_toggle_off_rounded,
-                      color: Color(0xFF9E9E9E),
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'No Transactions Yet',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF262626),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'When you make payments or receive instant refunds, your wallet transactions will appear here.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: const Color(0xFF6B6B6B),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
 
             const SizedBox(height: 24),
 
@@ -467,7 +502,7 @@ class _WalletView extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Financial Notice: Passwala Wallet will feature RBI-compliant escrow integration. In this UI-only phase, no banking credentials or payments are connected.',
+                      'Refunds for cancelled orders and bookings are added here automatically. No bank or card details are stored in the app.',
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: const Color(0xFF9A3412),

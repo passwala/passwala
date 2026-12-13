@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import 'nearby_shops_screen.dart';
@@ -65,6 +66,36 @@ class _ShopReviewsScreenState extends State<ShopReviewsScreen> {
         : <ShopReview>[];
     _filteredReviews = List<ShopReview>.from(_allReviews);
     _applyFilterAndSort();
+    if (widget.initialReviews == null) _loadFromServer();
+  }
+
+  /// Published reviews of this shop, newest first.
+  Future<void> _loadFromServer() async {
+    if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(widget.shop.id)) return;
+    final r = await ApiService().getReviews('shop', widget.shop.id);
+    if (!mounted || !r.ok) return;
+    String date(dynamic v) {
+      final d = DateTime.tryParse(v?.toString() ?? '')?.toLocal();
+      return d == null ? '' : '${d.day}/${d.month}/${d.year}';
+    }
+
+    _allReviews = [
+      for (final x in (r.data['reviews'] as List? ?? const []))
+        if (x is Map)
+          ShopReview(
+            id: x['id'].toString(),
+            customerName:
+                ((x['user'] is Map ? x['user']['full_name'] : null) ??
+                        'Passwala customer')
+                    .toString(),
+            rating: double.tryParse(x['rating'].toString()) ?? 0,
+            reviewDate: date(x['created_at']),
+            reviewText: [x['title'], x['comment']]
+                .where((s) => s != null && s.toString().trim().isNotEmpty)
+                .join(' – '),
+          ),
+    ];
+    _applyFilterAndSort();
   }
 
   void _applyFilterAndSort() {
@@ -90,16 +121,18 @@ class _ShopReviewsScreenState extends State<ShopReviewsScreen> {
     });
   }
 
-  void _openWriteReviewSheet() {
-    Navigator.push(
+  Future<void> _openWriteReviewSheet() async {
+    final published = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => WriteReviewScreen(
           targetName: widget.shop.name,
           targetType: 'Store',
+          targetId: widget.shop.id,
         ),
       ),
     );
+    if (published == true) _loadFromServer();
   }
 
   void _openSortMenu() {
@@ -893,7 +926,7 @@ class _WriteReviewBottomSheetState extends State<_WriteReviewBottomSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Review submission will be available after backend integration. Thank you for your feedback!',
+          'Thank you for your feedback!',
           style: GoogleFonts.poppins(
             fontSize: 13,
             fontWeight: FontWeight.w500,

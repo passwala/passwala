@@ -110,7 +110,9 @@ class _NotificationPreferencesScreenState
       }),
     );
     // Turning notifications on also needs the phone's permission.
-    if (_masterEnabled && mounted && !await NotificationPermission.isGranted()) {
+    if (_masterEnabled &&
+        mounted &&
+        !await NotificationPermission.isGranted()) {
       if (!mounted) return;
       await NotificationPermission.turnOn(context);
     }

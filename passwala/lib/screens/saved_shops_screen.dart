@@ -136,7 +136,7 @@ class _SavedShopsScreenState extends State<SavedShopsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Saved items are currently available only in this frontend preview session.',
+                        'Saved items are kept in your Passwala account.',
                         style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,

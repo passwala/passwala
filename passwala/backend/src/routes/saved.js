@@ -14,7 +14,11 @@ router.get('/saved', requireUser, handle(async (req, res) => {
   const result = { shop: [], product: [], service: [], event: [] };
   await Promise.all(Object.entries(TARGET_TABLES).map(async ([type, table]) => {
     const ids = rows.filter((r) => r.item_type === type).map((r) => r.item_id);
-    if (ids.length) result[type] = check(await db.from(table).select('*').in('id', ids));
+    // Same shape as the catalog lists; a product carries its shop (the cart needs it).
+    const columns = type === 'product'
+      ? '*, shop:app_shops(*, category:app_categories(id, name, icon))'
+      : '*, category:app_categories(id, name, icon)';
+    if (ids.length) result[type] = check(await db.from(table).select(columns).in('id', ids));
   }));
   res.json({ success: true, shops: result.shop, products: result.product, services: result.service, events: result.event });
 }));

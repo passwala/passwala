@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../utils/quick_actions.dart';
 import '../controllers/saved_items_controller.dart';
 import 'service_booking_screen.dart';
 import 'service_listing_screen.dart';
@@ -98,96 +99,26 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> {
   }
 
   void _handleShare() {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.share_outlined, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Sharing "${widget.provider.name}"...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
+    final p = widget.provider;
+    QuickActions.share(
+      [
+        p.name,
+        p.serviceCategory,
+        p.address,
+        'Find it on the Passwala app.',
+      ].whereType<String>().where((x) => x.trim().isNotEmpty).join('\n'),
     );
   }
 
   void _handleCall() {
-    final phone = widget.provider.contactPhone;
-    if (phone == null || phone.trim().isEmpty) return;
-
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.call_outlined, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Dialling $phone...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    QuickActions.call(context, widget.provider.contactPhone);
   }
 
   void _handleDirections() {
-    final address = widget.provider.address;
-    if (address == null || address.trim().isEmpty) return;
-
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.directions_outlined,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Navigating to ${widget.provider.name}...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
+    QuickActions.directions(
+      context,
+      address: widget.provider.address,
+      name: widget.provider.name,
     );
   }
 
@@ -1027,9 +958,8 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> {
             ),
             const SizedBox(height: 12),
             if (hasPrice)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   Text(
                     'Starting from ',
@@ -1313,6 +1243,7 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => ServiceReviewScreen(
+                        serviceId: widget.provider.id,
                         providerName: widget.provider.name,
                         providerCategory: widget.provider.serviceCategory,
                       ),
@@ -1424,24 +1355,12 @@ class _ReportProviderBottomSheetState
 
   void _submitReport() {
     if (_selectedReasonIndex == -1) return;
-
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Thank you. We have received your feedback regarding ${widget.providerName}.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 3),
-      ),
+    QuickActions.report(
+      messenger,
+      what: widget.providerName,
+      reason: _reasons[_selectedReasonIndex],
     );
   }
 

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../services/api_service.dart';
 
 /// Passwala – Screen 112: Service Pro Rating & Feedback
 ///
 /// Dedicated review and rating portal for completed home & personal services.
 ///
 /// STRICT RULES:
-/// - Feedback is local preview only; does not modify live professional ratings.
+/// - Feedback is published on the server as the service's review.
 /// - Requires overall star rating; optional sub-categories are not mandatory.
 /// - Zero fake review counts, artificial badges, or fabricated provider credentials.
 class ServiceReviewScreen extends StatefulWidget {
@@ -16,8 +17,12 @@ class ServiceReviewScreen extends StatefulWidget {
   final String? providerCategory;
   final String? bookingReference;
 
+  /// Server id of the service being reviewed.
+  final String? serviceId;
+
   const ServiceReviewScreen({
     super.key,
+    this.serviceId,
     this.serviceName,
     this.providerName,
     this.providerCategory,
@@ -41,6 +46,7 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
   final TextEditingController _feedbackController = TextEditingController();
   final Set<String> _selectedTags = {};
   bool _hasSubmittedPreview = false;
+  bool _sending = false;
 
   final List<String> _tags = [
     'Professional',
@@ -73,61 +79,51 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
     }
   }
 
-  void _handleSubmitPreview() {
-    if (_hasSubmittedPreview) return;
-    setState(() => _hasSubmittedPreview = true);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.verified_outlined,
-              color: Color(0xFF059669),
-              size: 26,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'Feedback Preview Ready',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF171717),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Your service feedback preview is ready. Publishing will be available after backend integration.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: const Color(0xFF555555),
-            height: 1.45,
-          ),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: Text(
-              'Done',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
+  void _snack(String text, {bool error = false}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text, style: GoogleFonts.poppins(fontSize: 12.5)),
+        backgroundColor: error
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF171717),
+        behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  Future<void> _handleSubmitPreview() async {
+    if (_hasSubmittedPreview || _sending) return;
+    final id = widget.serviceId ?? '';
+    if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) {
+      _snack('Feedback can be given for Passwala services only.', error: true);
+      return;
+    }
+    final api = ApiService();
+    if (!await api.hasServerSession()) {
+      if (mounted) _snack('Please log in to give feedback.', error: true);
+      return;
+    }
+    setState(() => _sending = true);
+    final r = await api.addReview({
+      'targetType': 'service',
+      'targetId': id,
+      'rating': _overallRating,
+      'comment': _feedbackController.text.trim(),
+      'tags': _selectedTags.toList(),
+    });
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (!r.ok) {
+      _snack(
+        r.error ?? 'Could not send your feedback. Please try again.',
+        error: true,
+      );
+      return;
+    }
+    setState(() => _hasSubmittedPreview = true);
+    _snack('Thanks! Your feedback is published.');
+    Navigator.pop(context, true);
   }
 
   @override
@@ -249,23 +245,27 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (index) {
-                      final star = index + 1;
-                      return IconButton(
-                        icon: Icon(
-                          star <= _overallRating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: star <= _overallRating
-                              ? const Color(0xFFF59E0B)
-                              : const Color(0xFFD4D4D4),
-                          size: 38,
-                        ),
-                        onPressed: () => setState(() => _overallRating = star),
-                      );
-                    }),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        final star = index + 1;
+                        return IconButton(
+                          icon: Icon(
+                            star <= _overallRating
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            color: star <= _overallRating
+                                ? const Color(0xFFF59E0B)
+                                : const Color(0xFFD4D4D4),
+                            size: 38,
+                          ),
+                          onPressed: () =>
+                              setState(() => _overallRating = star),
+                        );
+                      }),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -464,7 +464,9 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: !_hasSubmittedPreview ? _handleSubmitPreview : null,
+                onPressed: !_hasSubmittedPreview && !_sending
+                    ? _handleSubmitPreview
+                    : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -473,15 +475,24 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: Text(
-                  _hasSubmittedPreview
-                      ? 'Feedback Preview Submitted'
-                      : 'Submit Feedback (Preview)',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: _sending
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        _hasSubmittedPreview
+                            ? 'Feedback Published'
+                            : 'Publish Feedback',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ],

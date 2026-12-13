@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../utils/quick_actions.dart';
 import '../controllers/saved_items_controller.dart';
 import 'nearby_shops_screen.dart';
 import 'product_listing_screen.dart';
@@ -112,30 +113,13 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
   }
 
   void _handleShare() {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.share_outlined, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Sharing "${widget.shop.name}"...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
+    final s = widget.shop;
+    QuickActions.share(
+      [
+        s.name,
+        s.address,
+        'Find it on the Passwala app.',
+      ].whereType<String>().where((x) => x.trim().isNotEmpty).join('\n'),
     );
   }
 
@@ -151,68 +135,16 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
   }
 
   void _handleCall() {
-    final phone = widget.shop.contactPhone;
-    if (phone == null || phone.trim().isEmpty) return;
-
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.call_outlined, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Dialling $phone...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    QuickActions.call(context, widget.shop.contactPhone);
   }
 
   void _handleDirections() {
-    final address = widget.shop.address;
-    if (address == null || address.trim().isEmpty) return;
-
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.directions_outlined,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Navigating to ${widget.shop.name}...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
+    QuickActions.directions(
+      context,
+      latitude: widget.shop.latitude,
+      longitude: widget.shop.longitude,
+      address: widget.shop.address,
+      name: widget.shop.name,
     );
   }
 
@@ -1525,24 +1457,12 @@ class _ReportShopBottomSheetState extends State<_ReportShopBottomSheet> {
 
   void _submitReport() {
     if (_selectedReasonIndex == -1) return;
-
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Thank you. We have received your feedback regarding ${widget.shopName}.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 3),
-      ),
+    QuickActions.report(
+      messenger,
+      what: widget.shopName,
+      reason: _reasons[_selectedReasonIndex],
     );
   }
 

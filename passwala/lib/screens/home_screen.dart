@@ -15,7 +15,9 @@ import 'bookings_screen.dart';
 import 'communicate_screen.dart';
 import 'events_screen.dart';
 import 'explore_screen.dart';
+import '../controllers/saved_items_controller.dart';
 import 'global_search_screen.dart';
+import 'notifications_screen.dart';
 import 'nearby_shops_screen.dart';
 import 'profile_screen.dart';
 import 'rides_screen.dart';
@@ -88,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _location.addListener(_onLocationChanged);
+    SavedItemsController.instance.loadFromServer();
     _initLocation();
     _loadPopular();
   }
@@ -158,34 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showNotificationSheet() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.textPrimary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: Row(
-          children: [
-            const Icon(
-              Icons.notifications_active_outlined,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Notifications: You are all caught up!',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
   }
 
   void _openLocationSelector() {

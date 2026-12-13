@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import '../constants/legal_texts.dart';
+import 'account_deactivation_screen.dart';
+import 'contact_support_screen.dart';
+import 'support_tickets_screen.dart';
+import 'wallet_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/feature_flags.dart';
@@ -442,7 +447,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Update your profile details for your local session.',
+                'A new email or mobile number is saved only after you verify it with a code.',
                 style: GoogleFonts.poppins(
                   fontSize: 12.5,
                   color: AppColors.textSecondary,
@@ -485,37 +490,91 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ElevatedButton(
                   onPressed: () async {
                     final n = nameController.text.trim();
-                    final e = emailController.text.trim();
-                    final p = phoneController.text.trim();
+                    final e = emailController.text.trim().toLowerCase();
+                    final p = phoneController.text.replaceAll(
+                      RegExp(r'\D'),
+                      '',
+                    );
+                    final newPhone = p.length > 10
+                        ? p.substring(p.length - 10)
+                        : p;
+                    final oldEmail = _emailAddress == 'Not added'
+                        ? ''
+                        : _emailAddress.toLowerCase();
+                    final oldDigits = _mobileNumber.replaceAll(
+                      RegExp(r'\D'),
+                      '',
+                    );
+                    final oldPhone = oldDigits.length > 10
+                        ? oldDigits.substring(oldDigits.length - 10)
+                        : oldDigits;
+                    final emailChanged = e.isNotEmpty && e != oldEmail;
+                    final phoneChanged =
+                        newPhone.isNotEmpty && newPhone != oldPhone;
                     final messenger = ScaffoldMessenger.of(context);
-                    final api = ApiService();
+                    void say(String text) => messenger.showSnackBar(
+                      SnackBar(
+                        backgroundColor: AppColors.error,
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(
+                          text,
+                          style: GoogleFonts.poppins(color: Colors.white),
+                        ),
+                      ),
+                    );
 
-                    if (await api.hasServerSession()) {
-                      final r = await api.updateProfile(
-                        fullName: n.isNotEmpty ? n : null,
-                        email: e,
-                      );
+                    if (emailChanged &&
+                        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(e)) {
+                      say('Enter a valid email address.');
+                      return;
+                    }
+                    if (phoneChanged &&
+                        !RegExp(r'^[6-9]\d{9}$').hasMatch(newPhone)) {
+                      say('Enter a valid 10-digit mobile number.');
+                      return;
+                    }
+
+                    final api = ApiService();
+                    if (!await api.hasServerSession()) {
+                      say('Please log in again to change your details.');
+                      return;
+                    }
+                    if (n.isNotEmpty && n != _fullName) {
+                      final r = await api.updateProfile(fullName: n);
                       if (!r.ok) {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            backgroundColor: AppColors.error,
-                            behavior: SnackBarBehavior.floating,
-                            content: Text(
-                              r.error ?? 'Could not save your profile.',
-                              style: GoogleFonts.poppins(color: Colors.white),
-                            ),
-                          ),
-                        );
+                        say(r.error ?? 'Could not save your name.');
                         return;
                       }
+                      if (mounted) setState(() => _fullName = n);
                     }
-                    if (!mounted) return;
-                    setState(() {
-                      _fullName = n.isNotEmpty ? n : 'Not added';
-                      _emailAddress = e.isNotEmpty ? e : 'Not added';
-                      _mobileNumber = p.isNotEmpty ? p : 'Not added';
-                    });
                     if (ctx.mounted) Navigator.of(ctx).pop();
+                    if (!mounted) return;
+
+                    // Email and mobile change only after the code is right.
+                    if (emailChanged) {
+                      final ok = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => EmailVerifyScreen(email: e),
+                        ),
+                      );
+                      if (ok == true && mounted) {
+                        setState(() {
+                          _emailAddress = e;
+                          _emailVerified = true;
+                        });
+                      }
+                    }
+                    if (phoneChanged && mounted) {
+                      final ok = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              EmailVerifyScreen(email: newPhone, isPhone: true),
+                        ),
+                      );
+                      if (ok == true && mounted) {
+                        setState(() => _mobileNumber = '+91$newPhone');
+                      }
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -850,90 +909,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _openPaymentMethodsSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEDEDED),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF6B00).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.account_balance_wallet_outlined,
-                  color: Color(0xFFFF6B00),
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Payment Methods',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Payment integration will be available in a future update. No cards or payment credentials are saved on this device.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    'Got It',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> _openNotificationSettingsSheet() async {
     final on = await NotificationPermission.isGranted();
     if (!mounted) return;
@@ -984,7 +959,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   SwitchListTile(
                     key: const Key('phone_notifications_switch'),
-                    secondary: _notifIcon(Icons.notifications_active_rounded, const Color(0xFFFF6B00)),
+                    secondary: _notifIcon(
+                      Icons.notifications_active_rounded,
+                      const Color(0xFFFF6B00),
+                    ),
                     value: _phoneNotificationsOn,
                     activeThumbColor: Colors.white,
                     activeTrackColor: AppColors.primary,
@@ -1025,7 +1003,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   SwitchListTile(
                     value: _notifBookingUpdates,
-                    secondary: _notifIcon(Icons.event_available_rounded, const Color(0xFF2563EB)),
+                    secondary: _notifIcon(
+                      Icons.event_available_rounded,
+                      const Color(0xFF2563EB),
+                    ),
                     activeThumbColor: Colors.white,
                     activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
@@ -1051,7 +1032,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SwitchListTile(
                     value: _notifOffersAnnouncements,
-                    secondary: _notifIcon(Icons.local_offer_rounded, const Color(0xFFDB2777)),
+                    secondary: _notifIcon(
+                      Icons.local_offer_rounded,
+                      const Color(0xFFDB2777),
+                    ),
                     activeThumbColor: Colors.white,
                     activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
@@ -1077,7 +1061,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   SwitchListTile(
                     value: _notifNearbyActivity,
-                    secondary: _notifIcon(Icons.near_me_rounded, const Color(0xFF0E9F6E)),
+                    secondary: _notifIcon(
+                      Icons.near_me_rounded,
+                      const Color(0xFF0E9F6E),
+                    ),
                     activeThumbColor: Colors.white,
                     activeTrackColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
@@ -1148,7 +1135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) {
-        return Padding(
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1204,10 +1191,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildFaqItem(
                 question: 'How can I connect with customer care?',
                 answer:
-                    'Official support channels (in-app chat, dedicated helpline, and email desk) will be activated upon commercial backend rollout.',
+                    'Tap Contact support below and send your question. You can follow its status under My support requests.',
               ),
 
               const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    _push(const ContactSupportScreen());
+                  },
+                  icon: const Icon(Icons.support_agent_rounded, size: 18),
+                  label: const Text('Contact support'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    _push(const SupportTicketsScreen());
+                  },
+                  icon: const Icon(
+                    Icons.confirmation_number_outlined,
+                    size: 18,
+                  ),
+                  label: const Text('My support requests'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: Color(0xFFEDEDED)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -1268,9 +1298,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _push(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  }
+
   void _openLegalSheet(String title, String subtitle) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -1313,17 +1351,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
-                subtitle,
-                textAlign: TextAlign.center,
+                LegalTexts.updated,
                 style: GoogleFonts.poppins(
-                  fontSize: 13,
+                  fontSize: 11,
                   color: AppColors.textSecondary,
-                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(
+                    subtitle,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -1459,9 +1508,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.account_balance_wallet_outlined,
                 iconColor: const Color(0xFFFF6B00),
                 bgColor: const Color(0xFFFFF1E6),
-                title: 'Payment Methods',
-                subtitle: 'Manage your payment preferences.',
-                onTap: _openPaymentMethodsSheet,
+                title: 'Wallet',
+                subtitle: 'Balance, refunds and payments.',
+                onTap: () => _push(const WalletScreen()),
               ),
               const SizedBox(height: 8),
 
@@ -1506,10 +1555,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 bgColor: const Color(0xFFF5F5F5),
                 title: 'Privacy Policy',
                 subtitle: 'Learn how your data is handled.',
-                onTap: () => _openLegalSheet(
-                  'Privacy Policy',
-                  'This is a preview of the Passwala Privacy Policy. Official policy guidelines will be published upon commercial backend release.',
-                ),
+                onTap: () =>
+                    _openLegalSheet('Privacy Policy', LegalTexts.privacy),
               ),
               const SizedBox(height: 8),
 
@@ -1519,16 +1566,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 bgColor: const Color(0xFFF5F5F5),
                 title: 'Terms & Conditions',
                 subtitle: 'Terms governing Passwala services.',
-                onTap: () => _openLegalSheet(
-                  'Terms & Conditions',
-                  'This is a preview of the Passwala Terms & Conditions. Complete terms will be made available upon service activation.',
-                ),
+                onTap: () =>
+                    _openLegalSheet('Terms & Conditions', LegalTexts.terms),
               ),
 
               const SizedBox(height: 24),
 
               // STEP 11: Logout Option
               _buildLogoutButton(),
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: () => _push(const AccountDeactivationScreen()),
+                  child: Text(
+                    'Delete Account',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFFDC2626),
+                    ),
+                  ),
+                ),
+              ),
 
               const SizedBox(height: 32),
             ],

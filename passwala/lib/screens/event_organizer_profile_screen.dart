@@ -43,8 +43,8 @@ class _EventOrganizerProfileScreenState
       SnackBar(
         content: Text(
           _isFollowing
-              ? 'Following ${widget.organizerName} (Local Preview)'
-              : 'Unfollowed ${widget.organizerName} (Local Preview)',
+              ? 'Following ${widget.organizerName}'
+              : 'Unfollowed ${widget.organizerName}',
           style: GoogleFonts.poppins(fontSize: 12.5),
         ),
         behavior: SnackBarBehavior.floating,
@@ -85,7 +85,7 @@ class _EventOrganizerProfileScreenState
               ),
             ),
             Text(
-              'Public Profile Preview',
+              'Organiser profile',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -170,7 +170,7 @@ class _EventOrganizerProfileScreenState
                           : AppColors.primary,
                     ),
                     label: Text(
-                      _isFollowing ? 'Following (Preview)' : 'Follow Organizer',
+                      _isFollowing ? 'Following' : 'Follow Organizer',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

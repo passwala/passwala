@@ -4,7 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/support_ticket_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
-import 'live_support_chat_screen.dart';
+import 'contact_support_screen.dart';
 
 /// Passwala – Screen 113: Support Ticket History
 ///
@@ -124,9 +124,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen>
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const LiveSupportChatScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const ContactSupportScreen()),
               );
             },
           ),
@@ -251,7 +249,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              'Passwala strictly avoids generating fake support tickets, simulated response delays, or artificial ticket numbers. When you raise an assistance inquiry on the live platform, its audit trail and resolution timeline will appear here.',
+              'You have not raised any support request yet. When you do, it will appear here with its status.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 12,
@@ -265,12 +263,12 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const LiveSupportChatScreen(),
+                    builder: (_) => const ContactSupportScreen(),
                   ),
                 );
               },
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-              label: const Text('Support Assistant Preview'),
+              icon: const Icon(Icons.add_comment_outlined, size: 16),
+              label: const Text('Raise a support request'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

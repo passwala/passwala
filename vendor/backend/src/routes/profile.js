@@ -8,7 +8,9 @@ import {
   businessName, optionalEmail, optionalGst, optionalLicence, personName, vendorType,
 } from '../lib/ids.js';
 import { hashPassword, passwordProblem } from '../lib/password.js';
-import { hashEmailCode } from '../lib/token.js';
+import { hashEmailCode, hashOtp } from '../lib/token.js';
+import { cleanPhone } from '../lib/validate.js';
+import { sendOtp } from '../services/whatsapp.js';
 import { publicVendor } from '../lib/vendors.js';
 import { requireVendor } from '../middleware/auth.js';
 import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
@@ -26,7 +28,8 @@ router.get('/me', requireVendor, (req, res) => {
   res.json({ success: true, vendor: publicVendor(req.vendor) });
 });
 
-// Only the fields sent are changed. A new email must be verified again.
+// Only the fields sent are changed. Email and mobile change only after the
+// new one is verified: /me/email/send-code + verify, /me/phone/send-otp + verify.
 router.patch('/me', requireVendor, handle(async (req, res) => {
   const b = req.body || {};
   const patch = {};
@@ -35,18 +38,13 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (b.vendorType !== undefined) patch.vendor_type = vendorType(b.vendorType);
   if (b.gstNumber !== undefined) patch.gst_number = optionalGst(b.gstNumber);
   if (b.licenceNumber !== undefined) patch.licence_number = optionalLicence(b.licenceNumber);
-  if (b.email !== undefined) {
-    const email = optionalEmail(b.email);
-    if (email !== req.vendor.email) {
-      if (email) {
-        const taken = check(await db.from('app_vendors').select('id').eq('email', email).neq('id', req.vendor.id).maybeSingle());
-        if (taken) fail(409, 'This email is already used by another business account.');
-      }
-      patch.email = email;
-      patch.email_verified_at = null;
-    }
+  if (b.email !== undefined && (optionalEmail(b.email) || null) !== (req.vendor.email || null)) {
+    fail(400, 'Verify the new email with the code we send to it. It changes only after that.');
   }
-  if (!Object.keys(patch).length) fail(400, 'Nothing to update.');
+  if (b.phone !== undefined && cleanPhone(b.phone) !== req.vendor.phone) {
+    fail(400, 'Verify the new mobile number with the WhatsApp OTP. It changes only after that.');
+  }
+  if (!Object.keys(patch).length) return res.json({ success: true, vendor: publicVendor(req.vendor) });
 
   const { data, error } = await db.from('app_vendors').update(patch).eq('id', req.vendor.id).select('*').single();
   if (error?.code === '23505') fail(409, 'This email is already used by another business account.');
@@ -67,11 +65,23 @@ router.post('/me/password', requireVendor, handle(async (req, res) => {
   res.json({ success: true, vendor: publicVendor(data) });
 }));
 
-// Mail a 6 digit code to the vendor's email.
+// Body { email } (optional): a NEW email. The code goes there and the account
+// keeps the old email until it is verified. Without it: the email on the account.
+async function targetEmail(req) {
+  const asked = optionalEmail(req.body?.email);
+  if (!asked || asked === req.vendor.email) {
+    if (!req.vendor.email) fail(400, 'Enter your email address.');
+    return { email: req.vendor.email, isChange: false };
+  }
+  const taken = check(await db.from('app_vendors').select('id').eq('email', asked).neq('id', req.vendor.id).maybeSingle());
+  if (taken) fail(409, 'This email is already used by another business account.');
+  return { email: asked, isChange: true };
+}
+
+// Mail a 6 digit code.
 router.post('/me/email/send-code', requireVendor, otpSendLimiter, handle(async (req, res) => {
-  const email = req.vendor.email;
-  if (!email) fail(400, 'Add your email in Account first.');
-  if (req.vendor.email_verified_at) return res.json({ success: true, alreadyVerified: true });
+  const { email, isChange } = await targetEmail(req);
+  if (!isChange && req.vendor.email_verified_at) return res.json({ success: true, alreadyVerified: true });
 
   if (env.emailCodesVia === 'supabase') {
     const problem = await supabaseSendEmailCode(email);
@@ -106,16 +116,21 @@ router.post('/me/email/send-code', requireVendor, otpSendLimiter, handle(async (
 router.post('/me/email/verify', requireVendor, otpVerifyLimiter, handle(async (req, res) => {
   const code = String(req.body?.code ?? '').trim();
   if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit code from the email.');
-  const email = req.vendor.email;
-  if (!email) fail(400, 'Add your email in Account first.');
+  const { email } = await targetEmail(req);
+
+  // Code is right: this email goes on the account, verified.
+  const saveVerified = async () => {
+    const { data, error } = await db.from('app_vendors')
+      .update({ email, email_verified_at: new Date().toISOString() })
+      .eq('id', req.vendor.id).select('*').single();
+    if (error?.code === '23505') fail(409, 'This email is already used by another business account.');
+    return check({ data, error });
+  };
 
   if (env.emailCodesVia === 'supabase') {
     const problem = await supabaseVerifyEmailCode(email, code);
     if (problem) fail(problem.status, problem.message);
-    const vendor = check(await db.from('app_vendors').update({ email_verified_at: new Date().toISOString() })
-      .eq('id', req.vendor.id).eq('email', email).select('*').maybeSingle());
-    if (!vendor) fail(400, 'Your email changed. Please send a new code.');
-    return res.json({ success: true, vendor: publicVendor(vendor) });
+    return res.json({ success: true, vendor: publicVendor(await saveVerified()) });
   }
 
   const { data: status, error } = await db.rpc('app_vendor_email_code_check', {
@@ -128,8 +143,62 @@ router.post('/me/email/verify', requireVendor, otpVerifyLimiter, handle(async (r
   if (status === 'TOO_MANY') fail(429, 'Too many wrong codes. Please send a new code.');
   if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
 
-  const vendor = check(await db.from('app_vendors').select('*').eq('id', req.vendor.id).single());
-  res.json({ success: true, vendor: publicVendor(vendor) });
+  res.json({ success: true, vendor: publicVendor(await saveVerified()) });
+}));
+
+// ---- change mobile number: WhatsApp OTP to the NEW number first.
+const PHONE_OTP_TTL_SECONDS = 5 * 60;
+const PHONE_OTP_LOCK_MINUTES = 30;
+
+async function newPhone(req) {
+  const phone = cleanPhone(req.body?.phone);
+  if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
+  if (phone === req.vendor.phone) fail(400, 'This is already your mobile number.');
+  const taken = check(await db.from('app_vendors').select('id').eq('phone', phone).maybeSingle());
+  if (taken) fail(409, 'This mobile number already has a business account.');
+  return phone;
+}
+
+router.post('/me/phone/send-otp', requireVendor, otpSendLimiter, handle(async (req, res) => {
+  const phone = await newPhone(req);
+  const code = crypto.randomInt(100000, 1000000).toString();
+  const { data: status, error } = await db.rpc('app_vendor_otp_issue', {
+    p_phone: phone, p_hash: hashOtp(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
+    p_resend_seconds: 60, p_max_per_hour: 5,
+  });
+  check({ error });
+  if (status === 'WAIT') fail(429, 'Please wait a minute before asking for a new OTP.');
+  if (status === 'HOURLY_LIMIT') fail(429, 'Too many OTPs for this number. Please try again after an hour.');
+  if (status === 'LOCKED') fail(429, `Too many wrong OTPs. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  let result;
+  try {
+    result = await sendOtp(phone, code);
+  } catch (err) {
+    console.error('vendor change-phone OTP error:', err.message);
+    await db.from('app_vendor_otp_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('phone', phone);
+    fail(502, 'Could not send the OTP right now. Please try again.');
+  }
+  const payload = { success: true, phone, expiresInSeconds: PHONE_OTP_TTL_SECONDS };
+  if (result.provider === 'mock' && !env.isProduction) payload.otp = code; // local testing only
+  res.json(payload);
+}));
+
+router.post('/me/phone/verify', requireVendor, otpVerifyLimiter, handle(async (req, res) => {
+  const phone = await newPhone(req);
+  const code = String(req.body?.otp ?? '').trim();
+  if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit OTP.');
+  const { data: status, error } = await db.rpc('app_vendor_otp_check', {
+    p_phone: phone, p_hash: hashOtp(phone, code), p_max_attempts: 5, p_lock_minutes: PHONE_OTP_LOCK_MINUTES,
+  });
+  check({ error });
+  if (status === 'NO_CODE') fail(400, 'No OTP found. Please request a new one.');
+  if (status === 'EXPIRED') fail(400, 'OTP expired. Please request a new one.');
+  if (status === 'LOCKED') fail(429, `Too many wrong OTPs. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  if (status !== 'OK') fail(400, 'Incorrect OTP. Please try again.');
+
+  const { data, error: upErr } = await db.from('app_vendors').update({ phone }).eq('id', req.vendor.id).select('*').single();
+  if (upErr?.code === '23505') fail(409, 'This mobile number already has a business account.');
+  res.json({ success: true, vendor: publicVendor(check({ data, error: upErr })) });
 }));
 
 export default router;

@@ -800,39 +800,50 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
           const SizedBox(width: 8),
 
           // Sort Button
-          InkWell(
-            onTap: _openSortBottomSheet,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAFAFA),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFEDEDED)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.sort_rounded,
-                    size: 16,
-                    color: Color(0xFF171717),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _selectedSort,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF171717),
+          Flexible(
+            flex: 10,
+            child: InkWell(
+              onTap: _openSortBottomSheet,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAFAFA),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFEDEDED)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.sort_rounded,
+                      size: 16,
+                      color: Color(0xFF171717),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 16,
-                    color: Color(0xFF6B6B6B),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        _selectedSort,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF171717),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: Color(0xFF6B6B6B),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -866,7 +877,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.65,
+        mainAxisExtent: 252,
       ),
       itemCount: _filteredProducts.length,
       itemBuilder: (context, index) {
@@ -919,7 +930,7 @@ class _ProductListingScreenState extends State<ProductListingScreen> {
 
             // Heading
             Text(
-              isFiltered ? 'No Matching Products' : 'Products Coming Soon',
+              isFiltered ? 'No Matching Products' : 'No products yet',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 18,

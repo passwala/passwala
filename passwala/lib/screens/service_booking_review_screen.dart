@@ -92,7 +92,22 @@ class ServiceBookingReviewScreen extends StatelessWidget {
     final isServerService = RegExp(
       r'^[0-9a-f-]{36}$',
     ).hasMatch(bookingData.provider.id);
-    if (isServerService && await ApiService().hasServerSession()) {
+    final loggedIn = await ApiService().hasServerSession();
+    if (isServerService && !loggedIn) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.error,
+          content: Text(
+            'Please log in with WhatsApp to book this service.',
+            style: GoogleFonts.poppins(color: Colors.white),
+          ),
+        ),
+      );
+      return;
+    }
+    if (isServerService) {
       if (!context.mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       final navigator = Navigator.of(context);
@@ -120,6 +135,7 @@ class ServiceBookingReviewScreen extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => ServiceBookingStatusScreen(
               bookingData: bookingData,
+              bookingReference: reference,
               onHomeTap: onHomeTap,
               onExploreTap: onExploreTap,
               onBookingsTap: onBookingsTap,
@@ -165,7 +181,7 @@ class ServiceBookingReviewScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Booking Integration',
+                'Booking',
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -180,7 +196,7 @@ class ServiceBookingReviewScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Online Booking Coming Soon',
+              'Not available online',
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -189,7 +205,7 @@ class ServiceBookingReviewScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Online service booking is coming soon. Your request cannot be submitted until Passwala booking services are connected. No payment was taken and no appointment was scheduled.',
+              'This service is not listed on Passwala, so it cannot be booked here. No payment was taken and no appointment was scheduled.',
               style: GoogleFonts.poppins(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
@@ -209,7 +225,7 @@ class ServiceBookingReviewScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Booking Summary Preview',
+                    'Booking summary',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

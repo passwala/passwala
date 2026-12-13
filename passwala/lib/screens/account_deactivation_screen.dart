@@ -25,75 +25,6 @@ class AccountDeactivationScreen extends StatefulWidget {
 class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
   bool _understandsConsequences = false;
 
-  void _showDataExportDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        contentPadding: const EdgeInsets.all(24),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFF1E6),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.download_for_offline_rounded,
-                color: Color(0xFFFF6B00),
-                size: 34,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Data Export Preview',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF171717),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Under Indian DPDP Act & digital privacy rights, you will be able to download a certified ZIP archive containing your profile details, booking receipts, and community posts once backend export pipelines are connected.\n\nNo personal data was exported in this preview.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 12.5,
-                color: const Color(0xFF6B6B6B),
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Dismiss',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _handleSubmitDeactivation() async {
     final api = ApiService();
     if (await api.hasServerSession()) {
@@ -166,7 +97,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
             ),
             const SizedBox(height: 18),
             Text(
-              'Deactivation Request Preview',
+              'Please log in',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 18,
@@ -176,7 +107,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Your account deactivation request can be prepared after secure account-management integration.\n\nIn this UI-only phase, no accounts are deactivated, deleted, or altered.',
+              'Log in to delete your account. Nothing was changed.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 13,
@@ -244,7 +175,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
               ),
             ),
             Text(
-              'Deactivation & Data Governance',
+              'Delete your account',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -300,7 +231,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                           ),
                         ),
                         Text(
-                          'Your profile and verified credentials are currently active in preview mode.',
+                          'Your account is active. You can keep using Passwala or delete it below.',
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             color: const Color(0xFF6B6B6B),
@@ -327,7 +258,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'What Does Deactivation Mean?',
+                    'What happens when you delete?',
                     style: GoogleFonts.poppins(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -336,7 +267,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Deactivating your account is temporary. Your public posts, booking history, and profile will be hidden from other Passwala users. You can reactivate anytime simply by logging back in.',
+                    'Deleting is permanent. Your profile, addresses, bookings, saved items, reviews and wallet history are removed from Passwala and cannot be brought back.',
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: const Color(0xFF525252),
@@ -348,7 +279,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                   const SizedBox(height: 14),
 
                   Text(
-                    'Consequences of Deactivation:',
+                    'Before you delete:',
                     style: GoogleFonts.poppins(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -356,91 +287,13 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  _buildBullet('Any wallet balance is lost. Use it first.'),
                   _buildBullet(
-                    'Your community posts and public profile will be hidden from search.',
+                    'Finish or cancel active orders and bookings first.',
                   ),
+                  _buildBullet('You will be logged out on all your devices.'),
                   _buildBullet(
-                    'Active orders and service appointments must be concluded before deactivating.',
-                  ),
-                  _buildBullet(
-                    'You will no longer receive marketing notifications or promotional alerts.',
-                  ),
-                  _buildBullet(
-                    'Reactivation can be done at any time by signing into your account.',
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Data Export Card
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFEDEDED)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF1E6),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.download_rounded,
-                          color: Color(0xFFFF6B00),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Request Data Export',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF171717),
-                              ),
-                            ),
-                            Text(
-                              'Download a copy of your personal data archive',
-                              style: GoogleFonts.poppins(
-                                fontSize: 11.5,
-                                color: const Color(0xFF6B6B6B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: _showDataExportDialog,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFF6B00),
-                      side: const BorderSide(color: Color(0xFFFFD8BF)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Text(
-                      'Request Data Archive (Preview)',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    'You can sign up again later, but as a new account.',
                   ),
                 ],
               ),
@@ -466,7 +319,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'I understand the consequences of deactivation and wish to prepare my account for deactivation.',
+                      'I understand that my account and its data will be deleted permanently.',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -500,7 +353,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                   ),
                 ),
                 child: Text(
-                  'Deactivate Account (Preview)',
+                  'Delete My Account',
                   style: GoogleFonts.poppins(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,

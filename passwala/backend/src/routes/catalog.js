@@ -80,7 +80,7 @@ router.get('/shops/:id', handle(async (req, res) => {
 
 router.get('/products/:id', handle(async (req, res) => {
   const id = requireUuid(req.params.id, 'Product');
-  const product = check(await db.from('app_products').select('*, shop:app_shops(id, name, address, city)').eq('id', id).maybeSingle());
+  const product = check(await db.from('app_products').select('*, shop:app_shops(*, category:app_categories(id, name, icon))').eq('id', id).maybeSingle());
   if (!product) fail(404, 'Product not found.');
   res.json({ success: true, product });
 }));
@@ -118,12 +118,19 @@ router.get('/search', handle(async (req, res) => {
   const q = searchTerm(req.query.q);
   if (q.length < 2) return res.json({ success: true, shops: [], products: [], services: [], events: [] });
   const like = (cols) => cols.map((c) => `${c}.ilike.%${q}%`).join(',');
+  const withCategory = '*, category:app_categories(id, name, icon)';
+  // Same row shape as the list endpoints, so the app can open and order them.
+  // Each product carries its (open) shop, which the cart needs.
   const [shops, products, services, events] = await Promise.all([
-    db.from('app_shops').select('id, name, city, rating, image_url').eq('is_active', true).or(like(['name', 'description'])).limit(10),
-    db.from('app_products').select('id, name, price, unit, shop_id').eq('in_stock', true).ilike('name', `%${q}%`).limit(10),
-    db.from('app_services').select('id, name, base_price, rating, provider_name').eq('is_active', true).or(like(['name', 'description', 'provider_name'])).limit(10),
-    db.from('app_events').select('id, title, venue, starts_at, price').eq('is_active', true)
-      .gte('starts_at', new Date().toISOString()).or(like(['title', 'description', 'venue'])).limit(10),
+    db.from('app_shops').select(withCategory).eq('is_active', true).or(like(['name', 'description']))
+      .order('rating', { ascending: false }).limit(20),
+    db.from('app_products').select(`*, shop:app_shops!inner(${withCategory})`).eq('in_stock', true)
+      .eq('shop.is_active', true).ilike('name', `%${q}%`).order('name').limit(20),
+    db.from('app_services').select(withCategory).eq('is_active', true).or(like(['name', 'description', 'provider_name']))
+      .order('rating', { ascending: false }).limit(20),
+    db.from('app_events').select(withCategory).eq('is_active', true)
+      .gte('starts_at', new Date().toISOString()).or(like(['title', 'description', 'venue']))
+      .order('starts_at', { ascending: true }).limit(20),
   ]);
   res.json({ success: true, shops: check(shops), products: check(products), services: check(services), events: check(events) });
 }));

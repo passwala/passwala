@@ -6,10 +6,14 @@ import '../../../../core/widgets/form_section.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../../data/vendor_account_store.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/widgets/verify_code_sheet.dart';
 
 /// SCREEN 92 – EDIT VENDOR PERSONAL PROFILE
 /// Form interface to edit owner legal name, display name, role, email and mobile numbers.
-/// Changes update the in-memory draft session only.
+/// Name is saved on the server. A new email or mobile number is sent a code
+/// first and changes on the account only after it is verified.
 class VendorEditProfileScreen extends StatefulWidget {
   final VendorRegistrationDraft draft;
 
@@ -40,8 +44,13 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     _displayNameController = TextEditingController(
       text: widget.draft.ownerDisplayName ?? '',
     );
-    _emailController = TextEditingController(text: widget.draft.ownerEmail);
-    _mobileController = TextEditingController(text: widget.draft.ownerMobile);
+    final me = VendorApi.instance.profile;
+    _emailController = TextEditingController(
+      text: me?.email ?? widget.draft.ownerEmail,
+    );
+    _mobileController = TextEditingController(
+      text: me?.phone ?? widget.draft.ownerMobile,
+    );
     _alternateMobileController = TextEditingController(
       text: widget.draft.alternateMobile ?? '',
     );
@@ -58,35 +67,73 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     super.dispose();
   }
 
-  void _saveProfile() {
-    if (!_formKey.currentState!.validate()) return;
+  bool _saving = false;
+
+  Future<void> _saveProfile() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final api = VendorApi.instance;
+    final me = api.profile;
+    final name = _legalNameController.text.trim();
+    final email = _emailController.text.trim().toLowerCase();
+    final phone = _mobileController.text.replaceAll(RegExp(r'\D'), '');
+    final oldEmail = (me?.email ?? widget.draft.ownerEmail).toLowerCase();
+    final oldPhone = me?.phone ?? widget.draft.ownerMobile;
+    final emailChanged = email.isNotEmpty && email != oldEmail;
+    final phoneChanged = phone.isNotEmpty && phone != oldPhone;
+
+    setState(() => _saving = true);
+    try {
+      if (me != null && name.isNotEmpty && name != me.name) {
+        await api.updateProfile({'fullName': name});
+      }
+    } on VendorApiException catch (e) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showVendorMessage(context, e.message);
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+
+    // Email and mobile change only after the code sent to the new one.
+    var emailNow = oldEmail;
+    var phoneNow = oldPhone;
+    if (emailChanged &&
+        await verifyNewContact(context, target: email, isPhone: false)) {
+      emailNow = email;
+    }
+    if (!mounted) return;
+    if (phoneChanged &&
+        await verifyNewContact(context, target: phone, isPhone: true)) {
+      phoneNow = phone;
+    }
+    if (!mounted) return;
 
     final updated = widget.draft.copyWith(
-      ownerLegalName: _legalNameController.text.trim(),
+      ownerLegalName: name,
       ownerDisplayName: _displayNameController.text.trim().isNotEmpty
           ? _displayNameController.text.trim()
           : null,
-      ownerEmail: _emailController.text.trim(),
-      ownerMobile: _mobileController.text.trim(),
+      ownerEmail: emailNow,
+      ownerMobile: phoneNow,
       alternateMobile: _alternateMobileController.text.trim().isNotEmpty
           ? _alternateMobileController.text.trim()
           : null,
       ownerRole: _selectedRole,
     );
-
     _accountStore.updateDraft(updated);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Profile updated.',
-          style: GoogleFonts.poppins(fontSize: 13),
-        ),
-        backgroundColor: VendorColors.primaryOrange,
-        behavior: SnackBarBehavior.floating,
-      ),
+    final skipped =
+        (emailChanged && emailNow != email) ||
+        (phoneChanged && phoneNow != phone);
+    showVendorMessage(
+      context,
+      skipped
+          ? 'Saved. The new email/mobile was not verified, so the old one stays.'
+          : 'Profile updated.',
+      error: skipped,
     );
-
     Navigator.of(context).pop(updated);
   }
 
@@ -328,6 +375,9 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                     },
                   ),
 
+                  _changeNote(
+                    'A new email gets a code. It changes only after you enter it.',
+                  ),
                   const SizedBox(height: 16),
 
                   // Primary Mobile Number
@@ -353,6 +403,9 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                     },
                   ),
 
+                  _changeNote(
+                    'A new number gets a WhatsApp OTP. It changes only after you enter it.',
+                  ),
                   const SizedBox(height: 16),
 
                   // Alternate Mobile Number
@@ -396,7 +449,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: _saveProfile,
+                          onPressed: _saving ? null : _saveProfile,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: VendorColors.primaryOrange,
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -406,7 +459,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                             ),
                           ),
                           child: Text(
-                            'Save Changes',
+                            _saving ? 'Saving...' : 'Save Changes',
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -426,6 +479,29 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       ),
     );
   }
+
+  Widget _changeNote(String text) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.verified_user_outlined,
+          size: 14,
+          color: VendorColors.primaryOrange,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              color: VendorColors.secondaryText,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildFieldLabel(String label) {
     return Padding(

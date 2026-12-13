@@ -57,14 +57,17 @@ class ServiceProvider {
       description: v['description']?.toString(),
       imageUrl: v['image_url']?.toString(),
       address: v['city']?.toString(),
-      rating: double.tryParse(v['rating']?.toString() ?? ''),
+      // A rating is shown only once someone has reviewed it.
+      rating: ((v['rating_count'] as num?) ?? 0) > 0
+          ? double.tryParse(v['rating']?.toString() ?? '')
+          : null,
       reviewCount: v['rating_count'] as int?,
       startingPrice: double.tryParse(v['base_price']?.toString() ?? ''),
       priceUnit: minutes != null ? 'per visit (~$minutes min)' : 'per visit',
       isAvailable: v['is_active'] == true,
       contactPhone: v['provider_phone']?.toString(),
       servicesOffered: [
-        if (v['provider_name'] != null) 'By ${v['provider_name']}',
+        if ((v['name']?.toString() ?? '').isNotEmpty) v['name'].toString(),
       ],
     );
   }
@@ -676,39 +679,50 @@ class _ServiceListingScreenState extends State<ServiceListingScreen> {
       child: Row(
         children: [
           // Sort Button
-          InkWell(
-            onTap: _openSortBottomSheet,
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAFAFA),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFEDEDED)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.sort_rounded,
-                    size: 16,
-                    color: Color(0xFF171717),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _selectedSort,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF171717),
+          Flexible(
+            flex: 10,
+            child: InkWell(
+              onTap: _openSortBottomSheet,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAFAFA),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFEDEDED)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.sort_rounded,
+                      size: 16,
+                      color: Color(0xFF171717),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 16,
-                    color: Color(0xFF6B6B6B),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        _selectedSort,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF171717),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: Color(0xFF6B6B6B),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -769,7 +783,7 @@ class _ServiceListingScreenState extends State<ServiceListingScreen> {
 
           if (_allProviders.isNotEmpty)
             Flexible(
-              flex: 4,
+              flex: 10,
               child: Text(
                 '${_filteredProviders.length} found',
                 maxLines: 1,

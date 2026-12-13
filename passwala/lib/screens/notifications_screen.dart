@@ -584,7 +584,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Text(
               hasAnyNotifications
                   ? 'There are no notifications matching your selected filter.'
-                  : 'You have no notifications yet. Real notifications will appear here once backend integration is complete.',
+                  : 'You have no notifications yet. Updates about your orders and bookings will appear here.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 13,

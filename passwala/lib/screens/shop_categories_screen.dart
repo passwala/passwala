@@ -6,7 +6,7 @@ import 'bookings_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
-import 'shop_listing_screen.dart';
+import 'nearby_shops_screen.dart';
 
 /// Passwala – Screen 14: Shop Categories Screen
 ///
@@ -192,8 +192,7 @@ class _ShopCategoriesScreenState extends State<ShopCategoriesScreen> {
   void _handleCategoryTap(CategoryItemData category) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ShopListingScreen(
-          initialLocation: _selectedLocation,
+        builder: (_) => NearbyShopsScreen(
           initialCategory: category.name,
           onHomeTap: widget.onHomeTap,
           onExploreTap: widget.onExploreTap,
@@ -432,40 +431,44 @@ class _ShopCategoriesScreenState extends State<ShopCategoriesScreen> {
             ),
 
             // Location Indicator Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAFAFA),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEDEDED)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.location_on_rounded,
-                    size: 15,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(width: 5),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 84),
-                    child: Text(
-                      _selectedLocation,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: hasSelectedLocation
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: hasSelectedLocation
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAFAFA),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFEDEDED)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.location_on_rounded,
+                      size: 15,
+                      color: AppColors.primary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        _selectedLocation,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: hasSelectedLocation
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: hasSelectedLocation
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

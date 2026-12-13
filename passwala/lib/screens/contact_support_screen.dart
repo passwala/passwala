@@ -113,7 +113,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Support Integration',
+                  'Please log in',
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
@@ -124,7 +124,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
             ],
           ),
           content: Text(
-            'Support request submission is coming soon. Your information has not been sent or stored. Contact support functionality will be available after backend integration.',
+            'Log in with WhatsApp to send a support request, so we can reply to you. Nothing was sent.',
             style: GoogleFonts.poppins(
               fontSize: 14,
               height: 1.5,
@@ -244,7 +244,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Support Integration Notice',
+                              'We are here to help',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -253,7 +253,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Our team is actively building a direct ticketing and chat system. Submit your query preview below to experience the support interface.',
+                              'Send us your question or problem. You will get a ticket number and can follow it under My support requests.',
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 height: 1.4,
@@ -278,7 +278,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Fill in your details and issue summary to preview the support ticket form.',
+                  'Tell us what happened and we will get back to you.',
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: const Color(0xFF6B6B6B),
@@ -421,120 +421,6 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-
-                // Attachment Preview UI
-                _buildFieldLabel('Attachments (Optional)'),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEDEDED)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.attach_file_rounded,
-                                  color: Color(0xFFFF6B00),
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Screenshots or documents',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF171717),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Attachment upload will be available after backend integration. No files are uploaded.',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                  backgroundColor: const Color(0xFF171717),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.upload_file_rounded,
-                              size: 16,
-                              color: Color(0xFFFF6B00),
-                            ),
-                            label: Text(
-                              'Attach File',
-                              style: GoogleFonts.poppins(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFF6B00),
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFFFD8BF)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFAFAFA),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFEDEDED)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.cloud_upload_outlined,
-                              size: 24,
-                              color: Color(0xFF888888),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'No attachments added. File and screenshot uploads will be available after storage integration.',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12,
-                                  color: const Color(0xFF6B6B6B),
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
 
                 // Submit Button
                 SizedBox(

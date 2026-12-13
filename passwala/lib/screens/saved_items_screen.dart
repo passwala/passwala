@@ -28,6 +28,7 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
   void initState() {
     super.initState();
     SavedItemsController.instance.addListener(_onControllerChanged);
+    SavedItemsController.instance.loadFromServer();
   }
 
   void _onControllerChanged() {
@@ -114,7 +115,7 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Saved items are currently available only in this frontend preview session.',
+                        'Saved items are kept in your Passwala account.',
                         style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
@@ -133,27 +134,30 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Your Wishlist',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF171717),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Your Wishlist',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF171717),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Everything you love, all in one place.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: const Color(0xFF6B6B6B),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Everything you love, all in one place.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: const Color(0xFF6B6B6B),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,

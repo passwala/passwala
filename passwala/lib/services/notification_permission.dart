@@ -108,10 +108,7 @@ class NotificationPermission {
     try {
       final opened = await openAppSettings();
       if (opened) {
-        await back.future.timeout(
-          const Duration(minutes: 2),
-          onTimeout: () {},
-        );
+        await back.future.timeout(const Duration(minutes: 2), onTimeout: () {});
       }
     } finally {
       listener.dispose();

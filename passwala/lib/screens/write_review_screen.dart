@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
-import '../models/review_submission_model.dart';
+import '../services/api_service.dart';
 
 /// Passwala – Screen 110: Write Store/Product Review
 ///
 /// Dedicated review composition interface for customer feedback on local stores
 /// and purchased products.
 ///
-/// STRICT RULES:
-/// - Reviews are local previews only and are NOT published to external servers.
-/// - Does not modify existing shop or product rating averages.
-/// - Validates required star rating and minimum description length.
-/// - Prevents accidental duplicate preview submissions within the same session.
+/// The review is published on the server (one per person per shop or
+/// product; writing again updates it). Pops with 	rue once published.
 class WriteReviewScreen extends StatefulWidget {
   final String targetName;
   final String targetType; // 'Store' or 'Product'
   final String? targetImageUrl;
+
+  /// Server id of the shop or product being reviewed.
+  final String? targetId;
 
   const WriteReviewScreen({
     super.key,
     required this.targetName,
     this.targetType = 'Store',
     this.targetImageUrl,
+    this.targetId,
   });
 
   @override
@@ -35,6 +36,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   final TextEditingController _descriptionController = TextEditingController();
   final Set<String> _selectedTags = {};
   bool _hasSubmittedPreview = false;
+  bool _sending = false;
 
   final List<String> _availableTags = [
     'Quality',
@@ -77,7 +79,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Review Preview',
+          'Your Review',
           style: GoogleFonts.poppins(
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -175,101 +177,64 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     );
   }
 
-  void _handleSubmitPreview() {
-    if (!_isValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please select a rating and write a review of at least 10 characters.',
-            style: GoogleFonts.poppins(fontSize: 12.5),
-          ),
-          backgroundColor: const Color(0xFFDC2626),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-
-    if (_hasSubmittedPreview) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'You have already previewed this review submission.',
-            style: GoogleFonts.poppins(fontSize: 12.5),
-          ),
-          backgroundColor: const Color(0xFF171717),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-
-    setState(() => _hasSubmittedPreview = true);
-
-    // Build local review model
-    ReviewSubmissionModel(
-      targetType: widget.targetType,
-      targetName: widget.targetName,
-      targetImageUrl: widget.targetImageUrl,
-      rating: _selectedRating,
-      title: _titleController.text.trim().isNotEmpty
-          ? _titleController.text.trim()
-          : null,
-      description: _descriptionController.text.trim(),
-      tags: _selectedTags.toList(),
-    );
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline_rounded,
-              color: Color(0xFF059669),
-              size: 26,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'Review Preview Ready',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF171717),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Your review preview is ready. Publishing will be available after review and backend integration.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: const Color(0xFF555555),
-            height: 1.45,
-          ),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: Text(
-              'Done',
-              style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
+  void _snack(String text, {bool error = false}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text, style: GoogleFonts.poppins(fontSize: 12.5)),
+        backgroundColor: error
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF171717),
+        behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  Future<void> _handleSubmitPreview() async {
+    if (!_isValid) {
+      _snack(
+        'Please select a rating and write a review of at least 10 characters.',
+        error: true,
+      );
+      return;
+    }
+    if (_hasSubmittedPreview || _sending) return;
+
+    final id = widget.targetId ?? '';
+    if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) {
+      _snack(
+        'Reviews can be written for Passwala shops and products only.',
+        error: true,
+      );
+      return;
+    }
+    final api = ApiService();
+    if (!await api.hasServerSession()) {
+      if (mounted) _snack('Please log in to write a review.', error: true);
+      return;
+    }
+    setState(() => _sending = true);
+    final r = await api.addReview({
+      'targetType': widget.targetType == 'Product' ? 'product' : 'shop',
+      'targetId': id,
+      'rating': _selectedRating,
+      if (_titleController.text.trim().isNotEmpty)
+        'title': _titleController.text.trim(),
+      'comment': _descriptionController.text.trim(),
+      'tags': _selectedTags.toList(),
+    });
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (!r.ok) {
+      _snack(
+        r.error ?? 'Could not publish your review. Please try again.',
+        error: true,
+      );
+      return;
+    }
+    setState(() => _hasSubmittedPreview = true);
+    _snack('Thanks! Your review is published.');
+    Navigator.pop(context, true);
   }
 
   @override
@@ -404,24 +369,27 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (index) {
-                      final starIndex = index + 1;
-                      return IconButton(
-                        icon: Icon(
-                          starIndex <= _selectedRating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: starIndex <= _selectedRating
-                              ? const Color(0xFFF59E0B)
-                              : const Color(0xFFD4D4D4),
-                          size: 36,
-                        ),
-                        onPressed: () =>
-                            setState(() => _selectedRating = starIndex),
-                      );
-                    }),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        final starIndex = index + 1;
+                        return IconButton(
+                          icon: Icon(
+                            starIndex <= _selectedRating
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            color: starIndex <= _selectedRating
+                                ? const Color(0xFFF59E0B)
+                                : const Color(0xFFD4D4D4),
+                            size: 36,
+                          ),
+                          onPressed: () =>
+                              setState(() => _selectedRating = starIndex),
+                        );
+                      }),
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -523,7 +491,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
 
             // Optional Experience Tags
             Text(
-              'Highlight Highlights (Optional)',
+              'Highlights (Optional)',
               style: GoogleFonts.poppins(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
@@ -568,58 +536,6 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Photo Attachment Placeholder
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: const Color(0xFFEDEDED),
-                  style: BorderStyle.solid,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF5F5F5),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.add_a_photo_outlined,
-                      size: 20,
-                      color: Color(0xFF6B6B6B),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Attach Photos (Preview Only)',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Cloud photo upload will be enabled upon media storage integration.',
-                          style: GoogleFonts.poppins(
-                            fontSize: 11,
-                            color: const Color(0xFF6B6B6B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
             // Privacy & Authenticity Notice
             Container(
               padding: const EdgeInsets.all(14),
@@ -639,7 +555,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Passwala values authentic customer feedback. Reviews are verified against purchase records and screened for community safety standards before publication.',
+                      'Your name and review will be visible to other customers. Writing again later updates your review.',
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: const Color(0xFF9A3412),
@@ -657,7 +573,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: _isValid && !_hasSubmittedPreview
+                onPressed: _isValid && !_hasSubmittedPreview && !_sending
                     ? _handleSubmitPreview
                     : null,
                 style: ElevatedButton.styleFrom(
@@ -669,15 +585,24 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: Text(
-                  _hasSubmittedPreview
-                      ? 'Review Preview Submitted'
-                      : 'Submit Review (Preview)',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: _sending
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        _hasSubmittedPreview
+                            ? 'Review Published'
+                            : 'Publish Review',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ],

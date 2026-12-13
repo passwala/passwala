@@ -164,8 +164,7 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
     if (await api.hasServerSession()) {
       setState(() => _saving = true);
       final existingId = widget.existingAddress?.id;
-      final isServerId =
-          existingId != null && !existingId.startsWith('addr_');
+      final isServerId = existingId != null && !existingId.startsWith('addr_');
       final r = isServerId
           ? await api.updateAddress(existingId, updated.toServer())
           : await api.addAddress(updated.toServer());

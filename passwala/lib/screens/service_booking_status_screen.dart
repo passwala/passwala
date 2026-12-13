@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
-import '../models/service_appointment_model.dart';
-import 'service_appointment_management_screen.dart';
 import 'service_booking_screen.dart';
 import 'service_categories_screen.dart';
 import 'service_review_screen.dart';
@@ -41,26 +39,6 @@ class ServiceBookingStatusScreen extends StatelessWidget {
     this.onBookingsTap,
     this.onProfileTap,
   });
-
-  void _showSupportFeedback(BuildContext context, String action) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$action will be enabled once customer support integration is active.',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
 
   void _exploreServices(BuildContext context) {
     Navigator.of(context).pushAndRemoveUntil(
@@ -230,7 +208,7 @@ class ServiceBookingStatusScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Real booking status, appointment confirmations, and live technician updates will become available after Passwala booking backend integration.',
+              'Book a service and its status will appear here.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 14,
@@ -324,7 +302,7 @@ class ServiceBookingStatusScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'Under Review',
+                    'Confirmed',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -354,8 +332,6 @@ class ServiceBookingStatusScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           // 7. Contact Provider Section
-          _buildContactProviderSection(context, data),
-
           const SizedBox(height: 16),
 
           // 8. Help and Support Section
@@ -601,68 +577,6 @@ class ServiceBookingStatusScreen extends StatelessWidget {
   // 7. CONTACT PROVIDER SECTION
   // ==========================================
 
-  Widget _buildContactProviderSection(
-    BuildContext context,
-    ServiceBookingFormData data,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEDEDED)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Contact Technician',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF171717),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _showSupportFeedback(context, 'Call Pro'),
-                  icon: const Icon(Icons.call_outlined, size: 16),
-                  label: const Text('Call Pro'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _showSupportFeedback(context, 'Chat Support'),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                  label: const Text('Chat'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF171717),
-                    side: const BorderSide(color: Color(0xFFEDEDED)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   // ==========================================
   // 8. HELP & SUPPORT SECTION
   // ==========================================
@@ -689,7 +603,7 @@ class ServiceBookingStatusScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Passwala resolution team is available to assist you with any service questions.',
+            'Your booking is saved in My Bookings, where you can see its status or cancel it.',
             style: GoogleFonts.poppins(
               fontSize: 12,
               color: const Color(0xFF6B6B6B),
@@ -702,35 +616,11 @@ class ServiceBookingStatusScreen extends StatelessWidget {
             height: 44,
             child: OutlinedButton.icon(
               onPressed: () {
-                final appt = (bookingReference != null && bookingData != null)
-                    ? [
-                        ServiceAppointmentModel(
-                          id: bookingReference!,
-                          serviceName: bookingData!.selectedServices.isNotEmpty
-                              ? bookingData!.selectedServices.join(', ')
-                              : bookingData!.provider.serviceCategory,
-                          serviceCategory:
-                              bookingData!.provider.serviceCategory,
-                          providerName: bookingData!.provider.name,
-                          appointmentDate: bookingData!.preferredDate,
-                          appointmentTime: bookingData!.preferredTimeSlot,
-                          location:
-                              '${bookingData!.areaDetails}, ${bookingData!.city}',
-                          status: 'Upcoming',
-                        ),
-                      ]
-                    : null;
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ServiceAppointmentManagementScreen(
-                      initialAppointments: appt,
-                    ),
-                  ),
-                );
+                Navigator.of(context).popUntil((r) => r.isFirst);
+                onBookingsTap?.call();
               },
-              icon: const Icon(Icons.edit_calendar_outlined, size: 16),
-              label: const Text('Manage Appointment & Reschedule'),
+              icon: const Icon(Icons.event_note_outlined, size: 16),
+              label: const Text('Open My Bookings'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primary),
@@ -757,6 +647,7 @@ class ServiceBookingStatusScreen extends StatelessWidget {
                         providerName: bookingData!.provider.name,
                         providerCategory: bookingData!.provider.serviceCategory,
                         bookingReference: bookingReference,
+                        serviceId: bookingData!.provider.id,
                       ),
                     ),
                   );

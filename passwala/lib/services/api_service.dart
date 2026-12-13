@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
+import '../controllers/saved_items_controller.dart';
 
 /// Result of an API call: [ok] is false when the server said no or could
 /// not be reached, and [error] then holds a message to show the user.
@@ -179,14 +180,19 @@ class ApiService {
     return {'success': false, 'status': r.status, 'error': r.error};
   }
 
-  /// Mails a 6 digit code to the email on the profile.
-  Future<ApiResult> sendEmailCode() => request('POST', '/me/email/send-code');
+  /// Mails a 6 digit code. With [email] (a new address) the code goes there
+  /// and the profile keeps the old email until [verifyEmailCode] succeeds.
+  Future<ApiResult> sendEmailCode({String? email}) => request(
+    'POST',
+    '/me/email/send-code',
+    body: email == null ? null : {'email': email.trim()},
+  );
 
-  Future<ApiResult> verifyEmailCode(String code) async {
+  Future<ApiResult> verifyEmailCode(String code, {String? email}) async {
     final r = await request(
       'POST',
       '/me/email/verify',
-      body: {'code': code.trim()},
+      body: {'code': code.trim(), 'email': ?email?.trim()},
     );
     if (r.ok && r.data['user'] != null) {
       await saveUserSession(Map<String, dynamic>.from(r.data['user']));
@@ -220,11 +226,26 @@ class ApiService {
     return user;
   }
 
-  Future<ApiResult> updateProfile({String? fullName, String? email}) async {
+  /// Name only. Email and mobile change through a code to the new one:
+  /// [sendEmailCode]/[verifyEmailCode] and [sendPhoneChangeOtp]/[verifyPhoneChange].
+  Future<ApiResult> updateProfile({String? fullName}) async {
+    final r = await request('PATCH', '/me', body: {'fullName': ?fullName});
+    if (r.ok && r.data['user'] != null) {
+      await saveUserSession(Map<String, dynamic>.from(r.data['user']));
+    }
+    return r;
+  }
+
+  /// WhatsApp OTP to a NEW mobile number. The number changes only after
+  /// [verifyPhoneChange].
+  Future<ApiResult> sendPhoneChangeOtp(String phone) =>
+      request('POST', '/me/phone/send-otp', body: {'phone': phone});
+
+  Future<ApiResult> verifyPhoneChange(String phone, String otp) async {
     final r = await request(
-      'PATCH',
-      '/me',
-      body: {'fullName': ?fullName, 'email': ?email},
+      'POST',
+      '/me/phone/verify',
+      body: {'phone': phone, 'otp': otp.trim()},
     );
     if (r.ok && r.data['user'] != null) {
       await saveUserSession(Map<String, dynamic>.from(r.data['user']));
@@ -344,6 +365,7 @@ class ApiService {
     query: _q({'q': q, 'category': category, 'page': page, 'city': city}),
   );
   Future<ApiResult> getEvent(String id) => request('GET', '/events/$id');
+  Future<ApiResult> getProduct(String id) => request('GET', '/products/$id');
   Future<ApiResult> search(String q) =>
       request('GET', '/search', query: {'q': q});
 
@@ -429,6 +451,8 @@ class ApiService {
 
   Future<void> _clearLocalSession() async {
     _token = null;
+    // Another account must not see this one's saved items.
+    SavedItemsController.instance.resetLocal();
     try {
       await _secure.delete(key: _tokenKey);
     } catch (e) {

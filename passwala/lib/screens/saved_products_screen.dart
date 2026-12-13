@@ -154,7 +154,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Saved items are currently available only in this frontend preview session.',
+                        'Saved items are kept in your Passwala account.',
                         style: GoogleFonts.poppins(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
@@ -408,13 +408,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const ProductListingScreen(
-                      shop: ShopItem(
-                        id: 'nearby_catalog',
-                        name: 'Neighborhood Stores',
-                        category: 'General',
-                      ),
-                    ),
+                    builder: (context) => const NearbyShopsScreen(),
                   ),
                 );
               },
@@ -453,7 +447,10 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ProductDetailsScreen(product: product),
+              builder: (context) => ProductDetailsScreen(
+                product: product,
+                shop: SavedItemsController.instance.shopForProduct(product.id),
+              ),
             ),
           );
         },

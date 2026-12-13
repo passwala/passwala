@@ -238,23 +238,31 @@ try {
   r = await c('GET', '/me', null, token); ok('vendor token does not work on the customer API', r.status === 401);
 
   // ------------------------------------------------------------- email OTP + password
-  r = await v('PATCH', '/me', { email: 'Owner@Example.com', businessName: 'Patel Kirana & General' }, token);
-  ok('update profile (email lower-cased, needs verifying again)', r.status === 200 && r.json.vendor.email === 'owner@example.com'
-    && r.json.vendor.emailVerified === false && r.json.vendor.businessName === 'Patel Kirana & General', show(r));
+  r = await v('PATCH', '/me', { businessName: 'Patel Kirana & General' }, token);
+  ok('update business name', r.status === 200 && r.json.vendor.businessName === 'Patel Kirana & General', show(r));
+  r = await v('PATCH', '/me', { email: 'Owner@Example.com', businessName: 'X Store' }, token);
+  ok('email is not changed by a plain save (needs a code)', r.status === 400 && /Verify the new email/.test(r.json.error), show(r));
+  r = await v('PATCH', '/me', { phone: '9811100055' }, token);
+  ok('mobile is not changed by a plain save (needs OTP)', r.status === 400 && /WhatsApp OTP/.test(r.json.error), show(r));
+  r = await v('GET', '/me', null, token);
+  ok('nothing changed by the refused saves', r.json.vendor.email === 'karan.shop@example.com' && r.json.vendor.businessName === 'Patel Kirana & General', show(r));
   r = await v('PATCH', '/me', { gstNumber: '24ABCDE1234F1Z0' }, token);
   ok('bad GST refused on profile update', r.status === 400, show(r));
   r = await v('POST', '/me/password', { password: 'short' }, token); ok('weak password refused', r.status === 400);
   r = await v('POST', '/me/password', { password: 'Shop2026pass' }, token);
   ok('password set', r.status === 200 && r.json.vendor.hasPassword === true, show(r));
-  r = await v('POST', '/auth/login-email', { email: 'owner@example.com', password: 'Shop2026pass' });
+  r = await v('POST', '/auth/login-email', { email: 'karan.shop@example.com', password: 'Shop2026pass' });
   ok('email login closed until the email is verified', r.status === 400 && /not verified/.test(r.json.error), show(r));
-  r = await v('POST', '/me/email/send-code', null, token);
-  ok('email code sent (mock returns it in tests)', r.status === 200 && /^\d{6}$/.test(r.json.code), show(r));
+  r = await v('POST', '/me/email/send-code', { email: 'Owner@Example.com' }, token);
+  ok('code sent to the NEW email (mock returns it in tests)', r.status === 200 && r.json.email === 'owner@example.com' && /^\d{6}$/.test(r.json.code), show(r));
   const emailCode = r.json.code;
-  r = await v('POST', '/me/email/verify', { code: emailCode === '000000' ? '000001' : '000000' }, token);
+  r = await v('GET', '/me', null, token); ok('old email kept until the new one is verified', r.json.vendor.email === 'karan.shop@example.com');
+  r = await v('POST', '/auth/login-email', { email: 'owner@example.com', password: 'Shop2026pass' });
+  ok('new email cannot log in before verifying', r.status === 404, show(r));
+  r = await v('POST', '/me/email/verify', { email: 'owner@example.com', code: emailCode === '000000' ? '000001' : '000000' }, token);
   ok('wrong email code refused', r.status === 400, show(r));
-  r = await v('POST', '/me/email/verify', { code: emailCode }, token);
-  ok('email verified with the code', r.status === 200 && r.json.vendor.emailVerified === true, show(r));
+  r = await v('POST', '/me/email/verify', { email: 'owner@example.com', code: emailCode }, token);
+  ok('right code: email changed and verified', r.status === 200 && r.json.vendor.email === 'owner@example.com' && r.json.vendor.emailVerified === true, show(r));
   r = await v('POST', '/auth/login-email', { email: 'owner@example.com', password: 'wrong-pass-1' });
   ok('wrong password refused', r.status === 401, show(r));
   r = await v('POST', '/auth/login-email', { email: 'OWNER@example.com', password: 'Shop2026pass' });
@@ -262,6 +270,18 @@ try {
   const emailToken = r.json.token;
   r = await v('POST', '/auth/logout', null, emailToken); ok('logout', r.status === 200);
   r = await v('GET', '/me', null, emailToken); ok('logged-out token stops working', r.status === 401);
+
+  // ------------------------------------------------------------- change mobile number
+  r = await v('POST', '/me/phone/send-otp', { phone: PHONE }, token); ok('same number refused', r.status === 400, show(r));
+  r = await v('POST', '/me/phone/send-otp', { phone: '98111 00055' }, token);
+  const phoneOtp = r.json?.otp;
+  ok('WhatsApp OTP sent to the new number', r.status === 200 && /^\d{6}$/.test(phoneOtp), show(r));
+  r = await v('GET', '/me', null, token); ok('number unchanged until verified', r.json.vendor.phone === PHONE, show(r));
+  r = await v('POST', '/me/phone/verify', { phone: '9811100055', otp: phoneOtp === '111111' ? '222222' : '111111' }, token);
+  ok('wrong OTP: number not changed', r.status === 400, show(r));
+  r = await v('POST', '/me/phone/verify', { phone: '9811100055', otp: phoneOtp }, token);
+  ok('right OTP changes the number', r.status === 200 && r.json.vendor.phone === '9811100055', show(r));
+  await client.query(`update app_vendors set phone = $1 where phone = '9811100055'`, [PHONE]);
 
   // ------------------------------------------------------------- shop + products
   r = await v('GET', '/categories?kind=shop', null, token);

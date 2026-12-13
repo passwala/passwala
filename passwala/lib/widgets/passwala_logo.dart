@@ -37,53 +37,56 @@ class PasswalaLogo extends StatelessWidget {
   /// Compact horizontal mode: small P-logo image + "Passwala" text + tagline dot
   /// Used in onboarding, get-started, login, register, verify headers
   Widget _buildHeaderMode() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Small P logo image
-        Image.asset(
-          'assets/images/passwala_p_logo.png',
-          height: 26,
-          width: 26,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => SizedBox(
-            width: 26,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Small P logo image
+          Image.asset(
+            'assets/images/passwala_p_logo.png',
             height: 26,
-            child: CustomPaint(painter: _FallbackPPainter()),
+            width: 26,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => SizedBox(
+              width: 26,
+              height: 26,
+              child: CustomPaint(painter: _FallbackPPainter()),
+            ),
           ),
-        ),
-        const SizedBox(width: 7),
-        Text(
-          'Passwala',
-          style: GoogleFonts.poppins(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: isWhite ? Colors.white : AppColors.textPrimary,
-            letterSpacing: -0.3,
+          const SizedBox(width: 7),
+          Text(
+            'Passwala',
+            style: GoogleFonts.poppins(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: isWhite ? Colors.white : AppColors.textPrimary,
+              letterSpacing: -0.3,
+            ),
           ),
-        ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 7),
-          width: 3.5,
-          height: 3.5,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 7),
+            width: 3.5,
+            height: 3.5,
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
           ),
-        ),
-        Text(
-          'Near You • For Everything',
-          style: GoogleFonts.poppins(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: isWhite
-                ? Colors.white.withValues(alpha: 0.85)
-                : AppColors.textSecondary,
-            letterSpacing: 0.1,
+          Text(
+            'Near You • For Everything',
+            style: GoogleFonts.poppins(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: isWhite
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : AppColors.textSecondary,
+              letterSpacing: 0.1,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

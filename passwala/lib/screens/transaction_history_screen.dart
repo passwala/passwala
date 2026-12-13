@@ -83,7 +83,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               ),
             ),
             Text(
-              'Wallet Passbook Preview',
+              'Your wallet passbook',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -316,8 +316,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
 
     if (_selectedTab == 'Money Added') {
       title = 'No Wallet Deposits Found';
-      message =
-          'Your top-ups and wallet credits will be documented here once payment gateway integration is active.';
+      message = 'Money added to your wallet will be listed here.';
     } else if (_selectedTab == 'Payments') {
       title = 'No Payments Recorded';
       message = FeatureFlags.showRides
@@ -329,8 +328,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
           'Any event cancellations or merchant returns credited back to your wallet will appear here.';
     } else {
       title = 'No Transactions Yet';
-      message =
-          'Your complete passbook of debits, credits, and refunds will be listed here after wallet integration.';
+      message = 'Your payments and refunds will be listed here.';
     }
 
     return Center(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../utils/quick_actions.dart';
 import '../controllers/saved_items_controller.dart';
+import '../services/api_service.dart';
 import '../services/cart_service.dart';
 import 'nearby_shops_screen.dart';
 import 'product_listing_screen.dart';
@@ -57,9 +59,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   late bool _isFavourite;
   int _quantity = 1;
 
+  /// The shop that sells this product. Opened from Saved items or elsewhere
+  /// without a shop, it is loaded from the server, since ordering needs it.
+  ShopItem? _shop;
+  bool _loadingShop = false;
+
+  Future<void> _loadShop() async {
+    if (_loadingShop ||
+        !RegExp(r'^[0-9a-f-]{36}$').hasMatch(widget.product.id)) {
+      return;
+    }
+    setState(() => _loadingShop = true);
+    final r = await ApiService().getProduct(widget.product.id);
+    if (!mounted) return;
+    final product = r.ok ? r.data['product'] : null;
+    final raw = product is Map ? product['shop'] : null;
+    setState(() {
+      _loadingShop = false;
+      if (raw is Map) {
+        _shop = ShopItem.fromServer(Map<String, dynamic>.from(raw));
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    _shop = widget.shop;
+    if (_shop == null) _loadShop();
     _isFavourite =
         SavedItemsController.instance.isProductSaved(widget.product.id) ||
         widget.product.isFavourite;
@@ -95,30 +122,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   void _handleShare() {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.share_outlined, color: Colors.white, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Sharing "${widget.product.name}"...',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF171717),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
+    final p = widget.product;
+    QuickActions.share(
+      [
+        p.name,
+        '₹${p.price.toStringAsFixed(0)}${p.unit == null ? '' : ' / ${p.unit}'}',
+        if (_shop != null) 'at ${_shop!.name}',
+        'Find it on the Passwala app.',
+      ].join('\n'),
     );
   }
 
@@ -150,9 +161,26 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   void _addToCart() {
+    if (_shop == null) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _loadingShop
+                ? 'Loading the shop for this product, please try again in a moment.'
+                : 'Could not load the shop for this product. Check your internet and try again.',
+            style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFF171717),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _loadShop();
+      return;
+    }
     CartService.instance.addItem(
       widget.product,
-      shop: widget.shop,
+      shop: _shop,
       quantity: _quantity,
     );
 
@@ -193,11 +221,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   void _viewShopDetails() {
-    if (widget.shop != null) {
+    if (_shop != null) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ShopDetailsScreen(
-            shop: widget.shop!,
+            shop: _shop!,
             onHomeTap: widget.onHomeTap,
             onExploreTap: widget.onExploreTap,
             onBookingsTap: widget.onBookingsTap,
@@ -694,28 +722,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         child: Row(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Quantity',
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF171717),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Quantity',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF171717),
+                    ),
                   ),
-                ),
-                Text(
-                  'Select units to add',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xFF6B6B6B),
+                  Text(
+                    'Select units to add',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF6B6B6B),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             // Minus button
             InkWell(
               onTap: _decrementQuantity,
@@ -780,9 +814,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   // ==========================================
 
   Widget _buildShopInfoSection() {
-    if (widget.shop == null) return const SizedBox.shrink();
+    if (_shop == null) return const SizedBox.shrink();
 
-    final shop = widget.shop!;
+    final shop = _shop!;
     final hasAddress = shop.address != null && shop.address!.trim().isNotEmpty;
 
     return Padding(
@@ -961,6 +995,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               MaterialPageRoute(
                 builder: (_) => WriteReviewScreen(
                   targetName: widget.product.name,
+                  targetId: widget.product.id,
                   targetType: 'Product',
                 ),
               ),

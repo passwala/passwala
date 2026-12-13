@@ -1233,7 +1233,7 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
                                 Switch(
                                   value: tempOpenNow,
                                   activeThumbColor: Colors.white,
-                    activeTrackColor: AppColors.primary,
+                                  activeTrackColor: AppColors.primary,
                                   onChanged: (val) {
                                     setSheetState(() => tempOpenNow = val);
                                   },

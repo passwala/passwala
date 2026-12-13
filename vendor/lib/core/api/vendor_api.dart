@@ -330,12 +330,37 @@ class VendorApi extends ChangeNotifier {
     return p;
   }
 
-  Future<void> sendEmailCode() async {
-    await _send('POST', '/me/email/send-code');
+  /// Mails a 6 digit code. With [email] (a new address) the code goes there
+  /// and the account keeps the old email until [verifyEmailCode] succeeds.
+  /// Returns the server's answer (a local test server includes the code).
+  Future<Map<String, dynamic>> sendEmailCode({String? email}) => _send(
+    'POST',
+    '/me/email/send-code',
+    body: email == null ? null : {'email': email.trim()},
+  );
+
+  Future<VendorProfile> verifyEmailCode(String code, {String? email}) async {
+    final data = await _send(
+      'POST',
+      '/me/email/verify',
+      body: {'code': code, 'email': ?email?.trim()},
+    );
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
   }
 
-  Future<VendorProfile> verifyEmailCode(String code) async {
-    final data = await _send('POST', '/me/email/verify', body: {'code': code});
+  /// WhatsApp OTP to a NEW mobile number; it changes only after
+  /// [verifyPhoneChange].
+  Future<Map<String, dynamic>> sendPhoneChangeOtp(String phone) =>
+      _send('POST', '/me/phone/send-otp', body: {'phone': phone});
+
+  Future<VendorProfile> verifyPhoneChange(String phone, String otp) async {
+    final data = await _send(
+      'POST',
+      '/me/phone/verify',
+      body: {'phone': phone, 'otp': otp},
+    );
     final p = VendorProfile.fromJson(_map(data['vendor']));
     await _saveProfile(p);
     return p;

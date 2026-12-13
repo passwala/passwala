@@ -92,6 +92,35 @@ void main() {
       expect(profile.vendorType, 'shop');
       expect(api.isLoggedIn, isTrue);
 
+      // ---- email / mobile change only after the code to the new one
+      final newEmail = 'v$phone@example.com';
+      final sent = await api.sendEmailCode(email: newEmail);
+      await api.refreshProfile();
+      expect(api.profile!.email, isNot(newEmail)); // not yet
+      await expectLater(
+        api.verifyEmailCode(
+          '000000' == sent['code'] ? '111111' : '000000',
+          email: newEmail,
+        ),
+        throwsA(isA<VendorApiException>()),
+      );
+      final changed = await api.verifyEmailCode(
+        '${sent['code']}',
+        email: newEmail,
+      );
+      expect(changed.email, newEmail);
+      expect(changed.emailVerified, isTrue);
+      await expectLater(
+        api.updateProfile({'email': 'other$phone@example.com'}),
+        throwsA(isA<VendorApiException>()),
+      );
+      final newPhone = '7${phone.substring(1)}';
+      final otp2 = await api.sendPhoneChangeOtp(newPhone);
+      await api.refreshProfile();
+      expect(api.profile!.phone, phone); // not yet
+      final moved = await api.verifyPhoneChange(newPhone, '${otp2['otp']}');
+      expect(moved.phone, newPhone);
+
       // ---- shop with a photo
       await sync.loadAll();
       expect(sync.lastError, isNull);

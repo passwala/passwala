@@ -6,6 +6,7 @@ import '../controllers/saved_items_controller.dart';
 import '../models/event_model.dart';
 import '../models/movie_model.dart';
 import '../models/search_model.dart';
+import '../services/api_service.dart';
 import '../services/search_history_service.dart';
 import 'event_details_screen.dart';
 import 'explore_screen.dart';
@@ -82,6 +83,75 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     _filterConfig =
         widget.filterConfig ??
         SearchFilterConfig(category: widget.initialCategory);
+    _runServerSearch();
+  }
+
+  // Results from the server for _currentQuery. Null until loaded or when the
+  // server could not be reached (then saved items are searched instead).
+  List<ShopItem>? _serverShops;
+  List<ProductItem>? _serverProducts;
+  List<ServiceProvider>? _serverServices;
+  List<EventModel>? _serverEvents;
+  final Map<String, ShopItem> _productShops = {};
+  bool _searching = false;
+  int _searchRun = 0;
+
+  bool get _givenResults =>
+      (widget.shops?.isNotEmpty ?? false) ||
+      (widget.products?.isNotEmpty ?? false) ||
+      (widget.services?.isNotEmpty ?? false) ||
+      (widget.events?.isNotEmpty ?? false);
+
+  Future<void> _runServerSearch() async {
+    if (_givenResults) return;
+    final q = _currentQuery.trim();
+    final run = ++_searchRun;
+    if (q.length < 2) {
+      setState(() {
+        _serverShops = [];
+        _serverProducts = [];
+        _serverServices = [];
+        _serverEvents = [];
+        _searching = false;
+      });
+      return;
+    }
+    setState(() => _searching = true);
+    final r = await ApiService().search(q);
+    if (!mounted || run != _searchRun) return;
+    if (!r.ok) {
+      setState(() {
+        _serverShops = null;
+        _serverProducts = null;
+        _serverServices = null;
+        _serverEvents = null;
+        _searching = false;
+      });
+      return;
+    }
+    List<Map<String, dynamic>> rows(String key) => [
+      for (final x in (r.data[key] as List? ?? const []))
+        Map<String, dynamic>.from(x as Map),
+    ];
+    _productShops.clear();
+    final products = <ProductItem>[];
+    for (final p in rows('products')) {
+      final rawShop = p['shop'];
+      if (rawShop is! Map) continue;
+      final shop = ShopItem.fromServer(Map<String, dynamic>.from(rawShop));
+      final product = ProductItem.fromServer(p, category: shop.category);
+      _productShops[product.id] = shop;
+      products.add(product);
+    }
+    setState(() {
+      _serverShops = rows('shops').map(ShopItem.fromServer).toList();
+      _serverProducts = products;
+      _serverServices = rows(
+        'services',
+      ).map(ServiceProvider.fromServer).toList();
+      _serverEvents = rows('events').map(EventModel.fromServer).toList();
+      _searching = false;
+    });
   }
 
   @override
@@ -92,28 +162,28 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
   List<ShopItem> get _availableShops {
     if (widget.shops != null && widget.shops!.isNotEmpty) return widget.shops!;
-    return SavedItemsController.instance.savedShops;
+    return _serverShops ?? SavedItemsController.instance.savedShops;
   }
 
   List<ProductItem> get _availableProducts {
     if (widget.products != null && widget.products!.isNotEmpty) {
       return widget.products!;
     }
-    return SavedItemsController.instance.savedProducts;
+    return _serverProducts ?? SavedItemsController.instance.savedProducts;
   }
 
   List<ServiceProvider> get _availableServices {
     if (widget.services != null && widget.services!.isNotEmpty) {
       return widget.services!;
     }
-    return SavedItemsController.instance.savedServices;
+    return _serverServices ?? SavedItemsController.instance.savedServices;
   }
 
   List<EventModel> get _availableEvents {
     if (widget.events != null && widget.events!.isNotEmpty) {
       return widget.events!;
     }
-    return SavedItemsController.instance.savedEvents;
+    return _serverEvents ?? SavedItemsController.instance.savedEvents;
   }
 
   List<MovieModel> get _availableMovies {
@@ -380,6 +450,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     setState(() {
       _currentQuery = trimmed;
     });
+    _runServerSearch();
     if (trimmed.isNotEmpty) {
       SearchHistoryService.instance.addSearch(trimmed, category: _selectedTab);
     }
@@ -470,6 +541,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         setState(() {
                           _currentQuery = '';
                         });
+                        _runServerSearch();
                       },
                     )
                   : null,
@@ -538,7 +610,13 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
               // Results content or empty state
               Expanded(
-                child: _totalCount == 0
+                child: _searching && _totalCount == 0
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFFFF6B00),
+                        ),
+                      )
+                    : _totalCount == 0
                     ? _buildEmptyState()
                     : _buildResultsList(),
               ),
@@ -635,7 +713,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
             child: Text(
               _currentQuery.isEmpty
                   ? 'Showing all items in $_selectedTab ($_totalCount)'
-                  : '$_totalCount results for "$_currentQuery"',
+                  : '$_totalCount result${_totalCount == 1 ? '' : 's'} for "$_currentQuery"',
               style: GoogleFonts.poppins(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -941,7 +1019,10 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ProductDetailsScreen(product: product),
+              builder: (_) => ProductDetailsScreen(
+                product: product,
+                shop: _productShops[product.id],
+              ),
             ),
           );
         },

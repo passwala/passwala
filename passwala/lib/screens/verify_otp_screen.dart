@@ -221,22 +221,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         final email = widget.email?.trim() ?? '';
         Widget next = const HomeScreen();
         if (email.isNotEmpty) {
-          // Sign Up gave an email: save it, then verify it by a mailed code.
-          final saved = await ApiService().updateProfile(email: email);
-          if (!mounted) return;
-          if (saved.ok) {
-            next = EmailVerifyScreen(
-              email: email,
-              pendingPassword: widget.password,
-              continueToHome: true,
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(saved.error ?? 'Could not save your email.'),
-              ),
-            );
-          }
+          // Sign Up gave an email: it is saved once the mailed code is right.
+          next = EmailVerifyScreen(
+            email: email,
+            pendingPassword: widget.password,
+            continueToHome: true,
+          );
         }
         if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(

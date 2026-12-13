@@ -8,7 +8,11 @@ import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import 'home_screen.dart';
 
-/// Verifies the email on the profile with a 6 digit code sent by mail.
+/// Verifies an email with a 6 digit code sent by mail. The email is put on
+/// the profile only once the code is right (also for a changed email).
+///
+/// With [isPhone], [email] is a new mobile number instead and the code comes
+/// on WhatsApp; the number changes only once the OTP is right.
 ///
 /// From Sign Up ([continueToHome]) it then sets [pendingPassword] and opens
 /// Home. From Profile it closes and returns true when verified.
@@ -16,12 +20,14 @@ class EmailVerifyScreen extends StatefulWidget {
   final String email;
   final String? pendingPassword;
   final bool continueToHome;
+  final bool isPhone;
 
   const EmailVerifyScreen({
     super.key,
     required this.email,
     this.pendingPassword,
     this.continueToHome = false,
+    this.isPhone = false,
   });
 
   @override
@@ -69,7 +75,9 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
       _sending = true;
       _error = null;
     });
-    final r = await _api.sendEmailCode();
+    final r = widget.isPhone
+        ? await _api.sendPhoneChangeOtp(widget.email)
+        : await _api.sendEmailCode(email: widget.email);
     if (!mounted) return;
     setState(() => _sending = false);
     if (r.ok && r.data['alreadyVerified'] == true) {
@@ -81,16 +89,25 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
       if (r.status == 429) _startCountdown();
       return;
     }
-    final devCode = r.data['code']?.toString(); // only from a local test server
+    final devCode = (r.data['code'] ?? r.data['otp'])
+        ?.toString(); // only from a local test server
     if (devCode != null) _codeController.text = devCode;
-    setState(() => _info = 'Code sent. Check your inbox (and Spam folder).');
+    setState(
+      () => _info = widget.isPhone
+          ? 'OTP sent. Check WhatsApp on the new number.'
+          : 'Code sent. Check your inbox (and Spam folder).',
+    );
     _startCountdown();
   }
 
   Future<void> _verify() async {
     final code = _codeController.text.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      setState(() => _error = 'Enter the 6 digit code from the email.');
+      setState(
+        () => _error = widget.isPhone
+            ? 'Enter the 6 digit OTP from WhatsApp.'
+            : 'Enter the 6 digit code from the email.',
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -98,7 +115,9 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
       _verifying = true;
       _error = null;
     });
-    final r = await _api.verifyEmailCode(code);
+    final r = widget.isPhone
+        ? await _api.verifyPhoneChange(widget.email, code)
+        : await _api.verifyEmailCode(code, email: widget.email);
     if (!mounted) return;
     if (!r.ok) {
       setState(() {
@@ -123,9 +142,11 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
       }
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        backgroundColor: Color(0xFF16A34A),
-        content: Text('Email verified ✓'),
+      SnackBar(
+        backgroundColor: const Color(0xFF16A34A),
+        content: Text(
+          widget.isPhone ? 'Mobile number changed ✓' : 'Email verified ✓',
+        ),
       ),
     );
     await _done();
@@ -163,7 +184,7 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
         elevation: 0,
         automaticallyImplyLeading: !widget.continueToHome,
         title: Text(
-          'Verify Email',
+          widget.isPhone ? 'Verify Mobile' : 'Verify Email',
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -186,8 +207,10 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
                     color: AppColors.lightOrange,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.mark_email_read_outlined,
+                  child: Icon(
+                    widget.isPhone
+                        ? Icons.phonelink_lock_rounded
+                        : Icons.mark_email_read_outlined,
                     color: AppColors.primary,
                     size: 38,
                   ),
@@ -195,7 +218,7 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Check your email',
+                widget.isPhone ? 'Check WhatsApp' : 'Check your email',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 20,
@@ -206,7 +229,9 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
               const SizedBox(height: 6),
               Text.rich(
                 TextSpan(
-                  text: 'We sent a 6 digit code to\n',
+                  text: widget.isPhone
+                      ? 'We sent a 6 digit OTP on WhatsApp to\n'
+                      : 'We sent a 6 digit code to\n',
                   children: [
                     TextSpan(
                       text: widget.email,
@@ -294,7 +319,9 @@ class _EmailVerifyScreenState extends State<EmailVerifyScreen> {
                     ),
                   ),
                   child: Text(
-                    _verifying ? 'Verifying...' : 'Verify Email',
+                    _verifying
+                        ? 'Verifying...'
+                        : (widget.isPhone ? 'Verify Mobile' : 'Verify Email'),
                     style: GoogleFonts.poppins(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
