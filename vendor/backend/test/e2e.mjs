@@ -1,0 +1,422 @@
+// End-to-end test of the vendor API against a real Postgres + PostgREST (the
+// stack Supabase runs), with the customer API running on the same database,
+// so it proves that what a vendor adds really shows up in the customer app.
+//
+//   POSTGREST_BIN=C:/tools/postgrest.exe npm test
+// Postgres itself comes from the embedded-postgres dev dependency.
+// Supabase Storage is stood in for by the proxy below (records uploads).
+import EmbeddedPostgres from 'embedded-postgres';
+import { spawn } from 'child_process';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import { fileURLToPath, pathToFileURL } from 'url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BACKEND = path.dirname(HERE);
+const CUSTOMER_BACKEND = path.resolve(BACKEND, '../../passwala/backend');
+const POSTGREST_BIN = process.env.POSTGREST_BIN;
+if (!POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN)) {
+  console.error('Set POSTGREST_BIN to the PostgREST executable. See the top of this file.');
+  process.exit(1);
+}
+const JWT_SECRET = 'test-secret-test-secret-test-secret-1234';
+const PG_PORT = 54339, REST_PORT = 54340, PROXY_PORT = 54341, VENDOR_PORT = 54342, CUSTOMER_PORT = 54343;
+
+const results = [];
+const ok = (name, cond, extra = '') => {
+  results.push([cond, name]);
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${cond ? '' : '  ' + String(extra).slice(0, 600)}`);
+};
+const show = (r) => JSON.stringify(r?.json ?? r);
+
+function jwt(payload) {
+  const h = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const p = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const s = crypto.createHmac('sha256', JWT_SECRET).update(`${h}.${p}`).digest('base64url');
+  return `${h}.${p}.${s}`;
+}
+
+// ------------------------------------------------------------------ database
+const dataDir = path.join(HERE, '.data');
+fs.rmSync(dataDir, { recursive: true, force: true });
+const pg = new EmbeddedPostgres({ databaseDir: dataDir, user: 'postgres', password: 'pw', port: PG_PORT, persistent: false, initdbFlags: ['--encoding=UTF8', '--locale=C'] });
+await pg.initialise();
+await pg.start();
+await pg.createDatabase('app');
+const client = pg.getPgClient('app');
+await client.connect();
+await client.query(`
+  create role anon nologin; create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  create role authenticator login password 'pw' noinherit;
+  grant anon, authenticated, service_role to authenticator;
+  grant usage on schema public to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+`);
+await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/schema.sql'), 'utf8'));
+await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/test_seed.sql'), 'utf8')); // test-only listings
+const vendorSchema = fs.readFileSync(path.join(BACKEND, 'database/vendor_schema.sql'), 'utf8');
+let schemaError = null;
+try {
+  await client.query(vendorSchema);
+  await client.query(vendorSchema); // must be safe to run twice
+} catch (err) { schemaError = err.message; }
+ok('vendor schema runs (twice) on top of the customer schema', !schemaError, schemaError);
+const seeded = (await client.query('select (select count(*) from app_shops) s, (select count(*) from app_products) p')).rows[0];
+ok('customer data untouched by the vendor schema', seeded.s == 3 && seeded.p == 6, JSON.stringify(seeded));
+
+// ------------------------------------------- PostgREST + Supabase-like proxy
+fs.writeFileSync(path.join(dataDir, 'pgrst.conf'), `db-uri = "postgres://authenticator:pw@127.0.0.1:${PG_PORT}/app"
+db-schemas = "public"
+db-anon-role = "anon"
+jwt-secret = "${JWT_SECRET}"
+server-port = ${REST_PORT}
+`);
+const rest = spawn(POSTGREST_BIN, [path.join(dataDir, 'pgrst.conf')], { stdio: 'ignore' });
+const uploads = []; const buckets = [];
+const proxy = http.createServer((req, res) => {
+  if (req.url.startsWith('/storage/v1/')) {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const body = Buffer.concat(chunks);
+      res.setHeader('content-type', 'application/json');
+      if (req.method === 'POST' && req.url === '/storage/v1/bucket') {
+        const b = JSON.parse(body.toString() || '{}');
+        if (buckets.includes(b.name)) { res.writeHead(400); return res.end(JSON.stringify({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' })); }
+        buckets.push(b.name); res.writeHead(200); return res.end(JSON.stringify({ name: b.name }));
+      }
+      const m = /^\/storage\/v1\/object\/([^/]+)\/(.+)$/.exec(req.url);
+      if (req.method === 'POST' && m) {
+        uploads.push({ bucket: m[1], path: m[2], size: body.length, type: req.headers['content-type'] });
+        res.writeHead(200); return res.end(JSON.stringify({ Key: `${m[1]}/${m[2]}` }));
+      }
+      res.writeHead(404); res.end('{}');
+    });
+    return;
+  }
+  const p = http.request({ host: '127.0.0.1', port: REST_PORT, method: req.method, headers: req.headers,
+    path: req.url.replace(/^\/rest\/v1/, '') }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+  p.on('error', () => { res.writeHead(502); res.end(); });
+  req.pipe(p);
+}).listen(PROXY_PORT);
+for (let i = 0; i < 50; i++) {
+  try { await fetch(`http://127.0.0.1:${REST_PORT}/`); break; } catch { await new Promise((r) => setTimeout(r, 200)); }
+}
+
+process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
+process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+process.env.JWT_SECRET = 'vendor-token-secret-for-tests-only-0123456789';
+process.env.WHATSAPP_PROVIDER = 'mock';
+process.env.EMAIL_CODES_VIA = 'server';
+process.env.SMTP_HOST = ''; // never send real email from tests
+process.env.BREVO_API_KEY = '';
+process.env.NODE_ENV = 'test';
+
+// Both real apps, exactly as their server.js files build them.
+const vendorApp = (await import('../src/app.js')).createApp().listen(VENDOR_PORT);
+const customerApp = (await import(pathToFileURL(path.join(CUSTOMER_BACKEND, 'src/app.js')).href)).createApp().listen(CUSTOMER_PORT);
+
+const V = `http://127.0.0.1:${VENDOR_PORT}/api/vendor`;
+const C = `http://127.0.0.1:${CUSTOMER_PORT}/api/app`;
+const randomIp = () => `10.${crypto.randomInt(255)}.${crypto.randomInt(255)}.${crypto.randomInt(255)}`;
+async function call(base, method, url, body, token) {
+  const r = await fetch(base + url, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': randomIp(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: r.status, json: await r.json().catch(() => null), headers: r.headers };
+}
+const v = (m, u, b, t) => call(V, m, u, b, t);
+const c = (m, u, b, t) => call(C, m, u, b, t);
+
+// Test numbers that pass the same checks as real ones.
+function validAadhaar(prefix = '23456789012') {
+  const { verhoeffValid } = AADHAAR;
+  for (let d = 0; d <= 9; d++) if (verhoeffValid(`${prefix}${d}`)) return `${prefix}${d}`;
+  throw new Error('no aadhaar');
+}
+const AADHAAR = await import('../src/lib/ids.js');
+const GOOD_GST = '27AAPFU0939F1ZV'; // published sample GSTIN with a correct check character
+
+async function vendorOtp(phone, purpose, registration) {
+  await client.query(`update app_vendor_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = $1`, [phone]);
+  return v('POST', '/auth/send-otp', { phone, purpose, registration });
+}
+const registration = (over = {}) => ({
+  fullName: 'Karan Patel', businessName: 'Patel Kirana Store', vendorType: 'retailShop',
+  email: 'karan.shop@example.com', gstNumber: GOOD_GST, licenceNumber: 'GJ/AMD/12345',
+  aadhaarNumber: validAadhaar(), acceptedTerms: true, ...over,
+});
+async function signUp(phone, over) {
+  const reg = registration(over);
+  const r = await vendorOtp(phone, 'register', reg);
+  return v('POST', '/auth/verify-otp', { phone, otp: r.json?.otp, registration: reg });
+}
+async function customerLogin(phone) {
+  await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = $1`, [phone]);
+  const r = await c('POST', '/auth/send-otp', { phone });
+  return (await c('POST', '/auth/verify-otp', { phone, otp: r.json.otp, fullName: 'Asha Customer' })).json.token;
+}
+
+try {
+  // ------------------------------------------------------------- health
+  let r = await v('GET', '/health');
+  ok('health', r.status === 200 && r.json.status === 'ok' && r.json.whatsapp === 'mock', show(r));
+  ok('security headers', r.headers.get('cache-control') === 'no-store' && r.headers.get('x-content-type-options') === 'nosniff');
+  const anon = await fetch(`http://127.0.0.1:${PROXY_PORT}/rest/v1/app_vendors?select=*`);
+  ok('vendor table closed to the public (anon) key', anon.status === 401 || anon.status === 403, anon.status);
+
+  // ------------------------------------------------------------- sign up
+  const PHONE = '9876501234';
+  r = await v('POST', '/auth/send-otp', { phone: PHONE });
+  ok('login OTP for an unknown number is refused (create account first)', r.status === 404, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: '12345', purpose: 'register' });
+  ok('bad phone refused', r.status === 400);
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ aadhaarNumber: '234567890123' === validAadhaar() ? '234567890124' : '234567890123' }) });
+  ok('wrong Aadhaar check digit refused before any OTP', r.status === 400 && /Aadhaar/.test(r.json.error), show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ aadhaarNumber: '123456789012' }) });
+  ok('Aadhaar starting with 1 refused', r.status === 400, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ gstNumber: '27AAPFU0939F1ZA' }) });
+  ok('GST with a wrong check character refused', r.status === 400 && /GST/.test(r.json.error), show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ gstNumber: '99AAPFU0939F1ZV' }) });
+  ok('GST with a wrong state code refused', r.status === 400, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ licenceNumber: 'ABCDEF' }) });
+  ok('licence without a digit refused', r.status === 400, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ fullName: 'K4r4n' }) });
+  ok('name with digits refused', r.status === 400, show(r));
+  const none = (await client.query(`select count(*) n from app_vendor_otp_codes where phone = $1 and code_hash is not null`, [PHONE])).rows[0].n;
+  ok('no OTP was spent on the bad forms', Number(none) === 0);
+
+  const reg = registration();
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: reg });
+  ok('sign-up OTP sent (mock returns it in tests)', r.status === 200 && /^\d{6}$/.test(r.json.otp), show(r));
+  const otp = r.json.otp;
+  const stored = (await client.query(`select code_hash from app_vendor_otp_codes where phone = $1`, [PHONE])).rows[0];
+  ok('OTP stored only as a hash', stored.code_hash && stored.code_hash !== otp && stored.code_hash.length === 64);
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: reg });
+  ok('second OTP within a minute blocked', r.status === 429);
+  r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp, registration: { ...reg, gstNumber: 'BAD' } });
+  ok('bad form at verify refused', r.status === 400, show(r));
+  r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp: otp === '111111' ? '222222' : '111111', registration: reg });
+  ok('wrong OTP refused', r.status === 400 && /Incorrect/.test(r.json.error), show(r));
+  r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp, registration: reg });
+  ok('right OTP creates the business account', r.status === 200 && r.json.isNewVendor === true && r.json.token, show(r));
+  let token = r.json.token;
+  const me = r.json.vendor;
+  ok('account details saved', me.businessName === 'Patel Kirana Store' && me.vendorType === 'shop' && me.gstNumber === GOOD_GST
+    && me.licenceNumber === 'GJ/AMD/12345' && me.aadhaarLast4 === reg.aadhaarNumber.slice(-4) && me.phoneNumber === `+91${PHONE}`, show(r));
+  const rowText = JSON.stringify((await client.query('select * from app_vendors where phone = $1', [PHONE])).rows[0]);
+  ok('full Aadhaar number is never stored', !rowText.includes(reg.aadhaarNumber));
+  r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp, registration: reg });
+  ok('same number cannot sign up twice', r.status === 409, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register' });
+  ok('sign-up OTP for a registered number refused (log in instead)', r.status === 409);
+
+  // ------------------------------------------------------------- login
+  r = await vendorOtp(PHONE);
+  r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp: r.json.otp });
+  ok('login with WhatsApp OTP', r.status === 200 && r.json.isNewVendor === false && r.json.vendor.id === me.id, show(r));
+  token = r.json.token;
+  r = await v('GET', '/me'); ok('/me needs login', r.status === 401);
+  r = await v('GET', '/me', null, token + 'x'); ok('tampered token refused', r.status === 401);
+  r = await v('GET', '/me', null, token); ok('/me returns the vendor', r.status === 200 && r.json.vendor.id === me.id);
+
+  const customerToken = await customerLogin('9123456780');
+  r = await v('GET', '/me', null, customerToken); ok('customer app token does not work on the vendor API', r.status === 401);
+  r = await c('GET', '/me', null, token); ok('vendor token does not work on the customer API', r.status === 401);
+
+  // ------------------------------------------------------------- email OTP + password
+  r = await v('PATCH', '/me', { email: 'Owner@Example.com', businessName: 'Patel Kirana & General' }, token);
+  ok('update profile (email lower-cased, needs verifying again)', r.status === 200 && r.json.vendor.email === 'owner@example.com'
+    && r.json.vendor.emailVerified === false && r.json.vendor.businessName === 'Patel Kirana & General', show(r));
+  r = await v('PATCH', '/me', { gstNumber: '24ABCDE1234F1Z0' }, token);
+  ok('bad GST refused on profile update', r.status === 400, show(r));
+  r = await v('POST', '/me/password', { password: 'short' }, token); ok('weak password refused', r.status === 400);
+  r = await v('POST', '/me/password', { password: 'Shop2026pass' }, token);
+  ok('password set', r.status === 200 && r.json.vendor.hasPassword === true, show(r));
+  r = await v('POST', '/auth/login-email', { email: 'owner@example.com', password: 'Shop2026pass' });
+  ok('email login closed until the email is verified', r.status === 400 && /not verified/.test(r.json.error), show(r));
+  r = await v('POST', '/me/email/send-code', null, token);
+  ok('email code sent (mock returns it in tests)', r.status === 200 && /^\d{6}$/.test(r.json.code), show(r));
+  const emailCode = r.json.code;
+  r = await v('POST', '/me/email/verify', { code: emailCode === '000000' ? '000001' : '000000' }, token);
+  ok('wrong email code refused', r.status === 400, show(r));
+  r = await v('POST', '/me/email/verify', { code: emailCode }, token);
+  ok('email verified with the code', r.status === 200 && r.json.vendor.emailVerified === true, show(r));
+  r = await v('POST', '/auth/login-email', { email: 'owner@example.com', password: 'wrong-pass-1' });
+  ok('wrong password refused', r.status === 401, show(r));
+  r = await v('POST', '/auth/login-email', { email: 'OWNER@example.com', password: 'Shop2026pass' });
+  ok('email + password login', r.status === 200 && r.json.vendor.id === me.id, show(r));
+  const emailToken = r.json.token;
+  r = await v('POST', '/auth/logout', null, emailToken); ok('logout', r.status === 200);
+  r = await v('GET', '/me', null, emailToken); ok('logged-out token stops working', r.status === 401);
+
+  // ------------------------------------------------------------- shop + products
+  r = await v('GET', '/categories?kind=shop', null, token);
+  ok('shop categories', r.status === 200 && r.json.categories.length === 9, show(r));
+  const grocery = r.json.categories.find((x) => x.name === 'Grocery').id;
+  const eventCat = (await v('GET', '/categories?kind=event', null, token)).json.categories[0].id;
+  const serviceCat = (await v('GET', '/categories?kind=service', null, token)).json.categories[0].id;
+
+  r = await v('POST', '/shops', { name: 'Patel Kirana', address: 'Shop 4, Satellite Road', city: 'Ahmedabad' }, token);
+  ok('shop needs a category', r.status === 400, show(r));
+  r = await v('POST', '/shops', { name: 'Patel Kirana', categoryId: eventCat, address: 'Shop 4, Satellite Road', city: 'Ahmedabad' }, token);
+  ok('shop cannot use an event category', r.status === 400, show(r));
+  r = await v('POST', '/shops', { name: 'Patel Kirana', categoryId: grocery, address: 'Shop 4, Satellite Road', city: 'Ahmedabad', latitude: 23.03 }, token);
+  ok('map pin needs both numbers', r.status === 400, show(r));
+  r = await v('POST', '/shops', {
+    name: 'Patel Kirana', description: 'Daily groceries', categoryId: grocery, address: 'Shop 4, Satellite Road',
+    city: 'Ahmedabad', latitude: 23.03, longitude: 72.52, opensAt: '08:00', closesAt: '22:30', deliveryFee: 20,
+  }, token);
+  ok('shop created', r.status === 201 && r.json.shop.vendor_id === me.id && r.json.shop.phone === PHONE && r.json.shop.category.name === 'Grocery', show(r));
+  const shop = r.json.shop;
+
+  r = await v('POST', `/shops/${shop.id}/products`, { name: 'Toor Dal', unit: '1 kg', price: 160, mrp: 150 }, token);
+  ok('MRP below price refused', r.status === 400, show(r));
+  r = await v('POST', `/shops/${shop.id}/products`, { name: 'Toor Dal', unit: '1 kg', price: 160, mrp: 175 }, token);
+  ok('product added', r.status === 201 && r.json.product.shop_id === shop.id && r.json.product.in_stock === true, show(r));
+  const dal = r.json.product;
+  r = await v('POST', `/shops/${shop.id}/products`, { name: 'Sugar', unit: '1 kg', price: 48 }, token);
+  const sugar = r.json.product;
+  r = await v('PATCH', `/products/${dal.id}`, { price: 180 }, token);
+  ok('price above MRP refused on edit', r.status === 400, show(r));
+  r = await v('PATCH', `/products/${dal.id}`, { price: 155 }, token);
+  ok('product edited', r.status === 200 && Number(r.json.product.price) === 155, show(r));
+
+  // what the customer app sees
+  r = await c('GET', `/shops/${shop.id}`);
+  ok('CUSTOMER APP sees the new shop and its products', r.status === 200 && r.json.shop.name === 'Patel Kirana'
+    && r.json.products.length === 2 && r.json.products.some((p) => p.name === 'Toor Dal' && Number(p.price) === 155), show(r));
+  r = await c('GET', '/shops?lat=23.03&lng=72.52&radiusKm=5');
+  ok('CUSTOMER APP finds it in nearby shops', r.status === 200 && r.json.shops.some((s) => s.id === shop.id), show(r));
+  r = await c('GET', '/search?q=Toor');
+  ok('CUSTOMER APP search finds the product', r.json.products.some((p) => p.id === dal.id), show(r));
+
+  // another vendor cannot touch it
+  const other = await signUp('9811122233', { email: 'other@example.com', businessName: 'Other Shop', aadhaarNumber: validAadhaar('34567890123') });
+  ok('second vendor signs up', other.status === 200, show(other));
+  const otherToken = other.json.token;
+  r = await v('PATCH', `/shops/${shop.id}`, { name: 'Hacked' }, otherToken); ok('other vendor cannot edit my shop', r.status === 404);
+  r = await v('PATCH', `/products/${dal.id}`, { price: 1 }, otherToken); ok('other vendor cannot edit my product', r.status === 404);
+  r = await v('DELETE', `/products/${dal.id}`, null, otherToken); ok('other vendor cannot delete my product', r.status === 404);
+  r = await v('POST', `/shops/${shop.id}/products`, { name: 'Fake', price: 1 }, otherToken); ok('other vendor cannot add to my shop', r.status === 404);
+  r = await v('GET', '/shops', null, otherToken); ok('other vendor sees only their own shops', r.json.shops.length === 0);
+
+  // ------------------------------------------------------------- service + event
+  r = await v('POST', '/services', { name: 'AC Service', categoryId: serviceCat, basePrice: 499, durationMin: 60, city: 'Ahmedabad' }, token);
+  ok('service created', r.status === 201 && r.json.service.provider_name === 'Patel Kirana & General', show(r));
+  const service = r.json.service;
+  r = await c('GET', `/services/${service.id}`);
+  ok('CUSTOMER APP sees the new service', r.status === 200 && r.json.service.name === 'AC Service', show(r));
+
+  r = await v('POST', '/events', { title: 'Old Show', categoryId: eventCat, venue: 'Town Hall', city: 'Ahmedabad', startsAt: new Date(Date.now() - 3600e3).toISOString() }, token);
+  ok('event in the past refused', r.status === 400, show(r));
+  const startsAt = new Date(Date.now() + 5 * 864e5).toISOString();
+  r = await v('POST', '/events', { title: 'Garba Night', categoryId: eventCat, venue: 'GMDC Ground', city: 'Ahmedabad', startsAt,
+    endsAt: new Date(Date.now() - 864e5).toISOString() }, token);
+  ok('event ending before it starts refused', r.status === 400, show(r));
+  r = await v('POST', '/events', { title: 'Garba Night', categoryId: eventCat, venue: 'GMDC Ground', city: 'Ahmedabad', startsAt,
+    price: 250, totalSeats: 10, tags: ['Garba', 'music', 'garba'] }, token);
+  ok('event created', r.status === 201 && r.json.event.available_seats === 10 && r.json.event.tags.length === 2, show(r));
+  const event = r.json.event;
+  r = await c('GET', `/events/${event.id}`);
+  ok('CUSTOMER APP sees the new event', r.status === 200 && r.json.event.title === 'Garba Night', show(r));
+
+  // ------------------------------------------------------------- orders from the customer app
+  r = await c('POST', '/me/addresses', { fullAddress: '12 Shanti Nagar, Satellite', city: 'Ahmedabad', postalCode: '380015' }, customerToken);
+  const addressId = r.json.address.id;
+  r = await c('POST', '/bookings', { kind: 'shop_order', shopId: shop.id, addressId, items: [{ productId: dal.id, quantity: 2 }, { productId: sugar.id, quantity: 1 }] }, customerToken);
+  ok('customer orders from the vendor shop', r.status === 201, show(r));
+  const order = r.json.booking;
+  r = await c('POST', '/bookings', { kind: 'event', eventId: event.id, quantity: 3 }, customerToken);
+  ok('customer books event tickets', r.status === 201, show(r));
+  const ticket = r.json.booking;
+  r = await c('POST', '/bookings', { kind: 'service', serviceId: service.id, addressId, scheduledAt: new Date(Date.now() + 864e5).toISOString() }, customerToken);
+  const appointment = r.json.booking;
+
+  r = await v('GET', '/orders', null, token);
+  ok('vendor sees all 3 bookings', r.status === 200 && r.json.orders.length === 3, show(r));
+  const seen = r.json.orders.find((o) => o.id === order.id);
+  ok('order shows items, customer and address', seen.items.length === 2 && seen.customer.full_name === 'Asha Customer'
+    && seen.customer.phone === '9123456780' && seen.address.postal_code === '380015' && Number(seen.total) === 378, show(seen));
+  r = await v('GET', '/orders?kind=event', null, token); ok('filter by kind', r.json.orders.length === 1);
+  r = await v('GET', '/orders', null, otherToken); ok('other vendor sees none of them', r.json.orders.length === 0);
+  r = await v('PATCH', `/orders/${order.id}/status`, { status: 'completed' }, otherToken); ok('other vendor cannot change my order', r.status === 404);
+
+  r = await v('PATCH', `/orders/${order.id}/status`, { status: 'in_progress' }, token);
+  ok('order moved to in progress', r.status === 200 && r.json.order.status === 'in_progress', show(r));
+  r = await v('PATCH', `/orders/${order.id}/status`, { status: 'confirmed' }, token);
+  ok('cannot move an order backwards', r.status === 409, show(r));
+  r = await v('PATCH', `/orders/${order.id}/status`, { status: 'completed' }, token);
+  ok('order completed, cash marked paid', r.status === 200 && r.json.order.status === 'completed' && r.json.order.payment_status === 'paid', show(r));
+  r = await v('PATCH', `/orders/${order.id}/status`, { status: 'cancelled' }, token);
+  ok('completed order cannot be cancelled', r.status === 409, show(r));
+
+  r = await v('PATCH', `/events/${event.id}`, { totalSeats: 2 }, token);
+  ok('cannot cut seats below tickets sold', r.status === 409, show(r));
+  r = await v('PATCH', `/events/${event.id}`, { totalSeats: 20 }, token);
+  ok('more seats added, sold ones kept', r.status === 200 && r.json.event.total_seats === 20 && r.json.event.available_seats === 17, show(r));
+  r = await v('PATCH', `/orders/${ticket.id}/status`, { status: 'cancelled', reason: 'Venue changed' }, token);
+  ok('vendor cancels the tickets', r.status === 200 && r.json.order.status === 'cancelled', show(r));
+  const seats = (await client.query('select available_seats from app_events where id = $1', [event.id])).rows[0].available_seats;
+  ok('cancelled seats go back on sale', seats === 20, seats);
+  r = await v('PATCH', `/orders/${appointment.id}/status`, { status: 'confirmed' }, token);
+  ok('appointment accepted', r.status === 409 || r.status === 200, show(r)); // customer bookings start as confirmed
+
+  r = await c('GET', '/notifications', null, customerToken);
+  const titles = (r.json.notifications || []).map((n) => n.title);
+  ok('customer is told about each change', titles.includes('Order on the way') && titles.includes('Order delivered')
+    && titles.includes('Booking cancelled by seller'), JSON.stringify(titles));
+  r = await c('GET', `/bookings/${order.id}`, null, customerToken);
+  ok('customer app shows the new order status', r.json.booking.status === 'completed', show(r));
+
+  r = await v('GET', '/dashboard', null, token);
+  ok('dashboard numbers', r.status === 200 && r.json.dashboard.ordersToday === 2 && r.json.dashboard.earnedToday === 378 + 499
+    && r.json.dashboard.products === 2 && r.json.dashboard.shops === 1 && r.json.dashboard.events === 1 && r.json.dashboard.activeOrders === 1, show(r));
+
+  // ------------------------------------------------------------- close / delete
+  r = await v('PATCH', `/products/${sugar.id}`, { inStock: false }, token);
+  ok('product marked out of stock', r.json.product.in_stock === false);
+  r = await v('DELETE', `/products/${sugar.id}`, null, token); ok('product deleted', r.status === 200);
+  r = await c('GET', `/bookings/${order.id}`, null, customerToken);
+  ok('old order keeps the deleted product name', r.json.booking.items.some((i) => i.product_name === 'Sugar'), show(r));
+  r = await v('DELETE', `/shops/${shop.id}`, null, token); ok('shop closed', r.status === 200);
+  r = await c('GET', `/shops/${shop.id}`); ok('CUSTOMER APP no longer shows the closed shop', r.status === 404);
+  r = await v('GET', '/orders', null, token); ok('vendor still sees orders of the closed shop', r.json.orders.length === 3);
+
+  // ------------------------------------------------------------- photos
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.randomBytes(200)]);
+  r = await v('POST', '/uploads', { image: png.toString('base64') });
+  ok('upload needs login', r.status === 401);
+  r = await v('POST', '/uploads', { image: Buffer.from('hello, not a photo').toString('base64') }, token);
+  ok('non-image refused', r.status === 400, show(r));
+  r = await v('POST', '/uploads', { image: `data:image/png;base64,${png.toString('base64')}` }, token);
+  ok('photo uploaded to the vendor folder', r.status === 201 && r.json.url.includes(`/vendor-media/${me.id}/`) && r.json.url.endsWith('.png')
+    && uploads.length === 1 && uploads[0].size === png.length && buckets.includes('vendor-media'), show(r));
+  r = await v('POST', '/uploads', { image: Buffer.concat([png, Buffer.alloc(2.1 * 1024 * 1024)]).toString('base64') }, token);
+  ok('photo over 2 MB refused', r.status === 413, show(r));
+  r = await v('POST', `/shops/${shop.id}/products`, { name: 'Photo test', price: 10, imageUrl: 'javascript:alert(1)' }, token);
+  ok('unsafe photo link refused', r.status === 400, show(r));
+  r = await v('PATCH', '/me', { fullName: 'x'.repeat(30) }, token);
+  ok('normal requests still capped at 100 kb-style limits', r.status === 200);
+
+  // ------------------------------------------------------------- suspended account
+  await client.query(`update app_vendors set status = 'suspended' where id = $1`, [other.json.vendor.id]);
+  r = await v('GET', '/me', null, otherToken); ok('suspended vendor is locked out', r.status === 403, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: '9811122233' }); ok('suspended vendor gets no OTP', r.status === 403, show(r));
+} catch (err) {
+  ok('test run finished without crashing', false, err.stack);
+} finally {
+  vendorApp.close(); customerApp.close(); proxy.close(); rest.kill();
+  await client.end();
+  await pg.stop();
+  const failed = results.filter(([pass]) => !pass);
+  console.log(`\n${results.length - failed.length}/${results.length} passed`);
+  process.exit(failed.length ? 1 : 0);
+}

@@ -1,0 +1,336 @@
+-- =====================================================================
+--  Passwala Business (vendor app) — database schema
+--
+--  Same Supabase project as the Passwala customer app (the APK project).
+--  Run the customer app's passwala/backend/database/schema.sql FIRST,
+--  then this file: Supabase Dashboard → SQL Editor → New query → paste → Run.
+--  Safe to run again: it only creates what is missing.
+--
+--  What it adds:
+--    app_vendors            business accounts (owner, business, GST, licence)
+--    app_vendor_sessions    one row per logged-in vendor device
+--    app_vendor_otp_codes   WhatsApp OTPs for vendor login (hash only)
+--    app_vendor_email_codes email codes for vendor email verification (hash only)
+--    vendor_id column on app_shops, app_services, app_events: who owns it.
+--  Shops, products, services and events a vendor adds go into the SAME
+--  tables the customer app reads, so they show up there at once.
+--
+--  Security: RLS on, no policies, no rights for anon / authenticated.
+--  Only the vendor server (service_role key) reads or writes these tables.
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+--  Vendor accounts
+-- ---------------------------------------------------------------------
+create table if not exists public.app_vendors (
+  id                    uuid primary key default gen_random_uuid(),
+  phone                 text not null unique,          -- 10 digit Indian mobile
+  email                 text unique,                   -- lower-case
+  full_name             text not null,
+  business_name         text not null,
+  vendor_type           text not null check (vendor_type in ('shop', 'service', 'event')),
+  gst_number            text check (gst_number ~ '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'),
+  licence_number        text,
+  aadhaar_last4         text check (aadhaar_last4 ~ '^[0-9]{4}$'),  -- only the last 4 digits are kept
+  status                text not null default 'active' check (status in ('active', 'suspended')),
+  email_verified_at     timestamptz,
+  password_hash         text,
+  password_failed       int not null default 0,
+  password_locked_until timestamptz,
+  last_login_at         timestamptz,
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+
+create table if not exists public.app_vendor_sessions (
+  id           uuid primary key default gen_random_uuid(),
+  vendor_id    uuid not null references public.app_vendors(id) on delete cascade,
+  device       text,
+  created_at   timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),
+  expires_at   timestamptz not null,
+  revoked_at   timestamptz
+);
+create index if not exists app_vendor_sessions_vendor_idx on public.app_vendor_sessions(vendor_id);
+
+-- Kept apart from the customer OTPs, so a person who is both a customer and
+-- a vendor can log in to both apps without one code cancelling the other.
+create table if not exists public.app_vendor_otp_codes (
+  phone             text primary key,
+  code_hash         text,
+  expires_at        timestamptz not null default now(),
+  attempts          int not null default 0,
+  last_sent_at      timestamptz not null default now(),
+  send_count        int not null default 0,
+  window_started_at timestamptz not null default now(),
+  locked_until      timestamptz
+);
+
+create table if not exists public.app_vendor_email_codes (
+  vendor_id         uuid primary key references public.app_vendors(id) on delete cascade,
+  email             text not null,
+  code_hash         text,
+  expires_at        timestamptz,
+  attempts          int not null default 0,
+  send_count        int not null default 0,
+  window_started_at timestamptz not null default now(),
+  last_sent_at      timestamptz
+);
+
+-- ---------------------------------------------------------------------
+--  Who owns each listing (null = added by Passwala itself)
+-- ---------------------------------------------------------------------
+alter table public.app_shops    add column if not exists vendor_id uuid references public.app_vendors(id) on delete set null;
+alter table public.app_services add column if not exists vendor_id uuid references public.app_vendors(id) on delete set null;
+alter table public.app_events   add column if not exists vendor_id uuid references public.app_vendors(id) on delete set null;
+create index if not exists app_shops_vendor_idx    on public.app_shops(vendor_id);
+create index if not exists app_services_vendor_idx on public.app_services(vendor_id);
+create index if not exists app_events_vendor_idx   on public.app_events(vendor_id);
+create index if not exists app_bookings_shop_idx    on public.app_bookings(shop_id, created_at desc);
+create index if not exists app_bookings_service_idx on public.app_bookings(service_id, created_at desc);
+create index if not exists app_bookings_event_idx   on public.app_bookings(event_id, created_at desc);
+
+-- updated_at trigger (function comes from the customer schema)
+drop trigger if exists app_vendors_updated_at on public.app_vendors;
+create trigger app_vendors_updated_at before update on public.app_vendors
+  for each row execute function public.passwala_set_updated_at();
+
+-- ---------------------------------------------------------------------
+--  Atomic operations used by the vendor server
+-- ---------------------------------------------------------------------
+
+-- New WhatsApp OTP. Returns OK, LOCKED, WAIT or HOURLY_LIMIT.
+create or replace function public.app_vendor_otp_issue(
+  p_phone text, p_hash text, p_ttl_seconds int, p_resend_seconds int, p_max_per_hour int
+)
+returns text
+language plpgsql
+as $$
+declare
+  r public.app_vendor_otp_codes%rowtype;
+begin
+  insert into public.app_vendor_otp_codes (phone, last_sent_at, window_started_at)
+  values (p_phone, now() - interval '1 day', now())
+  on conflict (phone) do nothing;
+
+  select * into r from public.app_vendor_otp_codes where phone = p_phone for update;
+  if r.locked_until is not null and r.locked_until > now() then
+    return 'LOCKED';
+  end if;
+  if r.last_sent_at > now() - make_interval(secs => p_resend_seconds) then
+    return 'WAIT';
+  end if;
+  if r.window_started_at < now() - interval '1 hour' then
+    r.send_count := 0;
+    r.window_started_at := now();
+  end if;
+  if r.send_count >= p_max_per_hour then
+    return 'HOURLY_LIMIT';
+  end if;
+
+  update public.app_vendor_otp_codes set
+    code_hash = p_hash,
+    expires_at = now() + make_interval(secs => p_ttl_seconds),
+    attempts = 0,
+    last_sent_at = now(),
+    send_count = r.send_count + 1,
+    window_started_at = r.window_started_at,
+    locked_until = null
+  where phone = p_phone;
+  return 'OK';
+end;
+$$;
+
+-- Check an OTP. Returns OK, NO_CODE, EXPIRED, WRONG or LOCKED.
+create or replace function public.app_vendor_otp_check(
+  p_phone text, p_hash text, p_max_attempts int, p_lock_minutes int
+)
+returns text
+language plpgsql
+as $$
+declare
+  r public.app_vendor_otp_codes%rowtype;
+begin
+  select * into r from public.app_vendor_otp_codes where phone = p_phone for update;
+  if not found then
+    return 'NO_CODE';
+  end if;
+  if r.locked_until is not null and r.locked_until > now() then
+    return 'LOCKED';
+  end if;
+  if r.code_hash is null then
+    return 'NO_CODE';
+  end if;
+  if r.expires_at < now() then
+    update public.app_vendor_otp_codes set code_hash = null where phone = p_phone;
+    return 'EXPIRED';
+  end if;
+  if r.code_hash = p_hash then
+    update public.app_vendor_otp_codes set code_hash = null, attempts = 0 where phone = p_phone;
+    return 'OK';
+  end if;
+  if r.attempts + 1 >= p_max_attempts then
+    update public.app_vendor_otp_codes set code_hash = null, attempts = 0,
+      locked_until = now() + make_interval(mins => p_lock_minutes)
+    where phone = p_phone;
+    return 'LOCKED';
+  end if;
+  update public.app_vendor_otp_codes set attempts = r.attempts + 1 where phone = p_phone;
+  return 'WRONG';
+end;
+$$;
+
+-- Count an email-login try. Returns OK, WRONG or LOCKED.
+create or replace function public.app_vendor_password_attempt(
+  p_vendor_id uuid, p_ok boolean, p_max_attempts int, p_lock_minutes int)
+returns text
+language plpgsql
+as $$
+declare
+  v public.app_vendors%rowtype;
+begin
+  select * into v from public.app_vendors where id = p_vendor_id for update;
+  if not found then
+    return 'WRONG';
+  end if;
+  if v.password_locked_until is not null and v.password_locked_until > now() then
+    return 'LOCKED';
+  end if;
+  if p_ok then
+    update public.app_vendors
+       set password_failed = 0, password_locked_until = null, last_login_at = now()
+     where id = p_vendor_id;
+    return 'OK';
+  end if;
+  if v.password_failed + 1 >= p_max_attempts then
+    update public.app_vendors
+       set password_failed = 0,
+           password_locked_until = now() + make_interval(mins => p_lock_minutes)
+     where id = p_vendor_id;
+    return 'LOCKED';
+  end if;
+  update public.app_vendors set password_failed = v.password_failed + 1 where id = p_vendor_id;
+  return 'WRONG';
+end;
+$$;
+
+-- Store a new email code. Returns OK, WAIT or HOURLY_LIMIT.
+create or replace function public.app_vendor_email_code_issue(
+  p_vendor_id uuid, p_email text, p_hash text,
+  p_ttl_seconds int, p_resend_seconds int, p_max_per_hour int)
+returns text
+language plpgsql
+as $$
+declare
+  c public.app_vendor_email_codes%rowtype;
+begin
+  insert into public.app_vendor_email_codes (vendor_id, email) values (p_vendor_id, p_email)
+  on conflict (vendor_id) do nothing;
+  select * into c from public.app_vendor_email_codes where vendor_id = p_vendor_id for update;
+  if c.last_sent_at is not null and c.last_sent_at > now() - make_interval(secs => p_resend_seconds) then
+    return 'WAIT';
+  end if;
+  if c.window_started_at < now() - interval '1 hour' then
+    c.send_count := 0;
+    c.window_started_at := now();
+  end if;
+  if c.send_count >= p_max_per_hour then
+    return 'HOURLY_LIMIT';
+  end if;
+  update public.app_vendor_email_codes set
+    email = p_email, code_hash = p_hash, attempts = 0,
+    expires_at = now() + make_interval(secs => p_ttl_seconds),
+    send_count = c.send_count + 1, window_started_at = c.window_started_at,
+    last_sent_at = now()
+  where vendor_id = p_vendor_id;
+  return 'OK';
+end;
+$$;
+
+-- Check an email code; on OK the email is marked verified.
+-- Returns OK, NO_CODE, EXPIRED, WRONG, TOO_MANY or EMAIL_CHANGED.
+create or replace function public.app_vendor_email_code_check(
+  p_vendor_id uuid, p_email text, p_hash text, p_max_attempts int)
+returns text
+language plpgsql
+as $$
+declare
+  c public.app_vendor_email_codes%rowtype;
+begin
+  select * into c from public.app_vendor_email_codes where vendor_id = p_vendor_id for update;
+  if not found or c.code_hash is null then
+    return 'NO_CODE';
+  end if;
+  if c.email <> p_email then
+    update public.app_vendor_email_codes set code_hash = null where vendor_id = p_vendor_id;
+    return 'EMAIL_CHANGED';
+  end if;
+  if c.expires_at < now() then
+    update public.app_vendor_email_codes set code_hash = null where vendor_id = p_vendor_id;
+    return 'EXPIRED';
+  end if;
+  if c.code_hash <> p_hash then
+    if c.attempts + 1 >= p_max_attempts then
+      update public.app_vendor_email_codes set code_hash = null, attempts = 0 where vendor_id = p_vendor_id;
+      return 'TOO_MANY';
+    end if;
+    update public.app_vendor_email_codes set attempts = c.attempts + 1 where vendor_id = p_vendor_id;
+    return 'WRONG';
+  end if;
+  update public.app_vendor_email_codes set code_hash = null, attempts = 0 where vendor_id = p_vendor_id;
+  update public.app_vendors set email_verified_at = now()
+   where id = p_vendor_id and email = p_email;
+  return 'OK';
+end;
+$$;
+
+-- Change an event's seat count without losing sold seats.
+-- Returns OK or SOLD_MORE (more seats already sold than the new total).
+create or replace function public.app_vendor_set_event_seats(p_event_id uuid, p_total int)
+returns text
+language plpgsql
+as $$
+declare
+  e public.app_events%rowtype;
+  v_sold int;
+begin
+  select * into e from public.app_events where id = p_event_id for update;
+  if not found then
+    return 'NOT_FOUND';
+  end if;
+  v_sold := case when e.total_seats is null then 0
+                 else greatest(e.total_seats - coalesce(e.available_seats, e.total_seats), 0) end;
+  if p_total is null then
+    update public.app_events set total_seats = null, available_seats = null where id = p_event_id;
+    return 'OK';
+  end if;
+  if p_total < v_sold then
+    return 'SOLD_MORE';
+  end if;
+  update public.app_events set total_seats = p_total, available_seats = p_total - v_sold where id = p_event_id;
+  return 'OK';
+end;
+$$;
+
+-- Only the server (service_role) may call these.
+revoke all on function public.app_vendor_otp_issue(text, text, int, int, int) from public, anon, authenticated;
+revoke all on function public.app_vendor_otp_check(text, text, int, int) from public, anon, authenticated;
+revoke all on function public.app_vendor_password_attempt(uuid, boolean, int, int) from public, anon, authenticated;
+revoke all on function public.app_vendor_email_code_issue(uuid, text, text, int, int, int) from public, anon, authenticated;
+revoke all on function public.app_vendor_email_code_check(uuid, text, text, int) from public, anon, authenticated;
+revoke all on function public.app_vendor_set_event_seats(uuid, int) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+--  Row Level Security: on, no policies, no rights for public roles.
+-- ---------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array['app_vendors','app_vendor_sessions','app_vendor_otp_codes','app_vendor_email_codes']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on table public.%I from anon, authenticated', t);
+  end loop;
+end $$;

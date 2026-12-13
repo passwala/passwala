@@ -43,3 +43,37 @@ services:
       # "supabase": Supabase Auth sends the email codes with its own SMTP settings.
       - key: EMAIL_CODES_VIA
         value: supabase
+
+  # Passwala Business (vendor app) API. Same Supabase project as above, so
+  # what vendors add shows up in the customer app. Run
+  # vendor/backend/database/vendor_schema.sql in Supabase before the first deploy.
+  - type: web
+    name: passwala-vendor-api
+    runtime: node
+    plan: free
+    rootDir: vendor/backend
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/vendor/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WHATSAPP_PROVIDER
+        sync: false
+      - key: EVOLUTION_API_URL
+        sync: false
+      - key: EVOLUTION_INSTANCE
+        sync: false
+      - key: EVOLUTION_API_KEY
+        sync: false
+      - key: EMAIL_CODES_VIA
+        value: supabase
+      - key: MEDIA_BUCKET
+        value: vendor-media
