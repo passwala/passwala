@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -70,10 +72,20 @@ class _VendorOrderPreparationScreenState
     });
   }
 
-  void _savePreparationProgress() {
+  Future<void> _savePreparationProgress() async {
     final o = widget.order;
     if (o == null) return;
 
+    // Started packing: tell the customer it is being prepared.
+    if (_prepStatus != OrderPreparationStatus.notStarted &&
+        (o.status == OrderStatus.newOrder ||
+            o.status == OrderStatus.accepted)) {
+      final ok = await runOnServer(
+        context,
+        () => VendorSync.instance.setOrderStatus(o.id, 'in_progress'),
+      );
+      if (!ok || !mounted) return;
+    }
     final minutes = int.tryParse(_prepTimeController.text.trim());
     VendorOrderStore.instance.updatePreparationDetails(
       o.id,
@@ -91,7 +103,7 @@ class _VendorOrderPreparationScreenState
         backgroundColor: VendorColors.primaryText,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
-          'Preparation status for Order #${o.id} saved as ${_prepStatus.label}.',
+          'Order #${shortOrderId(o.id)}: ${_prepStatus.label}.',
           style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),

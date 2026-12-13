@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -103,7 +105,7 @@ class _VendorAppointmentActionScreenState
     );
   }
 
-  void _applyDecision({required bool isAccept}) {
+  Future<void> _applyDecision({required bool isAccept}) async {
     final status = isAccept
         ? AppointmentStatus.confirmed
         : AppointmentStatus.rejected;
@@ -111,6 +113,16 @@ class _VendorAppointmentActionScreenState
         ? _notesController.text.trim()
         : null;
     final reason = !isAccept ? _selectedReason.label : null;
+
+    final ok = await runOnServer(
+      context,
+      () => VendorSync.instance.setOrderStatus(
+        widget.appointmentId,
+        isAccept ? 'confirmed' : 'cancelled',
+        reason: reason,
+      ),
+    );
+    if (!ok || !mounted) return;
 
     VendorAppointmentStore.instance.updateAppointmentStatus(
       widget.appointmentId,

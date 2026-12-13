@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -93,7 +96,7 @@ class _VendorInventoryPricingScreenState
     return double.tryParse(text);
   }
 
-  void _savePricing() {
+  Future<void> _savePricing() async {
     if (!_formKey.currentState!.validate() || _selectedProduct == null) return;
 
     final sp = _parsedSellingPrice;
@@ -106,6 +109,14 @@ class _VendorInventoryPricingScreenState
       mrp: mrp,
       costPrice: cost,
     );
+
+    try {
+      await VendorSync.instance.pushProduct(_selectedProduct!.id);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+      return;
+    }
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

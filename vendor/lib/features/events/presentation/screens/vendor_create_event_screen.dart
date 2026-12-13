@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -35,6 +39,12 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
   final TextEditingController _instructionsController = TextEditingController();
   final TextEditingController _ageGuidanceController = TextEditingController();
   final TextEditingController _contactController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _seatsController = TextEditingController();
+
+  List<String> _categoryOptions = VendorEventStore.defaultEventCategories;
+  String? _photo;
+  bool _saving = false;
 
   String _selectedCategory = VendorEventStore.defaultEventCategories.first;
   EventVenueType _venueType = EventVenueType.indoor;
@@ -57,6 +67,20 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
           ? widget.draft!.businessContactMobile
           : widget.draft!.businessContactEmail;
     }
+    if (_cityController.text.isEmpty) {
+      _cityController.text = VendorSync.instance.shopCity;
+    }
+    VendorSync.instance
+        .categoryNames('event', VendorEventStore.defaultEventCategories)
+        .then((names) {
+          if (!mounted) return;
+          setState(() {
+            _categoryOptions = names;
+            if (!names.contains(_selectedCategory)) {
+              _selectedCategory = names.first;
+            }
+          });
+        });
   }
 
   @override
@@ -67,6 +91,8 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
     _venueNameController.dispose();
     _addressController.dispose();
     _cityController.dispose();
+    _priceController.dispose();
+    _seatsController.dispose();
     _locationDescController.dispose();
     _organizerController.dispose();
     _instructionsController.dispose();
@@ -177,7 +203,8 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
     return false;
   }
 
-  void _saveDraft() {
+  Future<void> _saveDraft() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
 
     if (_endDate.isBefore(_startDate)) {
@@ -224,9 +251,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
       address: _venueType.requiresPhysicalAddress
           ? _addressController.text.trim()
           : null,
-      city: _venueType.requiresPhysicalAddress
-          ? _cityController.text.trim()
-          : null,
+      city: _cityController.text.trim(),
       locationDescription: _locationDescController.text.trim().isNotEmpty
           ? _locationDescController.text.trim()
           : null,
@@ -246,19 +271,27 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
       createdAt: DateTime.now(),
     );
 
-    VendorEventStore.instance.addEvent(newEvent);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Event "${newEvent.title}" saved locally as draft.',
-          style: GoogleFonts.poppins(color: Colors.white),
-        ),
-        backgroundColor: VendorColors.success,
-      ),
-    );
-
-    Navigator.of(context).pop();
+    setState(() => _saving = true);
+    try {
+      await VendorSync.instance.saveEvent(
+        newEvent,
+        isNew: true,
+        ticketPrice: double.tryParse(_priceController.text.trim()) ?? 0,
+        totalSeats: int.tryParse(_seatsController.text.trim()),
+        photo: _photo,
+      );
+      if (!mounted) return;
+      showVendorMessage(
+        context,
+        '"${newEvent.title}" is live. Customers can book tickets now.',
+        error: false,
+      );
+      Navigator.of(context).pop(true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -305,7 +338,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Events are saved as drafts until your account is approved.',
+                            'Your event shows in the Passwala app as soon as you save it.',
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: VendorColors.secondaryText,
@@ -329,9 +362,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   _buildFieldLabel('Event Title *'),
                   TextFormField(
                     controller: _titleController,
-                    decoration: _inputDecoration(
-                      hint: 'e.g. Pune Indie Music Fest 2026',
-                    ),
+                    decoration: _inputDecoration(hint: 'Name of your event'),
                     style: GoogleFonts.poppins(fontSize: 13),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -357,9 +388,11 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: _selectedCategory,
+                        value: _categoryOptions.contains(_selectedCategory)
+                            ? _selectedCategory
+                            : _categoryOptions.first,
                         isExpanded: true,
-                        items: VendorEventStore.defaultEventCategories.map((c) {
+                        items: _categoryOptions.map((c) {
                           return DropdownMenuItem(
                             value: c,
                             child: Text(
@@ -617,13 +650,9 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                       controller: _cityController,
                       decoration: _inputDecoration(hint: 'e.g. Pune'),
                       style: GoogleFonts.poppins(fontSize: 13),
-                      validator: (val) {
-                        if (_venueType.requiresPhysicalAddress &&
-                            (val == null || val.trim().isEmpty)) {
-                          return 'City is required';
-                        }
-                        return null;
-                      },
+                      validator: (val) => (val ?? '').trim().length < 2
+                          ? 'City is required'
+                          : null,
                     ),
                   ] else ...[
                     const SizedBox(height: 10),
@@ -635,14 +664,130 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                         border: Border.all(color: VendorColors.border),
                       ),
                       child: Text(
-                        'Online streams do not require physical venue addresses. Streaming links will be shared with registered pass-holders.',
+                        'Online events need no venue address. Share the joining link with ticket holders.',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,
                         ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    _buildFieldLabel('City (customers near here see it) *'),
+                    TextFormField(
+                      controller: _cityController,
+                      decoration: _inputDecoration(hint: 'e.g. Pune'),
+                      style: GoogleFonts.poppins(fontSize: 13),
+                      validator: (val) => (val ?? '').trim().length < 2
+                          ? 'City is required'
+                          : null,
+                    ),
                   ],
+
+                  const SizedBox(height: 22),
+
+                  // Tickets & photo
+                  _buildSectionHeader(
+                    'Tickets & photo',
+                    Icons.confirmation_number_outlined,
+                  ),
+                  const SizedBox(height: 10),
+                  _buildFieldLabel('Event poster / photo'),
+                  InkWell(
+                    onTap: () async {
+                      final path = await pickVendorPhoto(
+                        context,
+                        title: 'Event photo',
+                      );
+                      if (path != null) setState(() => _photo = path);
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      height: (_photo ?? '').isNotEmpty ? 170 : 90,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: VendorColors.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: (_photo ?? '').isNotEmpty
+                          ? LocalPhoto(path: _photo!)
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.add_photo_alternate_outlined,
+                                  color: VendorColors.primaryOrange,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Add poster',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: VendorColors.primaryOrange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('Ticket price (₹)'),
+                            TextFormField(
+                              controller: _priceController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: _inputDecoration(hint: '0 = free'),
+                              style: GoogleFonts.poppins(fontSize: 13),
+                              validator: (val) {
+                                final t = (val ?? '').trim();
+                                if (t.isEmpty) return null;
+                                final n = double.tryParse(t);
+                                return n == null || n < 0 || n > 100000
+                                    ? 'Enter a valid price'
+                                    : null;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('Total seats'),
+                            TextFormField(
+                              controller: _seatsController,
+                              keyboardType: TextInputType.number,
+                              decoration: _inputDecoration(
+                                hint: 'Empty = no limit',
+                              ),
+                              style: GoogleFonts.poppins(fontSize: 13),
+                              validator: (val) {
+                                final t = (val ?? '').trim();
+                                if (t.isEmpty) return null;
+                                final n = int.tryParse(t);
+                                return n == null || n < 1 || n > 100000
+                                    ? 'Enter 1 or more'
+                                    : null;
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
 
                   const SizedBox(height: 22),
 
@@ -656,9 +801,7 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
                   _buildFieldLabel('Organizer / Brand Name'),
                   TextFormField(
                     controller: _organizerController,
-                    decoration: _inputDecoration(
-                      hint: 'e.g. Blue Mist Productions',
-                    ),
+                    decoration: _inputDecoration(hint: 'Who is organising it'),
                     style: GoogleFonts.poppins(fontSize: 13),
                   ),
 
@@ -700,8 +843,9 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
 
                   // Action Buttons
                   PrimaryButton(
-                    text: 'Save Event Draft',
-                    onPressed: _saveDraft,
+                    text: _saving ? 'Publishing...' : 'Publish event',
+                    isLoading: _saving,
+                    onPressed: _saving ? null : _saveDraft,
                     icon: Icons.check_circle_outline_rounded,
                   ),
 

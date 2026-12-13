@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_sync.dart';
+import '../../../onboarding/presentation/screens/vendor_welcome_screen.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -218,7 +221,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
             borderRadius: BorderRadius.circular(16),
           ),
           title: Text(
-            'Log Out from Vendor Portal?',
+            'Log out?',
             style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -244,17 +247,16 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
               ),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Logged out.',
-                      style: GoogleFonts.poppins(fontSize: 13),
-                    ),
-                    backgroundColor: VendorColors.primaryOrange,
-                    behavior: SnackBarBehavior.floating,
+                await VendorApi.instance.logout();
+                VendorSync.instance.reset();
+                if (!mounted) return;
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (_) => const VendorWelcomeScreen(),
                   ),
+                  (_) => false,
                 );
               },
               style: ElevatedButton.styleFrom(

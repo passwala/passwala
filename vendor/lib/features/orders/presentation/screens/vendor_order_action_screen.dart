@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -61,7 +63,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           ],
         ),
         content: Text(
-          'Accept this order?',
+          'The customer will get a notification that you accepted it.',
           style: GoogleFonts.poppins(
             fontSize: 13,
             color: VendorColors.secondaryText,
@@ -80,8 +82,13 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
+              final ok = await runOnServer(
+                context,
+                () => VendorSync.instance.setOrderStatus(o.id, 'confirmed'),
+              );
+              if (!ok || !mounted) return;
               VendorOrderStore.instance.updateOrderStatus(
                 o.id,
                 OrderStatus.accepted,
@@ -97,7 +104,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   content: Text(
-                    'Order #${o.id} marked as Accepted.',
+                    'Order #${shortOrderId(o.id)} accepted.',
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: Colors.white,
@@ -156,7 +163,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Reject this order?',
+              'The customer will be told and any wallet payment is refunded.',
               style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: VendorColors.secondaryText,
@@ -177,8 +184,17 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
+              final ok = await runOnServer(
+                context,
+                () => VendorSync.instance.setOrderStatus(
+                  o.id,
+                  'cancelled',
+                  reason: _selectedReason.label,
+                ),
+              );
+              if (!ok || !mounted) return;
               VendorOrderStore.instance.updateOrderStatus(
                 o.id,
                 OrderStatus.cancelled,
@@ -195,7 +211,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   content: Text(
-                    'Order #${o.id} marked as Rejected.',
+                    'Order #${shortOrderId(o.id)} rejected.',
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: Colors.white,
@@ -232,7 +248,7 @@ class _VendorOrderActionScreenState extends State<VendorOrderActionScreen> {
       backgroundColor: VendorColors.background,
       appBar: AppBar(
         title: Text(
-          o != null ? 'Review Order #${o.id}' : 'Review Order',
+          o != null ? 'Order #${shortOrderId(o.id)}' : 'Review Order',
           style: GoogleFonts.poppins(
             color: VendorColors.primaryText,
             fontSize: 18,

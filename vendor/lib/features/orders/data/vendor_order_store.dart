@@ -85,4 +85,19 @@ class VendorOrderStore {
       );
     }
   }
+
+  /// Replaces everything with the list from the server.
+  void replaceAll(List<VendorOrder> items) {
+    _orders = List.of(items);
+  }
+
+  /// Adds or replaces one item (matched by id).
+  void upsert(VendorOrder item) {
+    final i = _orders.indexWhere((x) => x.id == item.id);
+    if (i == -1) {
+      _orders.insert(0, item);
+    } else {
+      _orders[i] = item;
+    }
+  }
 }

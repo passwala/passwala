@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -43,6 +47,11 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
   final TextEditingController _inclusionsController = TextEditingController();
   final TextEditingController _exclusionsController = TextEditingController();
   final TextEditingController _pricingNotesController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+
+  List<String> _categoryOptions = VendorServiceStore.defaultServiceCategories;
+  String? _photo;
+  bool _saving = false;
 
   late String _selectedCategory;
   late ServiceLocationType _locationType;
@@ -84,7 +93,21 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       _inclusionsController.text = s.inclusions ?? '';
       _exclusionsController.text = s.exclusions ?? '';
       _isActive = s.isActiveDraft;
+      _photo = s.imagePath;
+      _cityController.text = VendorSync.instance.cityForService(s.id);
     }
+    VendorSync.instance
+        .categoryNames('service', VendorServiceStore.defaultServiceCategories)
+        .then((names) {
+          if (!mounted) return;
+          setState(() {
+            _categoryOptions = [
+              ...names,
+              if (_service != null && !names.contains(_selectedCategory))
+                _selectedCategory,
+            ];
+          });
+        });
   }
 
   @override
@@ -98,10 +121,12 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
     _inclusionsController.dispose();
     _exclusionsController.dispose();
     _pricingNotesController.dispose();
+    _cityController.dispose();
     super.dispose();
   }
 
-  void _saveChanges() {
+  Future<void> _saveChanges() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate() || _service == null) return;
 
     final priceVal = _pricingType.requiresPrice
@@ -134,25 +159,68 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
       exclusions: _exclusionsController.text.trim().isNotEmpty
           ? _exclusionsController.text.trim()
           : null,
+      imagePath: _photo,
       isActiveDraft: _isActive,
       updatedAt: DateTime.now(),
     );
 
-    VendorServiceStore.instance.updateService(updated);
+    setState(() => _saving = true);
+    try {
+      await VendorSync.instance.saveService(
+        updated,
+        city: _cityController.text.trim(),
+      );
+      if (!mounted) return;
+      showVendorMessage(
+        context,
+        '"${updated.serviceName}" updated.',
+        error: false,
+      );
+      Navigator.pop(context, true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: VendorColors.primaryText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  Future<void> _delete() async {
+    final s = _service;
+    if (s == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove this service?'),
         content: Text(
-          'Service "${updated.serviceName}" updated in local draft.',
-          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+          '"${s.serviceName}" will be hidden from customers. Old bookings stay.',
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Remove',
+              style: TextStyle(color: Color(0xFFDC2626)),
+            ),
+          ),
+        ],
       ),
     );
-
-    Navigator.pop(context, true);
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await VendorSync.instance.deleteService(s.id);
+      if (!mounted) return;
+      showVendorMessage(context, '"${s.serviceName}" removed.', error: false);
+      Navigator.pop(context, true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -187,8 +255,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
         const Spacer(),
         ServiceEmptyState(
           title: 'Service Draft Not Found',
-          message:
-              'The requested service does not exist in your local draft store or may have been deleted.',
+          message: 'This service was not found. It may have been removed.',
           onAddService: () => Navigator.pop(context),
         ),
         const Spacer(),
@@ -266,18 +333,15 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value:
-                      VendorServiceStore.defaultServiceCategories.contains(
-                        _selectedCategory,
-                      )
+                  value: _categoryOptions.contains(_selectedCategory)
                       ? _selectedCategory
-                      : VendorServiceStore.defaultServiceCategories.first,
+                      : _categoryOptions.first,
                   isExpanded: true,
                   icon: const Icon(
                     Icons.keyboard_arrow_down_rounded,
                     color: VendorColors.secondaryText,
                   ),
-                  items: VendorServiceStore.defaultServiceCategories.map((cat) {
+                  items: _categoryOptions.map((cat) {
                     return DropdownMenuItem<String>(
                       value: cat,
                       child: Text(
@@ -295,6 +359,55 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
                   },
                 ),
               ),
+            ),
+            const SizedBox(height: 14),
+
+            // Photo
+            _buildFieldLabel('Photo'),
+            InkWell(
+              onTap: () async {
+                final path = await pickVendorPhoto(
+                  context,
+                  title: 'Service photo',
+                );
+                if (path != null) setState(() => _photo = path);
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                height: (_photo ?? '').isNotEmpty ? 150 : 86,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: VendorColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: (_photo ?? '').isNotEmpty
+                    ? LocalPhoto(path: _photo!)
+                    : Center(
+                        child: Text(
+                          '+ Add a photo of your work',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: VendorColors.primaryOrange,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // City
+            _buildFieldLabel('City you serve *'),
+            TextFormField(
+              controller: _cityController,
+              textCapitalization: TextCapitalization.words,
+              style: GoogleFonts.poppins(fontSize: 14),
+              decoration: _inputDecoration('e.g. Ahmedabad'),
+              validator: (val) => (val ?? '').trim().length < 2
+                  ? 'Enter the city where you work'
+                  : null,
             ),
             const SizedBox(height: 14),
 
@@ -481,7 +594,7 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(
-                'Service Active in Drafts',
+                'Customers can book it',
                 style: GoogleFonts.poppins(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
@@ -497,10 +610,26 @@ class _VendorEditServiceScreenState extends State<VendorEditServiceScreen> {
 
             // Save Actions
             PrimaryButton(
-              text: 'Save Changes (Local Draft)',
-              onPressed: _saveChanges,
+              text: _saving ? 'Saving...' : 'Save changes',
+              isLoading: _saving,
+              onPressed: _saving ? null : _saveChanges,
             ),
             const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: _saving ? null : _delete,
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: Color(0xFFDC2626),
+              ),
+              label: Text(
+                'Remove service',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFFDC2626),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
 
             PrimaryButton(
               text: 'Cancel',

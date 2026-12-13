@@ -107,4 +107,19 @@ class VendorEventStore {
   void deleteScheduleItem(String id) {
     _scheduleItems.removeWhere((si) => si.id == id);
   }
+
+  /// Replaces everything with the list from the server.
+  void replaceAll(List<VendorEventDraft> items) {
+    _events = List.of(items);
+  }
+
+  /// Adds or replaces one item (matched by id).
+  void upsert(VendorEventDraft item) {
+    final i = _events.indexWhere((x) => x.id == item.id);
+    if (i == -1) {
+      _events.insert(0, item);
+    } else {
+      _events[i] = item;
+    }
+  }
 }

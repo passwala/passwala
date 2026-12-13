@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -105,7 +107,17 @@ class _VendorTicketOrderActionScreenState
     );
   }
 
-  void _applyOrderAction() {
+  Future<void> _applyOrderAction() async {
+    final ok = await runOnServer(
+      context,
+      () => VendorSync.instance.setOrderStatus(
+        widget.orderId,
+        'cancelled',
+        reason: _selectedReason,
+      ),
+    );
+    if (!ok || !mounted) return;
+
     final remarks = _remarksController.text.trim().isNotEmpty
         ? _remarksController.text.trim()
         : null;
@@ -128,8 +140,8 @@ class _VendorTicketOrderActionScreenState
       SnackBar(
         content: Text(
           widget.isRefund
-              ? 'Order marked as Refunded.'
-              : 'Order marked as Cancelled.',
+              ? 'Tickets cancelled. Wallet payment refunded to the customer.'
+              : 'Tickets cancelled. The customer has been told.',
           style: GoogleFonts.poppins(color: Colors.white),
         ),
         backgroundColor: widget.isRefund

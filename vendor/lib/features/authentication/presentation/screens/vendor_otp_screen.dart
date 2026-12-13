@@ -1,16 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/state/vendor_session.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/auth_badge_icons.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
-import '../../../dashboard/presentation/screens/vendor_main_dashboard_screen.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import 'vendor_login_screen.dart';
-import 'vendor_terms_consent_screen.dart';
 
 enum VendorOtpFlow { login, registration, forgotPassword }
 
@@ -27,6 +26,9 @@ class VendorOtpScreen extends StatefulWidget {
   /// Filled-in account from the Create account form.
   final VendorRegistrationDraft? draft;
 
+  /// Sign-up details sent to the server with the OTP (Create account only).
+  final Map<String, dynamic>? registration;
+
   const VendorOtpScreen({
     super.key,
     required this.flow,
@@ -35,6 +37,7 @@ class VendorOtpScreen extends StatefulWidget {
     this.vendorName,
     this.email,
     this.draft,
+    this.registration,
   });
 
   @override
@@ -48,8 +51,10 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
   );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
-  int _countdown = 30;
+  int _countdown = 60;
   Timer? _timer;
+  bool _busy = false;
+  bool _resending = false;
 
   @override
   void initState() {
@@ -71,7 +76,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
 
   void _startTimer() {
     _timer?.cancel();
-    setState(() => _countdown = 30);
+    setState(() => _countdown = 60);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_countdown > 0) {
         if (mounted) setState(() => _countdown--);
@@ -89,75 +94,64 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
     return raw.isEmpty ? 'your mobile number' : '+91 $raw';
   }
 
-  void _handleVerify() {
+  String get _phone => widget.mobileNumber.replaceAll(RegExp(r'\D'), '');
+
+  Future<void> _resend() async {
+    if (_resending || _countdown > 0) return;
+    setState(() => _resending = true);
+    try {
+      await VendorApi.instance.sendOtp(
+        _phone,
+        purpose: widget.flow == VendorOtpFlow.registration
+            ? 'register'
+            : 'login',
+        registration: widget.registration,
+      );
+      if (!mounted) return;
+      for (final c in _controllers) {
+        c.clear();
+      }
+      _focusNodes.first.requestFocus();
+      _startTimer();
+      showVendorMessage(context, 'New OTP sent on WhatsApp', error: false);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _resending = false);
+    }
+  }
+
+  Future<void> _handleVerify() async {
+    if (_busy) return;
     final code = _controllers.map((c) => c.text).join();
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Enter the 6-digit code',
-            style: GoogleFonts.poppins(fontSize: 13),
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
+      showVendorMessage(context, 'Enter the 6-digit code');
+      return;
+    }
+
+    if (widget.flow == VendorOtpFlow.forgotPassword) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const VendorLoginScreen()),
+        (route) => false,
       );
       return;
     }
-    // Navigate according to flow
-    switch (widget.flow) {
-      case VendorOtpFlow.login:
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => VendorMainDashboardScreen(
-              draft: VendorRegistrationDraft(
-                vendorType: VendorSession.instance.type,
-                ownerMobile: widget.mobileNumber,
-                businessContactMobile: widget.mobileNumber,
-              ),
-            ),
-          ),
-          (route) => false,
-        );
-        break;
 
-      case VendorOtpFlow.registration:
-        final draft = widget.draft;
-        if (draft != null) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (context) => VendorMainDashboardScreen(draft: draft),
-            ),
-            (route) => false,
-          );
-          break;
-        }
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => VendorTermsConsentScreen(
-              initialName: widget.vendorName,
-              initialPhone: widget.mobileNumber,
-              initialEmail: widget.email,
-            ),
-          ),
-        );
-        break;
-
-      case VendorOtpFlow.forgotPassword:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Password reset verified! Please sign in with your credentials.',
-              style: GoogleFonts.poppins(fontSize: 13),
-            ),
-            backgroundColor: VendorColors.primaryOrange,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const VendorLoginScreen()),
-          (route) => false,
-        );
-        break;
+    setState(() => _busy = true);
+    try {
+      final profile = await VendorApi.instance.verifyOtp(
+        _phone,
+        code,
+        registration: widget.flow == VendorOtpFlow.registration
+            ? widget.registration
+            : null,
+      );
+      if (!mounted) return;
+      openDashboardFor(context, profile);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -206,7 +200,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
 
               // Subtitle
               Text(
-                'Enter the 6 digit code sent to\n${_formatMobile()}',
+                'Enter the 6 digit code sent on WhatsApp to\n${_formatMobile()}',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 14,
@@ -277,9 +271,11 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
 
               // Resend OTP Countdown
               InkWell(
-                onTap: _countdown == 0 ? _startTimer : null,
+                onTap: _countdown == 0 && !_resending ? _resend : null,
                 child: Text(
-                  _countdown > 0
+                  _resending
+                      ? 'Sending...'
+                      : _countdown > 0
                       ? 'Resend OTP (00:${_countdown.toString().padLeft(2, '0')})'
                       : 'Resend OTP Now',
                   style: GoogleFonts.poppins(
@@ -299,7 +295,7 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: _handleVerify,
+                  onPressed: _busy ? null : _handleVerify,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VendorColors.primaryOrange,
                     elevation: 0,
@@ -307,14 +303,23 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
                       borderRadius: BorderRadius.circular(26),
                     ),
                   ),
-                  child: Text(
-                    'Verify',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: _busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          'Verify',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
 

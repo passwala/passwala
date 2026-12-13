@@ -139,4 +139,19 @@ class VendorAppointmentStore {
   void deleteAppointment(String id) {
     _appointments.removeWhere((a) => a.id == id);
   }
+
+  /// Replaces everything with the list from the server.
+  void replaceAll(List<VendorAppointmentDraft> items) {
+    _appointments = List.of(items);
+  }
+
+  /// Adds or replaces one item (matched by id).
+  void upsert(VendorAppointmentDraft item) {
+    final i = _appointments.indexWhere((x) => x.id == item.id);
+    if (i == -1) {
+      _appointments.insert(0, item);
+    } else {
+      _appointments[i] = item;
+    }
+  }
 }

@@ -1,0 +1,454 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A problem the vendor should see, in plain words.
+class VendorApiException implements Exception {
+  final String message;
+  final int? status;
+
+  const VendorApiException(this.message, {this.status});
+
+  @override
+  String toString() => message;
+}
+
+/// The logged-in business account, as the server sends it.
+class VendorProfile {
+  final String id;
+  final String phone;
+  final String? email;
+  final String name;
+  final String businessName;
+
+  /// "shop" | "service" | "event"
+  final String vendorType;
+  final String? gstNumber;
+  final String? licenceNumber;
+  final String? aadhaarLast4;
+  final String status;
+  final bool hasPassword;
+  final bool emailVerified;
+
+  const VendorProfile({
+    required this.id,
+    required this.phone,
+    this.email,
+    required this.name,
+    required this.businessName,
+    required this.vendorType,
+    this.gstNumber,
+    this.licenceNumber,
+    this.aadhaarLast4,
+    this.status = 'active',
+    this.hasPassword = false,
+    this.emailVerified = false,
+  });
+
+  factory VendorProfile.fromJson(Map<String, dynamic> j) => VendorProfile(
+    id: '${j['id']}',
+    phone: '${j['phone'] ?? ''}',
+    email: j['email'] as String?,
+    name: '${j['name'] ?? ''}',
+    businessName: '${j['businessName'] ?? ''}',
+    vendorType: '${j['vendorType'] ?? 'shop'}',
+    gstNumber: j['gstNumber'] as String?,
+    licenceNumber: j['licenceNumber'] as String?,
+    aadhaarLast4: j['aadhaarLast4'] as String?,
+    status: '${j['status'] ?? 'active'}',
+    hasPassword: j['hasPassword'] == true,
+    emailVerified: j['emailVerified'] == true,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'phone': phone,
+    'email': email,
+    'name': name,
+    'businessName': businessName,
+    'vendorType': vendorType,
+    'gstNumber': gstNumber,
+    'licenceNumber': licenceNumber,
+    'aadhaarLast4': aadhaarLast4,
+    'status': status,
+    'hasPassword': hasPassword,
+    'emailVerified': emailVerified,
+  };
+}
+
+/// Talks to the Passwala vendor server (vendor/backend, on Render).
+/// Keeps the login on this phone so the app opens straight to the dashboard.
+class VendorApi extends ChangeNotifier {
+  VendorApi._();
+  static final VendorApi instance = VendorApi._();
+
+  static const String productionBaseUrl =
+      'https://passwala-vendor-api.onrender.com/api/vendor';
+
+  /// Build-time override, e.g. a server on your PC:
+  /// flutter run --dart-define=VENDOR_API_URL=http://192.168.1.5:5060/api/vendor
+  static const String _override = String.fromEnvironment('VENDOR_API_URL');
+
+  static String get baseUrl =>
+      _override.isNotEmpty ? _override : productionBaseUrl;
+
+  static const _tokenKey = 'vendor_token';
+  static const _profileKey = 'vendor_profile';
+
+  // Render's free plan sleeps when idle; the first call can take ~50 s.
+  static const _timeout = Duration(seconds: 70);
+
+  String? _token;
+  VendorProfile? _profile;
+
+  /// Network client; tests swap in a fake one.
+  @visibleForTesting
+  http.Client client = http.Client();
+
+  String? get token => _token;
+  VendorProfile? get profile => _profile;
+  bool get isLoggedIn => _token != null && _profile != null;
+
+  /// Reads the saved login. Call once at start-up.
+  Future<void> restore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _token = prefs.getString(_tokenKey);
+      final raw = prefs.getString(_profileKey);
+      if (raw != null) {
+        _profile = VendorProfile.fromJson(
+          jsonDecode(raw) as Map<String, dynamic>,
+        );
+      }
+      if (_profile == null) _token = null;
+    } catch (_) {
+      _token = null;
+      _profile = null;
+    }
+  }
+
+  Future<void> _saveSession(String token, VendorProfile profile) async {
+    _token = token;
+    _profile = profile;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_tokenKey, token);
+      await prefs.setString(_profileKey, jsonEncode(profile.toJson()));
+    } catch (_) {}
+  }
+
+  Future<void> _saveProfile(VendorProfile profile) async {
+    _profile = profile;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_profileKey, jsonEncode(profile.toJson()));
+    } catch (_) {}
+  }
+
+  Future<void> clearSession() async {
+    _token = null;
+    _profile = null;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_tokenKey);
+      await prefs.remove(_profileKey);
+    } catch (_) {}
+  }
+
+  // ------------------------------------------------------------------ core
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+    bool auth = true,
+  }) async {
+    var uri = Uri.parse('$baseUrl$path');
+    if (query != null && query.isNotEmpty) {
+      uri = uri.replace(queryParameters: query);
+    }
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (body != null) 'Content-Type': 'application/json',
+      if (auth && _token != null) 'Authorization': 'Bearer $_token',
+    };
+
+    http.Response res;
+    try {
+      final encoded = body == null ? null : jsonEncode(body);
+      switch (method) {
+        case 'GET':
+          res = await client.get(uri, headers: headers).timeout(_timeout);
+          break;
+        case 'POST':
+          res = await client
+              .post(uri, headers: headers, body: encoded)
+              .timeout(_timeout);
+          break;
+        case 'PATCH':
+          res = await client
+              .patch(uri, headers: headers, body: encoded)
+              .timeout(_timeout);
+          break;
+        case 'DELETE':
+          res = await client.delete(uri, headers: headers).timeout(_timeout);
+          break;
+        default:
+          throw ArgumentError(method);
+      }
+    } on TimeoutException {
+      throw const VendorApiException(
+        'The server is taking too long. Please check your internet and try again.',
+      );
+    } on SocketException {
+      throw const VendorApiException(
+        'No internet connection. Please check your network and try again.',
+      );
+    } on http.ClientException {
+      throw const VendorApiException(
+        'Could not reach the server. Please try again.',
+      );
+    }
+
+    Map<String, dynamic> data;
+    try {
+      final decoded = jsonDecode(res.body);
+      data = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      data = <String, dynamic>{};
+    }
+
+    final ok = res.statusCode >= 200 && res.statusCode < 300;
+    if (ok && data['success'] != false) return data;
+
+    if (res.statusCode == 401 && auth && _token != null) {
+      await clearSession();
+    }
+    final msg = data['error'] ?? data['message'];
+    throw VendorApiException(
+      msg is String && msg.isNotEmpty
+          ? msg
+          : 'Something went wrong (${res.statusCode}). Please try again.',
+      status: res.statusCode,
+    );
+  }
+
+  List<Map<String, dynamic>> _list(dynamic v) => v is List
+      ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+      : const [];
+
+  Map<String, dynamic> _map(dynamic v) =>
+      v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+
+  // ------------------------------------------------------------------ auth
+  /// Sends a WhatsApp OTP. [purpose] is "login" or "register".
+  /// For sign-up, [registration] is checked before the OTP goes out.
+  Future<void> sendOtp(
+    String phone, {
+    String purpose = 'login',
+    Map<String, dynamic>? registration,
+  }) async {
+    await _send(
+      'POST',
+      '/auth/send-otp',
+      auth: false,
+      body: {'phone': phone, 'purpose': purpose, 'registration': ?registration},
+    );
+  }
+
+  /// Checks the OTP; logs in (or creates the account when [registration]
+  /// is given) and saves the login on this phone.
+  Future<VendorProfile> verifyOtp(
+    String phone,
+    String otp, {
+    Map<String, dynamic>? registration,
+  }) async {
+    final data = await _send(
+      'POST',
+      '/auth/verify-otp',
+      auth: false,
+      body: {'phone': phone, 'otp': otp, 'registration': ?registration},
+    );
+    final profile = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveSession('${data['token']}', profile);
+    return profile;
+  }
+
+  Future<VendorProfile> loginWithEmail(String email, String password) async {
+    final data = await _send(
+      'POST',
+      '/auth/login-email',
+      auth: false,
+      body: {'email': email, 'password': password},
+    );
+    final profile = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveSession('${data['token']}', profile);
+    return profile;
+  }
+
+  Future<void> logout() async {
+    try {
+      if (_token != null) {
+        await _send('POST', '/auth/logout').timeout(const Duration(seconds: 8));
+      }
+    } catch (_) {
+      // Logged out on this phone either way.
+    }
+    await clearSession();
+  }
+
+  // --------------------------------------------------------------- profile
+  Future<VendorProfile> refreshProfile() async {
+    final data = await _send('GET', '/me');
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
+  }
+
+  Future<VendorProfile> updateProfile(Map<String, dynamic> patch) async {
+    final data = await _send('PATCH', '/me', body: patch);
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
+  }
+
+  Future<VendorProfile> setPassword(String password) async {
+    final data = await _send(
+      'POST',
+      '/me/password',
+      body: {'password': password},
+    );
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
+  }
+
+  Future<void> sendEmailCode() async {
+    await _send('POST', '/me/email/send-code');
+  }
+
+  Future<VendorProfile> verifyEmailCode(String code) async {
+    final data = await _send('POST', '/me/email/verify', body: {'code': code});
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
+  }
+
+  // -------------------------------------------------------------- listings
+  /// Passwala categories of one kind: "shop" | "service" | "event".
+  Future<List<Map<String, dynamic>>> categories(String kind) async {
+    final data = await _send('GET', '/categories', query: {'kind': kind});
+    return _list(data['categories']);
+  }
+
+  Future<List<Map<String, dynamic>>> shops() async =>
+      _list((await _send('GET', '/shops'))['shops']);
+
+  Future<Map<String, dynamic>> createShop(Map<String, dynamic> body) async =>
+      _map((await _send('POST', '/shops', body: body))['shop']);
+
+  Future<Map<String, dynamic>> updateShop(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map((await _send('PATCH', '/shops/$id', body: body))['shop']);
+
+  Future<List<Map<String, dynamic>>> shopProducts(String shopId) async =>
+      _list((await _send('GET', '/shops/$shopId/products'))['products']);
+
+  Future<Map<String, dynamic>> createProduct(
+    String shopId,
+    Map<String, dynamic> body,
+  ) async => _map(
+    (await _send('POST', '/shops/$shopId/products', body: body))['product'],
+  );
+
+  Future<Map<String, dynamic>> updateProduct(
+    String id,
+    Map<String, dynamic> body,
+  ) async =>
+      _map((await _send('PATCH', '/products/$id', body: body))['product']);
+
+  Future<void> deleteProduct(String id) async {
+    await _send('DELETE', '/products/$id');
+  }
+
+  Future<List<Map<String, dynamic>>> services() async =>
+      _list((await _send('GET', '/services'))['services']);
+
+  Future<Map<String, dynamic>> createService(Map<String, dynamic> body) async =>
+      _map((await _send('POST', '/services', body: body))['service']);
+
+  Future<Map<String, dynamic>> updateService(
+    String id,
+    Map<String, dynamic> body,
+  ) async =>
+      _map((await _send('PATCH', '/services/$id', body: body))['service']);
+
+  Future<void> deleteService(String id) async {
+    await _send('DELETE', '/services/$id');
+  }
+
+  Future<List<Map<String, dynamic>>> events() async =>
+      _list((await _send('GET', '/events'))['events']);
+
+  Future<Map<String, dynamic>> createEvent(Map<String, dynamic> body) async =>
+      _map((await _send('POST', '/events', body: body))['event']);
+
+  Future<Map<String, dynamic>> updateEvent(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map((await _send('PATCH', '/events/$id', body: body))['event']);
+
+  Future<void> deleteEvent(String id) async {
+    await _send('DELETE', '/events/$id');
+  }
+
+  // ---------------------------------------------------------------- orders
+  Future<List<Map<String, dynamic>>> orders() async =>
+      _list((await _send('GET', '/orders', query: {'limit': '100'}))['orders']);
+
+  /// [status]: confirmed | in_progress | completed | cancelled
+  Future<Map<String, dynamic>> setOrderStatus(
+    String id,
+    String status, {
+    String? reason,
+  }) async => _map(
+    (await _send(
+      'PATCH',
+      '/orders/$id/status',
+      body: {'status': status, 'reason': ?reason},
+    ))['order'],
+  );
+
+  Future<Map<String, dynamic>> dashboard() async =>
+      _map((await _send('GET', '/dashboard'))['dashboard']);
+
+  // ---------------------------------------------------------------- photos
+  /// Uploads a photo from this phone and returns its web link.
+  /// Links (already uploaded) are returned as they are.
+  Future<String?> uploadPhoto(String? pathOrUrl) async {
+    if (pathOrUrl == null || pathOrUrl.isEmpty) return null;
+    if (pathOrUrl.startsWith('http')) return pathOrUrl;
+    final file = File(pathOrUrl);
+    if (!file.existsSync()) return null;
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 2 * 1024 * 1024) {
+      throw const VendorApiException(
+        'Photo is too large. Please use one under 2 MB.',
+      );
+    }
+    final data = await _send(
+      'POST',
+      '/uploads',
+      body: {'image': base64Encode(bytes)},
+    );
+    return data['url'] as String?;
+  }
+}

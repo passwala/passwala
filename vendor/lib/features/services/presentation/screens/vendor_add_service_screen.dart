@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
+import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -33,6 +37,11 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
   final TextEditingController _inclusionsController = TextEditingController();
   final TextEditingController _exclusionsController = TextEditingController();
   final TextEditingController _pricingNotesController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+
+  List<String> _categoryOptions = VendorServiceStore.defaultServiceCategories;
+  String? _photo;
+  bool _saving = false;
 
   late String _selectedCategory;
   ServiceLocationType _locationType = ServiceLocationType.atCustomerLocation;
@@ -50,6 +59,21 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
     } else {
       _selectedCategory = VendorServiceStore.defaultServiceCategories.first;
     }
+    final city = VendorSync.instance.shopCity.isNotEmpty
+        ? VendorSync.instance.shopCity
+        : (widget.draft?.city ?? '');
+    _cityController.text = city;
+    VendorSync.instance
+        .categoryNames('service', VendorServiceStore.defaultServiceCategories)
+        .then((names) {
+          if (!mounted) return;
+          setState(() {
+            _categoryOptions = names;
+            if (!names.contains(_selectedCategory)) {
+              _selectedCategory = names.first;
+            }
+          });
+        });
   }
 
   @override
@@ -63,6 +87,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
     _inclusionsController.dispose();
     _exclusionsController.dispose();
     _pricingNotesController.dispose();
+    _cityController.dispose();
     super.dispose();
   }
 
@@ -96,6 +121,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
       exclusions: _exclusionsController.text.trim().isNotEmpty
           ? _exclusionsController.text.trim()
           : null,
+      imagePath: _photo,
       isActiveDraft: _isActive,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
@@ -131,7 +157,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Service Draft',
+                'Service preview',
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -155,25 +181,31 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
     );
   }
 
-  void _saveServiceDraft() {
+  Future<void> _saveServiceDraft() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
 
-    final draftService = _buildDraftObject();
-    VendorServiceStore.instance.addService(draftService);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: VendorColors.primaryText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        content: Text(
-          'Service "${draftService.serviceName}" saved as local draft.',
-          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
-        ),
-      ),
-    );
-
-    Navigator.pop(context, true);
+    setState(() => _saving = true);
+    try {
+      final saved = await VendorSync.instance.saveService(
+        _buildDraftObject(),
+        city: _cityController.text.trim(),
+        isNew: true,
+      );
+      if (!mounted) return;
+      showVendorMessage(
+        context,
+        saved.isActiveDraft
+            ? '"${saved.serviceName}" added. Customers can now book it.'
+            : '"${saved.serviceName}" saved (hidden from customers).',
+        error: false,
+      );
+      Navigator.pop(context, true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -224,7 +256,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Services are saved as drafts until your account is approved.',
+                            'Your service shows in the Passwala app as soon as you save it.',
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               color: const Color(0xFFC2410C),
@@ -277,19 +309,15 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value:
-                            VendorServiceStore.defaultServiceCategories
-                                .contains(_selectedCategory)
+                        value: _categoryOptions.contains(_selectedCategory)
                             ? _selectedCategory
-                            : VendorServiceStore.defaultServiceCategories.first,
+                            : _categoryOptions.first,
                         isExpanded: true,
                         icon: const Icon(
                           Icons.keyboard_arrow_down_rounded,
                           color: VendorColors.secondaryText,
                         ),
-                        items: VendorServiceStore.defaultServiceCategories.map((
-                          cat,
-                        ) {
+                        items: _categoryOptions.map((cat) {
                           return DropdownMenuItem<String>(
                             value: cat,
                             child: Text(
@@ -309,6 +337,33 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                         },
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Photo
+                  _buildFieldLabel('Photo'),
+                  _ServicePhoto(
+                    path: _photo,
+                    onPick: () async {
+                      final path = await pickVendorPhoto(
+                        context,
+                        title: 'Service photo',
+                      );
+                      if (path != null) setState(() => _photo = path);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+
+                  // City
+                  _buildFieldLabel('City you serve *'),
+                  TextFormField(
+                    controller: _cityController,
+                    textCapitalization: TextCapitalization.words,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    decoration: _inputDecoration('e.g. Ahmedabad'),
+                    validator: (val) => (val ?? '').trim().length < 2
+                        ? 'Enter the city where you work'
+                        : null,
                   ),
                   const SizedBox(height: 14),
 
@@ -634,7 +689,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Active drafts will be ready to publish once business verification is complete.',
+                      'On: customers can find and book it. Off: hidden for now.',
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         color: VendorColors.secondaryText,
@@ -663,7 +718,7 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           child: Text(
-                            'Draft',
+                            'Preview',
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w700,
                               color: VendorColors.primaryOrange,
@@ -674,8 +729,9 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: PrimaryButton(
-                          text: 'Save as Draft',
-                          onPressed: _saveServiceDraft,
+                          text: _saving ? 'Saving...' : 'Save service',
+                          isLoading: _saving,
+                          onPressed: _saving ? null : _saveServiceDraft,
                         ),
                       ),
                     ],
@@ -740,6 +796,52 @@ class _VendorAddServiceScreenState extends State<VendorAddServiceScreen> {
         ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    );
+  }
+}
+
+class _ServicePhoto extends StatelessWidget {
+  final String? path;
+  final VoidCallback onPick;
+
+  const _ServicePhoto({required this.path, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    final has = path != null && path!.isNotEmpty;
+    return InkWell(
+      onTap: onPick,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: has ? 150 : 86,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: VendorColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: has
+            ? LocalPhoto(path: path!)
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.add_a_photo_outlined,
+                    color: VendorColors.primaryOrange,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Add a photo of your work',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: VendorColors.primaryOrange,
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

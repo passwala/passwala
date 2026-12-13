@@ -91,4 +91,19 @@ class VendorServiceStore {
     _weeklySchedule = List.from(newSchedule);
     _availabilityPreferences = newPrefs;
   }
+
+  /// Replaces everything with the list from the server.
+  void replaceAll(List<VendorServiceDraft> items) {
+    _services = List.of(items);
+  }
+
+  /// Adds or replaces one item (matched by id).
+  void upsert(VendorServiceDraft item) {
+    final i = _services.indexWhere((x) => x.id == item.id);
+    if (i == -1) {
+      _services.insert(0, item);
+    } else {
+      _services[i] = item;
+    }
+  }
 }

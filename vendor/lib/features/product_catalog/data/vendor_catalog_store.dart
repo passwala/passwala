@@ -131,4 +131,19 @@ class VendorCatalogStore {
   void deleteCategory(String id) {
     _categories.removeWhere((c) => c.id == id);
   }
+
+  /// Replaces everything with the list from the server.
+  void replaceAll(List<VendorProductDraft> items) {
+    _products = List.of(items);
+  }
+
+  /// Adds or replaces one item (matched by id).
+  void upsert(VendorProductDraft item) {
+    final i = _products.indexWhere((x) => x.id == item.id);
+    if (i == -1) {
+      _products.insert(0, item);
+    } else {
+      _products[i] = item;
+    }
+  }
 }

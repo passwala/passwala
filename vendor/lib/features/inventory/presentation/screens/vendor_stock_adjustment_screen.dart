@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/widgets/empty_illustration.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -291,7 +294,7 @@ class _VendorStockAdjustmentScreenState
     );
   }
 
-  void _applyAdjustment(int targetQty) {
+  Future<void> _applyAdjustment(int targetQty) async {
     final qty = _enteredQty!;
     final current = _product.stockQuantity;
 
@@ -320,6 +323,16 @@ class _VendorStockAdjustmentScreenState
     final thresholdText = _thresholdController.text.trim();
     final threshold = int.tryParse(thresholdText);
     VendorCatalogStore.instance.updateReorderThreshold(_product.id, threshold);
+
+    // The stock count stays on this phone; customers see "in stock" or
+    // "out of stock", which goes to the server.
+    try {
+      await VendorSync.instance.pushProduct(_product.id);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+      return;
+    }
+    if (!mounted) return;
 
     final isInitial = current == null;
     ScaffoldMessenger.of(context).showSnackBar(

@@ -52,25 +52,27 @@ Future<void> _loadFonts() async {
     // google_fonts registers each weight as its own family name.
     final w = e.value.value;
     for (final family in ['Poppins', 'Poppins_$w', 'Poppins_regular']) {
-      await (FontLoader(family)
-            ..addFont(Future.value(ByteData.sublistView(bytes))))
-          .load();
+      await (FontLoader(
+        family,
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     }
   }
   final roboto = File(
     '${Platform.environment['FLUTTER_ROOT'] ?? ''}/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
   );
   if (roboto.existsSync()) {
-    await (FontLoader('Roboto')
-          ..addFont(Future.value(ByteData.sublistView(roboto.readAsBytesSync()))))
+    await (FontLoader('Roboto')..addFont(
+          Future.value(ByteData.sublistView(roboto.readAsBytesSync())),
+        ))
         .load();
   }
   final icons = File(
     '${Platform.environment['FLUTTER_ROOT'] ?? ''}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
   );
   if (icons.existsSync()) {
-    await (FontLoader('MaterialIcons')
-          ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync()))))
+    await (FontLoader(
+          'MaterialIcons',
+        )..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync()))))
         .load();
   }
 }
@@ -105,9 +107,22 @@ void main() {
     '18_create_offer': () => const VendorCreateOfferScreen(),
     '19_business_info': () => VendorBusinessInformationScreen(draft: draft),
     '20_create_account': () => const VendorRegistrationScreen(),
-    '21_otp': () => const VendorOtpScreen(flow: VendorOtpFlow.registration, mobileNumber: '9876501234'),
-    '22_dashboard_service': () => VendorMainDashboardScreen(draft: VendorRegistrationDraft(vendorType: VendorCategoryType.localServices, businessName: 'Patel AC Repair')),
-    '23_dashboard_event': () => VendorMainDashboardScreen(draft: VendorRegistrationDraft(vendorType: VendorCategoryType.eventOrganizer, businessName: 'Rangtaali Events')),
+    '21_otp': () => const VendorOtpScreen(
+      flow: VendorOtpFlow.registration,
+      mobileNumber: '9876501234',
+    ),
+    '22_dashboard_service': () => VendorMainDashboardScreen(
+      draft: VendorRegistrationDraft(
+        vendorType: VendorCategoryType.localServices,
+        businessName: 'Patel AC Repair',
+      ),
+    ),
+    '23_dashboard_event': () => VendorMainDashboardScreen(
+      draft: VendorRegistrationDraft(
+        vendorType: VendorCategoryType.eventOrganizer,
+        businessName: 'Rangtaali Events',
+      ),
+    ),
   };
 
   for (final entry in screens.entries) {

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -175,7 +178,7 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                text: 'Confirm & Save Changes',
+                text: 'Save changes',
                 onPressed: () {
                   Navigator.pop(ctx);
                   _saveChanges();
@@ -188,7 +191,10 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
     );
   }
 
-  void _saveChanges() {
+  bool _saving = false;
+
+  Future<void> _saveChanges() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
 
     final updated = widget.product.copyWith(
@@ -210,21 +216,21 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
       updatedAt: DateTime.now(),
     );
 
-    VendorCatalogStore.instance.updateProduct(updated);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: VendorColors.primaryText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        content: Text(
-          'Product "${updated.productName}" updated.',
-          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
-        ),
-      ),
-    );
-
-    Navigator.of(context).pop(true);
+    setState(() => _saving = true);
+    try {
+      await VendorSync.instance.saveProduct(updated);
+      if (!mounted) return;
+      showVendorMessage(
+        context,
+        '"${updated.productName}" updated.',
+        error: false,
+      );
+      Navigator.of(context).pop(true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -619,7 +625,8 @@ class _VendorEditProductScreenState extends State<VendorEditProductScreen> {
         ),
       ),
       bottomNavigationBar: FormBottomBar(
-        primaryLabel: 'Save changes',
+        primaryLabel: _saving ? 'Saving...' : 'Save changes',
+        loading: _saving,
         onPrimary: _saveChanges,
         secondaryLabel: 'Preview',
         onSecondary: _showProductPreviewSheet,

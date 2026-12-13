@@ -4,7 +4,23 @@ import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../events/presentation/screens/vendor_create_event_screen.dart';
 import '../../../services/presentation/screens/vendor_add_service_screen.dart';
-import '../../../vendor_registration/presentation/screens/business_category_screen.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_sync.dart';
+import '../../../appointments/data/models/vendor_appointment_draft.dart';
+import '../../../appointments/data/vendor_appointment_store.dart';
+import '../../../appointments/presentation/screens/vendor_appointments_screen.dart';
+import '../../../events/data/vendor_event_store.dart';
+import '../../../inventory/presentation/screens/vendor_inventory_screen.dart';
+import '../../../orders/data/models/vendor_order.dart';
+import '../../../orders/data/vendor_order_store.dart';
+import '../../../orders/presentation/screens/vendor_orders_screen.dart';
+import '../../../product_catalog/data/vendor_catalog_store.dart';
+import '../../../services/data/vendor_service_store.dart';
+import '../../../services/presentation/screens/vendor_service_availability_screen.dart';
+import '../../../shop_setup/vendor_shop_setup_screen.dart';
+import '../../../ticket_orders/data/models/vendor_ticket_order.dart';
+import '../../../ticket_orders/data/vendor_ticket_order_store.dart';
+import '../../../ticket_orders/presentation/screens/vendor_ticket_orders_screen.dart';
 import '../../../../core/widgets/passwala_mark.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -42,6 +58,36 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     _draft = widget.draft;
     // Account and other screens read the same details from the store.
     VendorAccountStore.instance.updateDraft(_draft);
+    VendorSync.instance.addListener(_onSync);
+    VendorSync.instance.loadAll();
+  }
+
+  @override
+  void dispose() {
+    VendorSync.instance.removeListener(_onSync);
+    super.dispose();
+  }
+
+  void _onSync() {
+    if (!mounted) return;
+    final shop = VendorSync.instance.shop;
+    final city = '${shop?['city'] ?? ''}';
+    final cat = '${(shop?['category'] as Map?)?['name'] ?? ''}';
+    setState(() {
+      if (city.isNotEmpty && city != _draft.city) {
+        _draft = _draft.copyWith(city: city);
+      }
+      if (cat.isNotEmpty && cat != _draft.businessCategory) {
+        _draft = _draft.copyWith(businessCategory: cat);
+      }
+    });
+  }
+
+  Future<void> _refresh() => VendorSync.instance.loadAll();
+
+  void _open(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    if (mounted) setState(() {});
   }
 
   void _navigateToCategoryDashboard() {
@@ -222,67 +268,6 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     );
   }
 
-  void _showActionLockedModal(String actionName) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: VendorColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.lock_outline_rounded,
-                    color: VendorColors.primaryOrange,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    actionName,
-                    style: GoogleFonts.poppins(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: VendorColors.primaryText,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Live business management for "$actionName" is currently locked. Business operations will become active once your registration documents receive Passwala Admin authorization.',
-                style: GoogleFonts.poppins(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  color: VendorColors.secondaryText,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   double _calculateProfileCompletion() {
     int total = 10;
     int filled = 0;
@@ -313,85 +298,112 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
       body: ResponsiveLayout(
         padding: EdgeInsets.zero,
         scrollable: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 44),
-                    child: _DashboardHeader(
-                      businessTitle: businessTitle,
-                      subtitle: categoryLabel.isNotEmpty
-                          ? '$categoryLabel • ${_draft.city}'
-                          : '${_draft.vendorType.title} • ${_draft.city}',
-                      statusLabel: _draft.verificationStatus.label,
-                      vendorIcon: _draft.vendorType.icon,
-                      itemsLabel: _itemsLabel,
-                      onBell: _showNotificationModal,
-                      onAvatar: _navigateToAccountScreen,
-                    ),
-                  ),
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 0,
-                    child: _SetupCard(
-                      completion: completion,
-                      onTap: _navigateToBusinessOverview,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-              sliver: SliverList.list(
-                children: [
-                  _AddMainCard(type: _draft.vendorType, onTap: _openMainAdd),
-                  const SizedBox(height: 22),
-                  Row(
-                    children: [
-                      Text(
-                        'Manage',
-                        style: GoogleFonts.poppins(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: VendorColors.primaryText,
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 44),
+                      child: _DashboardHeader(
+                        businessTitle: businessTitle,
+                        subtitle: categoryLabel.isNotEmpty
+                            ? [
+                                categoryLabel,
+                                _draft.city,
+                              ].where((s) => s.isNotEmpty).join(' • ')
+                            : [
+                                _draft.vendorType.title,
+                                _draft.city,
+                              ].where((s) => s.isNotEmpty).join(' • '),
+                        statusLabel: _statusLabel,
+                        vendorIcon: _draft.vendorType.icon,
+                        itemsLabel: _itemsLabel,
+                        ordersToday:
+                            '${VendorSync.instance.stats['ordersToday'] ?? 0}',
+                        earnedToday: _rupees(
+                          VendorSync.instance.stats['earnedToday'],
                         ),
+                        itemsCount: '$_itemsCount',
+                        onBell: _showNotificationModal,
+                        onAvatar: _navigateToAccountScreen,
                       ),
-                      const Spacer(),
-                      TextButton.icon(
-                        onPressed: _navigateToCategoryDashboard,
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                        label: Text('${_draft.vendorType.title} hub'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  _buildCategoryModules(),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Recent activity',
-                    style: GoogleFonts.poppins(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: VendorColors.primaryText,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  const DashboardEmptyState(
-                    icon: Icons.insights_rounded,
-                    title: 'No activity yet',
-                    message:
-                        'New orders, bookings and payments will show up here.',
-                  ),
-                ],
+                    Positioned(
+                      left: 20,
+                      right: 20,
+                      bottom: 0,
+                      child: _SetupCard(
+                        completion: completion,
+                        onTap: _navigateToBusinessOverview,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                sliver: SliverList.list(
+                  children: [
+                    if (VendorSync.instance.lastError != null) ...[
+                      _SyncProblem(
+                        message: VendorSync.instance.lastError!,
+                        onRetry: _refresh,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    _AddMainCard(
+                      type: _draft.vendorType,
+                      onTap: _openMainAdd,
+                      done:
+                          _draft.vendorType == VendorCategoryType.retailShop &&
+                          VendorSync.instance.hasShop,
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        Text(
+                          'Manage',
+                          style: GoogleFonts.poppins(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: VendorColors.primaryText,
+                          ),
+                        ),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: _navigateToCategoryDashboard,
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                          ),
+                          label: Text('${_draft.vendorType.title} hub'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    _buildCategoryModules(),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Recent activity',
+                      style: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: VendorColors.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ..._recentActivity(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: VendorBottomNavigation(
@@ -410,11 +422,125 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     );
   }
 
+  String get _statusLabel {
+    final s = VendorApi.instance.profile?.status;
+    if (s == 'suspended') return 'Suspended';
+    if (VendorSync.instance.loading) return 'Syncing...';
+    return 'Live';
+  }
+
+  int get _itemsCount {
+    switch (_draft.vendorType) {
+      case VendorCategoryType.retailShop:
+        return VendorCatalogStore.instance.totalCount;
+      case VendorCategoryType.localServices:
+        return VendorServiceStore.instance.totalCount;
+      case VendorCategoryType.eventOrganizer:
+        return VendorEventStore.instance.totalEventsCount;
+    }
+  }
+
+  static String _rupees(dynamic v) {
+    final n = v is num ? v : num.tryParse('${v ?? 0}') ?? 0;
+    return n == n.roundToDouble()
+        ? '₹${n.toInt()}'
+        : '₹${n.toStringAsFixed(2)}';
+  }
+
+  /// Latest customer orders and bookings (any kind), newest first.
+  List<Widget> _recentActivity() {
+    final rows =
+        <({DateTime at, String title, String sub, IconData icon, Widget page})>[
+          for (final o in VendorOrderStore.instance.orders)
+            (
+              at: o.createdAt,
+              title: '${o.customerName} • ${o.totalItemCount} item(s)',
+              sub: '${o.status.label} • ${_rupees(o.totalAmount)}',
+              icon: Icons.shopping_bag_rounded,
+              page: VendorOrdersScreen(draft: _draft),
+            ),
+          for (final a in VendorAppointmentStore.instance.appointments)
+            (
+              at: a.createdAt,
+              title:
+                  '${a.customerDetails.customerName} • ${a.serviceDetails.serviceTitle}',
+              sub: '${a.status.label} • ${a.timeSlot}',
+              icon: Icons.event_available_rounded,
+              page: VendorAppointmentsScreen(draft: _draft),
+            ),
+          for (final t in VendorTicketOrderStore.instance.orders)
+            (
+              at: t.createdAt,
+              title: '${t.customerName} • ${t.quantity} ticket(s)',
+              sub: '${t.eventTitle} • ${t.status.label}',
+              icon: Icons.confirmation_number_rounded,
+              page: VendorTicketOrdersScreen(draft: _draft),
+            ),
+        ]..sort((a, b) => b.at.compareTo(a.at));
+    if (rows.isEmpty) {
+      return const [
+        DashboardEmptyState(
+          icon: Icons.insights_rounded,
+          title: 'No activity yet',
+          message: 'New orders and bookings from customers will show up here.',
+        ),
+      ];
+    }
+    return [
+      for (final r in rows.take(5))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            child: ListTile(
+              onTap: () => _open(r.page),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: VendorColors.border),
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: VendorColors.lightOrange,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  r.icon,
+                  color: VendorColors.primaryOrange,
+                  size: 20,
+                ),
+              ),
+              title: Text(
+                r.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                r.sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 11.5,
+                  color: VendorColors.secondaryText,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+        ),
+    ];
+  }
+
   void _openMainAdd() async {
     final Widget page;
     switch (_draft.vendorType) {
       case VendorCategoryType.retailShop:
-        page = BusinessCategoryScreen(draft: _draft);
+        page = const VendorShopSetupScreen();
       case VendorCategoryType.localServices:
         page = VendorAddServiceScreen(draft: _draft);
       case VendorCategoryType.eventOrganizer:
@@ -454,13 +580,13 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
             'Stock',
             'What is in store',
             Icons.inventory_rounded,
-            () => _showActionLockedModal('Inventory Management'),
+            () => _open(VendorInventoryScreen(draft: _draft)),
           ),
           _Module(
             'Orders',
             'Pickup & delivery',
             Icons.receipt_long_rounded,
-            () => _showActionLockedModal('Order Management'),
+            () => _open(VendorOrdersScreen(draft: _draft)),
           ),
           _Module(
             'Earnings',
@@ -481,13 +607,13 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
             'Bookings',
             'Customer visits',
             Icons.event_available_rounded,
-            () => _showActionLockedModal('Appointment Calendar'),
+            () => _open(VendorAppointmentsScreen(draft: _draft)),
           ),
           _Module(
             'Time slots',
             'When you work',
             Icons.schedule_rounded,
-            () => _showActionLockedModal('Slot Management'),
+            () => _open(VendorServiceAvailabilityScreen(draft: _draft)),
           ),
           _Module(
             'Earnings',
@@ -506,9 +632,9 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
           ),
           _Module(
             'Tickets',
-            'Tiers & pricing',
+            'Who booked',
             Icons.confirmation_number_rounded,
-            () => _showActionLockedModal('Ticket Tier Config'),
+            () => _open(VendorTicketOrdersScreen(draft: _draft)),
           ),
           _Module(
             'Attendees',
@@ -632,6 +758,9 @@ class _DashboardHeader extends StatelessWidget {
   final String statusLabel;
   final IconData vendorIcon;
   final String itemsLabel;
+  final String ordersToday;
+  final String earnedToday;
+  final String itemsCount;
   final VoidCallback onBell;
   final VoidCallback onAvatar;
 
@@ -641,6 +770,9 @@ class _DashboardHeader extends StatelessWidget {
     required this.statusLabel,
     required this.vendorIcon,
     required this.itemsLabel,
+    required this.ordersToday,
+    required this.earnedToday,
+    required this.itemsCount,
     required this.onBell,
     required this.onAvatar,
   });
@@ -763,21 +895,21 @@ class _DashboardHeader extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 8),
                   child: Row(
                     children: [
-                      const _Stat(
+                      _Stat(
                         icon: Icons.shopping_bag_outlined,
-                        value: '0',
+                        value: ordersToday,
                         label: 'Orders today',
                       ),
                       const SizedBox(width: 10),
-                      const _Stat(
+                      _Stat(
                         icon: Icons.currency_rupee_rounded,
-                        value: '₹0',
+                        value: earnedToday,
                         label: 'Earned today',
                       ),
                       const SizedBox(width: 10),
                       _Stat(
                         icon: Icons.grid_view_rounded,
-                        value: '0',
+                        value: itemsCount,
                         label: itemsLabel,
                       ),
                     ],
@@ -963,7 +1095,14 @@ class _AddMainCard extends StatelessWidget {
   final VendorCategoryType type;
   final VoidCallback onTap;
 
-  const _AddMainCard({required this.type, required this.onTap});
+  /// The shop is already added: the card edits it instead.
+  final bool done;
+
+  const _AddMainCard({
+    required this.type,
+    required this.onTap,
+    this.done = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -995,8 +1134,8 @@ class _AddMainCard extends StatelessWidget {
                       gradient: VendorColors.primaryGradient,
                       borderRadius: BorderRadius.circular(17),
                     ),
-                    child: const Icon(
-                      Icons.add_rounded,
+                    child: Icon(
+                      done ? Icons.storefront_rounded : Icons.add_rounded,
                       color: Colors.white,
                       size: 30,
                     ),
@@ -1007,7 +1146,7 @@ class _AddMainCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          type.addLabel,
+                          done ? 'Your shop' : type.addLabel,
                           style: GoogleFonts.poppins(
                             fontSize: 16.5,
                             fontWeight: FontWeight.w700,
@@ -1016,7 +1155,9 @@ class _AddMainCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          type.addHint,
+                          done
+                              ? 'Edit details, timings and photo. Then add products.'
+                              : type.addHint,
                           style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             height: 1.35,
@@ -1045,6 +1186,46 @@ class _AddMainCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shown when the server could not be reached.
+class _SyncProblem extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _SyncProblem({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFECACA)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            color: Color(0xFFB91C1C),
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                color: const Color(0xFF7F1D1D),
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
       ),
     );
   }

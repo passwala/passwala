@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
 import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/utils/id_validators.dart';
@@ -37,6 +39,7 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
   late VendorCategoryType _type = VendorSession.instance.type;
   bool _agreed = false;
   bool _showAgreeError = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -54,7 +57,8 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     final ok = _formKey.currentState!.validate();
     setState(() => _showAgreeError = !_agreed);
     if (!ok || !_agreed) return;
@@ -77,18 +81,45 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
       aadhaarLast4: aadhaar.substring(aadhaar.length - 4),
     );
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => VendorOtpScreen(
-          flow: VendorOtpFlow.registration,
-          mobileNumber: mobile,
-          vendorName: draft.ownerLegalName,
-          email: draft.ownerEmail,
-          selectedCategory: _type,
-          draft: draft,
+    // Sent with the OTP so the server checks it before the code goes out;
+    // the full Aadhaar number goes only to the server, which keeps the last 4.
+    final registration = <String, dynamic>{
+      'fullName': draft.ownerLegalName,
+      'businessName': draft.businessName,
+      'vendorType': vendorTypeToServer(_type),
+      'email': draft.ownerEmail.isEmpty ? null : draft.ownerEmail,
+      'gstNumber': draft.gstNumber,
+      'licenceNumber': draft.licenceNumber,
+      'aadhaarNumber': aadhaar,
+      'acceptedTerms': true,
+    };
+
+    setState(() => _busy = true);
+    try {
+      await VendorApi.instance.sendOtp(
+        mobile,
+        purpose: 'register',
+        registration: registration,
+      );
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => VendorOtpScreen(
+            flow: VendorOtpFlow.registration,
+            mobileNumber: mobile,
+            vendorName: draft.ownerLegalName,
+            email: draft.ownerEmail,
+            selectedCategory: _type,
+            draft: draft,
+            registration: registration,
+          ),
         ),
-      ),
-    );
+      );
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -309,9 +340,9 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
         ),
       ),
       bottomNavigationBar: FormBottomBar(
-        primaryLabel: 'Create account',
+        primaryLabel: _busy ? 'Sending OTP...' : 'Create account',
         primaryIcon: Icons.arrow_forward_rounded,
-        onPrimary: _submit,
+        onPrimary: _busy ? null : _submit,
       ),
     );
   }

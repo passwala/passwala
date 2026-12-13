@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -207,7 +210,21 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
     }
   }
 
-  void _saveChanges() {
+  bool _saving = false;
+
+  List<String> get _categoryOptions {
+    final names = VendorSync.instance.cachedCategoryNames(
+      'event',
+      VendorEventStore.defaultEventCategories,
+    );
+    return [
+      ...names,
+      if (!names.contains(_selectedCategory)) _selectedCategory,
+    ];
+  }
+
+  Future<void> _saveChanges() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate() || _event == null) return;
 
     if (_endDate.isBefore(_startDate)) {
@@ -239,9 +256,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       address: _venueType.requiresPhysicalAddress
           ? _addressController.text.trim()
           : null,
-      city: _venueType.requiresPhysicalAddress
+      city: _cityController.text.trim().isNotEmpty
           ? _cityController.text.trim()
-          : null,
+          : _event!.city,
       locationDescription: _locationDescController.text.trim().isNotEmpty
           ? _locationDescController.text.trim()
           : null,
@@ -261,19 +278,17 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
       updatedAt: DateTime.now(),
     );
 
-    VendorEventStore.instance.updateEvent(updated);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Event draft updated successfully.',
-          style: GoogleFonts.poppins(color: Colors.white),
-        ),
-        backgroundColor: VendorColors.success,
-      ),
-    );
-
-    Navigator.of(context).pop();
+    setState(() => _saving = true);
+    try {
+      await VendorSync.instance.saveEvent(updated);
+      if (!mounted) return;
+      showVendorMessage(context, 'Event updated.', error: false);
+      Navigator.of(context).pop(true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   void _confirmDelete() {
@@ -285,7 +300,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
             borderRadius: BorderRadius.circular(16),
           ),
           title: Text(
-            'Delete Event Draft?',
+            'Remove this event?',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -293,7 +308,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
             ),
           ),
           content: Text(
-            'Are you sure you want to delete "${_event?.title}"? All associated local ticket categories and agenda items will also be removed.',
+            '"${_event?.title}" will be hidden from customers. Tickets already booked stay in your orders.',
             style: GoogleFonts.poppins(
               fontSize: 12.5,
               color: VendorColors.secondaryText,
@@ -308,19 +323,16 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
               ),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(ctx).pop();
-                VendorEventStore.instance.deleteEvent(widget.eventId);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Event draft deleted.',
-                      style: GoogleFonts.poppins(color: Colors.white),
-                    ),
-                    backgroundColor: const Color(0xFFDC2626),
-                  ),
-                );
-                Navigator.of(context).pop();
+                try {
+                  await VendorSync.instance.deleteEvent(widget.eventId);
+                  if (!mounted) return;
+                  showVendorMessage(context, 'Event removed.', error: false);
+                  Navigator.of(context).pop(true);
+                } on VendorApiException catch (e) {
+                  if (mounted) showVendorMessage(context, e.message);
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
@@ -479,7 +491,7 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                       child: DropdownButton<String>(
                         value: _selectedCategory,
                         isExpanded: true,
-                        items: VendorEventStore.defaultEventCategories.map((c) {
+                        items: _categoryOptions.map((c) {
                           return DropdownMenuItem(
                             value: c,
                             child: Text(
@@ -700,8 +712,9 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   const SizedBox(height: 28),
 
                   PrimaryButton(
-                    text: 'Save Changes (Draft)',
-                    onPressed: _saveChanges,
+                    text: _saving ? 'Saving...' : 'Save changes',
+                    isLoading: _saving,
+                    onPressed: _saving ? null : _saveChanges,
                     icon: Icons.check_circle_outline_rounded,
                   ),
 

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -88,7 +91,7 @@ class _VendorServicePricingScreenState
     return double.tryParse(text);
   }
 
-  void _savePricing() {
+  Future<void> _savePricing() async {
     if (!_formKey.currentState!.validate() || _selectedService == null) return;
 
     final priceVal = _pricingType.requiresPrice ? _parsedPrice : null;
@@ -104,13 +107,21 @@ class _VendorServicePricingScreenState
       minimumDurationHours: minDuration,
     );
 
+    try {
+      await VendorSync.instance.pushService(_selectedService!.id);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+      return;
+    }
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: VendorColors.primaryText,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Text(
-          'Pricing updated for "${_selectedService!.serviceName}" (Local Draft).',
+          'Pricing updated for "${_selectedService!.serviceName}" .',
           style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
       ),

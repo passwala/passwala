@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/passwala_vendor_brand_logo.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
 import 'vendor_welcome_screen.dart';
 
 /// SCREEN 01 – VENDOR SPLASH SCREEN
@@ -40,8 +42,18 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
 
     _animController.forward();
 
-    // Automatic navigation to Welcome Screen
-    _navigationTimer = Timer(const Duration(milliseconds: 2200), () {
+    // Saved login → dashboard; otherwise the Welcome screen.
+    final restoring = VendorApi.instance.restore();
+    _navigationTimer = Timer(const Duration(milliseconds: 2200), () async {
+      await restoring;
+      if (!mounted) return;
+      final profile = VendorApi.instance.profile;
+      if (VendorApi.instance.isLoggedIn && profile != null) {
+        openDashboardFor(context, profile);
+        // Pick up any change made on the server (name, status) quietly.
+        VendorApi.instance.refreshProfile().ignore();
+        return;
+      }
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(

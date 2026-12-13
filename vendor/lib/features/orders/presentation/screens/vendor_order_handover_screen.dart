@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -85,8 +87,13 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
+              final ok = await runOnServer(
+                context,
+                () => VendorSync.instance.setOrderStatus(o.id, 'completed'),
+              );
+              if (!ok || !mounted) return;
               VendorOrderStore.instance.recordHandover(
                 o.id,
                 handoverNotes: _notesController.text.trim().isNotEmpty
@@ -101,7 +108,7 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   content: Text(
-                    'Order #${o.id} marked as Completed.',
+                    'Order #${shortOrderId(o.id)} completed.',
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
                       color: Colors.white,

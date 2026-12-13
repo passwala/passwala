@@ -94,8 +94,8 @@ String photoFileName(String path) {
   return parts.isEmpty ? path : parts.last;
 }
 
-/// Shows a photo saved on this phone. Older entries that are only a name
-/// (not a real file) fall back to a plain photo icon.
+/// Shows a photo: a web link (uploaded to the server) or a file on this
+/// phone. Anything else falls back to a plain photo icon.
 class LocalPhoto extends StatelessWidget {
   final String path;
   final double? width;
@@ -125,6 +125,18 @@ class LocalPhoto extends StatelessWidget {
         color: VendorColors.primaryOrange,
       ),
     );
+    if (path.startsWith('http')) {
+      return Image.network(
+        path,
+        width: width,
+        height: height,
+        fit: fit,
+        cacheWidth: 600,
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : fallback,
+      );
+    }
     final file = File(path);
     if (path.isEmpty || !file.existsSync()) return fallback;
     return Image.file(

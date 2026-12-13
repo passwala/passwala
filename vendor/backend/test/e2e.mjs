@@ -164,6 +164,12 @@ async function customerLogin(phone) {
   return (await c('POST', '/auth/verify-otp', { phone, otp: r.json.otp, fullName: 'Asha Customer' })).json.token;
 }
 
+// SERVE=1: keep both servers running for app tests (no checks run).
+if (process.env.SERVE) {
+  console.log(`READY vendor=${V} customer=${C}`);
+  await new Promise(() => {});
+}
+
 try {
   // ------------------------------------------------------------- health
   let r = await v('GET', '/health');

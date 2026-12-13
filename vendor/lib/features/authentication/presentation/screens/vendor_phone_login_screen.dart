@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/utils/id_validators.dart';
 import '../widgets/vendor_auth_header.dart';
 import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/google_brand_icon.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import 'vendor_login_screen.dart';
 import 'vendor_otp_screen.dart';
@@ -22,6 +22,7 @@ class VendorPhoneLoginScreen extends StatefulWidget {
 class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
   final TextEditingController _phoneController = TextEditingController();
   String? _errorMessage;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -29,7 +30,8 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
     super.dispose();
   }
 
-  void _handleSendOtp() {
+  Future<void> _handleSendOtp() async {
+    if (_busy) return;
     final phone = _phoneController.text.trim();
     final error = IdValidators.mobile(phone);
     if (error != null) {
@@ -37,15 +39,24 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
       return;
     }
 
-    setState(() => _errorMessage = null);
-
-    // Navigate to OTP verification screen (Screen 07)
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) =>
-            VendorOtpScreen(flow: VendorOtpFlow.login, mobileNumber: phone),
-      ),
-    );
+    setState(() {
+      _errorMessage = null;
+      _busy = true;
+    });
+    try {
+      await VendorApi.instance.sendOtp(phone);
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) =>
+              VendorOtpScreen(flow: VendorOtpFlow.login, mobileNumber: phone),
+        ),
+      );
+    } on VendorApiException catch (e) {
+      if (mounted) setState(() => _errorMessage = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -87,7 +98,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Enter your mobile number to receive a 6-digit verification code.',
+                  'Enter your registered mobile number. We send a 6-digit code on WhatsApp.',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -200,7 +211,7 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: _handleSendOtp,
+                    onPressed: _busy ? null : _handleSendOtp,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: VendorColors.primaryOrange,
                       elevation: 0,
@@ -208,14 +219,23 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         borderRadius: BorderRadius.circular(26),
                       ),
                     ),
-                    child: Text(
-                      'Send OTP',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: _busy
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            'Send OTP',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
 
@@ -274,49 +294,6 @@ class _VendorPhoneLoginScreenState extends State<VendorPhoneLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Email',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: VendorColors.primaryText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Continue with Google Option Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const VendorRegistrationScreen(),
-                        ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(
-                        color: Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const GoogleBrandIcon(size: 20),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Continue with Google',
                           style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,

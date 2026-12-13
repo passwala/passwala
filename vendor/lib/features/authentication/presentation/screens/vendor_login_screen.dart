@@ -3,10 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../widgets/vendor_auth_header.dart';
 import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/google_brand_icon.dart';
 import '../../../../core/widgets/responsive_layout.dart';
-import '../../../dashboard/presentation/screens/vendor_main_dashboard_screen.dart';
-import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
 import 'vendor_forgot_password_screen.dart';
 import 'vendor_phone_login_screen.dart';
 import 'vendor_registration_screen.dart';
@@ -26,6 +25,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
 
   bool _obscurePassword = true;
   String? _errorMessage;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -34,7 +34,8 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
+    if (_busy) return;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
@@ -51,22 +52,22 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
       return;
     }
 
-    setState(() => _errorMessage = null);
-
-    // Direct dashboard entry for valid login credentials
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => VendorMainDashboardScreen(
-          draft: VendorRegistrationDraft(
-            ownerEmail: email,
-            ownerLegalName: 'Verified Partner',
-            businessName: 'Passwala Store',
-            city: 'Ahmedabad',
-          ),
-        ),
-      ),
-      (route) => false,
-    );
+    setState(() {
+      _errorMessage = null;
+      _busy = true;
+    });
+    try {
+      final profile = await VendorApi.instance.loginWithEmail(
+        email.toLowerCase(),
+        password,
+      );
+      if (!mounted) return;
+      openDashboardFor(context, profile);
+    } on VendorApiException catch (e) {
+      if (mounted) setState(() => _errorMessage = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -108,7 +109,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Welcome back! Sign in with your registered email and password.',
+                  'For accounts with a verified email and a password set in Account. New here? Log in with your mobile number first.',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -133,7 +134,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    hintText: 'partner@example.com',
+                    hintText: 'Your email address',
                     hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
                       color: VendorColors.secondaryText.withValues(alpha: 0.7),
@@ -277,7 +278,7 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: _handleLogin,
+                    onPressed: _busy ? null : _handleLogin,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: VendorColors.primaryOrange,
                       elevation: 0,
@@ -285,14 +286,23 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         borderRadius: BorderRadius.circular(26),
                       ),
                     ),
-                    child: Text(
-                      'Login',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: _busy
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            'Login',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
 
@@ -351,49 +361,6 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Continue with Phone Number',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: VendorColors.primaryText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Continue with Google
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const VendorRegistrationScreen(),
-                        ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(
-                        color: Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const GoogleBrandIcon(size: 20),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Continue with Google',
                           style: GoogleFonts.poppins(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,

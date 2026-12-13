@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
@@ -159,7 +162,7 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                text: 'Save This Product Draft',
+                text: 'Save product',
                 onPressed: () {
                   Navigator.pop(ctx);
                   _saveProductDraft();
@@ -172,7 +175,10 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
     );
   }
 
-  void _saveProductDraft() {
+  bool _saving = false;
+
+  Future<void> _saveProductDraft() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
 
     final newProduct = VendorProductDraft(
@@ -196,21 +202,26 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
       updatedAt: DateTime.now(),
     );
 
-    VendorCatalogStore.instance.addProduct(newProduct);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: VendorColors.primaryText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        content: Text(
-          'Product "${newProduct.productName}" saved as local draft.',
-          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
-        ),
-      ),
-    );
-
-    Navigator.of(context).pop(true);
+    setState(() => _saving = true);
+    try {
+      final saved = await VendorSync.instance.saveProduct(
+        newProduct,
+        isNew: true,
+      );
+      if (!mounted) return;
+      showVendorMessage(
+        context,
+        saved.isAvailable
+            ? '"${saved.productName}" added. Customers can see it in your shop.'
+            : '"${saved.productName}" added (out of stock for now).',
+        error: false,
+      );
+      Navigator.of(context).pop(true);
+    } on VendorApiException catch (e) {
+      if (mounted) showVendorMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -571,7 +582,8 @@ class _VendorAddProductScreenState extends State<VendorAddProductScreen> {
         ),
       ),
       bottomNavigationBar: FormBottomBar(
-        primaryLabel: 'Save product',
+        primaryLabel: _saving ? 'Saving...' : 'Save product',
+        loading: _saving,
         onPrimary: _saveProductDraft,
         secondaryLabel: 'Preview',
         onSecondary: _showProductPreviewSheet,

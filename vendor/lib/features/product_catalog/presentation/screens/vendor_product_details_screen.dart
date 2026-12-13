@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/widgets/photo_picker.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -65,7 +68,7 @@ class _VendorProductDetailsScreenState
             borderRadius: BorderRadius.circular(18),
           ),
           title: Text(
-            'Delete Product Draft?',
+            'Delete this product?',
             style: GoogleFonts.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -73,7 +76,7 @@ class _VendorProductDetailsScreenState
             ),
           ),
           content: Text(
-            'Are you sure you want to remove "${_product.productName}" from your local catalog drafts?',
+            '"${_product.productName}" will be removed from your shop. Customers will not see it any more.',
             style: GoogleFonts.poppins(
               fontSize: 13,
               color: VendorColors.secondaryText,
@@ -91,26 +94,20 @@ class _VendorProductDetailsScreenState
               ),
             ),
             TextButton(
-              onPressed: () {
-                VendorCatalogStore.instance.deleteProduct(_product.id);
+              onPressed: () async {
                 Navigator.pop(ctx);
-                Navigator.pop(context, true);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: VendorColors.primaryText,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    content: Text(
-                      'Product "${_product.productName}" deleted.',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12.5,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                );
+                try {
+                  await VendorSync.instance.deleteProduct(_product.id);
+                  if (!mounted) return;
+                  showVendorMessage(
+                    context,
+                    '"${_product.productName}" deleted.',
+                    error: false,
+                  );
+                  Navigator.pop(context, true);
+                } on VendorApiException catch (e) {
+                  if (mounted) showVendorMessage(context, e.message);
+                }
               },
               child: Text(
                 'Delete',

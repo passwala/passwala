@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_account.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -89,12 +91,18 @@ class _VendorAppointmentCompletionScreenState
     );
   }
 
-  void _applyCompletion() {
+  Future<void> _applyCompletion() async {
+    final ok = await runOnServer(
+      context,
+      () =>
+          VendorSync.instance.setOrderStatus(widget.appointmentId, 'completed'),
+    );
+    if (!ok || !mounted) return;
     VendorAppointmentStore.instance.completeAppointment(
       widget.appointmentId,
       completionNotes: _notesController.text.trim().isNotEmpty
           ? _notesController.text.trim()
-          : 'Service marked complete in local draft mode.',
+          : 'Service completed.',
       vendorRemarks: _remarksController.text.trim().isNotEmpty
           ? _remarksController.text.trim()
           : null,
