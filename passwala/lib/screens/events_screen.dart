@@ -9,6 +9,7 @@ import '../utils/format.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../widgets/search_app_bar.dart';
 import 'event_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Events near the user, from the Passwala server (events organisers add in
 /// the Passwala Business app). Nothing here is made up: no events, no list.
@@ -114,6 +115,7 @@ class _EventsScreenState extends State<EventsScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
+        bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
         backgroundColor: Colors.white,
         appBar: SearchAppBar(
           title: 'Events',

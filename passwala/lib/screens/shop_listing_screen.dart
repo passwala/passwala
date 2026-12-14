@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
-import 'bookings_screen.dart';
-import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'nearby_shops_screen.dart';
-import 'profile_screen.dart';
 import 'shop_categories_screen.dart';
 import 'shop_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 15: Shop Listing Screen
 ///
@@ -82,7 +79,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
 
   late String _selectedLocation;
   late String _selectedCategory;
-  final int _selectedNavIndex = 1; // 1 = Explore tab active
 
   // Filter toolbar state
   bool _filterOpenNow = false;
@@ -180,57 +176,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
     }
   }
 
-  void _navigateToExplore() {
-    if (widget.onExploreTap != null) {
-      widget.onExploreTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ExploreScreen(initialLocation: _selectedLocation),
-        ),
-      );
-    }
-  }
-
-  void _navigateToBookings() {
-    if (widget.onBookingsTap != null) {
-      widget.onBookingsTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const BookingsScreen()),
-      );
-    }
-  }
-
-  void _navigateToProfile() {
-    if (widget.onProfileTap != null) {
-      widget.onProfileTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
-      );
-    }
-  }
-
-  void _handleNavTap(int index) {
-    if (index == 0) {
-      _navigateToHome();
-      return;
-    }
-    if (index == 1) {
-      _navigateToExplore();
-      return;
-    }
-    if (index == 2) {
-      _navigateToBookings();
-      return;
-    }
-    if (index == 3) {
-      _navigateToProfile();
-      return;
-    }
-  }
-
   // ==========================================
   // BUILD METHOD (RESPONSIVE WRAPPER)
   // ==========================================
@@ -285,7 +230,7 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
     );
 
     if (!isDesktop) {
@@ -1567,49 +1512,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
   // ==========================================
   // BOTTOM NAVIGATION BAR
   // ==========================================
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(Icons.home_rounded, 'Home', 0),
-              _buildNavItem(Icons.explore_rounded, 'Explore', 1),
-              _buildNavItem(Icons.calendar_today_rounded, 'Bookings', 2),
-              _buildNavItem(Icons.person_rounded, 'Profile', 3),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(IconData icon, String label, int index) {
-    final isSelected = _selectedNavIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _handleNavTap(index),
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
-    );
-  }
 }
 
 // ==========================================

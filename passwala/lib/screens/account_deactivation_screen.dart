@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
@@ -57,17 +60,16 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
         ),
       );
       if (sure != true || !mounted) return;
-      final r = await api.deleteAccount();
-      if (!mounted) return;
-      if (!r.ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFFDC2626),
-            content: Text(r.error ?? 'Could not delete the account.'),
-          ),
-        );
-        return;
-      }
+      final deleted = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => const DeleteAccountCodeSheet(),
+      );
+      if (deleted != true || !mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const GetStartedScreen()),
         (route) => false,
@@ -442,6 +444,263 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
                 fontSize: 12,
                 color: const Color(0xFF525252),
                 height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for the code sent to the user's WhatsApp (or email) and deletes the
+/// account only when it is right. Pops `true` once the account is deleted.
+class DeleteAccountCodeSheet extends StatefulWidget {
+  const DeleteAccountCodeSheet({super.key});
+
+  @override
+  State<DeleteAccountCodeSheet> createState() => _DeleteAccountCodeSheetState();
+}
+
+class _DeleteAccountCodeSheetState extends State<DeleteAccountCodeSheet> {
+  final _code = TextEditingController();
+  bool _sending = true;
+  bool _deleting = false;
+  String? _via;
+  String? _to;
+  String? _error;
+  int _wait = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _send();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final r = await ApiService().sendDeleteAccountCode();
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      if (r.ok) {
+        _via = r.data['via']?.toString();
+        _to = r.data['to']?.toString();
+        final otp = r.data['otp']?.toString(); // local test server only
+        if (otp != null && otp.length == 6) _code.text = otp;
+        _wait = 60;
+      } else {
+        _error = r.error ?? 'Could not send the code. Please try again.';
+      }
+    });
+    _timer?.cancel();
+    if (r.ok) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) return t.cancel();
+        setState(() => _wait = _wait > 0 ? _wait - 1 : 0);
+        if (_wait == 0) t.cancel();
+      });
+    }
+  }
+
+  Future<void> _delete() async {
+    final code = _code.text.trim();
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      setState(() => _error = 'Enter the 6 digit code.');
+      return;
+    }
+    setState(() {
+      _deleting = true;
+      _error = null;
+    });
+    final r = await ApiService().deleteAccount(code);
+    if (!mounted) return;
+    if (r.ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _deleting = false;
+      _error = r.error ?? 'Could not delete the account.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isMail = _via == 'email';
+    const red = Color(0xFFDC2626);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        22,
+        12,
+        22,
+        22 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE5E7EB),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isMail ? Icons.mail_lock_rounded : Icons.lock_person_rounded,
+                  color: red,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Confirm it is you',
+                      style: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      _sending
+                          ? 'Sending a code…'
+                          : _to == null
+                          ? 'We could not send the code.'
+                          : 'Code sent on ${isMail ? 'email' : 'WhatsApp'} to $_to',
+                      key: const Key('delete-code-sent-to'),
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            key: const Key('delete-code-field'),
+            controller: _code,
+            enabled: !_deleting,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            textAlign: TextAlign.center,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: GoogleFonts.poppins(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 10,
+            ),
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: '••••••',
+              filled: true,
+              fillColor: const Color(0xFFFFF7F0),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+              ),
+            ),
+            onSubmitted: (_) => _delete(),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              key: const Key('delete-code-error'),
+              style: GoogleFonts.poppins(fontSize: 12.5, color: red),
+            ),
+          ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _sending || _wait > 0 ? null : _send,
+              child: Text(
+                _wait > 0 ? 'Resend code in ${_wait}s' : 'Resend code',
+                style: GoogleFonts.poppins(fontSize: 12.5),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              key: const Key('delete-code-confirm'),
+              onPressed: _sending || _deleting ? null : _delete,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: red,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: _deleting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      'Delete my account',
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton(
+              onPressed: _deleting
+                  ? null
+                  : () => Navigator.of(context).pop(false),
+              child: Text(
+                'Keep my account',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ),

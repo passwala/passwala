@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../constants/category_style.dart';
-import '../widgets/passwala_nav_tab.dart';
 import '../models/order_invoice_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'explore_screen.dart';
-import 'home_screen.dart';
 import 'order_invoice_screen.dart';
-import 'profile_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 11: Bookings Screen
 ///
@@ -354,42 +352,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
     }
   }
 
-  void _navigateToHome() {
-    if (widget.onHomeTap != null) {
-      widget.onHomeTap!();
-    } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-    }
-  }
-
-  void _handleNavTap(int index) {
-    if (index == 0) {
-      _navigateToHome();
-      return;
-    }
-    if (index == 1) {
-      _navigateToExplore();
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const ProfileScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 200),
-        ),
-      );
-      return;
-    }
-    setState(() => _selectedNavIndex = index);
-  }
-
   void _openBookingDetails(BookingItem item) {
     showModalBottomSheet(
       context: context,
@@ -726,7 +688,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
     Widget body = Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(child: content),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
     );
 
     if (!isDesktop) {
@@ -1341,45 +1303,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// STEP 10: Fixed Bottom Navigation Bar (4 tabs, Bookings active)
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavTab(0, Icons.home_rounded, 'Home'),
-          _buildNavTab(1, Icons.explore_rounded, 'Explore'),
-          _buildNavTab(2, Icons.bookmark_border_rounded, 'Bookings'),
-          _buildNavTab(3, Icons.person_outline_rounded, 'Profile'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavTab(int index, IconData icon, String label) {
-    final isSelected = _selectedNavIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _handleNavTap(index),
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
     );
   }
 

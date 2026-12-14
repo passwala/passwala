@@ -4,6 +4,7 @@ import '../controllers/saved_items_controller.dart';
 import 'nearby_shops_screen.dart';
 import 'product_details_screen.dart';
 import 'product_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SavedProductsScreen extends StatefulWidget {
   final List<ProductItem>? initialProducts;
@@ -101,6 +102,7 @@ class _SavedProductsScreenState extends State<SavedProductsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

@@ -4,6 +4,7 @@ import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
 import '../models/transaction_model.dart';
 import 'transaction_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 96 – Wallet Passbook / Transaction History
 ///
@@ -59,6 +60,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     final currentList = _filteredTransactions;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

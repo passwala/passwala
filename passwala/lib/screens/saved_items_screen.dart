@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/feature_flags.dart';
 import '../controllers/saved_items_controller.dart';
-import 'bookings_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
-import 'profile_screen.dart';
 import 'saved_events_movies_screen.dart';
 import 'saved_products_screen.dart';
 import 'saved_services_screen.dart';
 import 'saved_shops_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SavedItemsScreen extends StatefulWidget {
   const SavedItemsScreen({super.key});
@@ -19,8 +18,7 @@ class SavedItemsScreen extends StatefulWidget {
 }
 
 class _SavedItemsScreenState extends State<SavedItemsScreen> {
-  int _activeNavIndex =
-      3; // Saved Items usually accessed under Profile / Personal tab
+  // Saved Items usually accessed under Profile / Personal tab
   String _selectedTab =
       'All'; // 'All', 'Shops', 'Products', 'Services', 'Events', 'Movies'
 
@@ -334,7 +332,7 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
     );
 
     if (isDesktop) {
@@ -682,74 +680,6 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFEDEDED), width: 1)),
-      ),
-      child: BottomNavigationBar(
-        currentIndex: _activeNavIndex,
-        onTap: (index) {
-          setState(() => _activeNavIndex = index);
-          if (index == 0) {
-            Navigator.popUntil(context, (route) => route.isFirst);
-          } else if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ExploreScreen()),
-            );
-          } else if (index == 2) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const BookingsScreen()),
-            );
-          } else if (index == 3) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ProfileScreen()),
-            );
-          }
-        },
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFFFF6B00),
-        unselectedItemColor: const Color(0xFF9E9E9E),
-        selectedLabelStyle: GoogleFonts.poppins(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: GoogleFonts.poppins(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-        ),
-        elevation: 0,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
-            activeIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today_outlined),
-            activeIcon: Icon(Icons.calendar_today_rounded),
-            label: 'Bookings',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }

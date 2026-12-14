@@ -47,6 +47,9 @@ class _SplashScreenState extends State<SplashScreen> {
       ),
     );
 
+    // Start waking the server now, so login and OTP are quick later.
+    ApiService().wakeServer();
+
     // Automatically navigate to OnboardingScreen after 2.8 seconds
     if (widget.autoNavigate) {
       _navTimer = Timer(const Duration(milliseconds: 2800), () {

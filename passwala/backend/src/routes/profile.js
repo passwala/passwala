@@ -219,8 +219,111 @@ router.post('/me/phone/verify', requireUser, otpVerifyLimiter, handle(async (req
   res.json({ success: true, user: publicUser(data) });
 }));
 
-router.delete('/me', requireUser, handle(async (req, res) => {
+// ---- delete account: a code to the user's own WhatsApp (or, with no
+// mobile on the account, to their verified email) must be entered first.
+// The phone code is hashed with a "delete:" prefix, so a login OTP can
+// never delete an account.
+const deleteOtpHash = (phone, code) => appSecretHmac(`delete:${phone}:${code}`);
+const maskPhone = (p) => `+91 ${p.slice(-10, -8)}******${p.slice(-2)}`;
+const maskEmail = (e) => e.replace(/^(.)[^@]*(@.*)$/, '$1•••$2');
+
+function deleteChannel(user) {
+  if (user.phone) return { via: 'whatsapp', to: maskPhone(user.phone) };
+  if (user.email && user.email_verified_at) return { via: 'email', to: maskEmail(user.email) };
+  fail(400, 'Add your mobile number or verify your email first, so we can send you a code.');
+}
+
+router.post('/me/delete/send-code', requireUser, otpSendLimiter, handle(async (req, res) => {
+  const channel = deleteChannel(req.user);
+  const payload = { success: true, ...channel };
+
+  if (channel.via === 'whatsapp') {
+    const phone = req.user.phone;
+    const code = crypto.randomInt(100000, 1000000).toString();
+    const { data: status, error } = await db.rpc('app_otp_issue', {
+      p_phone: phone, p_hash: deleteOtpHash(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
+      p_resend_seconds: 60, p_max_per_hour: 5,
+    });
+    check({ error });
+    if (status === 'WAIT') fail(429, 'Please wait a minute before asking for a new code.');
+    if (status === 'HOURLY_LIMIT') fail(429, 'Too many codes for this number. Please try again after an hour.');
+    if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+    let result;
+    try {
+      result = await sendOtp(phone, code);
+    } catch (err) {
+      console.error('delete-account OTP provider error:', err.message);
+      await db.from('app_otp_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('phone', phone);
+      fail(502, 'Could not send the code right now. Please try again.');
+    }
+    payload.expiresInSeconds = PHONE_OTP_TTL_SECONDS;
+    if (result.provider === 'mock' && !env.isProduction) payload.otp = code; // local testing only
+    return res.json(payload);
+  }
+
+  const email = req.user.email;
+  payload.expiresInSeconds = EMAIL_CODE_TTL_SECONDS;
+  if (env.emailCodesVia === 'supabase') {
+    const problem = await supabaseSendEmailCode(email);
+    if (problem) fail(problem.status, problem.message);
+    return res.json(payload);
+  }
+  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const { data: status, error } = await db.rpc('app_email_code_issue', {
+    p_user_id: req.user.id, p_email: email, p_hash: emailCodeHash(req.user.id, `delete:${email}`, code),
+    p_ttl_seconds: EMAIL_CODE_TTL_SECONDS, p_resend_seconds: EMAIL_CODE_RESEND_SECONDS,
+    p_max_per_hour: EMAIL_CODE_MAX_PER_HOUR,
+  });
+  check({ error });
+  if (status === 'WAIT') fail(429, 'Please wait a minute before asking for another code.');
+  if (status === 'HOURLY_LIMIT') fail(429, 'Too many codes asked. Please try again in an hour.');
+  let result;
+  try {
+    result = await sendEmailCode(email, code);
+  } catch (err) {
+    console.error('delete-account email code failed:', err.message);
+    await db.from('app_email_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('user_id', req.user.id);
+    fail(502, 'Could not send the email right now. Please try again later.');
+  }
+  if (result.provider === 'mock' && !env.isProduction) payload.otp = code; // local testing only
+  res.json(payload);
+}));
+
+async function checkDeleteCode(user, code) {
+  const channel = deleteChannel(user);
+  if (channel.via === 'whatsapp') {
+    const { data: status, error } = await db.rpc('app_otp_check', {
+      p_phone: user.phone, p_hash: deleteOtpHash(user.phone, code),
+      p_max_attempts: 5, p_lock_minutes: PHONE_OTP_LOCK_MINUTES,
+    });
+    check({ error });
+    if (status === 'NO_CODE') fail(400, 'No code found. Please send a new code.');
+    if (status === 'EXPIRED') fail(400, 'Code expired. Please send a new code.');
+    if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+    if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
+    return;
+  }
+  if (env.emailCodesVia === 'supabase') {
+    const problem = await supabaseVerifyEmailCode(user.email, code);
+    if (problem) fail(problem.status, problem.message);
+    return;
+  }
+  const { data: status, error } = await db.rpc('app_email_code_check', {
+    p_user_id: user.id, p_email: user.email, p_hash: emailCodeHash(user.id, `delete:${user.email}`, code),
+    p_max_attempts: EMAIL_CODE_MAX_ATTEMPTS,
+  });
+  check({ error });
+  if (status === 'NO_CODE' || status === 'EMAIL_CHANGED') fail(400, 'No code found. Please send a new code.');
+  if (status === 'EXPIRED') fail(400, 'Code expired. Please send a new code.');
+  if (status === 'TOO_MANY') fail(429, 'Too many wrong codes. Please send a new code.');
+  if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
+}
+
+router.delete('/me', requireUser, otpVerifyLimiter, handle(async (req, res) => {
   if (req.body?.confirm !== 'DELETE') fail(400, 'Send {"confirm": "DELETE"} to delete the account.');
+  const code = String(req.body?.otp ?? '').trim();
+  if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit code we sent you to delete the account.');
+  await checkDeleteCode(req.user, code);
   check(await db.from('app_users').delete().eq('id', req.user.id));
   res.json({ success: true });
 }));

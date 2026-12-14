@@ -18,6 +18,7 @@ import 'search_filters_screen.dart';
 import 'service_details_screen.dart';
 import 'service_listing_screen.dart';
 import 'shop_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 71: Search Results
 ///
@@ -486,6 +487,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

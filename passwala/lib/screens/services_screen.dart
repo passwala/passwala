@@ -10,6 +10,7 @@ import '../utils/format.dart';
 import 'service_categories_screen.dart';
 import 'service_details_screen.dart';
 import 'service_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -100,6 +101,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
+        bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
         backgroundColor: Colors.white,
         appBar: SearchAppBar(
           title: 'Services',

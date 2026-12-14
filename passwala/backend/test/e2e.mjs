@@ -440,7 +440,33 @@ try {
   // ---- delete account
   r = await call('DELETE', '/me', null, token); ok('delete needs confirmation', r.status === 400);
   r = await call('DELETE', '/me', { confirm: 'DELETE' }, token);
+  ok('delete without a code is refused', r.status === 400, JSON.stringify(r.json));
+  r = await call('GET', '/me', null, token); ok('account still there without a code', r.status === 200);
+  // A login OTP for the same number must not delete the account.
+  r = await freshOtp('9876543210'); const loginOtp = r.json.otp;
+  r = await call('DELETE', '/me', { confirm: 'DELETE', otp: loginOtp }, token);
+  ok('login OTP cannot delete the account', r.status === 400, JSON.stringify(r.json));
+  await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9876543210'`);
+  r = await call('POST', '/me/delete/send-code', {}, token);
+  const delOtp = r.json?.otp;
+  ok('delete code goes to own WhatsApp', r.status === 200 && r.json.via === 'whatsapp' && /^\+91 98\*{6}10$/.test(r.json.to) && /^\d{6}$/.test(delOtp), JSON.stringify(r.json));
+  r = await call('DELETE', '/me', { confirm: 'DELETE', otp: delOtp === '111111' ? '222222' : '111111' }, token);
+  ok('wrong delete code refused', r.status === 400);
+  r = await call('GET', '/me', null, token); ok('account still there after wrong code', r.status === 200);
+  r = await call('DELETE', '/me', { confirm: 'DELETE', otp: delOtp }, token);
+  ok('right code deletes the account', r.status === 200, JSON.stringify(r.json));
   r = await call('GET', '/me', null, token); ok('deleted account token stops working', r.status === 401);
+
+  // An account with no mobile gets the code on its verified email.
+  const mailOnly = (await client.query(`insert into app_users (email, email_verified_at, full_name) values ('mailonly@example.com', now(), 'Mail Only') returning id`)).rows[0].id;
+  const mailSession = (await client.query(`insert into app_sessions (user_id, expires_at) values ($1, now() + interval '1 day') returning id`, [mailOnly])).rows[0].id;
+  const mailToken = (await import('../src/lib/token.js')).createToken(mailOnly, mailSession);
+  if (mailToken) {
+    r = await call('POST', '/me/delete/send-code', {}, mailToken);
+    ok('no mobile: delete code goes to email', r.status === 200 && r.json.via === 'email' && r.json.to === 'm•••@example.com', JSON.stringify(r.json));
+    r = await call('DELETE', '/me', { confirm: 'DELETE', otp: r.json.otp }, mailToken);
+    ok('email code deletes the account', r.status === 200, JSON.stringify(r.json));
+  }
 } catch (e) {
   ok('no crash', false, e.stack);
 } finally {

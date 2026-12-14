@@ -4,13 +4,9 @@ import '../services/location_service.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
 import '../constants/category_style.dart';
-import '../widgets/passwala_nav_tab.dart';
 import '../controllers/saved_items_controller.dart';
-import 'bookings_screen.dart';
-import 'explore_screen.dart';
-import 'home_screen.dart';
-import 'profile_screen.dart';
 import '../services/api_service.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 13: Near Shops Screen
 ///
@@ -261,7 +257,6 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   int _selectedCategoryIndex = -1; // -1 represents all / no category filter
   int _selectedFilterIndex =
       0; // 0: All Shops, 1: Open Now, 2: Nearest, 3: Top Rated
-  final int _selectedNavIndex = 1; // 1 = Explore tab active
 
   // Filter drawer/sheet temporary state
   bool _filterOpenNowOnly = false;
@@ -452,69 +447,6 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   // NAVIGATION HANDLERS (STEP 12 & 16)
   // ==========================================
 
-  void _navigateToHome() {
-    if (widget.onHomeTap != null) {
-      widget.onHomeTap!();
-    } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-    }
-  }
-
-  void _navigateToExplore() {
-    if (widget.onExploreTap != null) {
-      widget.onExploreTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ExploreScreen(initialLocation: _selectedLocation),
-        ),
-      );
-    }
-  }
-
-  void _navigateToBookings() {
-    if (widget.onBookingsTap != null) {
-      widget.onBookingsTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const BookingsScreen()),
-      );
-    }
-  }
-
-  void _navigateToProfile() {
-    if (widget.onProfileTap != null) {
-      widget.onProfileTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
-      );
-    }
-  }
-
-  void _handleNavTap(int index) {
-    if (index == 0) {
-      _navigateToHome();
-      return;
-    }
-    if (index == 1) {
-      _navigateToExplore();
-      return;
-    }
-    if (index == 2) {
-      _navigateToBookings();
-      return;
-    }
-    if (index == 3) {
-      _navigateToProfile();
-      return;
-    }
-  }
-
   // ==========================================
   // BUILD METHOD (RESPONSIVE WRAPPER)
   // ==========================================
@@ -569,7 +501,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
     );
 
     if (!isDesktop) {
@@ -2255,44 +2187,6 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
   // ==========================================
   // STEP 12: BOTTOM NAVIGATION BAR (4 TABS)
   // ==========================================
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavTab(0, Icons.home_rounded, 'Home'),
-          _buildNavTab(1, Icons.explore_rounded, 'Explore'),
-          _buildNavTab(2, Icons.bookmark_border_rounded, 'Bookings'),
-          _buildNavTab(3, Icons.person_outline_rounded, 'Profile'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavTab(int index, IconData icon, String label) {
-    final isSelected = _selectedNavIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _handleNavTap(index),
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
-    );
-  }
 }
 
 // ==========================================

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/saved_address_model.dart';
 import '../services/api_service.dart';
 import 'add_edit_address_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 export '../models/saved_address_model.dart';
 
 class SavedAddressesScreen extends StatefulWidget {
@@ -229,6 +230,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

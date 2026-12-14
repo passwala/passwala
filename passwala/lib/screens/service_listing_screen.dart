@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import 'service_categories_screen.dart';
 import 'service_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Reusable Service Provider Model
 class ServiceProvider {
@@ -390,6 +391,7 @@ class _ServiceListingScreenState extends State<ServiceListingScreen> {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+          bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: Column(

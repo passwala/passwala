@@ -4,17 +4,14 @@ import '../constants/feature_flags.dart';
 import '../services/location_service.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
 import 'book_show_screen.dart';
-import 'bookings_screen.dart';
 import 'communicate_screen.dart';
 import 'events_screen.dart';
-import 'home_screen.dart';
 import 'global_search_screen.dart';
 import 'nearby_shops_screen.dart';
-import 'profile_screen.dart';
 import 'rides_screen.dart';
 import 'services_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 10: Explore Screen
 ///
@@ -253,46 +250,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  void _handleNavTap(int index) {
-    if (index == 0) {
-      if (widget.onHomeTap != null) {
-        widget.onHomeTap!();
-      } else if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-      } else {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
-      }
-      return;
-    }
-    if (index == 2) {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const BookingsScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 200),
-        ),
-      );
-      return;
-    }
-    if (index == 3) {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const ProfileScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 200),
-        ),
-      );
-      return;
-    }
-    setState(() => _selectedNavIndex = index);
-  }
-
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
@@ -308,7 +265,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     Widget body = Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(child: content),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
     );
 
     if (!isDesktop) {
@@ -981,45 +938,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// STEP 9: Bottom Navigation Bar (4 tabs, Explore active)
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavTab(0, Icons.home_rounded, 'Home'),
-          _buildNavTab(1, Icons.explore_rounded, 'Explore'),
-          _buildNavTab(2, Icons.bookmark_border_rounded, 'Bookings'),
-          _buildNavTab(3, Icons.person_outline_rounded, 'Profile'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavTab(int index, IconData icon, String label) {
-    final isSelected = _selectedNavIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _handleNavTap(index),
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
     );
   }
 

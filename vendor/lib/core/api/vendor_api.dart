@@ -172,6 +172,21 @@ class VendorApi extends ChangeNotifier {
   /// flutter run --dart-define=VENDOR_API_URL=http://192.168.1.5:5060/api/vendor
   static const String _override = String.fromEnvironment('VENDOR_API_URL');
 
+  static DateTime? _lastWake;
+
+  /// The free server sleeps when unused and needs 15-50 s to start. Call
+  /// this early (app start) so it is awake by the time the vendor asks for
+  /// an OTP. Fire and forget: errors are ignored.
+  static void wakeServer() {
+    final now = DateTime.now();
+    if (_lastWake != null && now.difference(_lastWake!).inSeconds < 60) return;
+    _lastWake = now;
+    http
+        .get(Uri.parse('$baseUrl/health'))
+        .timeout(const Duration(seconds: 60))
+        .then((_) {}, onError: (_) {});
+  }
+
   static String get baseUrl =>
       _override.isNotEmpty ? _override : productionBaseUrl;
 

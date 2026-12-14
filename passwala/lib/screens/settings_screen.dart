@@ -18,6 +18,7 @@ import 'safety_center_screen.dart';
 import 'saved_addresses_screen.dart';
 import 'security_account_screen.dart';
 import 'wallet_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SettingsScreen extends StatefulWidget {
   final bool isGuest;
@@ -112,6 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import '../services/location_service.dart';
 import 'event_categories_screen.dart';
 import 'event_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 42: Event Listing Screen
 ///
@@ -108,6 +109,7 @@ class _EventListingScreenState extends State<EventListingScreen> {
     }).toList();
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,

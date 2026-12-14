@@ -8,6 +8,7 @@ import 'event_details_screen.dart';
 import 'events_home_screen.dart';
 import 'movie_details_screen.dart';
 import 'movies_home_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SavedEventsMoviesScreen extends StatefulWidget {
   final int initialTabIndex; // 0: Events, 1: Movies
@@ -232,6 +233,7 @@ class _SavedEventsMoviesScreenState extends State<SavedEventsMoviesScreen> {
         : _localMovies.isNotEmpty;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

@@ -255,6 +255,7 @@ class _VendorHelpCenterScreenState extends State<VendorHelpCenterScreen> {
       body: AppBackground(
         showAmbientGlow: false,
         child: ResponsiveLayout(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               // Search & Header

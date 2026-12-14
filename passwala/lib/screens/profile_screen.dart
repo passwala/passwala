@@ -11,16 +11,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
 import '../services/api_service.dart';
 import 'email_verify_screen.dart';
 import '../services/notification_permission.dart';
 import '../services/google_auth_service.dart';
-import 'bookings_screen.dart';
 import 'get_started_screen.dart';
-import 'explore_screen.dart';
-import 'home_screen.dart';
 import 'saved_items_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 12: Profile Screen
 ///
@@ -340,65 +337,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       MaterialPageRoute(builder: (_) => const GetStartedScreen()),
       (route) => false,
     );
-  }
-
-  void _navigateToHome() {
-    if (widget.onHomeTap != null) {
-      widget.onHomeTap!();
-    } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-    }
-  }
-
-  void _navigateToExplore() {
-    if (widget.onExploreTap != null) {
-      widget.onExploreTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const ExploreScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 200),
-        ),
-      );
-    }
-  }
-
-  void _navigateToBookings() {
-    if (widget.onBookingsTap != null) {
-      widget.onBookingsTap!();
-    } else {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              const BookingsScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 200),
-        ),
-      );
-    }
-  }
-
-  void _handleNavTap(int index) {
-    if (index == 0) {
-      _navigateToHome();
-      return;
-    }
-    if (index == 1) {
-      _navigateToExplore();
-      return;
-    }
-    if (index == 2) {
-      _navigateToBookings();
-      return;
-    }
   }
 
   void _openEditProfileSheet() {
@@ -1401,7 +1339,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
     );
 
     if (!isDesktop) {
@@ -1802,45 +1740,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  /// STEP 12: Fixed Bottom Navigation Bar (4 tabs, Profile Active)
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavTab(0, Icons.home_rounded, 'Home'),
-          _buildNavTab(1, Icons.explore_rounded, 'Explore'),
-          _buildNavTab(2, Icons.bookmark_border_rounded, 'Bookings'),
-          _buildNavTab(3, Icons.person_rounded, 'Profile'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavTab(int index, IconData icon, String label) {
-    final isSelected = index == 3;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _handleNavTap(index),
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
     );
   }
 }

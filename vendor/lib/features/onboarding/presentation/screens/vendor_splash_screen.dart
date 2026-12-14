@@ -29,6 +29,7 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
   @override
   void initState() {
     super.initState();
+    VendorApi.wakeServer();
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),

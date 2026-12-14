@@ -9,6 +9,7 @@ import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'service_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Service Category Data Model
 class ServiceCategoryItem {
@@ -222,6 +223,7 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+          bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: Column(

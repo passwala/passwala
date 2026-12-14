@@ -66,6 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _otpSent = false;
   bool _isSendingOtp = false;
+  bool _slowSend = false;
+  Timer? _slowTimer;
   bool _isVerifyingOtp = false;
   int _resendCountdown = 45;
   Timer? _resendTimer;
@@ -80,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    ApiService().wakeServer();
     _phoneFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
@@ -88,6 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     _resendTimer?.cancel();
+    _slowTimer?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     _emailFocusNode.dispose();
@@ -138,10 +142,16 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _phoneError = null;
       _isSendingOtp = true;
+      _slowSend = false;
+    });
+    _slowTimer?.cancel();
+    _slowTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted && _isSendingOtp) setState(() => _slowSend = true);
     });
 
     try {
       final result = await ApiService().sendOtp(cleanPhone);
+      _slowTimer?.cancel();
       if (!mounted) return;
       setState(() => _isSendingOtp = false);
 
@@ -207,6 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     } catch (_) {
+      _slowTimer?.cancel();
       if (!mounted) return;
       setState(() => _isSendingOtp = false);
       setState(() {
@@ -912,6 +923,41 @@ class _LoginScreenState extends State<LoginScreen> {
 
   /// Send OTP Button
   Widget _buildSendOtpButton() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildSendOtpButtonOnly(),
+        if (_isSendingOtp && _slowSend)
+          Padding(
+            key: const Key('otp-slow-note'),
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Waking up the server, your OTP is on the way…',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSendOtpButtonOnly() {
     return SizedBox(
       width: double.infinity,
       height: 54,

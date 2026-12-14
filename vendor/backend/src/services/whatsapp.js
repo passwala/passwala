@@ -10,6 +10,11 @@
 // All keys come from the environment; none are written in code.
 import { env } from '../config/env.js';
 
+// Each call to the WhatsApp provider gets at most 15 s. If the provider
+// hangs, the user gets a clear "try again" quickly instead of a long wait.
+const WHATSAPP_TIMEOUT_MS = 15_000;
+const fetch = (url, options = {}) =>
+  globalThis.fetch(url, { signal: AbortSignal.timeout(WHATSAPP_TIMEOUT_MS), ...options });
 function need(...names) {
   const missing = names.filter((n) => !process.env[n]);
   if (missing.length) throw new Error(`${env.whatsappProvider}: missing ${missing.join(', ')}`);

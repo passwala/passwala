@@ -12,17 +12,32 @@ class ResponsiveLayout extends StatelessWidget {
   const ResponsiveLayout({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: phoneSideGap,
+      vertical: 16,
+    ),
     this.maxWidth = 540,
     this.scrollable = true,
   });
 
+  /// The most empty space a page leaves on each side on a phone. Pages may
+  /// ask for more, but on a phone screen they get at most this, so content
+  /// uses the width instead of leaving wide empty borders.
+  static const double phoneSideGap = 16;
+
   @override
   Widget build(BuildContext context) {
+    var resolved = padding.resolve(Directionality.of(context));
+    if (MediaQuery.sizeOf(context).width < 600) {
+      resolved = resolved.copyWith(
+        left: math.min(resolved.left, phoneSideGap),
+        right: math.min(resolved.right, phoneSideGap),
+      );
+    }
     Widget content = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(padding: padding, child: child),
+        child: Padding(padding: resolved, child: child),
       ),
     );
 

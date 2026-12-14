@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/feature_flags.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
 import '../widgets/passwala_service_icon.dart';
 import '../widgets/service_illustration.dart';
 import '../services/api_service.dart';
@@ -17,17 +16,16 @@ import 'saved_items_screen.dart';
 import 'wallet_screen.dart';
 import 'communicate_screen.dart';
 import 'events_screen.dart';
-import 'explore_screen.dart';
 import '../controllers/saved_items_controller.dart';
 import 'global_search_screen.dart';
 import 'notifications_screen.dart';
 import 'nearby_shops_screen.dart';
-import 'profile_screen.dart';
 import 'rides_screen.dart';
 import 'service_details_screen.dart';
 import 'service_listing_screen.dart';
 import 'services_screen.dart';
 import 'shop_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 09: Home Screen
 class HomeScreen extends StatefulWidget {
@@ -278,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: screenContent,
             )
           : SafeArea(child: screenContent),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.home),
     );
 
     if (!isDesktop) {
@@ -973,85 +971,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEDEDED), width: 1.0),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildNavTab(0, Icons.home_rounded, 'Home'),
-          _buildNavTab(1, Icons.explore_rounded, 'Explore'),
-          _buildNavTab(2, Icons.bookmark_border_rounded, 'Bookings'),
-          _buildNavTab(3, Icons.person_outline_rounded, 'Profile'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavTab(int index, IconData icon, String label) {
-    final isSelected = _selectedNavIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (index == 1) {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) =>
-                  ExploreScreen(initialLocation: _selectedLocation),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) =>
-                      FadeTransition(opacity: animation, child: child),
-              transitionDuration: const Duration(milliseconds: 200),
-            ),
-          );
-          return;
-        }
-        if (index == 2) {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) =>
-                  const BookingsScreen(),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) =>
-                      FadeTransition(opacity: animation, child: child),
-              transitionDuration: const Duration(milliseconds: 200),
-            ),
-          );
-          return;
-        }
-        if (index == 3) {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) =>
-                  const ProfileScreen(),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) =>
-                      FadeTransition(opacity: animation, child: child),
-              transitionDuration: const Duration(milliseconds: 200),
-            ),
-          );
-          return;
-        }
-        setState(() => _selectedNavIndex = index);
-      },
-      child: PasswalaNavTab(icon: icon, label: label, isSelected: isSelected),
     );
   }
 

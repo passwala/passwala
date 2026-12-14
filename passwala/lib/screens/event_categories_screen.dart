@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/event_model.dart';
 import 'event_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 41: Event Categories Screen
 ///
@@ -57,6 +58,7 @@ class _EventCategoriesScreenState extends State<EventCategoriesScreen> {
     }).toList();
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,

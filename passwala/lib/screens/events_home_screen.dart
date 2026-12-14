@@ -5,15 +5,12 @@ import '../services/location_service.dart';
 import '../utils/format.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
 import '../models/event_model.dart';
-import 'bookings_screen.dart';
 import 'event_categories_screen.dart';
 import 'event_details_screen.dart';
 import 'event_listing_screen.dart';
-import 'explore_screen.dart';
 import 'home_screen.dart';
-import 'profile_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 40: Events Home Screen
 ///
@@ -38,7 +35,6 @@ class EventsHomeScreen extends StatefulWidget {
 }
 
 class _EventsHomeScreenState extends State<EventsHomeScreen> {
-  int _activeNavIndex = 1; // Highlight explore/events
   late String _currentLocation;
   final TextEditingController _searchCtrl = TextEditingController();
 
@@ -265,7 +261,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
     );
 
     if (!isDesktop) return body;
@@ -675,84 +671,6 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // 8. BOTTOM NAVIGATION
-  Widget _buildBottomNavigation() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFEDEDED), width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-              _buildNavItem(
-                1,
-                Icons.explore_outlined,
-                Icons.explore_rounded,
-                'Explore',
-              ),
-              _buildNavItem(
-                2,
-                Icons.calendar_today_outlined,
-                Icons.calendar_today_rounded,
-                'Bookings',
-              ),
-              _buildNavItem(
-                3,
-                Icons.person_outline_rounded,
-                Icons.person_rounded,
-                'Profile',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(
-    int index,
-    IconData outlineIcon,
-    IconData filledIcon,
-    String label,
-  ) {
-    final isSelected = _activeNavIndex == index;
-
-    return InkWell(
-      onTap: () {
-        setState(() => _activeNavIndex = index);
-        if (index == 0) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
-            (route) => false,
-          );
-        } else if (index == 1) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ExploreScreen()));
-        } else if (index == 2) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const BookingsScreen()));
-        } else if (index == 3) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-        }
-      },
-      child: PasswalaNavTab(
-        icon: isSelected ? filledIcon : outlineIcon,
-        label: label,
-        isSelected: isSelected,
       ),
     );
   }

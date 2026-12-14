@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../controllers/saved_items_controller.dart';
 import 'nearby_shops_screen.dart';
 import 'shop_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SavedShopsScreen extends StatefulWidget {
   final List<ShopItem>? initialShops;
@@ -83,6 +84,7 @@ class _SavedShopsScreenState extends State<SavedShopsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

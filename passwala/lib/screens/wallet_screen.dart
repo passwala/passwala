@@ -5,6 +5,7 @@ import '../models/transaction_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'transaction_history_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 93 – Wallet
 ///
@@ -160,6 +161,7 @@ class _WalletView extends StatelessWidget {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

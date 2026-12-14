@@ -47,8 +47,9 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
       body: AppBackground(
         showAmbientGlow: false,
         child: ResponsiveLayout(
+          padding: EdgeInsets.zero,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

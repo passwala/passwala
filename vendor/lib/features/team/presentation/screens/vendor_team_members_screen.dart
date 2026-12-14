@@ -343,6 +343,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
       body: AppBackground(
         showAmbientGlow: false,
         child: ResponsiveLayout(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               // Notice Banner

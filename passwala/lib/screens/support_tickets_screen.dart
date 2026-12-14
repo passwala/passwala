@@ -5,6 +5,7 @@ import '../models/support_ticket_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'contact_support_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 113: Support Ticket History
 ///
@@ -84,6 +85,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen>
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,

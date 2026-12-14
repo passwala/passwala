@@ -253,13 +253,40 @@ class ApiService {
     return r;
   }
 
-  Future<ApiResult> deleteAccount() async {
-    final r = await request('DELETE', '/me', body: {'confirm': 'DELETE'});
+  /// Sends the code needed to delete the account: to the user's own
+  /// WhatsApp, or to their verified email when there is no mobile.
+  /// The reply has `via` ('whatsapp' | 'email') and a masked `to`.
+  Future<ApiResult> sendDeleteAccountCode() =>
+      request('POST', '/me/delete/send-code', body: const {});
+
+  /// Deletes the account only if [code] (from [sendDeleteAccountCode]) is right.
+  Future<ApiResult> deleteAccount(String code) async {
+    final r = await request(
+      'DELETE',
+      '/me',
+      body: {'confirm': 'DELETE', 'otp': code.trim()},
+    );
     if (r.ok) await logout();
     return r;
   }
 
   Future<bool> hasServerSession() async => await _getToken() != null;
+
+  DateTime? _lastWake;
+
+  /// The free server sleeps when nobody uses it for a while and then needs
+  /// 15-50 s to start. Calling this early (app start, login screen) lets it
+  /// wake up while the user is still typing, so the OTP goes out quickly.
+  /// Fire and forget: errors are ignored.
+  void wakeServer() {
+    final now = DateTime.now();
+    if (_lastWake != null && now.difference(_lastWake!).inSeconds < 60) return;
+    _lastWake = now;
+    http
+        .get(Uri.parse('$_baseUrl/api/app/health'))
+        .timeout(const Duration(seconds: 60))
+        .then((_) {}, onError: (_) {});
+  }
 
   // ---------------------------------------------------------------------------
   //  Addresses

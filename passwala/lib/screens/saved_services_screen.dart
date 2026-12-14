@@ -4,6 +4,7 @@ import '../controllers/saved_items_controller.dart';
 import 'service_categories_screen.dart';
 import 'service_details_screen.dart';
 import 'service_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SavedServicesScreen extends StatefulWidget {
   final List<ServiceProvider>? initialServices;
@@ -97,6 +98,7 @@ class _SavedServicesScreenState extends State<SavedServicesScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
         backgroundColor: Colors.white,
