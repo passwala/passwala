@@ -10,6 +10,7 @@ import '../services/api_service.dart';
 import '../services/location_service.dart';
 import '../services/notification_permission.dart';
 import '../widgets/location_picker_sheet.dart';
+import '../widgets/festival_card.dart';
 import 'book_show_screen.dart';
 import 'bookings_screen.dart';
 import 'saved_items_screen.dart';
@@ -341,6 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              const FestivalGreetingCard(),
               _buildServicesSection(),
               const SizedBox(height: 24),
               _buildFeaturedBanner(),

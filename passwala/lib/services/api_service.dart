@@ -354,6 +354,9 @@ class ApiService {
     query: _q({'q': q, 'category': category, 'page': page, 'city': city}),
   );
   Future<ApiResult> getService(String id) => request('GET', '/services/$id');
+
+  /// Festival greeting(s) for today, set in the admin panel.
+  Future<ApiResult> getTodayFestivals() => request('GET', '/festivals/today');
   Future<ApiResult> getEvents({
     String? q,
     String? category,

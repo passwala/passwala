@@ -12,6 +12,7 @@ import saved from './saved.js';
 import reviews from './reviews.js';
 import notifications from './notifications.js';
 import support from './support.js';
+import festivals from './festivals.js';
 
 const router = express.Router();
 
@@ -28,5 +29,6 @@ router.use(saved);          //      /saved
 router.use(reviews);        //      /reviews
 router.use(notifications);  //      /notifications
 router.use(support);        //      /support/tickets
+router.use(festivals);      // GET  /festivals/today
 
 export default router;

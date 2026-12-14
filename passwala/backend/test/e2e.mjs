@@ -396,6 +396,34 @@ try {
   ok('demo cleanup: old orders still open', r.status === 200 && r.json.booking.shop?.name === 'City Mart Supermarket', JSON.stringify(r).slice(0, 300));
   r = await call('GET', '/shops'); ok('demo cleanup: customer app shows no made-up shops', r.json.shops.length === 0);
 
+  // ---- festival greeting
+  r = await call('GET', '/festivals/today');
+  ok('festivals: works before festivals.sql is run', r.status === 200 && r.json.festivals.length === 0, JSON.stringify(r.json));
+  const festivalsSql = fs.readFileSync(path.join(BACKEND, 'database/festivals.sql'), 'utf8');
+  await client.query(festivalsSql);
+  await client.query(festivalsSql); // safe to run twice
+  await client.query(`notify pgrst, 'reload schema'`);
+  await new Promise((done) => setTimeout(done, 1500));
+  const fc = (await client.query(`select count(*) n from app_festivals`)).rows[0];
+  ok('festivals: seeded once (20 rows) when run twice', Number(fc.n) === 20, JSON.stringify(fc));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  await client.query(`insert into app_festivals (name, greeting, message, emoji, theme, starts_on, ends_on)
+    values ('Test Navratri', 'Happy Navratri', 'Garba!', '💃', 'rose', $1::date - 3, $1::date + 3),
+           ('Test Day', 'Happy Test Day', 'Hello', '🎉', 'royal', $1::date, $1::date),
+           ('Hidden Fest', 'Hidden', '', '🎉', 'royal', $1::date, $1::date),
+           ('Old Fest', 'Old', '', '🎉', 'royal', $1::date - 10, $1::date - 1)`, [today]);
+  await client.query(`update app_festivals set is_active = false where name = 'Hidden Fest'`);
+  r = await call('GET', '/festivals/today');
+  const names = (r.json?.festivals || []).map((f) => f.name);
+  ok('festivals: today first, then the longer one; hidden and past left out',
+    r.status === 200 && r.json.today === today && names[0] === 'Test Day' && names[1] === 'Test Navratri' && names.length === 2, JSON.stringify(r.json));
+  ok('festivals: card fields sent', r.json.festivals[0].greeting === 'Happy Test Day' && r.json.festivals[0].emoji === '🎉' && r.json.festivals[0].theme === 'royal');
+  let badDates = null;
+  try { await client.query(`insert into app_festivals (name, greeting, starts_on, ends_on) values ('Bad', 'Bad', '2027-01-10', '2027-01-01')`); }
+  catch (err) { badDates = err.message; }
+  ok('festivals: end before start refused by the database', Boolean(badDates));
+  await client.query(`delete from app_festivals where name in ('Test Navratri', 'Test Day', 'Hidden Fest', 'Old Fest')`);
+
   // ---- delete account
   r = await call('DELETE', '/me', null, token); ok('delete needs confirmation', r.status === 400);
   r = await call('DELETE', '/me', { confirm: 'DELETE' }, token);
