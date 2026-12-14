@@ -52,7 +52,7 @@ import 'services_screen.dart';
 ///    - 4 tabs: Home, Explore (Active), Bookings, Profile
 ///    - Tapping Home returns cleanly to HomeScreen
 /// 8. Responsive Design:
-///    - SafeArea, SingleChildScrollView, desktop frame (> 600px)
+///    - SafeArea, CustomScrollView with a pinned search bar, desktop frame (> 600px)
 class ExploreScreen extends StatefulWidget {
   final String? initialLocation;
   final VoidCallback? onHomeTap;
@@ -345,45 +345,57 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   /// 1. Main Explore Tab Body
   Widget _buildExploreTab() {
-    return SingleChildScrollView(
+    const pad = EdgeInsets.symmetric(horizontal: 16);
+    return CustomScrollView(
       physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
+      slivers: [
+        SliverPadding(
+          padding: pad,
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                _buildTopHeader(),
+                const SizedBox(height: 6),
+              ],
+            ),
+          ),
+        ),
 
-          // STEP 3: Top Header
-          _buildTopHeader(),
+        // Search bar stays at the top while the page scrolls.
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _PinnedSearchDelegate(
+            height: 72,
+            child: Container(
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: _buildSearchSection(),
+            ),
+          ),
+        ),
 
-          const SizedBox(height: 16),
-
-          // STEP 4: Search Section
-          _buildSearchSection(),
-
-          const SizedBox(height: 20),
-
-          // STEP 8: Popular Searches (interactive chips right under search)
-          _buildPopularSearches(),
-
-          const SizedBox(height: 24),
-
-          // STEP 5: Service Categories Grid
-          _buildServiceCategories(),
-
-          const SizedBox(height: 24),
-
-          // STEP 6: Quick Discovery Section
-          _buildQuickDiscovery(),
-
-          const SizedBox(height: 24),
-
-          // STEP 7: Featured Discovery Banner
-          _buildFeaturedBanner(),
-
-          const SizedBox(height: 32),
-        ],
-      ),
+        SliverPadding(
+          padding: pad,
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                _buildPopularSearches(),
+                const SizedBox(height: 24),
+                _buildServiceCategories(),
+                const SizedBox(height: 24),
+                _buildQuickDiscovery(),
+                const SizedBox(height: 24),
+                _buildFeaturedBanner(),
+                const SizedBox(height: 32),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1094,4 +1106,45 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
     );
   }
+}
+
+/// Keeps the Explore search bar pinned under the status bar.
+class _PinnedSearchDelegate extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Widget child;
+
+  _PinnedSearchDelegate({required this.height, required this.child});
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: overlapsContent || shrinkOffset > 0
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : const [],
+      ),
+      child: child,
+    );
+  }
+
+  // The search bar shows focus and text, so always rebuild.
+  @override
+  bool shouldRebuild(covariant _PinnedSearchDelegate oldDelegate) => true;
 }

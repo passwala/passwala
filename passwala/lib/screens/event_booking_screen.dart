@@ -4,7 +4,6 @@ import '../constants/app_colors.dart';
 import '../models/event_model.dart';
 import '../models/event_ticket_model.dart';
 import '../services/api_service.dart';
-import 'home_screen.dart';
 import 'event_eticket_screen.dart';
 
 /// Passwala – Screen 44: Event Booking & Registration Preview Screen
@@ -43,6 +42,13 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
   final TextEditingController _phoneCtrl = TextEditingController();
 
   int _ticketQuantity = 1;
+
+  /// Up to 5 per booking, never more than the seats left.
+  int get _maxTickets {
+    final left = widget.event.availableSeats;
+    return left == null ? 5 : left.clamp(1, 5);
+  }
+
   String? _validationError;
   bool _isBooking = false;
 
@@ -100,10 +106,28 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
       status: 'Upcoming',
       isPreview: false,
     );
-    EventPassSession.passes.add(pass);
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => EventETicketScreen(ticket: pass)),
+    // Booked: go back to Home and say where the ticket is.
+    final messenger = ScaffoldMessenger.of(context);
+    final nav = Navigator.of(context);
+    nav.popUntil((route) => route.isFirst);
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF16A34A),
+        duration: const Duration(seconds: 6),
+        content: Text(
+          'Ticket booked! Booking ID ${pass.id ?? '-'}. See it in Profile > My Tickets.',
+          style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
+        ),
+        action: SnackBarAction(
+          label: 'VIEW',
+          textColor: Colors.white,
+          onPressed: () => nav.push(
+            MaterialPageRoute(builder: (_) => EventETicketScreen(ticket: pass)),
+          ),
+        ),
+      ),
     );
   }
 
@@ -227,10 +251,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
               child: OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const HomeScreen()),
-                    (route) => false,
-                  );
+                  Navigator.of(context).popUntil((route) => route.isFirst);
                 },
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.border),
@@ -652,10 +673,10 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add_circle_outline_rounded),
-                    color: _ticketQuantity < 5
+                    color: _ticketQuantity < _maxTickets
                         ? AppColors.primary
                         : AppColors.textMuted,
-                    onPressed: _ticketQuantity < 5
+                    onPressed: _ticketQuantity < _maxTickets
                         ? () => setState(() => _ticketQuantity++)
                         : null,
                   ),

@@ -88,7 +88,7 @@ async function priceEvent(body) {
 }
 
 const BOOKING_SELECT = '*, items:app_booking_items(*), shop:app_shops(id, name, address, phone), '
-  + 'service:app_services(id, name, provider_name, provider_phone), event:app_events(id, title, venue, starts_at), '
+  + 'service:app_services(id, name, provider_name, provider_phone), event:app_events(*, category:app_categories(id, name, icon)), '
   + 'address:app_addresses(id, label, full_address, city, postal_code)';
 
 router.post('/bookings', requireUser, handle(async (req, res) => {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../utils/quick_actions.dart';
+import '../services/api_service.dart';
 import '../utils/format.dart';
 import '../controllers/saved_items_controller.dart';
 import '../models/event_model.dart';
@@ -38,20 +39,36 @@ class EventDetailsScreen extends StatefulWidget {
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
   late bool _isFavourite;
 
+  /// Starts with the event that was tapped, then refreshed from the server
+  /// so seats left and other details are current.
+  late EventModel _event = widget.event;
+
+  Future<void> _refresh() async {
+    final id = _event.id ?? '';
+    if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) return;
+    final r = await ApiService().getEvent(id);
+    if (!mounted || !r.ok || r.data['event'] is! Map) return;
+    setState(
+      () => _event = EventModel.fromServer(
+        Map<String, dynamic>.from(r.data['event'] as Map),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _refresh();
     _isFavourite =
-        SavedItemsController.instance.isEventSaved(widget.event.id) ||
-        widget.event.isFavourite;
+        SavedItemsController.instance.isEventSaved(_event.id) ||
+        _event.isFavourite;
   }
 
   void _toggleFavourite() {
-    SavedItemsController.instance.toggleEvent(widget.event);
+    SavedItemsController.instance.toggleEvent(_event);
     setState(
-      () => _isFavourite = SavedItemsController.instance.isEventSaved(
-        widget.event.id,
-      ),
+      () =>
+          _isFavourite = SavedItemsController.instance.isEventSaved(_event.id),
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -68,7 +85,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
   }
 
   void _shareEvent() {
-    final e = widget.event;
+    final e = _event;
     QuickActions.share(
       [
         e.title,
@@ -179,7 +196,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             Navigator.pop(ctx);
                             QuickActions.report(
                               messenger,
-                              what: widget.event.title,
+                              what: _event.title,
                               reason: selectedReason!,
                             );
                           },
@@ -208,13 +225,26 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     );
   }
 
-  void _navigateToBooking() {
-    Navigator.of(context).push(
+  Future<void> _navigateToBooking() async {
+    if (_event.availableSeats == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Sorry, this event is sold out.',
+            style: GoogleFonts.poppins(fontSize: 12.5),
+          ),
+          backgroundColor: AppColors.textPrimary,
+        ),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) =>
-            EventBookingScreen(event: widget.event, location: widget.location),
+            EventBookingScreen(event: _event, location: widget.location),
       ),
     );
+    _refresh();
   }
 
   @override
@@ -346,9 +376,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         height: 200,
         width: double.infinity,
         color: AppColors.lightBg,
-        child: widget.event.coverImageUrl != null
+        child: _event.coverImageUrl != null
             ? Image.network(
-                widget.event.coverImageUrl!,
+                _event.coverImageUrl!,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) =>
                     _buildPlaceholder(),
@@ -377,7 +407,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            widget.event.category,
+            _event.category,
             style: GoogleFonts.poppins(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -403,7 +433,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                widget.event.category,
+                _event.category,
                 style: GoogleFonts.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -420,7 +450,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 border: Border.all(color: AppColors.border),
               ),
               child: Text(
-                widget.event.city ?? widget.location,
+                _event.city ?? widget.location,
                 style: GoogleFonts.poppins(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -432,7 +462,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          widget.event.title,
+          _event.title,
           style: GoogleFonts.poppins(
             fontSize: 22,
             fontWeight: FontWeight.w800,
@@ -484,8 +514,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ),
                     ),
                     Text(
-                      widget.event.startDateTime != null
-                          ? '${widget.event.startDateTime!.day}/${widget.event.startDateTime!.month}/${widget.event.startDateTime!.year} (Schedule subject to organizer)'
+                      _event.startDateTime != null
+                          ? '${_event.startDateTime!.day}/${_event.startDateTime!.month}/${_event.startDateTime!.year} (Schedule subject to organizer)'
                           : 'Schedule to be announced by organizer',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
@@ -531,7 +561,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ),
                     ),
                     Text(
-                      widget.event.venue ??
+                      _event.venue ??
                           'Venue details will be announced by the organizer',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
@@ -564,7 +594,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          widget.event.description,
+          _event.description,
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: AppColors.textPrimary,
@@ -612,7 +642,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ),
                 ),
                 Text(
-                  widget.event.organizerName ??
+                  _event.organizerName ??
                       'Organizer information will appear when provided',
                   style: GoogleFonts.poppins(
                     fontSize: 13.5,
@@ -652,7 +682,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 ),
               ),
               Text(
-                widget.event.priceDisplay,
+                _event.priceDisplay,
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -673,8 +703,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 ),
               ),
               Text(
-                widget.event.availableSeats != null
-                    ? '${widget.event.availableSeats} passes left'
+                _event.availableSeats != null
+                    ? '${_event.availableSeats} passes left'
                     : 'Open Registration',
                 style: GoogleFonts.poppins(
                   fontSize: 13,

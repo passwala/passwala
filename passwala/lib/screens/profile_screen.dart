@@ -4,6 +4,8 @@ import 'account_deactivation_screen.dart';
 import 'contact_support_screen.dart';
 import 'support_tickets_screen.dart';
 import 'wallet_screen.dart';
+import 'saved_addresses_screen.dart';
+import 'event_passes_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/feature_flags.dart';
@@ -32,7 +34,7 @@ import 'saved_items_screen.dart';
 ///    - Interactive local edit sheet ready for backend user profile integration
 /// 3. My Addresses:
 ///    - Saved locations menu card
-///    - Empty state sheet with frontend-only address entry form
+///    - Opens Saved Addresses (stored on the server)
 /// 4. Saved Items:
 ///    - "No Saved Items Yet" empty state bottom sheet with "Explore Services" action
 /// 5. Payment Methods:
@@ -78,9 +80,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _notifBookingUpdates = true;
   bool _notifOffersAnnouncements = true;
   bool _notifNearbyActivity = false;
-
-  // Saved addresses list (local UI state)
-  final List<Map<String, String>> _savedAddresses = [];
 
   @override
   void initState() {
@@ -661,245 +660,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _openAddressesSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEDEDED),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'My Addresses',
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage your saved home, work, and service locations.',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
-                  if (_savedAddresses.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 24,
-                        horizontal: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFAFAFA),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFEDEDED)),
-                      ),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: const BoxDecoration(
-                              color: AppColors.lightOrange,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.location_on_rounded,
-                              color: AppColors.primary,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'No Saved Addresses Yet',
-                            style: GoogleFonts.poppins(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            FeatureFlags.showRides
-                                ? 'Add your frequently visited addresses to speed up rides and service deliveries.'
-                                : 'Add your frequently visited addresses to speed up orders and service deliveries.',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    ..._savedAddresses.map(
-                      (addr) => Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFEDEDED)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_rounded,
-                              color: AppColors.primary,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    addr['label'] ?? 'Address',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  Text(
-                                    addr['address'] ?? '',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11.5,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        // Quick frontend address addition demonstration
-                        final labelCtrl = TextEditingController();
-                        final addressCtrl = TextEditingController();
-
-                        showDialog(
-                          context: ctx,
-                          builder: (dCtx) => AlertDialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            title: Text(
-                              'Add New Address',
-                              style: GoogleFonts.poppins(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextField(
-                                  controller: labelCtrl,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Label (e.g. Home, Office)',
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                TextField(
-                                  controller: addressCtrl,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Address details',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(dCtx).pop(),
-                                child: const Text('Cancel'),
-                              ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  if (labelCtrl.text.trim().isNotEmpty &&
-                                      addressCtrl.text.trim().isNotEmpty) {
-                                    setState(() {
-                                      _savedAddresses.add({
-                                        'label': labelCtrl.text.trim(),
-                                        'address': addressCtrl.text.trim(),
-                                      });
-                                    });
-                                    setSheetState(() {});
-                                  }
-                                  Navigator.of(dCtx).pop();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                ),
-                                child: const Text(
-                                  'Add',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.add_location_alt_outlined,
-                        size: 18,
-                      ),
-                      label: Text(
-                        'Add New Address',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.primary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SavedAddressesScreen()));
   }
 
   void _openSavedItemsSheet() {
@@ -1491,6 +1254,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title: 'My Addresses',
                 subtitle: 'Manage your saved locations.',
                 onTap: _openAddressesSheet,
+              ),
+              const SizedBox(height: 8),
+
+              _buildMenuCard(
+                icon: Icons.confirmation_number_outlined,
+                iconColor: const Color(0xFF7C3AED),
+                bgColor: const Color(0xFFF5F3FF),
+                title: 'My Tickets',
+                subtitle: 'Event tickets you have booked.',
+                onTap: () => _push(const EventPassesScreen()),
               ),
               const SizedBox(height: 8),
 

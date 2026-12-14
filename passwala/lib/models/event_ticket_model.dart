@@ -65,6 +65,39 @@ class EventTicketModel {
   }
 }
 
+/// Builds a pass from an event booking returned by the server.
+EventTicketModel ticketFromBooking(Map<String, dynamic> b) {
+  final e = b['event'] is Map
+      ? EventModel.fromServer(Map<String, dynamic>.from(b['event'] as Map))
+      : null;
+  // Notes look like "Attendee: name, email, phone".
+  final notes = b['notes']?.toString() ?? '';
+  final parts = notes.startsWith('Attendee: ')
+      ? notes.substring(10).split(', ')
+      : const <String>[];
+  final status = b['status']?.toString() ?? '';
+  final starts = e?.startDateTime;
+  return EventTicketModel(
+    id: b['reference']?.toString(),
+    event: e,
+    organizerName: e?.organizerName,
+    organizerContact: e?.organizerContact,
+    ticketType: (e?.isFree ?? false) ? 'Free Pass' : 'General Admission',
+    ticketQuantity: int.tryParse('${b['quantity'] ?? 1}') ?? 1,
+    attendeeName: parts.isNotEmpty ? parts[0] : null,
+    attendeeEmail: parts.length > 1 ? parts[1] : null,
+    attendeePhone: parts.length > 2 ? parts[2] : null,
+    issuedAt: DateTime.tryParse(b['created_at']?.toString() ?? '')?.toLocal(),
+    status: status == 'cancelled'
+        ? 'Cancelled'
+        : (status == 'completed' ||
+              (starts != null && starts.isBefore(DateTime.now())))
+        ? 'Past'
+        : 'Upcoming',
+    isPreview: false,
+  );
+}
+
 /// In-memory session store for user's event passes.
 /// Empty by default to respect zero-fake-data policy.
 class EventPassSession {

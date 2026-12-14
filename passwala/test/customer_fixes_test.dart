@@ -11,6 +11,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:passwala/controllers/saved_items_controller.dart';
+import 'package:passwala/models/event_model.dart';
+import 'package:passwala/screens/event_details_screen.dart';
+import 'package:passwala/screens/event_passes_screen.dart';
 import 'package:passwala/screens/home_screen.dart';
 import 'package:passwala/screens/notifications_screen.dart';
 import 'package:passwala/screens/product_details_screen.dart';
@@ -77,7 +80,10 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: SearchResultsScreen(query: 'rice')),
     );
-    await _settle(tester, () => find.text('Basmati Rice').evaluate().isNotEmpty);
+    await _settle(
+      tester,
+      () => find.text('Basmati Rice').evaluate().isNotEmpty,
+    );
     expect(find.text('Basmati Rice'), findsWidgets);
     expect(find.textContaining('No results'), findsNothing);
 
@@ -89,8 +95,11 @@ void main() {
 
     final items = CartService.instance.items;
     expect(items, hasLength(1));
-    expect(_uuid.hasMatch(items.first.shop?.id ?? ''), isTrue,
-        reason: 'the cart item must know its shop, or checkout cannot order');
+    expect(
+      _uuid.hasMatch(items.first.shop?.id ?? ''),
+      isTrue,
+      reason: 'the cart item must know its shop, or checkout cannot order',
+    );
   });
 
   testWidgets('a saved product stays saved on the server', (tester) async {
@@ -182,6 +191,69 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
     expect(find.byType(NotificationsScreen), findsOneWidget);
     // Let the network timeouts of the opened screens run out.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 75));
+  });
+
+  testWidgets('booking an event goes Home, shows in My Tickets and takes '
+      'the seats', (tester) async {
+    await phone(tester);
+    late Map<String, dynamic> raw;
+    await tester.runAsync(() async {
+      await _login();
+      final events = (await _get('/events'))['events'] as List;
+      raw = Map<String, dynamic>.from(
+        events.firstWhere((e) => (e['available_seats'] ?? 0) > 2) as Map,
+      );
+    });
+    final before = raw['available_seats'] as int;
+    final event = EventModel.fromServer(raw);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      EventDetailsScreen(event: event, location: 'Ahmedabad'),
+                ),
+              ),
+              child: const Text('HOME'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('HOME'));
+    await _settle(tester, () => false); // let the event refresh
+    await tester.ensureVisible(find.text('Register / Book Tickets'));
+    await tester.tap(find.text('Register / Book Tickets'));
+    await _settle(tester, () => false); // profile prefill
+    final email = find.widgetWithText(TextField, 'Email Address *');
+    await tester.enterText(email, 'ticket.tester@example.com');
+    await tester.ensureVisible(find.text('Confirm Booking'));
+    await tester.tap(find.text('Confirm Booking'));
+    await _settle(
+      tester,
+      () => find.textContaining('Ticket booked').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('Ticket booked'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // page closes
+    expect(
+      find.byType(EventDetailsScreen),
+      findsNothing,
+      reason: 'after booking the app goes back Home',
+    );
+
+    final after = await tester.runAsync(() => _get('/events/${raw['id']}'));
+    expect(after!['event']['available_seats'], before - 1);
+
+    await tester.pumpWidget(const MaterialApp(home: EventPassesScreen()));
+    await _settle(tester, () => find.text(event.title).evaluate().isNotEmpty);
+    expect(find.text(event.title), findsWidgets);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 75));
   });

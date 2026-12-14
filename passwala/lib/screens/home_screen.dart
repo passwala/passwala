@@ -12,6 +12,9 @@ import '../services/notification_permission.dart';
 import '../widgets/location_picker_sheet.dart';
 import 'book_show_screen.dart';
 import 'bookings_screen.dart';
+import 'event_passes_screen.dart';
+import 'saved_items_screen.dart';
+import 'wallet_screen.dart';
 import 'communicate_screen.dart';
 import 'events_screen.dart';
 import 'explore_screen.dart';
@@ -867,40 +870,49 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildQuickDiscoverySection() {
+    // Personal shortcuts: different from "Explore Services" above.
+    void open(Widget screen) =>
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('Discover More', 'Quick picks for your day.'),
+        _buildSectionTitle('Your Shortcuts', 'Your orders, tickets and more.'),
         const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
               child: _buildDiscoveryCard(
-                title: 'Nearby Places',
-                icon: Icons.place_rounded,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const NearbyShopsScreen()),
-                ),
+                title: 'My Bookings',
+                icon: Icons.receipt_long_rounded,
+                color: const Color(0xFF2563EB),
+                onTap: () => open(const BookingsScreen()),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: _buildDiscoveryCard(
-                title: 'Upcoming Events',
-                icon: Icons.event_available_rounded,
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const EventsScreen())),
+                title: 'My Tickets',
+                icon: Icons.confirmation_number_rounded,
+                color: const Color(0xFF7C3AED),
+                onTap: () => open(const EventPassesScreen()),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: _buildDiscoveryCard(
-                title: 'Popular Services',
-                icon: Icons.auto_awesome_rounded,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ServicesScreen()),
-                ),
+                title: 'Saved',
+                icon: Icons.favorite_rounded,
+                color: const Color(0xFFE11D48),
+                onTap: () => open(const SavedItemsScreen()),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildDiscoveryCard(
+                title: 'Wallet',
+                icon: Icons.account_balance_wallet_rounded,
+                color: const Color(0xFF16A34A),
+                onTap: () => open(const WalletScreen()),
               ),
             ),
           ],
@@ -912,6 +924,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDiscoveryCard({
     required String title,
     required IconData icon,
+    required Color color,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
@@ -934,7 +947,15 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             const SizedBox(height: 16),
-            PasswalaServiceIcon(icon: icon, size: 34),
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: Center(

@@ -284,8 +284,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     _buildSettingsTile(
                       icon: Icons.confirmation_number_outlined,
-                      title: 'My Event Passes',
-                      subtitle: 'View booked festival & concert entry passes',
+                      title: 'My Tickets',
+                      subtitle: 'Event tickets you have booked',
                       onTap: () {
                         Navigator.push(
                           context,

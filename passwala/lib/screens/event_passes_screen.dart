@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/event_ticket_model.dart';
+import '../services/api_service.dart';
 import 'event_eticket_screen.dart';
 import 'events_home_screen.dart';
 
@@ -13,7 +14,7 @@ import 'events_home_screen.dart';
 /// 3. Event pass cards displaying genuine session passes.
 /// 4. View Ticket action navigating to Screen 90 (Event E-Ticket).
 /// 5. Honest empty states for each tab (defaults to empty list).
-/// 6. Preview disclaimer: passes populate upon live booking integration.
+/// 6. Passes are loaded from the user's event bookings on the server.
 /// 7. Responsive desktop container wrapper (> 600px).
 class EventPassesScreen extends StatefulWidget {
   final List<EventTicketModel>? initialPasses;
@@ -29,11 +30,31 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
   final List<String> _tabs = ['Upcoming', 'Past', 'Cancelled'];
 
   late List<EventTicketModel> _passes;
+  bool _loading = false;
 
   @override
   void initState() {
     super.initState();
-    _passes = widget.initialPasses ?? EventPassSession.passes;
+    _passes = widget.initialPasses ?? [];
+    if (widget.initialPasses == null) _load();
+  }
+
+  /// Event bookings from the server, newest first.
+  Future<void> _load() async {
+    final api = ApiService();
+    if (!await api.hasServerSession()) return;
+    if (mounted) setState(() => _loading = true);
+    final r = await api.getBookings(kind: 'event');
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (r.ok) {
+        _passes = [
+          for (final b in (r.data['bookings'] as List? ?? const []))
+            if (b is Map) ticketFromBooking(Map<String, dynamic>.from(b)),
+        ];
+      }
+    });
   }
 
   List<EventTicketModel> get _filteredPasses {
@@ -64,7 +85,7 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'My Event Passes',
+              'My Tickets',
               style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -103,7 +124,7 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Your verified event tickets and festival passes will appear here after booking.',
+                    'Tickets you book for events appear here. Show the booking ID at the entry.',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -166,7 +187,11 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
 
           // Pass List or Empty State
           Expanded(
-            child: currentList.isEmpty
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : currentList.isEmpty
                 ? _buildEmptyState()
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
