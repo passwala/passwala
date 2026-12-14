@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../constants/legal_texts.dart';
 import 'account_deactivation_screen.dart';
@@ -325,9 +326,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  bool _loggingOut = false;
+
   Future<void> _logOut() async {
+    if (_loggingOut) return;
+    _loggingOut = true;
     await ApiService().logout();
-    await GoogleAuthService().signOut();
+    // Google sign-out can be slow; it does not need to block the screen.
+    unawaited(GoogleAuthService().signOut());
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const GetStartedScreen()),

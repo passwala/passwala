@@ -440,13 +440,25 @@ class ApiService {
     return null;
   }
 
-  /// Ends this device's session on the server too, then clears it locally.
+  /// Logs out at once on this phone, then tells the server in the
+  /// background. The app never waits for the server here: a sleeping or
+  /// slow server must not make the user tap Log Out again and again.
   Future<void> logout() async {
-    if (await _getToken() != null) {
-      // Best effort: the local session is cleared even when offline.
-      await request('POST', '/auth/logout');
-    }
+    final token = await _getToken();
     await _clearLocalSession();
+    if (token == null) return;
+    unawaited(
+      http
+          .post(
+            Uri.parse('$_baseUrl/api/app/auth/logout'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(_timeout)
+          .then<void>((_) {}, onError: (_) {}),
+    );
   }
 
   Future<void> _clearLocalSession() async {

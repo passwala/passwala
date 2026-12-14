@@ -137,14 +137,15 @@ class EventETicketScreen extends StatelessWidget {
     final attendeeEmail = ticket?.attendeeEmail ?? 'Registered User';
 
     final Widget content = Scaffold(
-      backgroundColor: const Color(0xFF171717), // Dark stadium stage backdrop
+      backgroundColor: const Color(0xFFFFF7F0),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF171717),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: Color(0xFF171717),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -157,21 +158,22 @@ class EventETicketScreen extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: const Color(0xFF171717),
               ),
             ),
             Text(
               'Booking confirmed',
               style: GoogleFonts.poppins(
                 fontSize: 11,
-                color: const Color(0xFF9E9E9E),
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF16A34A),
               ),
             ),
           ],
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0xFF262626), height: 1),
+          child: Container(color: const Color(0xFFF1E4DA), height: 1),
         ),
       ),
       body: SingleChildScrollView(
@@ -214,12 +216,13 @@ class EventETicketScreen extends StatelessWidget {
 
             // Premium Digital Ticket Card
             Container(
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: AppColors.primary.withValues(alpha: 0.14),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -227,6 +230,58 @@ class EventETicketScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.confirmation_number_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'PASSWALA EVENT PASS',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'CONFIRMED',
+                            style: GoogleFonts.poppins(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: const Color(0xFF16A34A),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   // Top Ticket Section
                   Padding(
                     padding: const EdgeInsets.all(20),
@@ -337,13 +392,13 @@ class EventETicketScreen extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F5),
+                                  color: const Color(0xFFFFF1E6),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
                                   Icons.corporate_fare_rounded,
                                   size: 16,
-                                  color: Color(0xFF525252),
+                                  color: AppColors.primary,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -423,9 +478,9 @@ class EventETicketScreen extends StatelessWidget {
                             horizontal: 16,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFAFAFA),
+                            color: const Color(0xFFFFF7F0),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFEDEDED)),
+                            border: Border.all(color: const Color(0xFFFFD8BF)),
                           ),
                           child: Column(
                             children: [
@@ -514,8 +569,9 @@ class EventETicketScreen extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFF404040)),
+                  foregroundColor: AppColors.primary,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -538,7 +594,7 @@ class EventETicketScreen extends StatelessWidget {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: const Color(0xFF171717),
+        backgroundColor: const Color(0xFFF5EEE8),
         body: Center(
           child: Container(
             width: 410,
@@ -546,10 +602,10 @@ class EventETicketScreen extends StatelessWidget {
             margin: const EdgeInsets.symmetric(vertical: 24),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(38),
-              border: Border.all(color: const Color(0xFF404040), width: 1.5),
+              border: Border.all(color: const Color(0xFFF1E4DA), width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 28,
                   offset: const Offset(0, 10),
                 ),
@@ -572,10 +628,10 @@ class EventETicketScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F5F5),
+            color: const Color(0xFFFFF1E6),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 16, color: const Color(0xFF525252)),
+          child: Icon(icon, size: 16, color: AppColors.primary),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -639,7 +695,7 @@ class EventETicketScreen extends StatelessWidget {
           width: 14,
           height: 28,
           decoration: const BoxDecoration(
-            color: Color(0xFF171717),
+            color: Color(0xFFFFF7F0),
             borderRadius: BorderRadius.horizontal(right: Radius.circular(14)),
           ),
         ),
@@ -668,7 +724,7 @@ class EventETicketScreen extends StatelessWidget {
           width: 14,
           height: 28,
           decoration: const BoxDecoration(
-            color: Color(0xFF171717),
+            color: Color(0xFFFFF7F0),
             borderRadius: BorderRadius.horizontal(left: Radius.circular(14)),
           ),
         ),

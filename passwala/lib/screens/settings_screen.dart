@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/api_service.dart';
+import '../services/google_auth_service.dart';
 import 'about_passwala_screen.dart';
+import 'get_started_screen.dart';
 import 'app_information_screen.dart';
 import 'app_preferences_screen.dart';
 import 'become_partner_screen.dart';
@@ -31,13 +36,15 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _loggingOut = false;
+
   void _confirmLogout() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          'Log Out of Session?',
+          'Log Out?',
           style: GoogleFonts.poppins(
             fontSize: 17,
             fontWeight: FontWeight.w700,
@@ -46,7 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         content: Text(
           widget.isGuest
-              ? 'You are currently browsing in guest preview mode. Resetting session memory will clear unsaved in-memory settings.'
+              ? 'You are browsing as a guest. This takes you back to the start screen.'
               : 'Are you sure you want to log out of your account on this device?',
           style: GoogleFonts.poppins(
             fontSize: 13,
@@ -67,18 +74,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Preview session cleared. Redirecting to start...',
-                    style: GoogleFonts.poppins(fontSize: 12.5),
-                  ),
-                  backgroundColor: const Color(0xFF171717),
-                ),
+              if (_loggingOut) return;
+              _loggingOut = true;
+              await ApiService().logout();
+              unawaited(GoogleAuthService().signOut());
+              if (!mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const GetStartedScreen()),
+                (route) => false,
               );
-              Navigator.popUntil(context, (route) => route.isFirst);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,

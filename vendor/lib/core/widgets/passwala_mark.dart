@@ -4,8 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
 import 'shop_mark_glyph.dart';
 
-/// The Passwala Business mark: a shop awning over a "P", in white on an
-/// orange rounded square. Unique to the vendor app.
+/// The Passwala mark (the same P-pin as the customer app), in white on an
+/// orange rounded square.
 class PasswalaMark extends StatelessWidget {
   final double size;
   final bool shadow;
@@ -41,9 +41,9 @@ class PasswalaMark extends StatelessWidget {
               ]
             : null,
       ),
-      padding: EdgeInsets.all(size * 0.19),
+      padding: EdgeInsets.all(size * 0.15),
       child: ShopMarkGlyph(
-        size: size * 0.62,
+        size: size * 0.70,
         color: inverted ? VendorColors.primaryOrange : Colors.white,
       ),
     );
