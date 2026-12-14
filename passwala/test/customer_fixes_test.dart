@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:passwala/controllers/saved_items_controller.dart';
 import 'package:passwala/models/event_model.dart';
 import 'package:passwala/screens/event_details_screen.dart';
-import 'package:passwala/screens/event_passes_screen.dart';
+import 'package:passwala/screens/bookings_screen.dart';
 import 'package:passwala/screens/home_screen.dart';
 import 'package:passwala/screens/notifications_screen.dart';
 import 'package:passwala/screens/product_details_screen.dart';
@@ -195,7 +195,7 @@ void main() {
     await tester.pump(const Duration(seconds: 75));
   });
 
-  testWidgets('booking an event goes Home, shows in My Tickets and takes '
+  testWidgets('booking an event goes Home, shows in My Bookings and takes '
       'the seats', (tester) async {
     await phone(tester);
     late Map<String, dynamic> raw;
@@ -251,7 +251,7 @@ void main() {
     final after = await tester.runAsync(() => _get('/events/${raw['id']}'));
     expect(after!['event']['available_seats'], before - 1);
 
-    await tester.pumpWidget(const MaterialApp(home: EventPassesScreen()));
+    await tester.pumpWidget(const MaterialApp(home: BookingsScreen()));
     await _settle(tester, () => find.text(event.title).evaluate().isNotEmpty);
     expect(find.text(event.title), findsWidgets);
     await tester.pumpWidget(const SizedBox());

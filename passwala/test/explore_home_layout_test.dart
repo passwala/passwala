@@ -31,17 +31,17 @@ void main() {
     expect(search, findsOneWidget);
     final topBefore = tester.getTopLeft(search).dy;
 
-    await tester.drag(
-      find.byType(CustomScrollView),
-      const Offset(0, -1500),
-    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1500));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(search, findsOneWidget);
     final topAfter = tester.getTopLeft(search).dy;
     expect(topAfter, greaterThanOrEqualTo(0));
-    expect(topAfter, lessThan(topBefore),
-        reason: 'the bar moves up to the top and stays there');
+    expect(
+      topAfter,
+      lessThan(topBefore),
+      reason: 'the bar moves up to the top and stays there',
+    );
     expect(tester.getRect(search).bottom, lessThan(140));
 
     await tester.pumpWidget(const SizedBox());
@@ -59,10 +59,14 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
     }
     final shortcuts = find.text('Your Shortcuts');
-    await tester.scrollUntilVisible(shortcuts, 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      shortcuts,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Discover More'), findsNothing);
-    for (final t in ['My Bookings', 'My Tickets', 'Saved', 'Wallet']) {
+    expect(find.text('My Tickets'), findsNothing);
+    for (final t in ['My Bookings', 'Saved', 'Wallet']) {
       expect(find.text(t), findsWidgets, reason: t);
     }
 

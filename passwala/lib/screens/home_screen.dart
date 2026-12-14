@@ -12,7 +12,6 @@ import '../services/notification_permission.dart';
 import '../widgets/location_picker_sheet.dart';
 import 'book_show_screen.dart';
 import 'bookings_screen.dart';
-import 'event_passes_screen.dart';
 import 'saved_items_screen.dart';
 import 'wallet_screen.dart';
 import 'communicate_screen.dart';
@@ -876,7 +875,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('Your Shortcuts', 'Your orders, tickets and more.'),
+        _buildSectionTitle(
+          'Your Shortcuts',
+          'Your orders, saved items and wallet.',
+        ),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -889,15 +891,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: _buildDiscoveryCard(
-                title: 'My Tickets',
-                icon: Icons.confirmation_number_rounded,
-                color: const Color(0xFF7C3AED),
-                onTap: () => open(const EventPassesScreen()),
-              ),
-            ),
-            const SizedBox(width: 8),
+
             Expanded(
               child: _buildDiscoveryCard(
                 title: 'Saved',

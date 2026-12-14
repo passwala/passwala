@@ -5,7 +5,6 @@ import 'contact_support_screen.dart';
 import 'support_tickets_screen.dart';
 import 'wallet_screen.dart';
 import 'saved_addresses_screen.dart';
-import 'event_passes_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/feature_flags.dart';
@@ -1254,16 +1253,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 title: 'My Addresses',
                 subtitle: 'Manage your saved locations.',
                 onTap: _openAddressesSheet,
-              ),
-              const SizedBox(height: 8),
-
-              _buildMenuCard(
-                icon: Icons.confirmation_number_outlined,
-                iconColor: const Color(0xFF7C3AED),
-                bgColor: const Color(0xFFF5F3FF),
-                title: 'My Tickets',
-                subtitle: 'Event tickets you have booked.',
-                onTap: () => _push(const EventPassesScreen()),
               ),
               const SizedBox(height: 8),
 

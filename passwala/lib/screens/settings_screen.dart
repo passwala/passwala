@@ -12,7 +12,6 @@ import 'privacy_policy_screen.dart';
 import 'safety_center_screen.dart';
 import 'saved_addresses_screen.dart';
 import 'security_account_screen.dart';
-import 'event_passes_screen.dart';
 import 'wallet_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -282,24 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       indent: 56,
                       color: Color(0xFFEDEDED),
                     ),
-                    _buildSettingsTile(
-                      icon: Icons.confirmation_number_outlined,
-                      title: 'My Tickets',
-                      subtitle: 'Event tickets you have booked',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const EventPassesScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 56,
-                      color: Color(0xFFEDEDED),
-                    ),
+
                     _buildSettingsTile(
                       icon: Icons.account_balance_wallet_outlined,
                       title: 'Passwala Wallet',

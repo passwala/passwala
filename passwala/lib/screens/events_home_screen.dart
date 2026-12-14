@@ -11,7 +11,6 @@ import 'bookings_screen.dart';
 import 'event_categories_screen.dart';
 import 'event_details_screen.dart';
 import 'event_listing_screen.dart';
-import 'event_passes_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
@@ -348,29 +347,7 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
               ],
             ),
           ),
-          InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const EventPassesScreen()),
-              );
-            },
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: AppColors.lightBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(
-                Icons.confirmation_number_outlined,
-                size: 20,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
+
           InkWell(
             onTap: _navigateToCategories,
             borderRadius: BorderRadius.circular(12),

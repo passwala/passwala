@@ -117,7 +117,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
         backgroundColor: const Color(0xFF16A34A),
         duration: const Duration(seconds: 6),
         content: Text(
-          'Ticket booked! Booking ID ${pass.id ?? '-'}. See it in Profile > My Tickets.',
+          'Ticket booked! Booking ID ${pass.id ?? '-'}. See it in My Bookings.',
           style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.white),
         ),
         action: SnackBarAction(
