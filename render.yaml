@@ -77,3 +77,28 @@ services:
         value: supabase
       - key: MEDIA_BUCKET
         value: vendor-media
+
+  # Passwala admin panel: web pages + /api/admin, same Supabase project.
+  # Run admin/backend/database/admin_schema.sql in Supabase before the first deploy.
+  - type: web
+    name: passwala-admin
+    runtime: node
+    plan: free
+    rootDir: admin/backend
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/admin/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
