@@ -11,6 +11,9 @@ export function publicVendor(v) {
     gstNumber: v.gst_number,
     licenceNumber: v.licence_number,
     aadhaarLast4: v.aadhaar_last4,
+    address: v.address_line
+      ? { addressLine: v.address_line, city: v.city, state: v.state, pincode: v.pincode }
+      : null,
     status: v.status,
     hasPassword: Boolean(v.password_hash),
     emailVerified: Boolean(v.email && v.email_verified_at),

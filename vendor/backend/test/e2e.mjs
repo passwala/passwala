@@ -151,7 +151,9 @@ async function vendorOtp(phone, purpose, registration) {
 const registration = (over = {}) => ({
   fullName: 'Karan Patel', businessName: 'Patel Kirana Store', vendorType: 'retailShop',
   email: 'karan.shop@example.com', gstNumber: GOOD_GST, licenceNumber: 'GJ/AMD/12345',
-  aadhaarNumber: validAadhaar(), acceptedTerms: true, ...over,
+  aadhaarNumber: validAadhaar(), acceptedTerms: true,
+  address: { addressLine: 'Shop 4, Sahjanand Complex, CG Road', city: 'Ahmedabad', state: 'Gujarat', pincode: '380009' },
+  ...over,
 });
 async function signUp(phone, over) {
   const reg = registration(over);
@@ -196,6 +198,10 @@ try {
   ok('licence without a digit refused', r.status === 400, show(r));
   r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ fullName: 'K4r4n' }) });
   ok('name with digits refused', r.status === 400, show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ address: { addressLine: 'Shop 4, CG Road', city: 'Ahmedabad', pincode: '012345' } }) });
+  ok('PIN code starting with 0 refused', r.status === 400 && /PIN/.test(r.json.error), show(r));
+  r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register', registration: registration({ address: undefined }) });
+  ok('sign-up without an address refused', r.status === 400 && /address/i.test(r.json.error), show(r));
   const none = (await client.query(`select count(*) n from app_vendor_otp_codes where phone = $1 and code_hash is not null`, [PHONE])).rows[0].n;
   ok('no OTP was spent on the bad forms', Number(none) === 0);
 
@@ -219,6 +225,8 @@ try {
     && me.licenceNumber === 'GJ/AMD/12345' && me.aadhaarLast4 === reg.aadhaarNumber.slice(-4) && me.phoneNumber === `+91${PHONE}`, show(r));
   const rowText = JSON.stringify((await client.query('select * from app_vendors where phone = $1', [PHONE])).rows[0]);
   ok('full Aadhaar number is never stored', !rowText.includes(reg.aadhaarNumber));
+  ok('business address saved', me.address?.city === 'Ahmedabad' && me.address?.pincode === '380009'
+    && me.address?.addressLine === 'Shop 4, Sahjanand Complex, CG Road', show(r));
   r = await v('POST', '/auth/verify-otp', { phone: PHONE, otp, registration: reg });
   ok('same number cannot sign up twice', r.status === 409, show(r));
   r = await v('POST', '/auth/send-otp', { phone: PHONE, purpose: 'register' });
@@ -240,6 +248,11 @@ try {
   // ------------------------------------------------------------- email OTP + password
   r = await v('PATCH', '/me', { businessName: 'Patel Kirana & General' }, token);
   ok('update business name', r.status === 200 && r.json.vendor.businessName === 'Patel Kirana & General', show(r));
+  r = await v('PATCH', '/me', { address: { addressLine: '12 Law Garden Road', city: 'Ahmedabad', pincode: '380006' } }, token);
+  ok('update business address', r.status === 200 && r.json.vendor.address?.pincode === '380006'
+    && r.json.vendor.address?.addressLine === '12 Law Garden Road' && r.json.vendor.address?.state == null, show(r));
+  r = await v('PATCH', '/me', { address: { addressLine: '12 Law Garden Road', city: 'Ahmedabad', pincode: '38000' } }, token);
+  ok('5-digit PIN code refused on profile edit', r.status === 400, show(r));
   r = await v('PATCH', '/me', { email: 'Owner@Example.com', businessName: 'X Store' }, token);
   ok('email is not changed by a plain save (needs a code)', r.status === 400 && /Verify the new email/.test(r.json.error), show(r));
   r = await v('PATCH', '/me', { phone: '9811100055' }, token);
@@ -436,6 +449,17 @@ try {
   await client.query(`update app_vendors set status = 'suspended' where id = $1`, [other.json.vendor.id]);
   r = await v('GET', '/me', null, otherToken); ok('suspended vendor is locked out', r.status === 403, show(r));
   r = await v('POST', '/auth/send-otp', { phone: '9811122233' }); ok('suspended vendor gets no OTP', r.status === 403, show(r));
+
+  // ------------------------------------------------------------- database without the address columns
+  // A live database where vendor_schema.sql was not re-run yet.
+  await client.query('alter table app_vendors drop column address_line, drop column city, drop column state, drop column pincode');
+  await client.query("notify pgrst, 'reload schema'");
+  await new Promise((done) => setTimeout(done, 1500));
+  r = await signUp('9822233344', { email: 'old.db@example.com', businessName: 'Old DB Store', aadhaarNumber: validAadhaar('45678901234') });
+  ok('sign-up still works before the address columns exist', r.status === 200 && r.json.vendor?.address == null, show(r));
+  r = await v('PATCH', '/me', { address: { addressLine: '12 Law Garden Road', city: 'Ahmedabad', pincode: '380006' } }, r.json.token);
+  ok('address edit says it is not available yet (no crash)', r.status === 503, show(r));
+  await client.query(vendorSchema); // put the columns back
 } catch (err) {
   ok('test run finished without crashing', false, err.stack);
 } finally {

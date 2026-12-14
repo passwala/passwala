@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/widgets/awning.dart';
+import '../../../../core/widgets/shop_mark_glyph.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/passwala_vendor_brand_logo.dart';
 import '../../../../core/api/vendor_api.dart';
@@ -79,62 +82,85 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          // Soft warm glow behind the logo.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.05),
+                  radius: 0.9,
+                  colors: [VendorColors.lightOrange, Colors.white],
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            // Big faint brand marks in the corners.
-            Positioned(top: -60, right: -70, child: _FaintMark(size: 260)),
-            Positioned(bottom: -50, left: -80, child: _FaintMark(size: 240)),
-            Center(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const PasswalaVendorBrandLogo(size: 190, onOrange: true),
-                      const SizedBox(height: 22),
-                      Text(
-                        'Grow your business with Passwala',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.92),
-                        ),
+          // Shop front awning across the top.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Container(height: top + 26, color: VendorColors.primaryOrange),
+                const AwningStrip(height: 46, scallop: 48),
+              ],
+            ),
+          ),
+          Positioned(bottom: -40, right: -60, child: _FaintMark(size: 230)),
+          Center(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const PasswalaVendorBrandLogo(size: 190),
+                    const SizedBox(height: 22),
+                    Text(
+                      'Your shop, now online',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: VendorColors.primaryText,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Sell to customers near you on Passwala',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: VendorColors.secondaryText,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 48,
-              child: Center(
-                child: SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.6,
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 48,
+            child: Center(
+              child: SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.6,
+                  color: VendorColors.primaryOrange,
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -148,13 +174,8 @@ class _FaintMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: 0.10,
-      child: Image.asset(
-        'assets/images/passwala_p_logo.png',
-        width: size,
-        color: Colors.white,
-        colorBlendMode: BlendMode.srcIn,
-      ),
+      opacity: 0.06,
+      child: ShopMarkGlyph(size: size, color: VendorColors.primaryOrange),
     );
   }
 }

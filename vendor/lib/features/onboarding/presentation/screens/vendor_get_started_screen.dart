@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/awning.dart';
+import '../../../../core/widgets/shop_mark_glyph.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -31,79 +33,74 @@ class VendorGetStartedScreen extends StatelessWidget {
             // Hero
             Expanded(
               flex: 8,
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+              child: ClipPath(
+                clipper: const ScallopClipper(scallop: 44, depth: 16),
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                    ),
                   ),
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(36),
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -60,
-                      top: top - 20,
-                      child: Opacity(
-                        opacity: 0.10,
-                        child: Image.asset(
-                          'assets/images/passwala_p_logo.png',
-                          width: 230,
-                          color: Colors.white,
-                          colorBlendMode: BlendMode.srcIn,
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        right: -60,
+                        top: top - 20,
+                        child: Opacity(
+                          opacity: 0.10,
+                          child: ShopMarkGlyph(size: 230),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(24, top + 16, 24, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              PasswalaMark(size: 40, inverted: true),
-                              SizedBox(width: 10),
-                              PasswalaWordmark(
-                                fontSize: 18,
-                                onOrange: true,
-                                stacked: false,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          Expanded(
-                            child: Center(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(28),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 14),
-                                    ),
-                                  ],
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(24, top + 16, 24, 38),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                PasswalaMark(size: 40, inverted: true),
+                                SizedBox(width: 10),
+                                PasswalaWordmark(
+                                  fontSize: 18,
+                                  onOrange: true,
+                                  stacked: false,
                                 ),
-                                clipBehavior: Clip.antiAlias,
-                                child: Image.asset(
-                                  'assets/images/vendor_welcome_illustration.jpg',
-                                  fit: BoxFit.cover,
-                                  cacheWidth: 900,
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Expanded(
+                              child: Center(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(28),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.15,
+                                        ),
+                                        blurRadius: 30,
+                                        offset: const Offset(0, 14),
+                                      ),
+                                    ],
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Image.asset(
+                                    'assets/images/vendor_welcome_illustration.jpg',
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 900,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

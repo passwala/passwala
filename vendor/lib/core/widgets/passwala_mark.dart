@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/vendor_colors.dart';
+import 'shop_mark_glyph.dart';
 
-/// The Passwala brand mark used across the vendor app: the same "P" pin as
-/// the customer app, in white on an orange rounded square.
+/// The Passwala Business mark: a shop awning over a "P", in white on an
+/// orange rounded square. Unique to the vendor app.
 class PasswalaMark extends StatelessWidget {
   final double size;
   final bool shadow;
@@ -40,18 +41,10 @@ class PasswalaMark extends StatelessWidget {
               ]
             : null,
       ),
-      padding: EdgeInsets.all(size * 0.16),
-      child: Image.asset(
-        'assets/images/passwala_p_logo.png',
+      padding: EdgeInsets.all(size * 0.19),
+      child: ShopMarkGlyph(
+        size: size * 0.62,
         color: inverted ? VendorColors.primaryOrange : Colors.white,
-        colorBlendMode: BlendMode.srcIn,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) => Icon(
-          Icons.storefront_rounded,
-          size: size * 0.5,
-          color: inverted ? VendorColors.primaryOrange : Colors.white,
-        ),
       ),
     );
   }

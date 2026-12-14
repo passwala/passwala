@@ -5,7 +5,7 @@ import { db } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { check, fail, handle } from '../lib/http.js';
 import {
-  businessName, optionalEmail, optionalGst, optionalLicence, personName, vendorType,
+  businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
 } from '../lib/ids.js';
 import { hashPassword, passwordProblem } from '../lib/password.js';
 import { hashEmailCode, hashOtp } from '../lib/token.js';
@@ -38,6 +38,7 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (b.vendorType !== undefined) patch.vendor_type = vendorType(b.vendorType);
   if (b.gstNumber !== undefined) patch.gst_number = optionalGst(b.gstNumber);
   if (b.licenceNumber !== undefined) patch.licence_number = optionalLicence(b.licenceNumber);
+  if (b.address !== undefined) Object.assign(patch, vendorAddress(b.address));
   if (b.email !== undefined && (optionalEmail(b.email) || null) !== (req.vendor.email || null)) {
     fail(400, 'Verify the new email with the code we send to it. It changes only after that.');
   }
@@ -47,6 +48,7 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (!Object.keys(patch).length) return res.json({ success: true, vendor: publicVendor(req.vendor) });
 
   const { data, error } = await db.from('app_vendors').update(patch).eq('id', req.vendor.id).select('*').single();
+  if (isMissingColumn(error)) fail(503, 'Saving the address is not available yet. Please try again later.');
   if (error?.code === '23505') fail(409, 'This email is already used by another business account.');
   res.json({ success: true, vendor: publicVendor(check({ data, error })) });
 }));

@@ -52,6 +52,10 @@ VendorRegistrationDraft draftFromProfile(
     gstNumber: p.gstNumber,
     licenceNumber: p.licenceNumber,
     aadhaarLast4: p.aadhaarLast4,
+    streetRoad: p.addressLine ?? d.streetRoad,
+    city: p.city ?? d.city,
+    state: p.state ?? d.state,
+    pinCode: p.pincode ?? d.pinCode,
   );
 }
 

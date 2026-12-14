@@ -11,7 +11,7 @@ import { env } from '../config/env.js';
 import { check, fail, handle } from '../lib/http.js';
 import { cleanPhone, cleanText } from '../lib/validate.js';
 import {
-  aadhaar, businessName, optionalEmail, optionalGst, optionalLicence, personName, vendorType,
+  aadhaar, businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
 } from '../lib/ids.js';
 import { createToken, hashOtp, TOKEN_TTL_SECONDS } from '../lib/token.js';
 import { verifyPassword } from '../lib/password.js';
@@ -44,6 +44,7 @@ async function readRegistration(raw) {
     gst_number: optionalGst(r.gstNumber),
     licence_number: optionalLicence(r.licenceNumber),
     aadhaar_last4: aadhaar(r.aadhaarNumber).slice(-4), // the full number is never stored
+    ...vendorAddress(r.address ?? r),
   };
   if (r.acceptedTerms !== true) fail(400, 'Please accept the terms to create an account.');
   if (row.email) {
@@ -123,8 +124,14 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
   if (status !== 'OK') fail(400, 'Incorrect OTP. Please try again.');
 
   if (newRow) {
-    const { data, error: insertError } = await db.from('app_vendors')
-      .insert({ ...newRow, phone, last_login_at: new Date().toISOString() }).select('*').single();
+    const row = { ...newRow, phone, last_login_at: new Date().toISOString() };
+    let { data, error: insertError } = await db.from('app_vendors').insert(row).select('*').single();
+    if (isMissingColumn(insertError)) {
+      // The address columns are not in this database yet (vendor_schema.sql
+      // not re-run): create the account without the address.
+      const { address_line: _a, city: _c, state: _s, pincode: _p, ...rest } = row;
+      ({ data, error: insertError } = await db.from('app_vendors').insert(rest).select('*').single());
+    }
     if (insertError?.code === '23505') fail(409, 'This number or email already has a business account. Please log in.');
     vendor = check({ data, error: insertError });
   } else {

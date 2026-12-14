@@ -8,6 +8,41 @@ class IdValidators {
 
   static String digitsOnly(String s) => s.replaceAll(RegExp(r'\D'), '');
 
+  /// Shop no., building and street: at least 5 characters.
+  static String? addressLine(String? v) {
+    final s = (v ?? '').trim();
+    if (s.isEmpty) return 'Enter your business address';
+    if (s.length < 5) return 'Add shop no., building and street';
+    return null;
+  }
+
+  static String? city(String? v) {
+    final s = (v ?? '').trim();
+    if (s.isEmpty) return 'Enter your city';
+    if (!RegExp(r"^[A-Za-z][A-Za-z .'-]{1,59}$").hasMatch(s)) {
+      return 'Use letters only';
+    }
+    return null;
+  }
+
+  static String? optionalState(String? v) {
+    final s = (v ?? '').trim();
+    if (s.isEmpty) return null;
+    if (!RegExp(r'^[A-Za-z][A-Za-z .&-]{1,59}$').hasMatch(s)) {
+      return 'Use letters only';
+    }
+    return null;
+  }
+
+  /// Indian PIN code: 6 digits, never starting with 0.
+  static String? pincode(String? v) {
+    final s = digitsOnly(v ?? '');
+    if (s.isEmpty) return 'Enter the PIN code';
+    if (s.length != 6) return 'PIN code must be 6 digits';
+    if (s.startsWith('0')) return 'PIN codes do not start with 0';
+    return null;
+  }
+
   static String? name(String? v) {
     final s = (v ?? '').trim();
     if (s.isEmpty) return 'Enter your full name';

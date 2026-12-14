@@ -44,6 +44,12 @@ create table if not exists public.app_vendors (
   updated_at            timestamptz not null default now()
 );
 
+-- Business address (added later; safe to run again).
+alter table public.app_vendors add column if not exists address_line text;
+alter table public.app_vendors add column if not exists city text;
+alter table public.app_vendors add column if not exists state text;
+alter table public.app_vendors add column if not exists pincode text;
+
 create table if not exists public.app_vendor_sessions (
   id           uuid primary key default gen_random_uuid(),
   vendor_id    uuid not null references public.app_vendors(id) on delete cascade,

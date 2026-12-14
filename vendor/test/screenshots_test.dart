@@ -27,6 +27,7 @@ import 'package:passwala_vendor/features/product_catalog/presentation/screens/ve
 import 'package:passwala_vendor/features/product_catalog/presentation/screens/vendor_add_product_screen.dart';
 import 'package:passwala_vendor/features/orders/presentation/screens/vendor_orders_screen.dart';
 import 'package:passwala_vendor/features/account/presentation/screens/vendor_account_screen.dart';
+import 'package:passwala_vendor/features/account/presentation/screens/vendor_edit_profile_screen.dart';
 import 'package:passwala_vendor/features/authentication/presentation/screens/vendor_registration_screen.dart';
 import 'package:passwala_vendor/features/authentication/presentation/screens/vendor_otp_screen.dart';
 import 'package:passwala_vendor/core/widgets/vendor_category_card.dart';
@@ -123,6 +124,7 @@ void main() {
         businessName: 'Rangtaali Events',
       ),
     ),
+    '24_edit_profile': () => VendorEditProfileScreen(draft: draft),
   };
 
   for (final entry in screens.entries) {

@@ -24,9 +24,24 @@ String _aadhaar() {
 
 Future<void> _type(WidgetTester tester, String hint, String text) async {
   final field = find.widgetWithText(TextFormField, hint);
+  // The form is long: scroll (either way) until the field is built.
+  for (var i = 0; i < 30 && field.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView), Offset(0, i < 15 ? -300 : 300));
+    await tester.pump();
+  }
   await tester.ensureVisible(field);
   await tester.enterText(field, text);
   await tester.pump();
+}
+
+/// Scrolls the form (up first, then down) until [text] is on screen.
+Future<Finder> _find(WidgetTester tester, String text) async {
+  final f = find.text(text);
+  for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView), Offset(0, i < 15 ? 300 : -300));
+    await tester.pump();
+  }
+  return f;
 }
 
 /// A fake vendor server: records requests and answers like the real one.
@@ -149,10 +164,24 @@ void main() {
         '27aapfu0939f1za',
       );
       await _type(tester, '1234 5678 9012', '234567890123');
+      await _type(
+        tester,
+        'e.g. Shop 4, Sahjanand Complex, CG Road',
+        'Shop 7, Vastrapur Market',
+      );
+      await _type(tester, 'e.g. Ahmedabad', 'Ahmedabad');
+      await _type(tester, '6-digit PIN code', '012345');
 
       await tester.tap(find.text('Create account').last);
       await tester.pump();
-      expect(find.text('This GST number is not valid'), findsOneWidget);
+      expect(
+        await _find(tester, 'This GST number is not valid'),
+        findsOneWidget,
+      );
+      expect(
+        await _find(tester, 'PIN codes do not start with 0'),
+        findsOneWidget,
+      );
       expect(find.byType(VendorOtpScreen), findsNothing);
 
       await _type(
@@ -161,6 +190,7 @@ void main() {
         '27AAPFU0939F1ZV',
       );
       await _type(tester, '1234 5678 9012', _aadhaar());
+      await _type(tester, '6-digit PIN code', '380015');
       await tester.tap(find.text('Create account').last);
       await tester.pump();
       // Terms not ticked yet: nothing goes to the server.
@@ -182,6 +212,12 @@ void main() {
       expect(reg['gstNumber'], '27AAPFU0939F1ZV');
       expect(reg['aadhaarNumber'], _aadhaar());
       expect(reg['acceptedTerms'], true);
+      expect(reg['address'], {
+        'addressLine': 'Shop 7, Vastrapur Market',
+        'city': 'Ahmedabad',
+        'state': 'Gujarat',
+        'pincode': '380015',
+      });
 
       // Empty code is refused on the phone.
       await tester.tap(find.text('Verify'));

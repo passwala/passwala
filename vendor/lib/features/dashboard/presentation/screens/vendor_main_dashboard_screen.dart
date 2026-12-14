@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/awning.dart';
+import '../../../../core/widgets/shop_mark_glyph.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -304,11 +306,10 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
-                child: Stack(
-                  clipBehavior: Clip.none,
+                child: Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 44),
+                      padding: EdgeInsets.zero,
                       child: _DashboardHeader(
                         businessTitle: businessTitle,
                         subtitle: categoryLabel.isNotEmpty
@@ -333,10 +334,8 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                         onAvatar: _navigateToAccountScreen,
                       ),
                     ),
-                    Positioned(
-                      left: 20,
-                      right: 20,
-                      bottom: 0,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                       child: _SetupCard(
                         completion: completion,
                         onTap: _navigateToBusinessOverview,
@@ -780,145 +779,143 @@ class _DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFF7A1A), Color(0xFFFF5A00)],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-      ),
-      child: Stack(
-        children: [
-          // Big faint "P" mark for a branded, unique look.
-          Positioned(
-            right: -40,
-            top: top + 10,
-            child: Opacity(
-              opacity: 0.10,
-              child: Image.asset(
-                'assets/images/passwala_p_logo.png',
-                width: 210,
-                color: Colors.white,
-                colorBlendMode: BlendMode.srcIn,
-              ),
-            ),
+    return ClipPath(
+      clipper: const ScallopClipper(scallop: 40, depth: 14),
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF7A1A), Color(0xFFFF5A00)],
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, top + 12, 12, 62),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const PasswalaMark(size: 38, inverted: true, shadow: false),
-                    const SizedBox(width: 10),
-                    const PasswalaWordmark(
-                      fontSize: 17,
-                      onOrange: true,
-                      stacked: false,
-                    ),
-                    const Spacer(),
-                    _HeaderButton(
-                      icon: Icons.notifications_none_rounded,
-                      onTap: onBell,
-                    ),
-                    _HeaderButton(
-                      icon: Icons.person_outline_rounded,
-                      onTap: onAvatar,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  'Namaste,',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13.5,
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Text(
-                    businessTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(vendorIcon, size: 14, color: Colors.white),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        statusLabel,
-                        style: GoogleFonts.poppins(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.primaryOrange,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Row(
+        ),
+        child: Stack(
+          children: [
+            // Big faint "P" mark for a branded, unique look.
+            Positioned(
+              right: -40,
+              top: top + 10,
+              child: Opacity(opacity: 0.10, child: ShopMarkGlyph(size: 210)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, top + 12, 12, 34),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      _Stat(
-                        icon: Icons.shopping_bag_outlined,
-                        value: ordersToday,
-                        label: 'Orders today',
+                      const PasswalaMark(
+                        size: 38,
+                        inverted: true,
+                        shadow: false,
                       ),
                       const SizedBox(width: 10),
-                      _Stat(
-                        icon: Icons.currency_rupee_rounded,
-                        value: earnedToday,
-                        label: 'Earned today',
+                      const PasswalaWordmark(
+                        fontSize: 17,
+                        onOrange: true,
+                        stacked: false,
                       ),
-                      const SizedBox(width: 10),
-                      _Stat(
-                        icon: Icons.grid_view_rounded,
-                        value: itemsCount,
-                        label: itemsLabel,
+                      const Spacer(),
+                      _HeaderButton(
+                        icon: Icons.notifications_none_rounded,
+                        onTap: onBell,
+                      ),
+                      _HeaderButton(
+                        icon: Icons.person_outline_rounded,
+                        onTap: onAvatar,
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 22),
+                  Text(
+                    'Namaste,',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.5,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text(
+                      businessTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(vendorIcon, size: 14, color: Colors.white),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          statusLabel,
+                          style: GoogleFonts.poppins(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: VendorColors.primaryOrange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Row(
+                      children: [
+                        _Stat(
+                          icon: Icons.shopping_bag_outlined,
+                          value: ordersToday,
+                          label: 'Orders today',
+                        ),
+                        const SizedBox(width: 10),
+                        _Stat(
+                          icon: Icons.currency_rupee_rounded,
+                          value: earnedToday,
+                          label: 'Earned today',
+                        ),
+                        const SizedBox(width: 10),
+                        _Stat(
+                          icon: Icons.grid_view_rounded,
+                          value: itemsCount,
+                          label: itemsLabel,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

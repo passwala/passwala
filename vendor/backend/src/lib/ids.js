@@ -104,3 +104,27 @@ export function vendorType(raw) {
   if (!VENDOR_TYPES.includes(t)) fail(400, 'Choose what you sell: shop, service or event.');
   return t;
 }
+
+/**
+ * Business address. Address line, city and 6-digit PIN code are required;
+ * state is optional. Returns the app_vendors columns.
+ */
+export function vendorAddress(raw, { required = true } = {}) {
+  const a = raw && typeof raw === 'object' ? raw : {};
+  const text = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+  const line = text(a.addressLine ?? a.address);
+  const city = text(a.city);
+  const state = text(a.state);
+  const pin = text(a.pincode ?? a.postalCode).replace(/\s/g, '');
+  if (!required && !line && !city && !pin && !state) return null;
+  if (line.length < 5) fail(400, 'Enter your full business address (shop no., building, street).');
+  if (line.length > 200) fail(400, 'Address is too long.');
+  if (!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city)) fail(400, 'Enter a valid city name.');
+  if (state && !/^[A-Za-z][A-Za-z .&-]{1,59}$/.test(state)) fail(400, 'Enter a valid state name.');
+  if (!/^[1-9][0-9]{5}$/.test(pin)) fail(400, 'Enter a valid 6-digit PIN code.');
+  return { address_line: line, city, state: state || null, pincode: pin };
+}
+
+/** True when the database is missing a column (an older schema). */
+export const isMissingColumn = (error) =>
+  Boolean(error) && (error.code === 'PGRST204' || error.code === '42703');

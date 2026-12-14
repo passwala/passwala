@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/widgets/awning.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/vendor_notice.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -87,140 +88,155 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Profile Header Card
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                ClipPath(
+                  clipper: const ScallopClipper(scallop: 34, depth: 11),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 62,
-                            height: 62,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.5),
-                                width: 3,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                ownerName.isNotEmpty
-                                    ? ownerName[0].toUpperCase()
-                                    : 'V',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 25,
-                                  fontWeight: FontWeight.w800,
-                                  color: VendorColors.primaryOrange,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 62,
+                              height: 62,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  width: 3,
                                 ),
                               ),
+                              child: Center(
+                                child: Text(
+                                  ownerName.isNotEmpty
+                                      ? ownerName[0].toUpperCase()
+                                      : 'V',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 25,
+                                    fontWeight: FontWeight.w800,
+                                    color: VendorColors.primaryOrange,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ownerName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ownerName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  _draft.ownerRole.label,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12.5,
-                                    color: Colors.white.withValues(alpha: 0.88),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        status.icon,
-                                        size: 12,
-                                        color: status.color,
+                                  Text(
+                                    _draft.ownerRole.label,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12.5,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.88,
                                       ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        status.label,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          status.icon,
+                                          size: 12,
                                           color: status.color,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          status.label,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: status.color,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _HeaderFact(
-                                icon: Icons.storefront_rounded,
-                                label: 'Business',
-                                value: businessName,
-                              ),
-                            ),
-                            Container(
-                              width: 1,
-                              height: 32,
-                              color: Colors.white.withValues(alpha: 0.35),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _HeaderFact(
-                                icon: _draft.vendorType.icon,
-                                label: 'Type',
-                                value: _draft.vendorType.title,
+                                ],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _HeaderFact(
+                                  icon: Icons.storefront_rounded,
+                                  label: 'Business',
+                                  value: businessName,
+                                ),
+                              ),
+                              Container(
+                                width: 1,
+                                height: 32,
+                                color: Colors.white.withValues(alpha: 0.35),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _HeaderFact(
+                                  icon: _draft.vendorType.icon,
+                                  label: 'Type',
+                                  value: _draft.vendorType.title,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                const VendorNotice(
-                  message: 'Changes are saved on this phone for now.',
-                  icon: Icons.phone_android_rounded,
+                _AddressTile(
+                  onTap: () async {
+                    final updated = await Navigator.of(context)
+                        .push<VendorRegistrationDraft>(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VendorEditProfileScreen(draft: _draft),
+                          ),
+                        );
+                    if (updated != null && mounted) _refreshDraft();
+                  },
                 ),
                 const SizedBox(height: 24),
 
@@ -404,6 +420,92 @@ class _HeaderFact extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The business address from the account, or a prompt to add one.
+class _AddressTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _AddressTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final me = VendorApi.instance.profile;
+    final line = me?.addressLine;
+    final has = line != null && line.isNotEmpty;
+    final text = has
+        ? [
+            line,
+            [me!.city, me.pincode].whereType<String>().join(' - '),
+          ].where((s) => s.isNotEmpty).join(', ')
+        : 'Add your business address so customers can find you.';
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: has ? VendorColors.border : VendorColors.primaryOrange,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: VendorColors.lightOrange,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.location_on_rounded,
+                  color: VendorColors.primaryOrange,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Business address',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: VendorColors.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: VendorColors.secondaryText,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                has ? Icons.edit_rounded : Icons.add_circle_rounded,
+                size: 20,
+                color: VendorColors.primaryOrange,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

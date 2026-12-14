@@ -30,6 +30,12 @@ class VendorProfile {
   final String? gstNumber;
   final String? licenceNumber;
   final String? aadhaarLast4;
+
+  /// Business address; null until one is saved.
+  final String? addressLine;
+  final String? city;
+  final String? state;
+  final String? pincode;
   final String status;
   final bool hasPassword;
   final bool emailVerified;
@@ -44,6 +50,10 @@ class VendorProfile {
     this.gstNumber,
     this.licenceNumber,
     this.aadhaarLast4,
+    this.addressLine,
+    this.city,
+    this.state,
+    this.pincode,
     this.status = 'active',
     this.hasPassword = false,
     this.emailVerified = false,
@@ -59,6 +69,10 @@ class VendorProfile {
     gstNumber: j['gstNumber'] as String?,
     licenceNumber: j['licenceNumber'] as String?,
     aadhaarLast4: j['aadhaarLast4'] as String?,
+    addressLine: (j['address'] as Map?)?['addressLine'] as String?,
+    city: (j['address'] as Map?)?['city'] as String?,
+    state: (j['address'] as Map?)?['state'] as String?,
+    pincode: (j['address'] as Map?)?['pincode'] as String?,
     status: '${j['status'] ?? 'active'}',
     hasPassword: j['hasPassword'] == true,
     emailVerified: j['emailVerified'] == true,
@@ -74,6 +88,14 @@ class VendorProfile {
     'gstNumber': gstNumber,
     'licenceNumber': licenceNumber,
     'aadhaarLast4': aadhaarLast4,
+    'address': addressLine == null
+        ? null
+        : {
+            'addressLine': addressLine,
+            'city': city,
+            'state': state,
+            'pincode': pincode,
+          },
     'status': status,
     'hasPassword': hasPassword,
     'emailVerified': emailVerified,

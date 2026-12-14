@@ -76,6 +76,12 @@ void main() {
         'gstNumber': '27AAPFU0939F1ZV',
         'aadhaarNumber': aadhaar(),
         'acceptedTerms': true,
+        'address': {
+          'addressLine': 'Shop 4, Sahjanand Complex, CG Road',
+          'city': 'Ahmedabad',
+          'state': 'Gujarat',
+          'pincode': '380009',
+        },
       };
       final otpRes = await http.post(
         Uri.parse('${VendorApi.baseUrl}/auth/send-otp'),
@@ -91,6 +97,20 @@ void main() {
       expect(profile.businessName, 'Patel Kirana Store');
       expect(profile.vendorType, 'shop');
       expect(api.isLoggedIn, isTrue);
+      expect(profile.city, 'Ahmedabad');
+      expect(profile.pincode, '380009');
+
+      // ---- address change from the profile
+      final moved0 = await api.updateProfile({
+        'address': {
+          'addressLine': '12 Law Garden Road',
+          'city': 'Ahmedabad',
+          'pincode': '380006',
+        },
+      });
+      expect(moved0.addressLine, '12 Law Garden Road');
+      expect(moved0.pincode, '380006');
+      expect(moved0.state, isNull);
 
       // ---- email / mobile change only after the code to the new one
       final newEmail = 'v$phone@example.com';

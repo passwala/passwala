@@ -35,6 +35,10 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
   final _gst = TextEditingController();
   final _licence = TextEditingController();
   final _aadhaar = TextEditingController();
+  final _address = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController(text: 'Gujarat');
+  final _pincode = TextEditingController();
 
   late VendorCategoryType _type = VendorSession.instance.type;
   bool _agreed = false;
@@ -51,6 +55,10 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
       _gst,
       _licence,
       _aadhaar,
+      _address,
+      _city,
+      _state,
+      _pincode,
     ]) {
       c.dispose();
     }
@@ -79,6 +87,10 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
           : _gst.text.trim().toUpperCase(),
       licenceNumber: _licence.text.trim().isEmpty ? null : _licence.text.trim(),
       aadhaarLast4: aadhaar.substring(aadhaar.length - 4),
+      streetRoad: _address.text.trim(),
+      city: _city.text.trim(),
+      state: _state.text.trim(),
+      pinCode: IdValidators.digitsOnly(_pincode.text),
     );
 
     // Sent with the OTP so the server checks it before the code goes out;
@@ -91,6 +103,12 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
       'gstNumber': draft.gstNumber,
       'licenceNumber': draft.licenceNumber,
       'aadhaarNumber': aadhaar,
+      'address': {
+        'addressLine': draft.streetRoad,
+        'city': draft.city,
+        'state': draft.state.isEmpty ? null : draft.state,
+        'pincode': draft.pinCode,
+      },
       'acceptedTerms': true,
     };
 
@@ -260,6 +278,66 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
               ),
               FormSectionCard(
                 step: 4,
+                icon: Icons.location_on_rounded,
+                title: 'Business address',
+                subtitle: 'Where customers can find you',
+                children: [
+                  _Field(
+                    label: 'Shop no., building, street',
+                    controller: _address,
+                    hint: 'e.g. Shop 4, Sahjanand Complex, CG Road',
+                    icon: Icons.home_work_outlined,
+                    validator: IdValidators.addressLine,
+                    capitalization: TextCapitalization.words,
+                    formatters: [LengthLimitingTextInputFormatter(200)],
+                  ),
+                  _Field(
+                    label: 'City',
+                    controller: _city,
+                    hint: 'e.g. Ahmedabad',
+                    icon: Icons.location_city_rounded,
+                    validator: IdValidators.city,
+                    capitalization: TextCapitalization.words,
+                    formatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r"[A-Za-z .'-]"),
+                      ),
+                      LengthLimitingTextInputFormatter(60),
+                    ],
+                  ),
+                  _Field(
+                    label: 'State',
+                    optional: true,
+                    controller: _state,
+                    hint: 'e.g. Gujarat',
+                    icon: Icons.map_outlined,
+                    validator: IdValidators.optionalState,
+                    capitalization: TextCapitalization.words,
+                    formatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[A-Za-z .&-]'),
+                      ),
+                      LengthLimitingTextInputFormatter(60),
+                    ],
+                  ),
+                  _Field(
+                    label: 'PIN code',
+                    controller: _pincode,
+                    hint: '6-digit PIN code',
+                    icon: Icons.pin_drop_outlined,
+                    keyboard: TextInputType.number,
+                    validator: IdValidators.pincode,
+                    formatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    counter: 6,
+                    last: true,
+                  ),
+                ],
+              ),
+              FormSectionCard(
+                step: 5,
                 icon: Icons.fingerprint_rounded,
                 title: 'Identity',
                 subtitle: 'Needed to verify you as the owner',

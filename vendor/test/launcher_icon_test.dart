@@ -1,4 +1,4 @@
-// Draws the Android launcher icons from the Passwala "P" mark:
+// Draws the Android launcher icons from the Passwala Business shop mark:
 //   flutter test test/launcher_icon_test.dart --dart-define=ICON_RES=<android res folder>
 // Without ICON_RES it only checks that the icon builds.
 import 'dart:io';
@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:passwala_vendor/core/widgets/shop_mark_glyph.dart';
 
 const _res = String.fromEnvironment('ICON_RES');
 
@@ -32,7 +33,7 @@ Widget _legacy() => Container(
     gradient: _orange,
     borderRadius: BorderRadius.circular(12),
   ),
-  padding: const EdgeInsets.all(9),
+  padding: const EdgeInsets.all(10),
   child: _p(),
 );
 
@@ -40,16 +41,10 @@ Widget _legacy() => Container(
 Widget _foreground() => SizedBox(
   width: 108,
   height: 108,
-  child: Padding(padding: const EdgeInsets.all(30), child: _p()),
+  child: Padding(padding: const EdgeInsets.all(32), child: _p()),
 );
 
-Widget _p() => Image.asset(
-  'assets/images/passwala_p_logo.png',
-  color: Colors.white,
-  colorBlendMode: BlendMode.srcIn,
-  fit: BoxFit.contain,
-  filterQuality: FilterQuality.high,
-);
+Widget _p() => const FittedBox(child: ShopMarkGlyph(size: 100));
 
 Future<void> _render(
   WidgetTester tester,

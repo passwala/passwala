@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../../core/utils/id_validators.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -33,6 +35,10 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
   late TextEditingController _emailController;
   late TextEditingController _mobileController;
   late TextEditingController _alternateMobileController;
+  late TextEditingController _addressController;
+  late TextEditingController _cityController;
+  late TextEditingController _stateController;
+  late TextEditingController _pincodeController;
   late OwnerRole _selectedRole;
 
   @override
@@ -55,6 +61,18 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       text: widget.draft.alternateMobile ?? '',
     );
     _selectedRole = widget.draft.ownerRole;
+    _addressController = TextEditingController(
+      text: me?.addressLine ?? widget.draft.streetRoad,
+    );
+    _cityController = TextEditingController(
+      text: me?.city ?? (me == null ? widget.draft.city : ''),
+    );
+    _stateController = TextEditingController(
+      text: me?.state ?? (me == null ? widget.draft.state : ''),
+    );
+    _pincodeController = TextEditingController(
+      text: me?.pincode ?? widget.draft.pinCode,
+    );
   }
 
   @override
@@ -64,6 +82,10 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     _emailController.dispose();
     _mobileController.dispose();
     _alternateMobileController.dispose();
+    _addressController.dispose();
+    _cityController.dispose();
+    _stateController.dispose();
+    _pincodeController.dispose();
     super.dispose();
   }
 
@@ -81,11 +103,28 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
     final emailChanged = email.isNotEmpty && email != oldEmail;
     final phoneChanged = phone.isNotEmpty && phone != oldPhone;
 
+    final address = {
+      'addressLine': _addressController.text.trim(),
+      'city': _cityController.text.trim(),
+      'state': _stateController.text.trim().isEmpty
+          ? null
+          : _stateController.text.trim(),
+      'pincode': IdValidators.digitsOnly(_pincodeController.text),
+    };
+    final addressChanged =
+        me != null &&
+        (address['addressLine'] != (me.addressLine ?? '') ||
+            address['city'] != (me.city ?? '') ||
+            address['state'] != me.state ||
+            address['pincode'] != (me.pincode ?? ''));
+
     setState(() => _saving = true);
     try {
-      if (me != null && name.isNotEmpty && name != me.name) {
-        await api.updateProfile({'fullName': name});
-      }
+      final patch = <String, dynamic>{
+        if (me != null && name.isNotEmpty && name != me.name) 'fullName': name,
+        if (addressChanged) 'address': address,
+      };
+      if (patch.isNotEmpty) await api.updateProfile(patch);
     } on VendorApiException catch (e) {
       if (mounted) {
         setState(() => _saving = false);
@@ -121,6 +160,10 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
           ? _alternateMobileController.text.trim()
           : null,
       ownerRole: _selectedRole,
+      streetRoad: address['addressLine'],
+      city: address['city'],
+      state: address['state'] ?? '',
+      pinCode: address['pincode'],
     );
     _accountStore.updateDraft(updated);
 
@@ -204,7 +247,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Local draft editing mode. In a live system, personal identity updates undergo Passwala compliance verification.',
+                            'Name and business address are saved to your account. A new email or mobile number is changed only after you verify it.',
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: VendorColors.primaryText,
@@ -355,7 +398,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                   const SizedBox(height: 16),
 
                   // Email Address
-                  _buildFieldLabel('Email Address *'),
+                  _buildFieldLabel('Email Address (Optional)'),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -364,15 +407,7 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       prefixIcon: Icons.mail_outline_rounded,
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Email address is required';
-                      }
-                      if (!val.contains('@') || !val.contains('.')) {
-                        return 'Please enter a valid email address';
-                      }
-                      return null;
-                    },
+                    validator: IdValidators.optionalEmail,
                   ),
 
                   _changeNote(
@@ -391,16 +426,11 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       prefixText: '+91 ',
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Mobile number is required';
-                      }
-                      if (val.trim().length != 10 ||
-                          int.tryParse(val.trim()) == null) {
-                        return 'Enter a valid 10-digit Indian phone number';
-                      }
-                      return null;
-                    },
+                    validator: IdValidators.mobile,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
                   ),
 
                   _changeNote(
@@ -419,6 +449,80 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                       prefixText: '+91 ',
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),
+                  ),
+
+                  const SizedBox(height: 24),
+                  _sectionTitle(Icons.location_on_rounded, 'Business address'),
+                  const SizedBox(height: 12),
+                  _buildFieldLabel('Shop no., building, street *'),
+                  TextFormField(
+                    controller: _addressController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: _inputDecoration(
+                      hintText: 'e.g. Shop 4, Sahjanand Complex, CG Road',
+                      prefixIcon: Icons.home_work_outlined,
+                    ),
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    validator: IdValidators.addressLine,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('City *'),
+                            TextFormField(
+                              controller: _cityController,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: _inputDecoration(
+                                hintText: 'Ahmedabad',
+                                prefixIcon: Icons.location_city_rounded,
+                              ),
+                              style: GoogleFonts.poppins(fontSize: 14),
+                              validator: IdValidators.city,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel('PIN code *'),
+                            TextFormField(
+                              controller: _pincodeController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(6),
+                              ],
+                              decoration: _inputDecoration(
+                                hintText: '380009',
+                                prefixIcon: Icons.pin_drop_outlined,
+                              ),
+                              style: GoogleFonts.poppins(fontSize: 14),
+                              validator: IdValidators.pincode,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _buildFieldLabel('State (Optional)'),
+                  TextFormField(
+                    controller: _stateController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: _inputDecoration(
+                      hintText: 'Gujarat',
+                      prefixIcon: Icons.map_outlined,
+                    ),
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    validator: IdValidators.optionalState,
                   ),
 
                   const SizedBox(height: 32),
@@ -479,6 +583,29 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
       ),
     );
   }
+
+  Widget _sectionTitle(IconData icon, String text) => Row(
+    children: [
+      Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          color: VendorColors.lightOrange,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Icon(icon, size: 17, color: VendorColors.primaryOrange),
+      ),
+      const SizedBox(width: 10),
+      Text(
+        text,
+        style: GoogleFonts.poppins(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: VendorColors.primaryText,
+        ),
+      ),
+    ],
+  );
 
   Widget _changeNote(String text) => Padding(
     padding: const EdgeInsets.only(top: 6),
