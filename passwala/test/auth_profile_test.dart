@@ -195,6 +195,27 @@ void main() {
       // Edit Profile: type a new email and save.
       await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
+
+      // Mobile number: "+91" is a fixed label, only the 10 digits edit.
+      final phoneField = find.widgetWithText(
+        TextField,
+        '10-digit mobile number',
+      );
+      expect(tester.widget<TextField>(phoneField).controller!.text, phone);
+      expect(find.text('+91'), findsOneWidget);
+      await tester.enterText(phoneField, '');
+      await tester.pump();
+      expect(find.text('+91'), findsOneWidget, reason: 'clearing keeps +91');
+      await tester.enterText(phoneField, '+91 98765-4321099');
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(phoneField).controller!.text,
+        '9198765432',
+        reason: 'digits only, at most 10',
+      );
+      await tester.enterText(phoneField, '');
+      await tester.pump();
+
       await tester.enterText(
         find.widgetWithText(TextField, 'Enter your email address'),
         email,

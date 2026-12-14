@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../constants/legal_texts.dart';
 import 'account_deactivation_screen.dart';
 import 'contact_support_screen.dart';
@@ -407,8 +408,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final emailController = TextEditingController(
       text: _emailAddress == 'Not added' ? '' : _emailAddress,
     );
+    // Only the 10 digits are editable; "+91" is a fixed label beside them,
+    // so clearing the number never deletes the country code.
+    final savedDigits = _mobileNumber.replaceAll(RegExp(r'\D'), '');
     final phoneController = TextEditingController(
-      text: _mobileNumber == 'Not added' ? '' : _mobileNumber,
+      text: savedDigits.length > 10
+          ? savedDigits.substring(savedDigits.length - 10)
+          : savedDigits,
     );
 
     showModalBottomSheet(
@@ -482,9 +488,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildModalTextField(
                 label: 'Mobile Number',
                 controller: phoneController,
-                hintText: 'Enter 10-digit mobile number',
+                hintText: '10-digit mobile number',
                 icon: Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
+                countryCode: '+91',
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
               ),
               const SizedBox(height: 22),
 
@@ -609,6 +620,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String hintText,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
+    String? countryCode,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -625,6 +638,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
           style: GoogleFonts.poppins(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
@@ -636,7 +650,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               fontSize: 12.5,
               color: AppColors.textMuted,
             ),
-            prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 18),
+            prefixIcon: countryCode == null
+                ? Icon(icon, color: AppColors.textSecondary, size: 18)
+                : Padding(
+                    padding: const EdgeInsets.only(left: 12, right: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, color: AppColors.textSecondary, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          countryCode,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 1,
+                          height: 20,
+                          color: const Color(0xFFE0E0E0),
+                        ),
+                      ],
+                    ),
+                  ),
             filled: true,
             fillColor: const Color(0xFFFAFAFA),
             contentPadding: const EdgeInsets.symmetric(

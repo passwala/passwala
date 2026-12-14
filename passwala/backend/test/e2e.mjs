@@ -404,8 +404,12 @@ try {
   await client.query(festivalsSql); // safe to run twice
   await client.query(`notify pgrst, 'reload schema'`);
   await new Promise((done) => setTimeout(done, 1500));
-  const fc = (await client.query(`select count(*) n from app_festivals`)).rows[0];
+  const fc = (await client.query(`select count(*) n, count(art) a, count(distinct art) d from app_festivals`)).rows[0];
   ok('festivals: seeded once (20 rows) when run twice', Number(fc.n) === 20, JSON.stringify(fc));
+  ok('festivals: every festival has a picture, each one its own', Number(fc.a) === 20 && Number(fc.d) === 19, JSON.stringify(fc));
+  const artDir = path.join(BACKEND, '..', 'assets', 'festivals');
+  const missingArt = (await client.query(`select distinct art from app_festivals`)).rows.map((x) => x.art).filter((a) => !fs.existsSync(path.join(artDir, `${a}.png`)));
+  ok('festivals: every picture is in the app', missingArt.length === 0, missingArt.join(','));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   await client.query(`insert into app_festivals (name, greeting, message, emoji, theme, starts_on, ends_on)
     values ('Test Navratri', 'Happy Navratri', 'Garba!', '💃', 'rose', $1::date - 3, $1::date + 3),
@@ -417,7 +421,16 @@ try {
   const names = (r.json?.festivals || []).map((f) => f.name);
   ok('festivals: today first, then the longer one; hidden and past left out',
     r.status === 200 && r.json.today === today && names[0] === 'Test Day' && names[1] === 'Test Navratri' && names.length === 2, JSON.stringify(r.json));
-  ok('festivals: card fields sent', r.json.festivals[0].greeting === 'Happy Test Day' && r.json.festivals[0].emoji === '🎉' && r.json.festivals[0].theme === 'royal');
+  ok('festivals: card fields sent', r.json.festivals[0].greeting === 'Happy Test Day' && r.json.festivals[0].emoji === '🎉' && r.json.festivals[0].theme === 'royal' && 'art' in r.json.festivals[0]);
+  // A database where the old festivals.sql (without pictures) was run.
+  await client.query(`alter table app_festivals rename column art to art_old`);
+  await client.query(`notify pgrst, 'reload schema'`);
+  await new Promise((done) => setTimeout(done, 1500));
+  r = await call('GET', '/festivals/today');
+  ok('festivals: still greets before the picture column exists', r.status === 200 && r.json.festivals[0]?.name === 'Test Day', JSON.stringify(r.json));
+  await client.query(`alter table app_festivals rename column art_old to art`);
+  await client.query(`notify pgrst, 'reload schema'`);
+  await new Promise((done) => setTimeout(done, 1500));
   let badDates = null;
   try { await client.query(`insert into app_festivals (name, greeting, starts_on, ends_on) values ('Bad', 'Bad', '2027-01-10', '2027-01-01')`); }
   catch (err) { badDates = err.message; }

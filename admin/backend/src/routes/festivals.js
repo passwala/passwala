@@ -6,7 +6,10 @@ import { cleanText, requireUuid } from '../lib/validate.js';
 import { audit } from '../services/audit.js';
 
 const router = express.Router();
-const FESTIVAL = 'id, name, greeting, message, emoji, theme, starts_on, ends_on, is_active, updated_at';
+const FESTIVAL = 'id, name, greeting, message, emoji, theme, art, starts_on, ends_on, is_active, updated_at';
+/** Pictures bundled in the app (passwala/assets/festivals/<key>.png). */
+export const ART = ['diwali', 'uttarayan', 'holi', 'navratri', 'janmashtami', 'ganesh', 'raksha', 'republic', 'independence',
+  'vasant', 'shivratri', 'ramnavami', 'gandhi', 'dussehra', 'dhanteras', 'saalmubarak', 'bhaidooj', 'christmas', 'newyear', 'celebrate'];
 export const THEMES = ['saffron', 'marigold', 'rose', 'royal', 'leaf', 'sky', 'tricolour'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -16,6 +19,9 @@ const indianToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kol
 function checkTable(result) {
   if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) {
     fail(503, 'Festivals are not set up yet. Run passwala/backend/database/festivals.sql in Supabase.');
+  }
+  if (result.error && ['42703', 'PGRST204'].includes(result.error.code)) {
+    fail(503, 'Festival pictures need the new festivals.sql. Run passwala/backend/database/festivals.sql in Supabase again.');
   }
   return check(result);
 }
@@ -55,6 +61,10 @@ function festivalPatch(b, current) {
   const end = out.ends_on ?? current?.ends_on;
   if (end < start) fail(400, 'The end date must be on or after the start date.');
   if ((new Date(end) - new Date(start)) / 86400000 > 15) fail(400, 'A festival can last at most 16 days.');
+  if (b.art !== undefined) {
+    if (b.art !== null && b.art !== '' && !ART.includes(b.art)) fail(400, 'Pick one of the pictures.');
+    out.art = b.art || null;
+  }
   if (typeof b.isActive === 'boolean') out.is_active = b.isActive;
   return out;
 }

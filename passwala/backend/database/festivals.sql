@@ -23,6 +23,12 @@ create table if not exists public.app_festivals (
   constraint app_festivals_name_start unique (name, starts_on)
 );
 
+-- Picture on the card: one of the illustrations bundled in the app
+-- (passwala/assets/festivals/<art>.png). Empty: the emoji is shown.
+alter table public.app_festivals add column if not exists art text;
+alter table public.app_festivals drop constraint if exists app_festivals_art;
+alter table public.app_festivals add constraint app_festivals_art check (art is null or art ~ '^[a-z0-9_]{2,30}$');
+
 create index if not exists app_festivals_days on public.app_festivals (starts_on, ends_on) where is_active;
 
 drop trigger if exists app_festivals_updated_at on public.app_festivals;
@@ -54,3 +60,14 @@ insert into public.app_festivals (name, greeting, message, emoji, theme, starts_
   ('Bhai Dooj',          'Happy Bhai Dooj',          'Love and blessings to every brother and sister.',                         '🪔', 'rose',      '2027-10-31', '2027-10-31'),
   ('Christmas',          'Merry Christmas',          'Joy, cake and warm wishes to you and your family.',                       '🎄', 'leaf',      '2027-12-25', '2027-12-25')
 on conflict (name, starts_on) do nothing;
+
+-- A picture for every festival above (only where none was picked yet).
+update public.app_festivals f set art = v.art
+from (values
+  ('Christmas', 'christmas'), ('New Year', 'newyear'), ('Uttarayan', 'uttarayan'), ('Republic Day', 'republic'),
+  ('Vasant Panchami', 'vasant'), ('Maha Shivratri', 'shivratri'), ('Holi', 'holi'), ('Ram Navami', 'ramnavami'),
+  ('Independence Day', 'independence'), ('Raksha Bandhan', 'raksha'), ('Janmashtami', 'janmashtami'),
+  ('Ganesh Chaturthi', 'ganesh'), ('Navratri', 'navratri'), ('Gandhi Jayanti', 'gandhi'), ('Dussehra', 'dussehra'),
+  ('Dhanteras', 'dhanteras'), ('Diwali', 'diwali'), ('Gujarati New Year', 'saalmubarak'), ('Bhai Dooj', 'bhaidooj')
+) as v(name, art)
+where f.name = v.name and f.art is null;

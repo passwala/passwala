@@ -125,6 +125,23 @@ class _FestivalGreetingCardState extends State<FestivalGreetingCard> {
     final greeting = f['greeting']?.toString() ?? 'Happy festival';
     final message = f['message']?.toString() ?? '';
     final title = _firstName.isEmpty ? '$greeting!' : '$greeting, $_firstName!';
+    // Picture picked in the admin panel: one of the bundled illustrations.
+    final art = f['art']?.toString() ?? '';
+    final hasArt = RegExp(r'^[a-z0-9_]{2,30}$').hasMatch(art);
+    final emojiTile = Container(
+      width: 58,
+      height: 58,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: theme.bands ? 0.85 : 0.24),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+      ),
+      child: Text(
+        f['emoji']?.toString() ?? '🎉',
+        style: const TextStyle(fontSize: 30),
+      ),
+    );
     return Semantics(
       container: true,
       label: '$title $message',
@@ -186,28 +203,10 @@ class _FestivalGreetingCardState extends State<FestivalGreetingCard> {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+                padding: EdgeInsets.fromLTRB(16, 16, hasArt ? 8 : 40, 16),
                 child: Row(
                   children: [
-                    Container(
-                      width: 58,
-                      height: 58,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(
-                          alpha: theme.bands ? 0.85 : 0.24,
-                        ),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: Text(
-                        f['emoji']?.toString() ?? '🎉',
-                        style: const TextStyle(fontSize: 30),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
+                    if (!hasArt) ...[emojiTile, const SizedBox(width: 14)],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,20 +250,43 @@ class _FestivalGreetingCardState extends State<FestivalGreetingCard> {
                         ],
                       ),
                     ),
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: IconButton(
-                        tooltip: 'Close',
-                        onPressed: _close,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: theme.ink.withValues(alpha: 0.85),
+                    if (hasArt) ...[
+                      const SizedBox(width: 6),
+                      Transform.rotate(
+                        angle: -0.07,
+                        child: Image.asset(
+                          'assets/festivals/$art.png',
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => emojiTile,
                         ),
                       ),
-                    ),
+                    ],
                   ],
+                ),
+              ),
+              Positioned(
+                top: 2,
+                right: 2,
+                child: IconButton(
+                  tooltip: 'Close',
+                  onPressed: _close,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: hasArt
+                        ? const Color(0xFF3A2A20).withValues(alpha: 0.75)
+                        : theme.ink.withValues(alpha: 0.85),
+                  ),
+                  style: hasArt
+                      ? IconButton.styleFrom(
+                          backgroundColor: Colors.white.withValues(alpha: 0.85),
+                          minimumSize: const Size(30, 30),
+                          padding: EdgeInsets.zero,
+                        )
+                      : null,
                 ),
               ),
             ],

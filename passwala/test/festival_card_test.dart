@@ -48,16 +48,18 @@ void main() {
 
   tearDown(() => server.close(force: true));
 
-  Map<String, dynamic> festival(String theme, {String? message}) => {
-    'id': 'f-$theme',
-    'name': 'Diwali',
-    'greeting': 'Happy Diwali',
-    'message':
-        message ??
-        'May the festival of lights bring joy and prosperity to your home.',
-    'emoji': '🪔',
-    'theme': theme,
-  };
+  Map<String, dynamic> festival(String theme, {String? message, String? art}) =>
+      {
+        'id': 'f-$theme',
+        'name': 'Diwali',
+        'greeting': 'Happy Diwali',
+        'message':
+            message ??
+            'May the festival of lights bring joy and prosperity to your home.',
+        'emoji': '🪔',
+        'theme': theme,
+        'art': art,
+      };
 
   Future<void> show(WidgetTester tester, {double width = 360}) async {
     tester.view.physicalSize = Size(width * 3, 800 * 3);
@@ -108,13 +110,19 @@ void main() {
   testWidgets('greets the customer by first name on a festival day', (
     tester,
   ) async {
-    festivals = [festival('marigold')];
+    festivals = [festival('marigold', art: 'diwali')];
     SharedPreferences.setMockInitialValues({
       'currentUser': jsonEncode({'id': 'u1', 'displayName': 'Karan Dave'}),
     });
     await show(tester);
     expect(find.text('Happy Diwali, Karan!'), findsOneWidget);
     expect(find.textContaining('festival of lights'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/festivals/diwali.png')),
+      findsOneWidget,
+      reason: 'the picture picked in the admin panel',
+    );
+    expect(find.text('🪔'), findsNothing, reason: 'picture replaces the emoji');
     expect(tester.takeException(), isNull);
     await shot(tester, 'festival_marigold');
   });
@@ -176,6 +184,46 @@ void main() {
       expect(find.text('PASSWALA WISHES YOU'), findsOneWidget, reason: theme);
       expect(tester.takeException(), isNull, reason: theme);
       await shot(tester, 'festival_320_$theme');
+    }
+  });
+
+  testWidgets('every festival picture shows on a small phone', (tester) async {
+    final keys =
+        Directory('assets/festivals')
+            .listSync()
+            .map((f) => f.uri.pathSegments.last)
+            .where((n) => n.endsWith('.png'))
+            .map((n) => n.replaceAll('.png', ''))
+            .toList()
+          ..sort();
+    expect(keys.length, 20);
+    final themes = FestivalTheme.all.keys.toList();
+    for (var i = 0; i < keys.length; i++) {
+      festivals = [
+        festival(
+          themes[i % themes.length],
+          art: keys[i],
+          message:
+              'Wishing you and your family a very happy, healthy and prosperous festival filled with light, sweets and smiles.',
+        ),
+      ];
+      SharedPreferences.setMockInitialValues({
+        'currentUser': jsonEncode({
+          'displayName': 'Shubhalakshmi Venkataraman',
+        }),
+      });
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, width: 320);
+      final image = AssetImage('assets/festivals/${keys[i]}.png');
+      expect(find.image(image), findsOneWidget, reason: keys[i]);
+      expect(tester.takeException(), isNull, reason: keys[i]);
+      if (_shotDir.isNotEmpty) {
+        await tester.runAsync(
+          () => precacheImage(image, tester.element(find.byType(Scaffold))),
+        );
+        await tester.pump();
+        await shot(tester, 'art_${keys[i]}');
+      }
     }
   });
 }

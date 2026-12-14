@@ -19,7 +19,12 @@ export function createApp() {
   app.use('/api', notFound);
 
   // The admin web panel (plain files, no build step).
-  app.use(pageHeaders, express.static(PUBLIC, { index: 'index.html', maxAge: '1h' }));
+  // no-cache: the browser keeps its copy but checks for a newer one every time,
+// so a new panel version shows without a hard refresh.
+app.use(pageHeaders, express.static(PUBLIC, {
+  index: 'index.html',
+  setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache'),
+}));
 
   app.use(notFound);
   app.use(errorHandler);
