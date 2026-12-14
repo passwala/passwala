@@ -280,7 +280,7 @@
   // ---------------------------------------------------------------- shell
   const NAV = [
     ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders']]],
-    ['PEOPLE', [['users', 'Customers', 'users'], ['vendors', 'Businesses', 'vendors']]],
+    ['PEOPLE', [['users', 'Customers', 'users'], ['vendors', 'Businesses', 'vendors', 'waitingVendors']]],
     ['LISTINGS', [['shops', 'Shops', 'shops'], ['products', 'Products', 'products'], ['services', 'Services', 'services'], ['events', 'Events', 'events']]],
     ['CARE', [['tickets', 'Support', 'tickets', 'openTickets'], ['reviews', 'Reviews', 'reviews'], ['categories', 'Categories', 'categories'], ['festivals', 'Festivals', 'festivals'], ['messages', 'Send message', 'messages']]],
     ['SETTINGS', [['team', 'Team & activity', 'team', null, 'owner'], ['account', 'My account', 'account']]],
@@ -329,7 +329,7 @@
     } catch { /* shown elsewhere */ }
   }
   function setCounts(d) {
-    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets };
+    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets, waitingVendors: d.waitingVendors };
     for (const el of document.querySelectorAll('[data-count]')) {
       const n = state.counts[el.dataset.count] || 0;
       el.hidden = n === 0;
@@ -352,9 +352,13 @@
     const page = PAGES[name] || PAGES.dashboard;
     for (const a of document.querySelectorAll('.side a.item')) a.classList.toggle('on', a.dataset.route === (PAGES[name] ? name : 'dashboard'));
     $('#page-actions').replaceChildren();
-    $('#content').replaceChildren();
+    // Each visit gets its own box. A page that is still loading (the
+    // dashboard on a slow connection) keeps writing into its old box, which
+    // is no longer on screen, instead of over the page opened after it.
+    const root = h('div', { class: 'page-root' });
+    $('#content').replaceChildren(root);
     window.scrollTo(0, 0);
-    page($('#content'));
+    page(root);
   }
   function setTitle(title, sub, ...actions) {
     $('#page-title').textContent = title;
@@ -468,7 +472,7 @@
           stat('hero', 'rupee', money(d.amountToday), 'Earned today', `${money(d.amount14)} in 14 days`, '#/bookings'),
           stat('t-blue', 'bookings', num(d.bookingsToday), 'Bookings today', `${num(d.openOrders)} still open`, '#/bookings'),
           stat('t-green', 'users', num(d.users), 'Customers', `+${num(d.usersToday)} today`, '#/users'),
-          stat('t-purple', 'vendors', num(d.vendors), 'Businesses', d.suspendedVendors ? `${num(d.suspendedVendors)} suspended` : 'All active', '#/vendors'),
+          stat('t-purple', 'vendors', num(d.vendors), 'Businesses', d.waitingVendors ? `${num(d.waitingVendors)} waiting for approval` : d.suspendedVendors ? `${num(d.suspendedVendors)} suspended` : 'All active', '#/vendors'),
           stat('t-orange', 'shops', num(d.shops), 'Live shops', `${num(d.products)} products`, '#/shops'),
           stat('t-blue', 'services', num(d.services), 'Live services', null, '#/services'),
           stat('t-purple', 'events', num(d.upcomingEvents), 'Upcoming events', null, '#/events'),
@@ -724,21 +728,29 @@
 
   // ---------------------------------------------------------------- businesses
   const typeLabel = (t) => ({ shop: 'Shop', service: 'Services', event: 'Events' }[t] || t);
+  const STEP_LABEL = { owner: 'Owner details', business: 'Business details', address: 'Full address', identity: 'Aadhaar', email: 'Verified email', photo: 'Business photo' };
+  /** Account state for the list and the drawer: suspended wins, then approval. */
+  const vendorBadge = (v) => (v.status !== 'active' ? ['Suspended', 't-red']
+    : v.approval === 'pending' ? ['Waiting approval', 't-orange']
+      : v.approval === 'incomplete' ? [`Profile ${v.profile_percent}%`, 't-gray']
+        : ['Active', 't-green']);
   PAGES.vendors = (root) => {
     setTitle('Businesses', 'Shops, service providers and event organisers on Passwala Business.');
     root.append(listView({
       endpoint: '/vendors', key: 'vendors', searchPlaceholder: 'Search business, owner, phone or email', empty: 'No businesses yet.', emptyIcon: 'vendors',
       filters: [
-        { type: 'chips', key: 'status', value: '', options: [['', 'All'], ['active', 'Active'], ['suspended', 'Suspended']] },
+        { type: 'chips', key: 'status', value: state.counts?.waitingVendors ? 'pending' : '', options: [['', 'All'], ['pending', 'Waiting approval'], ['incomplete', 'Profile incomplete'], ['active', 'Active'], ['suspended', 'Suspended']] },
         { type: 'select', key: 'type', value: '', label: 'Type', options: [['', 'All types'], ['shop', 'Shops'], ['service', 'Services'], ['event', 'Events']] },
       ],
       columns: [
-        { label: 'Business', render: (v) => twoLine(v.business_name, v.full_name, h('div', { class: 'avatar' }, initials(v.business_name))) },
+        { label: 'Business', render: (v) => twoLine(v.business_name, v.full_name, v.photo_url ? h('img', { class: 'avatar', src: v.photo_url, alt: '' }) : h('div', { class: 'avatar' }, initials(v.business_name))) },
         { label: 'Type', hideSm: true, render: (v) => typeLabel(v.vendor_type) },
         { label: 'Phone', render: (v) => phoneFmt(v.phone) },
         { label: 'City', hideSm: true, render: (v) => v.city || '-' },
         { label: 'Joined', hideSm: true, render: (v) => date(v.created_at) },
-        { label: 'Status', render: (v) => badge(v.status === 'active' ? ['Active', 't-green'] : ['Suspended', 't-red']) },
+        { label: 'Status', render: (v) => v.approval === 'pending' && v.status === 'active'
+          ? h('div', {}, badge(vendorBadge(v)), h('small', { class: 'muted', style: 'display:block;margin-top:3px' }, `opens by itself at ${timeFmt.format(new Date(v.auto_approve_at))}`))
+          : badge(vendorBadge(v)) },
       ],
       onRow: (v, reload) => openVendor(v.id, reload),
     }).el);
@@ -764,6 +776,22 @@
         reload?.(); openVendor(v.id, reload);
       }
     } }, icon(active ? 'block' : 'check', 'sm'), active ? 'Suspend' : 'Activate');
+    const approve = v.approval === 'pending' && active ? h('button', { class: 'btn success', onclick: async (e) => {
+      const ok = await modal({ title: `Approve ${v.business_name}?`, text: 'Their Passwala Business app opens the dashboard. They can add shops, products, services and events.', confirm: 'Approve' });
+      if (!ok) return;
+      const out = await act(e.currentTarget, () => api('POST', `/vendors/${v.id}/approve`), 'Business approved.');
+      if (out) {
+        if (state.counts?.waitingVendors) setCounts({ ...state.counts, waitingVendors: state.counts.waitingVendors - 1 });
+        reload?.(); openVendor(v.id, reload);
+      }
+    } }, icon('check', 'sm'), 'Approve') : null;
+    const approvalBox = v.approval === 'pending'
+      ? h('div', { class: 'note-box approve-box' }, h('b', {}, 'Waiting for your approval'),
+        `Sent ${ago(v.submitted_at)}. If nobody approves it, it opens by itself at ${dateTime(v.auto_approve_at)}.`)
+      : v.approval === 'incomplete'
+        ? h('div', { class: 'note-box' }, h('b', {}, `Profile ${v.profile_percent}% done`),
+          `Still missing: ${v.profile_missing.map((s) => STEP_LABEL[s] || s).join(', ')}. They can send it for approval when it is 100%.`)
+        : v.approved_at ? h('div', { class: 'muted' }, `Approved ${v.approved_by === 'auto' ? 'automatically ' : ''}${ago(v.approved_at)}.`) : null;
     const listing = (ic, name, sub, on) => h('div', { class: 'row' }, h('div', { class: 'thumb' }, icon(ic, 'sm')),
       h('div', { class: 'grow' }, h('b', {}, name), h('small', {}, sub)), badge(on ? ['Live', 't-green'] : ['Hidden', 't-red']));
     const items = [
@@ -774,9 +802,11 @@
     drawer({
       title: v.business_name,
       subtitle: `${typeLabel(v.vendor_type)} · joined ${date(v.created_at)}`,
-      head: h('div', { class: 'avatar', style: 'width:46px;height:46px;font-size:16px' }, initials(v.business_name)),
+      head: v.photo_url ? h('img', { class: 'avatar', src: v.photo_url, alt: '', style: 'width:46px;height:46px' }) : h('div', { class: 'avatar', style: 'width:46px;height:46px;font-size:16px' }, initials(v.business_name)),
       body: [
-        h('div', { class: 'chips' }, badge(active ? ['Active', 't-green'] : ['Suspended', 't-red']), v.email_verified_at ? badge(['Email verified', 't-blue']) : null),
+        h('div', { class: 'chips' }, badge(vendorBadge(v)), v.email_verified_at ? badge(['Email verified', 't-blue']) : null),
+        approvalBox,
+        v.photo_url ? h('img', { class: 'vendor-photo', src: v.photo_url, alt: 'Business photo' }) : null,
         h('div', { class: 'facts' },
           fact('Owner', v.full_name), fact('Phone', phoneFmt(v.phone)), fact('Email', v.email),
           fact('GST number', v.gst_number), fact('Licence number', v.licence_number),
@@ -786,7 +816,7 @@
           h('div', { class: 'note-box' }, v.address_line ? [v.address_line, [v.city, v.state, v.pincode].filter(Boolean).join(', ')].join('\n') : 'Not added yet.')),
         h('div', {}, h('p', { class: 'section-title' }, `Listings (${items.length})`), items.length ? h('div', { class: 'rows' }, items) : h('div', { class: 'muted' }, 'Nothing listed yet.')),
       ],
-      foot: [btn],
+      foot: [approve, btn],
     });
   }
 
@@ -992,16 +1022,23 @@
     ['saffron', 'Saffron'], ['marigold', 'Marigold'], ['rose', 'Rose'], ['royal', 'Royal'],
     ['leaf', 'Leaf'], ['sky', 'Sky'], ['tricolour', 'Tricolour'],
   ];
+  // Pictures bundled in the customer app (same files in /festivals/).
+  const FEST_ART = ['diwali', 'uttarayan', 'holi', 'navratri', 'janmashtami', 'ganesh', 'raksha', 'republic', 'independence',
+    'vasant', 'shivratri', 'ramnavami', 'gandhi', 'dussehra', 'dhanteras', 'saalmubarak', 'bhaidooj', 'christmas', 'newyear', 'celebrate'];
+  const festArt = (key, cls) => h('img', { class: cls, src: `festivals/${key}.png`, alt: '' });
+  const festDot = (f) => h('div', { class: `fest-dot fest-${f.theme || 'saffron'}` }, f.art ? festArt(f.art, 'fest-dot-art') : f.emoji);
   const festDays = (f) => (f.starts_on === f.ends_on ? date(f.starts_on) : `${date(f.starts_on)} to ${date(f.ends_on)}`);
 
   /** The card exactly as the customer app shows it on Home. */
   function festivalCard(f) {
-    return h('div', { class: `fest-card fest-${f.theme || 'saffron'}` },
+    return h('div', { class: `fest-card fest-${f.theme || 'saffron'}${f.art ? ' has-art' : ''}` },
       h('div', { class: 'fest-glow' }),
-      h('div', { class: 'fest-emoji' }, f.emoji || '🎉'),
+      f.art ? null : h('div', { class: 'fest-emoji' }, f.emoji || '🎉'),
       h('div', { class: 'grow' },
+        h('div', { class: 'fest-kicker' }, 'PASSWALA WISHES YOU'),
         h('div', { class: 'fest-greet' }, `${f.greeting || 'Happy Festival'}, Asha!`),
         h('div', { class: 'fest-msg' }, f.message || 'Your wishes show here.')),
+      f.art ? festArt(f.art, 'fest-art') : null,
       h('div', { class: 'fest-x' }, '×'));
   }
 
@@ -1023,7 +1060,7 @@
         list.replaceChildren(...(out.festivals.length ? out.festivals.map((f) => {
           const live = f.is_active && f.starts_on <= today && f.ends_on >= today;
           return h('div', { class: 'fest-row' },
-            h('div', { class: `fest-dot fest-${f.theme}` }, f.emoji),
+            festDot(f),
             h('div', { class: 'grow' },
               h('div', { class: 'main-text' }, f.name, live ? h('span', { class: 'badge t-green', style: 'margin-left:8px' }, 'Showing today') : null),
               h('div', { class: 'sub-text' }, `${f.greeting} · ${festDays(f)}`)),
@@ -1034,7 +1071,7 @@
     }
 
     function edit(f) {
-      const v = f ? { ...f } : { name: '', greeting: '', message: '', emoji: '🎉', theme: 'saffron', starts_on: '', ends_on: '' };
+      const v = f ? { ...f } : { name: '', greeting: '', message: '', emoji: '🎉', theme: 'saffron', art: 'celebrate', starts_on: '', ends_on: '' };
       const preview = h('div');
       const sync = () => preview.replaceChildren(festivalCard(v));
       const input = (key, label, attrs = {}) => {
@@ -1053,8 +1090,18 @@
         type: 'button', class: `fest-swatch fest-${k}${v.theme === k ? ' on' : ''}`, title: label, 'aria-label': label,
         onclick: (e) => { v.theme = k; swatches.querySelectorAll('.fest-swatch').forEach((s) => s.classList.toggle('on', s === e.currentTarget)); sync(); },
       })));
+      const arts = h('div', { class: 'fest-arts' },
+        h('button', { type: 'button', class: `fest-pick none${v.art ? '' : ' on'}`, 'data-art': '', title: 'No picture: show the emoji' }, 'Emoji'),
+        FEST_ART.map((k) => h('button', { type: 'button', class: `fest-pick${v.art === k ? ' on' : ''}`, 'data-art': k, title: k, 'aria-label': k }, festArt(k, ''))));
+      arts.addEventListener('click', (e) => {
+        const b = e.target.closest('.fest-pick');
+        if (!b) return;
+        v.art = b.dataset.art || null;
+        arts.querySelectorAll('.fest-pick').forEach((x) => x.classList.toggle('on', x === b));
+        sync();
+      });
       const save = h('button', { class: 'btn primary', onclick: async (e) => {
-        const body = { name: v.name, greeting: v.greeting, message: v.message, emoji: v.emoji, theme: v.theme, startsOn: v.starts_on, endsOn: v.ends_on || v.starts_on };
+        const body = { name: v.name, greeting: v.greeting, message: v.message, emoji: v.emoji, theme: v.theme, art: v.art || null, startsOn: v.starts_on, endsOn: v.ends_on || v.starts_on };
         const out = await act(e.currentTarget, () => (f ? api('PATCH', `/festivals/${f.id}`, body) : api('POST', '/festivals', body)), f ? 'Festival saved.' : 'Festival added.');
         if (out) { closeDrawer(); load(); }
       } }, f ? 'Save' : 'Add festival');
@@ -1065,9 +1112,10 @@
       sync();
       drawer({
         title: f ? f.name : 'New festival', subtitle: f ? festDays(f) : 'Shows on the Home screen on these days',
-        head: h('div', { class: `fest-dot fest-${v.theme}` }, v.emoji),
+        head: festDot(v),
         body: h('div', { style: 'display:grid;gap:14px' },
           h('p', { class: 'section-title', style: 'margin:0' }, 'Preview in the app'), preview,
+          h('div', { class: 'field' }, 'Picture', arts),
           nameF, greetF, msgF,
           h('div', { class: 'grid-2', style: 'gap:12px' }, startF, endF),
           h('div', { class: 'grid-2', style: 'gap:12px;align-items:end' }, emojiF,
@@ -1132,7 +1180,7 @@
       } catch (e) { team.replaceChildren(h('div', { class: 'empty' }, e.message)); }
     }
     const ACTIONS = {
-      login: 'Logged in', block_user: 'Blocked a customer', unblock_user: 'Unblocked a customer', suspend_vendor: 'Suspended a business', activate_vendor: 'Activated a business',
+      login: 'Logged in', block_user: 'Blocked a customer', unblock_user: 'Unblocked a customer', suspend_vendor: 'Suspended a business', approve_vendor: 'Approved a business', activate_vendor: 'Activated a business',
       hide_shop: 'Hid a shop', show_shop: 'Showed a shop', hide_service: 'Hid a service', show_service: 'Showed a service', hide_event: 'Hid an event', show_event: 'Showed an event',
       product_in_stock: 'Marked in stock', product_out_of_stock: 'Marked out of stock', booking_confirmed: 'Confirmed a booking', booking_in_progress: 'Started a booking',
       booking_completed: 'Completed a booking', booking_cancelled: 'Cancelled a booking', update_ticket: 'Answered a request', delete_review: 'Deleted a review',

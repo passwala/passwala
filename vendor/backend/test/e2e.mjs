@@ -117,6 +117,8 @@ process.env.SMTP_HOST = ''; // never send real email from tests
 process.env.BREVO_API_KEY = '';
 process.env.NODE_ENV = 'test';
 
+// App tests (SERVE=1) do not wait 30 minutes: accounts open 3 seconds after they are sent.
+if (process.env.SERVE) process.env.VENDOR_AUTO_APPROVE_MINUTES ||= '0.05';
 // Both real apps, exactly as their server.js files build them.
 const vendorApp = (await import('../src/app.js')).createApp().listen(VENDOR_PORT);
 const customerApp = (await import(pathToFileURL(path.join(CUSTOMER_BACKEND, 'src/app.js')).href)).createApp().listen(CUSTOMER_PORT);
@@ -296,8 +298,38 @@ try {
   ok('right OTP changes the number', r.status === 200 && r.json.vendor.phone === '9811100055', show(r));
   await client.query(`update app_vendors set phone = $1 where phone = '9811100055'`, [PHONE]);
 
-  // ------------------------------------------------------------- shop + products
+  // ------------------------------------------------------------- 100% profile, then approval
+  r = await v('GET', '/me', null, token);
+  ok('new account starts "incomplete": state of the address and business photo missing', r.json.vendor.approval.state === 'incomplete'
+    && r.json.vendor.profile.missing.join() === 'address,photo' && r.json.vendor.profile.percent === 67, show(r));
+  r = await v('PATCH', '/me', { address: { addressLine: '12 Law Garden Road', city: 'Ahmedabad', state: 'Gujarat', pincode: '380006' } }, token);
+  ok('state added: address step done', r.status === 200 && r.json.vendor.profile.missing.join() === 'photo' && r.json.vendor.profile.percent === 83, show(r));
   r = await v('GET', '/categories?kind=shop', null, token);
+  ok('shops and products stay closed until approved', r.status === 403 && r.json.approval === 'incomplete', show(r));
+  r = await v('GET', '/dashboard', null, token); ok('dashboard data closed too', r.status === 403);
+  r = await v('POST', '/me/submit', null, token); ok('cannot submit a profile that is not 100%', r.status === 400, show(r));
+  r = await v('PATCH', '/me', { photoUrl: 'https://evil.example.com/a.png' }, token);
+  ok('business photo must be one this vendor uploaded', r.status === 400, show(r));
+  const logoPng = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.randomBytes(120)]);
+  r = await v('POST', '/uploads', { image: logoPng.toString('base64') }, token);
+  ok('photo upload works before approval', r.status === 201, show(r));
+  r = await v('PATCH', '/me', { photoUrl: r.json.url }, token);
+  ok('business photo saved: profile 100%', r.status === 200 && r.json.vendor.profile.percent === 100 && r.json.vendor.photoUrl.endsWith('.png'), show(r));
+  r = await v('POST', '/me/submit', null, token);
+  const waitMs = new Date(r.json?.vendor?.approval?.autoApproveAt) - new Date(r.json?.vendor?.approval?.submittedAt);
+  ok('submitted: waiting for approval, opens by itself 30 minutes later', r.status === 200 && r.json.vendor.approval.state === 'pending'
+    && waitMs === 30 * 60 * 1000, show(r));
+  r = await v('GET', '/categories?kind=shop', null, token);
+  ok('still closed while waiting', r.status === 403 && r.json.approval === 'pending', show(r));
+  r = await v('POST', '/me/submit', null, token); ok('submitting again changes nothing', r.json.vendor.approval.state === 'pending');
+  await client.query(`update app_vendors set submitted_at = now() - interval '31 minutes' where id = $1`, [me.id]);
+  r = await v('GET', '/me', null, token);
+  ok('nobody approved in 30 minutes: approved by itself', r.json.vendor.approval.state === 'approved' && r.json.vendor.approval.approvedBy === 'auto', show(r));
+  const saved = (await client.query('select approved_at, approved_by from app_vendors where id = $1', [me.id])).rows[0];
+  ok('automatic approval saved for the admin panel', saved.approved_at && saved.approved_by === 'auto', JSON.stringify(saved));
+  r = await v('GET', '/categories?kind=shop', null, token); ok('approved: shops and products open', r.status === 200, show(r));
+
+  // ------------------------------------------------------------- shop + products  r = await v('GET', '/categories?kind=shop', null, token);
   ok('shop categories', r.status === 200 && r.json.categories.length === 9, show(r));
   const grocery = r.json.categories.find((x) => x.name === 'Grocery').id;
   const eventCat = (await v('GET', '/categories?kind=event', null, token)).json.categories[0].id;
@@ -341,6 +373,7 @@ try {
   const other = await signUp('9811122233', { email: 'other@example.com', businessName: 'Other Shop', aadhaarNumber: validAadhaar('34567890123') });
   ok('second vendor signs up', other.status === 200, show(other));
   const otherToken = other.json.token;
+  await client.query(`update app_vendors set submitted_at = now(), approved_at = now(), approved_by = 'test' where id = $1`, [other.json.vendor.id]);
   r = await v('PATCH', `/shops/${shop.id}`, { name: 'Hacked' }, otherToken); ok('other vendor cannot edit my shop', r.status === 404);
   r = await v('PATCH', `/products/${dal.id}`, { price: 1 }, otherToken); ok('other vendor cannot edit my product', r.status === 404);
   r = await v('DELETE', `/products/${dal.id}`, null, otherToken); ok('other vendor cannot delete my product', r.status === 404);
@@ -437,7 +470,7 @@ try {
   ok('non-image refused', r.status === 400, show(r));
   r = await v('POST', '/uploads', { image: `data:image/png;base64,${png.toString('base64')}` }, token);
   ok('photo uploaded to the vendor folder', r.status === 201 && r.json.url.includes(`/vendor-media/${me.id}/`) && r.json.url.endsWith('.png')
-    && uploads.length === 1 && uploads[0].size === png.length && buckets.includes('vendor-media'), show(r));
+    && uploads.at(-1).size === png.length && buckets.includes('vendor-media'), show(r));
   r = await v('POST', '/uploads', { image: Buffer.concat([png, Buffer.alloc(2.1 * 1024 * 1024)]).toString('base64') }, token);
   ok('photo over 2 MB refused', r.status === 413, show(r));
   r = await v('POST', `/shops/${shop.id}/products`, { name: 'Photo test', price: 10, imageUrl: 'javascript:alert(1)' }, token);
@@ -452,13 +485,16 @@ try {
 
   // ------------------------------------------------------------- database without the address columns
   // A live database where vendor_schema.sql was not re-run yet.
-  await client.query('alter table app_vendors drop column address_line, drop column city, drop column state, drop column pincode');
+  await client.query('alter table app_vendors drop column address_line, drop column city, drop column state, drop column pincode, drop column photo_url, drop column submitted_at, drop column approved_at, drop column approved_by');
   await client.query("notify pgrst, 'reload schema'");
   await new Promise((done) => setTimeout(done, 1500));
   r = await signUp('9822233344', { email: 'old.db@example.com', businessName: 'Old DB Store', aadhaarNumber: validAadhaar('45678901234') });
   ok('sign-up still works before the address columns exist', r.status === 200 && r.json.vendor?.address == null, show(r));
   r = await v('PATCH', '/me', { address: { addressLine: '12 Law Garden Road', city: 'Ahmedabad', pincode: '380006' } }, r.json.token);
   ok('address edit says it is not available yet (no crash)', r.status === 503, show(r));
+  r = await signUp('9822233355', { email: 'old.db2@example.com', businessName: 'Old DB Two', aadhaarNumber: validAadhaar('56789012345') });
+  r = await v('GET', '/categories?kind=shop', null, r.json.token);
+  ok('before the approval columns exist, accounts are not blocked', r.status === 200, show(r));
   await client.query(vendorSchema); // put the columns back
 } catch (err) {
   ok('test run finished without crashing', false, err.stack);

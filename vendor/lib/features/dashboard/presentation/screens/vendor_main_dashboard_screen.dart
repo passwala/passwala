@@ -373,15 +373,23 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                             color: VendorColors.primaryText,
                           ),
                         ),
+                        const SizedBox(width: 12),
                         const Spacer(),
-                        TextButton.icon(
-                          onPressed: _navigateToCategoryDashboard,
-                          iconAlignment: IconAlignment.end,
-                          icon: const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 16,
+                        Flexible(
+                          flex: 3,
+                          child: TextButton.icon(
+                            onPressed: _navigateToCategoryDashboard,
+                            iconAlignment: IconAlignment.end,
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              '${_draft.vendorType.title} hub',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          label: Text('${_draft.vendorType.title} hub'),
                         ),
                       ],
                     ),

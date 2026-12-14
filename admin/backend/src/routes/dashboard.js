@@ -3,6 +3,7 @@ import express from 'express';
 import { db } from '../config/supabase.js';
 import { check, handle } from '../lib/http.js';
 import { countOf, startOfIndianDay } from '../lib/query.js';
+import { AUTO_APPROVE_MINUTES } from '../lib/approval.js';
 
 const router = express.Router();
 
@@ -32,6 +33,11 @@ router.get('/dashboard', handle(async (req, res) => {
     countOf('app_bookings', (q) => q.in('status', ['pending', 'confirmed', 'in_progress'])),
     countOf('app_support_tickets', (q) => q.neq('status', 'resolved')),
   ]);
+
+  // Businesses that sent their profile and wait for approval (0 before the
+  // approval columns exist).
+  const cutoff = new Date(Date.now() - AUTO_APPROVE_MINUTES * 60 * 1000).toISOString();
+  const waitingVendors = await countOf('app_vendors', (q) => q.is('approved_at', null).gt('submitted_at', cutoff)).catch(() => 0);
 
   // Daily bookings and earnings (not cancelled) for the last 14 days.
   const recent = check(await db.from('app_bookings').select('created_at, total, status')
@@ -63,7 +69,7 @@ router.get('/dashboard', handle(async (req, res) => {
   res.json({
     success: true,
     dashboard: {
-      users, usersToday, blockedUsers, vendors, suspendedVendors, shops, products, services,
+      users, usersToday, blockedUsers, vendors, suspendedVendors, waitingVendors, shops, products, services,
       upcomingEvents, bookings, bookingsToday, openOrders, openTickets, amountToday, amount14,
       series,
       latestBookings: check(latestBookings),

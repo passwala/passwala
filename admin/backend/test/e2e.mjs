@@ -145,7 +145,8 @@ async function vendorSignUp(phone, businessName, aadhaarPrefix) {
 async function seedActivity() {
   const vend = await vendorSignUp('9811100001', 'Shree Krishna Kirana', '23456789012');
   const vToken = vend.json.token;
-  const grocery = (await v('GET', '/categories?kind=shop', null, vToken)).json.categories.find((x) => x.name === 'Grocery').id;
+  // This sample business is already approved.
+  await client.query(`update app_vendors set submitted_at = now(), approved_at = now(), approved_by = 'test' where id = $1`, [vend.json.vendor.id]);  const grocery = (await v('GET', '/categories?kind=shop', null, vToken)).json.categories.find((x) => x.name === 'Grocery').id;
   const shop = (await v('POST', '/shops', { name: 'Shree Krishna Kirana', categoryId: grocery, address: 'CG Road', city: 'Ahmedabad', deliveryFee: 20 }, vToken)).json.shop;
   const dal = (await v('POST', `/shops/${shop.id}/products`, { name: 'Toor Dal', unit: '1 kg', price: 155, mrp: 175 }, vToken)).json.product;
   const eventCat = (await v('GET', '/categories?kind=event', null, vToken)).json.categories[0].id;
@@ -160,7 +161,12 @@ async function seedActivity() {
   const tickets = (await c('POST', '/bookings', { kind: 'event', eventId: event.id, quantity: 3, paymentMethod: 'wallet' }, cToken)).json.booking;
   const support = (await c('POST', '/support/tickets', { subject: 'Order late', description: 'My dal order is late by 2 hours.' }, cToken)).json.ticket;
   const review = (await c('POST', '/reviews', { targetType: 'shop', targetId: shop.id, rating: 1, comment: 'Spam spam buy now' }, cToken)).json.review;
-  return { vToken, shop, dal, event, cToken, me, order, tickets, support, review };
+  // One that sent its full profile and waits for approval, one still filling it in.
+  const waiting = await vendorSignUp('9811100002', 'Maa Ambe Tailors', '34567890123');
+  await client.query(`update app_vendors set state = 'Gujarat', email = 'ambe@example.com', email_verified_at = now(),
+    photo_url = 'https://example.com/ambe.png', submitted_at = now() - interval '5 minutes' where id = $1`, [waiting.json.vendor.id]);
+  const filling = await vendorSignUp('9811100003', 'Rang Decor Events', '45678901234');
+  return { vToken, shop, dal, event, cToken, me, order, tickets, support, review, waiting, filling };
 }
 
 const festivalsSql = fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/festivals.sql'), 'utf8');
@@ -206,6 +212,7 @@ try {
   r = await a('POST', '/auth/login', { email: OWNER.email.toUpperCase(), password: OWNER.password });
   ok('first login creates the owner from ADMIN_EMAIL / ADMIN_PASSWORD', r.status === 200 && r.json.admin.role === 'owner' && r.json.token, show(r));
   let token = r.json.token;
+  const ownerId = r.json.admin?.id;
   ok('no password hash sent to the browser', !JSON.stringify(r.json).includes('scrypt'));
   r = await a('GET', '/me', null, token);
   ok('me', r.status === 200 && r.json.admin.email === OWNER.email, show(r));
@@ -242,11 +249,11 @@ try {
   // ------------------------------------------------------------- dashboard
   r = await a('GET', '/dashboard', null, token);
   const d = r.json?.dashboard;
-  ok('dashboard counts', r.status === 200 && d.users === 1 && d.vendors === 1 && d.bookings === 2 && d.openTickets === 1
+  ok('dashboard counts', r.status === 200 && d.users === 1 && d.vendors === 3 && d.waitingVendors === 1 && d.bookings === 2 && d.openTickets === 1
     && d.bookingsToday === 2 && d.shops >= 4 && d.upcomingEvents >= 1, show(r));
   ok('dashboard 14-day chart includes today', d.series.length === 14 && d.series.at(-1).bookings === 2
     && d.amountToday === Number(act.order.total) + Number(act.tickets.total), JSON.stringify(d.series.at(-1)));
-  ok('dashboard latest lists', d.latestBookings.length === 2 && d.latestVendors[0].business_name === 'Shree Krishna Kirana'
+  ok('dashboard latest lists', d.latestBookings.length === 2 && d.latestVendors.some((x) => x.business_name === 'Shree Krishna Kirana')
     && d.latestTickets[0].subject === 'Order late', show(r));
 
   // ------------------------------------------------------------- customers
@@ -361,12 +368,35 @@ try {
   r = await a('PATCH', `/vendors/${vendorId}`, { status: 'active' }, token);
   ok('reactivate a business', r.status === 200 && r.json.vendor.status === 'active', show(r));
 
+  // ------------------------------------------------------------- approving new businesses
+  r = await a('GET', '/dashboard', null, token);
+  ok('dashboard counts businesses waiting for approval', r.json.dashboard.waitingVendors === 1, show(r));
+  r = await a('GET', '/vendors?status=pending', null, token);
+  const waitRow = r.json.vendors?.[0];
+  ok('"Waiting approval" filter lists it with its automatic time', r.json.vendors.length === 1 && waitRow.business_name === 'Maa Ambe Tailors'
+    && waitRow.approval === 'pending' && waitRow.profile_percent === 100
+    && Math.abs(new Date(waitRow.auto_approve_at) - Date.now() - 25 * 60 * 1000) < 60 * 1000, show(r));
+  r = await a('GET', '/vendors?status=incomplete', null, token);
+  ok('"Profile incomplete" filter lists what is missing', r.json.vendors.length === 1 && r.json.vendors[0].approval === 'incomplete'
+    && r.json.vendors[0].profile_missing.includes('photo'), show(r));
+  r = await a('POST', `/vendors/${r.json.vendors[0].id}/approve`, null, token);
+  ok('cannot approve a profile that is not finished', r.status === 400, show(r));
+  r = await v('GET', '/categories?kind=shop', null, act.waiting.json.token);
+  ok('VENDOR APP: waiting business cannot add shops yet', r.status === 403, show(r));
+  r = await a('POST', `/vendors/${waitRow.id}/approve`, null, token);
+  ok('approve a business', r.status === 200 && r.json.vendor.approval === 'approved' && r.json.vendor.approved_by === 'admin', show(r));
+  ok('approval saved with the admin who approved', (await client.query('select approved_by from app_vendors where id = $1', [waitRow.id])).rows[0].approved_by === ownerId);
+  r = await v('GET', '/me', null, act.waiting.json.token);
+  ok('VENDOR APP: approved by the admin, dashboard opens', r.json.vendor.approval.state === 'approved' && r.json.vendor.approval.approvedBy === 'admin', show(r));
+  r = await v('GET', '/categories?kind=shop', null, act.waiting.json.token);
+  ok('VENDOR APP: approved business can add shops', r.status === 200, show(r));
+
   // ------------------------------------------------------------- festivals
   r = await a('GET', '/festivals', null, token);
   ok('festivals: clear message before festivals.sql is run', r.status === 503 && /festivals\.sql/.test(r.json?.error), show(r));
   await loadFestivals();
   r = await a('GET', '/festivals?when=all', null, token);
-  ok('festivals: the 2026-27 list is there', r.status === 200 && r.json.festivals.some((f) => f.name === 'Diwali' && f.starts_on === '2027-10-28'), show(r));
+  ok('festivals: the 2026-27 list is there', r.status === 200 && r.json.festivals.some((f) => f.name === 'Diwali' && f.starts_on === '2027-10-28' && f.art === 'diwali'), show(r));
   const today = r.json.today;
   r = await a('POST', '/festivals', { name: 'Holi', greeting: 'Happy Holi', startsOn: '2027-03-21', endsOn: '2027-03-22' }, token);
   ok('festivals: same festival on the same date refused', r.status === 409, show(r));
@@ -376,12 +406,17 @@ try {
   ok('festivals: end before start refused', r.status === 400, show(r));
   r = await a('POST', '/festivals', { name: 'Bad', greeting: 'Bad', startsOn: today, emoji: '<b>' }, token);
   ok('festivals: emoji must be an emoji', r.status === 400, show(r));
+  r = await a('POST', '/festivals', { name: 'Bad', greeting: 'Bad', startsOn: today, art: '../logo' }, token);
+  ok('festivals: only the app pictures can be picked', r.status === 400, show(r));
   r = await a('POST', '/festivals', { name: 'Passwala Day', greeting: 'Happy Passwala Day', message: 'Thank you for shopping local!',
-    emoji: '🧡', theme: 'saffron', startsOn: today }, token);
-  ok('festivals: add one for today', r.status === 200 && r.json.festival.ends_on === today, show(r));
+    emoji: '🧡', theme: 'saffron', art: 'celebrate', startsOn: today }, token);
+  ok('festivals: add one for today', r.status === 200 && r.json.festival.ends_on === today && r.json.festival.art === 'celebrate', show(r));
+  ok('festivals: its picture is served to the panel', (await fetch(`${SITE}/festivals/celebrate.png`)).headers.get('content-type') === 'image/png');
   const fest = r.json.festival;
   r = await c('GET', '/festivals/today');
-  ok('festivals: customer app sees it today', r.status === 200 && r.json.festivals[0]?.greeting === 'Happy Passwala Day', show(r));
+  ok('festivals: customer app sees it today, with its picture', r.status === 200 && r.json.festivals[0]?.greeting === 'Happy Passwala Day' && r.json.festivals[0]?.art === 'celebrate', show(r));
+  r = await a('PATCH', `/festivals/${fest.id}`, { art: null }, token);
+  ok('festivals: picture can be removed (emoji shows)', r.status === 200 && r.json.festival.art === null, show(r));
   r = await a('PATCH', `/festivals/${fest.id}`, { greeting: 'Happy Founders Day', theme: 'royal' }, token);
   ok('festivals: edit greeting and colour', r.status === 200 && r.json.festival.greeting === 'Happy Founders Day' && r.json.festival.theme === 'royal', show(r));
   r = await a('PATCH', `/festivals/${fest.id}`, { isActive: false }, token);
@@ -393,7 +428,7 @@ try {
   // ------------------------------------------------------------- audit, password, logout
   r = await a('GET', '/audit', null, token);
   const actions = (r.json.entries || []).map((e) => e.action);
-  ok('every change is recorded', ['block_user', 'hide_shop', 'booking_cancelled', 'update_ticket', 'delete_review', 'suspend_vendor', 'send_notification', 'add_festival', 'update_festival', 'delete_festival']
+  ok('every change is recorded', ['block_user', 'hide_shop', 'booking_cancelled', 'update_ticket', 'delete_review', 'suspend_vendor', 'approve_vendor', 'send_notification', 'add_festival', 'update_festival', 'delete_festival']
     .every((x) => actions.includes(x)), actions.join(','));
   r = await a('PATCH', '/me/password', { currentPassword: 'nope', newPassword: 'New-owner-pass-1' }, token);
   ok('password change needs the current one', r.status === 400, show(r));

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../features/account/data/vendor_account_store.dart';
+import '../../features/approval/presentation/screens/vendor_approval_wait_screen.dart';
+import '../../features/approval/presentation/screens/vendor_complete_profile_screen.dart';
 import '../../features/dashboard/presentation/screens/vendor_main_dashboard_screen.dart';
 import '../../features/vendor_registration/data/models/vendor_registration_draft.dart';
 import '../api/vendor_api.dart';
@@ -59,7 +61,16 @@ VendorRegistrationDraft draftFromProfile(
   );
 }
 
-/// After a login or sign-up: opens the dashboard and clears the login screens.
+/// Where a logged-in vendor belongs: the profile steps until it is 100% and
+/// sent, the waiting screen until Passwala approves it, then the dashboard.
+Widget vendorHomeFor(VendorProfile profile, VendorRegistrationDraft draft) {
+  if (profile.isApproved) return VendorMainDashboardScreen(draft: draft);
+  if (profile.isWaiting) return const VendorApprovalWaitScreen();
+  return const VendorCompleteProfileScreen();
+}
+
+/// After a login or sign-up: opens the right screen (see [vendorHomeFor]) and
+/// clears the screens behind it.
 void openDashboardFor(BuildContext context, VendorProfile profile) {
   VendorSession.instance.selectedType = vendorTypeFromServer(
     profile.vendorType,
@@ -67,7 +78,7 @@ void openDashboardFor(BuildContext context, VendorProfile profile) {
   final draft = draftFromProfile(profile);
   VendorAccountStore.instance.updateDraft(draft);
   Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => VendorMainDashboardScreen(draft: draft)),
+    MaterialPageRoute(builder: (_) => vendorHomeFor(profile, draft)),
     (route) => false,
   );
 }

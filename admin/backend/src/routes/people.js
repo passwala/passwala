@@ -5,6 +5,7 @@ import { check, fail, handle } from '../lib/http.js';
 import { boolParam, listed, pageOf, searchFilter } from '../lib/query.js';
 import { requireUuid } from '../lib/validate.js';
 import { audit } from '../services/audit.js';
+import { AUTO_APPROVE_MINUTES, approvalOf, missingSteps } from '../lib/approval.js';
 
 const router = express.Router();
 
@@ -62,30 +63,82 @@ router.patch('/users/:id', handle(async (req, res) => {
 // ----------------------------------------------------------------- businesses
 const VENDOR_COLS = 'id, phone, email, full_name, business_name, vendor_type, gst_number, licence_number, '
   + 'aadhaar_last4, status, email_verified_at, address_line, city, state, pincode, last_login_at, created_at';
+// Added by the newer vendor_schema.sql; the panel still works without them.
+const APPROVAL_COLS = `${VENDOR_COLS}, photo_url, submitted_at, approved_at, approved_by`;
+const isMissingColumn = (e) => Boolean(e) && ['42703', 'PGRST204'].includes(e.code);
+
+/** A business row plus its approval state and profile progress. */
+function withApproval(v) {
+  const a = approvalOf(v);
+  const missing = missingSteps(v);
+  return {
+    ...v,
+    approval: a.state,
+    auto_approve_at: a.autoApproveAt || null,
+    approved_at: a.approvedAt || v.approved_at || null,
+    approved_by: a.approvedBy === 'auto' ? 'auto' : a.approvedBy ? 'admin' : null,
+    profile_percent: Math.round(((6 - missing.length) / 6) * 100),
+    profile_missing: missing,
+  };
+}
 
 router.get('/vendors', handle(async (req, res) => {
   const p = pageOf(req);
-  let q = db.from('app_vendors').select(VENDOR_COLS, { count: 'exact' }).order('created_at', { ascending: false });
-  const f = searchFilter(req.query.q, ['business_name', 'full_name', 'phone', 'email']);
-  if (f) q = q.or(f);
-  if (['active', 'suspended'].includes(req.query.status)) q = q.eq('status', req.query.status);
-  if (['shop', 'service', 'event'].includes(req.query.type)) q = q.eq('vendor_type', req.query.type);
-  const out = await listed(q, p);
-  res.json({ success: true, vendors: out.rows, total: out.total, page: out.page, limit: out.limit });
+  const build = (cols) => {
+    let q = db.from('app_vendors').select(cols, { count: 'exact' }).order('created_at', { ascending: false });
+    const f = searchFilter(req.query.q, ['business_name', 'full_name', 'phone', 'email']);
+    if (f) q = q.or(f);
+    if (['active', 'suspended'].includes(req.query.status)) q = q.eq('status', req.query.status);
+    if (['shop', 'service', 'event'].includes(req.query.type)) q = q.eq('vendor_type', req.query.type);
+    if (cols === APPROVAL_COLS) {
+      const cutoff = new Date(Date.now() - AUTO_APPROVE_MINUTES * 60 * 1000).toISOString();
+      if (req.query.status === 'pending') q = q.is('approved_at', null).gt('submitted_at', cutoff);
+      if (req.query.status === 'incomplete') q = q.is('approved_at', null).is('submitted_at', null);
+    }
+    return q;
+  };
+  let out;
+  try { out = await listed(build(APPROVAL_COLS), p); } catch (e) {
+    if (!isMissingColumn(e.cause)) throw e;
+    out = await listed(build(VENDOR_COLS), p);
+  }
+  res.json({ success: true, vendors: out.rows.map(withApproval), total: out.total, page: out.page, limit: out.limit });
 }));
+
+async function oneVendor(id) {
+  let r = await db.from('app_vendors').select(APPROVAL_COLS).eq('id', id).maybeSingle();
+  if (isMissingColumn(r.error)) r = await db.from('app_vendors').select(VENDOR_COLS).eq('id', id).maybeSingle();
+  const vendor = check(r);
+  if (!vendor) fail(404, 'Business not found.');
+  return vendor;
+}
 
 router.get('/vendors/:id', handle(async (req, res) => {
   const id = requireUuid(req.params.id, 'Business');
-  const vendor = check(await db.from('app_vendors').select(VENDOR_COLS).eq('id', id).maybeSingle());
-  if (!vendor) fail(404, 'Business not found.');
+  const vendor = await oneVendor(id);
   const [shops, services, events] = await Promise.all([
     db.from('app_shops').select('id, name, city, is_active, rating, rating_count, created_at').eq('vendor_id', id),
     db.from('app_services').select('id, name, city, base_price, is_active, created_at').eq('vendor_id', id),
     db.from('app_events').select('id, title, city, starts_at, price, available_seats, total_seats, is_active').eq('vendor_id', id),
   ]);
-  res.json({ success: true, vendor, shops: check(shops), services: check(services), events: check(events) });
+  res.json({ success: true, vendor: withApproval(vendor), shops: check(shops), services: check(services), events: check(events),
+    autoApproveMinutes: AUTO_APPROVE_MINUTES });
 }));
 
+// Approve a business that sent its full profile. Without this, it opens by
+// itself AUTO_APPROVE_MINUTES after it was sent.
+router.post('/vendors/:id/approve', handle(async (req, res) => {
+  const id = requireUuid(req.params.id, 'Business');
+  const vendor = await oneVendor(id);
+  if (!('submitted_at' in vendor)) fail(503, 'Approvals need the new vendor_schema.sql. Run vendor/backend/database/vendor_schema.sql in Supabase.');
+  const state = approvalOf(vendor).state;
+  if (state === 'approved') return res.json({ success: true, vendor: withApproval(vendor), already: true });
+  if (state === 'incomplete') fail(400, 'This business has not finished its profile yet.');
+  const data = check(await db.from('app_vendors').update({ approved_at: new Date().toISOString(), approved_by: req.admin.id })
+    .eq('id', id).is('approved_at', null).select(APPROVAL_COLS).maybeSingle()) || await oneVendor(id);
+  await audit(req, 'approve_vendor', 'vendor', id, { business: vendor.business_name });
+  res.json({ success: true, vendor: withApproval(data) });
+}));
 router.patch('/vendors/:id', handle(async (req, res) => {
   const id = requireUuid(req.params.id, 'Business');
   const status = req.body?.status;

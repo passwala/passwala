@@ -141,6 +141,32 @@ void main() {
       final moved = await api.verifyPhoneChange(newPhone, '${otp2['otp']}');
       expect(moved.phone, newPhone);
 
+      // ---- 100% profile, sent to Passwala, opens by itself (3 s on the test server)
+      expect(api.profile!.approvalState, 'incomplete');
+      expect(api.profile!.missingSteps, ['address', 'photo']);
+      await expectLater(sync.categories('shop'), throwsA(anything));
+      await api.updateProfile({
+        'address': {
+          'addressLine': '12 Law Garden Road',
+          'city': 'Ahmedabad',
+          'state': 'Gujarat',
+          'pincode': '380006',
+        },
+      });
+      final logo = File('${Directory.systemTemp.path}/pw_logo.png')
+        ..writeAsBytesSync(_png);
+      final full = await api.updateProfile({
+        'photoUrl': await api.uploadPhoto(logo.path),
+      });
+      expect(full.profilePercent, 100);
+      expect(full.photoUrl, startsWith('http'));
+      final waiting = await api.submitProfile();
+      expect(waiting.approvalState, 'pending');
+      expect(waiting.autoApproveAt, isNotNull);
+      await Future<void>.delayed(const Duration(seconds: 4));
+      final open = await api.refreshProfile();
+      expect(open.approvalState, 'approved');
+      expect(open.approvedBy, 'auto');
       // ---- shop with a photo
       await sync.loadAll();
       expect(sync.lastError, isNull);

@@ -50,6 +50,15 @@ alter table public.app_vendors add column if not exists city text;
 alter table public.app_vendors add column if not exists state text;
 alter table public.app_vendors add column if not exists pincode text;
 
+-- Approval (added later; safe to run again). A new account fills its whole
+-- profile, submits it (submitted_at), and opens when an admin approves it or
+-- by itself after 30 minutes (approved_by = 'auto').
+alter table public.app_vendors add column if not exists photo_url text;
+alter table public.app_vendors add column if not exists submitted_at timestamptz;
+alter table public.app_vendors add column if not exists approved_at timestamptz;
+alter table public.app_vendors add column if not exists approved_by text;
+create index if not exists app_vendors_waiting on public.app_vendors (submitted_at) where approved_at is null;
+
 create table if not exists public.app_vendor_sessions (
   id           uuid primary key default gen_random_uuid(),
   vendor_id    uuid not null references public.app_vendors(id) on delete cascade,
@@ -340,3 +349,10 @@ begin
     execute format('revoke all on table public.%I from anon, authenticated', t);
   end loop;
 end $$;
+
+-- Approval: accounts that already had shops, services or events keep working.
+update public.app_vendors v set approved_at = now(), approved_by = 'existing', submitted_at = coalesce(v.submitted_at, now())
+ where v.approved_at is null
+   and (exists (select 1 from public.app_shops s where s.vendor_id = v.id)
+     or exists (select 1 from public.app_services s where s.vendor_id = v.id)
+     or exists (select 1 from public.app_events e where e.vendor_id = v.id));

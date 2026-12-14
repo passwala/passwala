@@ -5,13 +5,14 @@ import { db } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { check, fail, handle } from '../lib/http.js';
 import {
-  businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
+  aadhaar, businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
 } from '../lib/ids.js';
 import { hashPassword, passwordProblem } from '../lib/password.js';
 import { hashEmailCode, hashOtp } from '../lib/token.js';
 import { cleanPhone } from '../lib/validate.js';
 import { sendOtp } from '../services/whatsapp.js';
 import { publicVendor } from '../lib/vendors.js';
+import { approvalOf, hasApprovalColumns, missingSteps } from '../lib/approval.js';
 import { requireVendor } from '../middleware/auth.js';
 import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
 import { sendEmailCode } from '../services/mailer.js';
@@ -39,6 +40,14 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (b.gstNumber !== undefined) patch.gst_number = optionalGst(b.gstNumber);
   if (b.licenceNumber !== undefined) patch.licence_number = optionalLicence(b.licenceNumber);
   if (b.address !== undefined) Object.assign(patch, vendorAddress(b.address));
+  if (b.aadhaarNumber !== undefined) patch.aadhaar_last4 = aadhaar(b.aadhaarNumber).slice(-4); // only the last 4 are kept
+  if (b.photoUrl !== undefined) {
+    // Only a photo this vendor uploaded through POST /uploads.
+    const mine = `${env.supabaseUrl}/storage/v1/object/public/${env.mediaBucket}/${req.vendor.id}/`;
+    const url = typeof b.photoUrl === 'string' ? b.photoUrl.trim() : '';
+    if (url && (!url.startsWith(mine) || url.length > 500 || /[\s"'<>]/.test(url))) fail(400, 'Please upload the business photo again.');
+    patch.photo_url = url || null;
+  }
   if (b.email !== undefined && (optionalEmail(b.email) || null) !== (req.vendor.email || null)) {
     fail(400, 'Verify the new email with the code we send to it. It changes only after that.');
   }
@@ -48,9 +57,22 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (!Object.keys(patch).length) return res.json({ success: true, vendor: publicVendor(req.vendor) });
 
   const { data, error } = await db.from('app_vendors').update(patch).eq('id', req.vendor.id).select('*').single();
-  if (isMissingColumn(error)) fail(503, 'Saving the address is not available yet. Please try again later.');
+  if (isMissingColumn(error)) fail(503, 'Saving this is not available yet. Please try again later.');
   if (error?.code === '23505') fail(409, 'This email is already used by another business account.');
   res.json({ success: true, vendor: publicVendor(check({ data, error })) });
+}));
+
+// The vendor sends the finished profile to Passwala. An admin approves it, or
+// it opens by itself after the waiting time (lib/approval.js).
+router.post('/me/submit', requireVendor, handle(async (req, res) => {
+  const v = req.vendor;
+  if (!hasApprovalColumns(v)) return res.json({ success: true, vendor: publicVendor(v) });
+  const missing = missingSteps(v);
+  if (missing.length) fail(400, 'Please complete every step of your profile first.');
+  if (approvalOf(v).state !== 'incomplete') return res.json({ success: true, vendor: publicVendor(v) });
+  const data = check(await db.from('app_vendors').update({ submitted_at: new Date().toISOString() })
+    .eq('id', v.id).select('*').single());
+  res.json({ success: true, vendor: publicVendor(data) });
 }));
 
 // Set or change the password used for email login.

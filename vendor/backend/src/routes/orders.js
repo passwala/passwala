@@ -4,11 +4,11 @@ import express from 'express';
 import { db } from '../config/supabase.js';
 import { check, fail, handle } from '../lib/http.js';
 import { cleanText, paging, requireUuid } from '../lib/validate.js';
-import { requireVendor } from '../middleware/auth.js';
+import { requireApproved } from '../middleware/auth.js';
 import { notify } from '../services/notify.js';
 
 const router = express.Router();
-router.use(['/orders', '/dashboard'], requireVendor);
+router.use(['/orders', '/dashboard'], requireApproved);
 
 // The customer's name and phone are shown so the vendor can deliver / call.
 const ORDER_SELECT = 'id, reference, kind, status, quantity, scheduled_at, notes, subtotal, delivery_fee, discount, total, '

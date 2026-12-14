@@ -50,11 +50,17 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
     _navigationTimer = Timer(const Duration(milliseconds: 2200), () async {
       await restoring;
       if (!mounted) return;
-      final profile = VendorApi.instance.profile;
+      var profile = VendorApi.instance.profile;
       if (VendorApi.instance.isLoggedIn && profile != null) {
-        openDashboardFor(context, profile);
-        // Pick up any change made on the server (name, status) quietly.
-        VendorApi.instance.refreshProfile().ignore();
+        // Fresh approval state from the server when it answers quickly;
+        // the saved one otherwise (the screens check again).
+        try {
+          profile = await VendorApi.instance.refreshProfile().timeout(
+            const Duration(seconds: 6),
+          );
+        } catch (_) {}
+        if (!mounted) return;
+        openDashboardFor(context, profile!);
         return;
       }
       if (mounted) {

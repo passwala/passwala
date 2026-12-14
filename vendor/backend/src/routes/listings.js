@@ -8,7 +8,7 @@ import { requireUuid } from '../lib/validate.js';
 import {
   bool, categoryId, clock, coordinate, dateTime, ifSent, imageUrl, int, phone, price, sent, tags, text,
 } from '../lib/fields.js';
-import { requireVendor } from '../middleware/auth.js';
+import { requireApproved } from '../middleware/auth.js';
 
 const MAX_SHOPS = 10;
 const MAX_PRODUCTS_PER_SHOP = 1000;
@@ -16,7 +16,7 @@ const MAX_SERVICES = 50;
 const MAX_EVENTS = 100;
 
 const router = express.Router();
-router.use(['/categories', '/shops', '/products', '/services', '/events'], requireVendor);
+router.use(['/categories', '/shops', '/products', '/services', '/events'], requireApproved);
 
 router.get('/categories', handle(async (req, res) => {
   let query = db.from('app_categories').select('id, kind, name, icon').eq('is_active', true)

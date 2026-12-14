@@ -40,6 +40,28 @@ class VendorProfile {
   final bool hasPassword;
   final bool emailVerified;
 
+  /// Business photo (a link from [VendorApi.uploadPhoto]).
+  final String? photoUrl;
+
+  /// How much of the profile is filled (0-100) and which steps are missing:
+  /// owner, business, address, identity, email, photo.
+  final int profilePercent;
+  final List<String> missingSteps;
+
+  /// "incomplete" → "pending" (Passwala checks it) → "approved".
+  final String approvalState;
+  final DateTime? submittedAt;
+
+  /// When a waiting account opens by itself if no admin approved it.
+  final DateTime? autoApproveAt;
+
+  /// "admin" | "auto" once approved.
+  final String? approvedBy;
+  final int autoApproveMinutes;
+
+  bool get isApproved => approvalState == 'approved';
+  bool get isWaiting => approvalState == 'pending';
+
   const VendorProfile({
     required this.id,
     required this.phone,
@@ -57,6 +79,14 @@ class VendorProfile {
     this.status = 'active',
     this.hasPassword = false,
     this.emailVerified = false,
+    this.photoUrl,
+    this.profilePercent = 100,
+    this.missingSteps = const [],
+    this.approvalState = 'approved',
+    this.submittedAt,
+    this.autoApproveAt,
+    this.approvedBy,
+    this.autoApproveMinutes = 30,
   });
 
   factory VendorProfile.fromJson(Map<String, dynamic> j) => VendorProfile(
@@ -76,6 +106,24 @@ class VendorProfile {
     status: '${j['status'] ?? 'active'}',
     hasPassword: j['hasPassword'] == true,
     emailVerified: j['emailVerified'] == true,
+    photoUrl: j['photoUrl'] as String?,
+    profilePercent:
+        ((j['profile'] as Map?)?['percent'] as num?)?.round() ?? 100,
+    missingSteps: [
+      for (final s in ((j['profile'] as Map?)?['missing'] as List?) ?? const [])
+        '$s',
+    ],
+    // An older server sends no approval: nothing to wait for.
+    approvalState: '${(j['approval'] as Map?)?['state'] ?? 'approved'}',
+    submittedAt: DateTime.tryParse(
+      '${(j['approval'] as Map?)?['submittedAt'] ?? ''}',
+    ),
+    autoApproveAt: DateTime.tryParse(
+      '${(j['approval'] as Map?)?['autoApproveAt'] ?? ''}',
+    ),
+    approvedBy: (j['approval'] as Map?)?['approvedBy'] as String?,
+    autoApproveMinutes:
+        ((j['approval'] as Map?)?['autoApproveMinutes'] as num?)?.round() ?? 30,
   );
 
   Map<String, dynamic> toJson() => {
@@ -99,6 +147,15 @@ class VendorProfile {
     'status': status,
     'hasPassword': hasPassword,
     'emailVerified': emailVerified,
+    'photoUrl': photoUrl,
+    'profile': {'percent': profilePercent, 'missing': missingSteps},
+    'approval': {
+      'state': approvalState,
+      'submittedAt': submittedAt?.toIso8601String(),
+      'autoApproveAt': autoApproveAt?.toIso8601String(),
+      'approvedBy': approvedBy,
+      'autoApproveMinutes': autoApproveMinutes,
+    },
   };
 }
 
@@ -336,6 +393,14 @@ class VendorApi extends ChangeNotifier {
 
   Future<VendorProfile> updateProfile(Map<String, dynamic> patch) async {
     final data = await _send('PATCH', '/me', body: patch);
+    final p = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveProfile(p);
+    return p;
+  }
+
+  /// Sends the finished (100%) profile to Passwala for approval.
+  Future<VendorProfile> submitProfile() async {
+    final data = await _send('POST', '/me/submit');
     final p = VendorProfile.fromJson(_map(data['vendor']));
     await _saveProfile(p);
     return p;
