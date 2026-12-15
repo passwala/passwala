@@ -47,6 +47,7 @@
     festivals: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
     messages: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
     team: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4',
+    whatsapp: 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z',
     account: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4',
     logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
     search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35',
@@ -189,7 +190,7 @@
     }
     let data = {};
     try { data = await res.json(); } catch { /* empty body */ }
-    if (res.status === 401 && path !== '/auth/login') {
+    if (res.status === 401 && !path.startsWith('/auth/')) {
       clearSession();
       showLogin('Your session ended. Please log in again.');
       throw new ApiError('Please log in again.', 401);
@@ -252,10 +253,8 @@
       const slow = setTimeout(() => { btn.textContent = 'Waking up the server… (up to a minute)'; }, 4000);
       try {
         const out = await api('POST', '/auth/login', { email: email.value.trim(), password: password.value });
-        state.token = out.token; state.admin = out.admin;
-        sessionStorage.setItem(TOKEN_KEY, out.token);
-        location.hash = '#/dashboard';
-        showShell();
+        if (out.needCode) { showCodeStep(form, out, { email: email.value.trim(), password: password.value }); return; }
+        startSession(out);
       } catch (ex) {
         err.textContent = ex.message;
         btn.disabled = false; btn.textContent = 'Log in';
@@ -277,13 +276,64 @@
     email.focus();
   }
 
+  function startSession(out) {
+    state.token = out.token; state.admin = out.admin;
+    sessionStorage.setItem(TOKEN_KEY, out.token);
+    location.hash = '#/dashboard';
+    showShell();
+  }
+
+  // Second login step: the 6 digit code sent on WhatsApp.
+  function showCodeStep(form, first, creds) {
+    let challengeId = first.challengeId;
+    const code = h('input', { class: 'input code-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '••••••', 'aria-label': '6 digit code' });
+    const to = h('b', {}, first.sentTo.join(', '));
+    const err = h('div', { class: 'error-text' });
+    const btn = h('button', { class: 'btn primary block', type: 'submit' }, 'Verify and log in');
+    const resend = h('button', { class: 'btn ghost', type: 'button' }, 'Send a new code');
+    const back = h('button', { class: 'btn ghost', type: 'button', onclick: () => showLogin() }, icon('left', 'sm'), 'Back');
+    const step = h('form', { class: 'login-form', novalidate: true },
+      brand(false),
+      h('div', { class: 'code-badge' }, icon('whatsapp')),
+      h('h2', {}, 'Check WhatsApp'),
+      h('p', { class: 'muted' }, 'We sent a 6 digit login code to ', to, '. It works for 5 minutes.'),
+      h('div', { style: 'display:grid;gap:14px' },
+        h('label', { class: 'field' }, 'Login code', code), err, btn,
+        h('div', { class: 'code-actions' }, back, resend)));
+    code.addEventListener('input', () => {
+      code.value = code.value.replace(/\D/g, '').slice(0, 6);
+      if (code.value.length === 6) step.requestSubmit();
+    });
+    step.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      if (code.value.length !== 6) { err.textContent = 'Enter the 6 digit code.'; return; }
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        startSession(await api('POST', '/auth/verify-code', { challengeId, code: code.value }));
+      } catch (ex) {
+        err.textContent = ex.message;
+        code.value = '';
+        code.focus();
+        btn.disabled = false; btn.textContent = 'Verify and log in';
+      }
+    });
+    resend.addEventListener('click', async () => {
+      err.textContent = '';
+      const out = await act(resend, () => api('POST', '/auth/login', creds), 'New code sent on WhatsApp.');
+      if (out?.needCode) { challengeId = out.challengeId; to.textContent = out.sentTo.join(', '); code.value = ''; code.focus(); }
+    });
+    form.replaceWith(step);
+    code.focus();
+  }
+
   // ---------------------------------------------------------------- shell
   const NAV = [
     ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders']]],
     ['PEOPLE', [['users', 'Customers', 'users'], ['vendors', 'Businesses', 'vendors', 'waitingVendors']]],
     ['LISTINGS', [['shops', 'Shops', 'shops'], ['products', 'Products', 'products'], ['services', 'Services', 'services'], ['events', 'Events', 'events']]],
     ['CARE', [['tickets', 'Support', 'tickets', 'openTickets'], ['reviews', 'Reviews', 'reviews'], ['categories', 'Categories', 'categories'], ['festivals', 'Festivals', 'festivals'], ['messages', 'Send message', 'messages']]],
-    ['SETTINGS', [['team', 'Team & activity', 'team', null, 'owner'], ['account', 'My account', 'account']]],
+    ['SETTINGS', [['team', 'Team & activity', 'team', null, 'owner'], ['settings', 'Login & WhatsApp', 'whatsapp', null, 'owner'], ['account', 'My account', 'account']]],
   ];
   const PAGES = {};
 
@@ -1185,7 +1235,7 @@
       product_in_stock: 'Marked in stock', product_out_of_stock: 'Marked out of stock', booking_confirmed: 'Confirmed a booking', booking_in_progress: 'Started a booking',
       booking_completed: 'Completed a booking', booking_cancelled: 'Cancelled a booking', update_ticket: 'Answered a request', delete_review: 'Deleted a review',
       add_category: 'Added a category', add_festival: 'Added a festival', update_festival: 'Changed a festival', delete_festival: 'Deleted a festival', update_category: 'Changed a category', send_notification: 'Sent a message', add_admin: 'Added an admin', update_admin: 'Changed an admin',
-      change_password: 'Changed password',
+      change_password: 'Changed password', update_login_security: 'Changed login code numbers', update_whatsapp_api: 'Changed the WhatsApp API', reset_whatsapp_api: 'WhatsApp API back to server settings',
     };
     api('GET', '/audit').then(({ entries }) => {
       log.replaceChildren(...(entries.length ? entries.map((e) => {
@@ -1197,6 +1247,167 @@
     }).catch((e) => log.replaceChildren(h('div', { class: 'empty' }, e.message)));
     loadTeam();
   };
+
+  // ---------------------------------------------------------------- settings
+  const PROVIDER_NAMES = {
+    evolution: 'Evolution API', ultramsg: 'UltraMsg', twilio: 'Twilio WhatsApp', n8n: 'n8n webhook',
+    fast2sms: 'Fast2SMS (SMS, codes only)', '2factor': '2Factor (SMS, codes only)', mock: 'Off (nothing is sent)',
+  };
+  const KEY_NAMES = {
+    EVOLUTION_API_URL: 'API URL', EVOLUTION_INSTANCE: 'Instance name', EVOLUTION_API_KEY: 'API key',
+    ULTRAMSG_INSTANCE_ID: 'Instance ID', ULTRAMSG_TOKEN: 'Token',
+    TWILIO_ACCOUNT_SID: 'Account SID', TWILIO_AUTH_TOKEN: 'Auth token', TWILIO_WHATSAPP_NUMBER: 'WhatsApp number (with +country code)',
+    N8N_WHATSAPP_WEBHOOK_URL: 'Webhook URL', FAST2SMS_API_KEY: 'API key', TWOFACTOR_API_KEY: 'API key',
+  };
+
+  /** A list of mobile numbers with add and remove. */
+  function phoneEditor(start, name) {
+    const items = [...start];
+    const chips = h('div', { class: 'chips' });
+    const input = h('input', { class: 'input', inputmode: 'numeric', maxlength: 14, placeholder: '10 digit mobile number', 'aria-label': `Add ${name}` });
+    const err = h('div', { class: 'error-text' });
+    function draw() {
+      chips.replaceChildren(...(items.length ? items.map((p) => h('span', { class: 'chip on phone-chip' }, `+91 ${p}`,
+        h('button', { type: 'button', class: 'chip-x', title: 'Remove', 'aria-label': `Remove ${p}`, onclick: () => { items.splice(items.indexOf(p), 1); draw(); } }, '×')))
+        : [h('span', { class: 'muted' }, 'No numbers yet')]));
+    }
+    function addOne() {
+      const p = input.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(p)) { err.textContent = 'Enter a 10 digit mobile number starting with 6, 7, 8 or 9.'; return; }
+      if (!items.includes(p)) {
+        if (items.length >= 5) { err.textContent = 'At most 5 numbers.'; return; }
+        items.push(p);
+      }
+      input.value = ''; err.textContent = '';
+      draw();
+    }
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addOne(); } });
+    draw();
+    return {
+      el: h('div', { style: 'display:grid;gap:8px' }, chips,
+        h('div', { class: 'inline-add' }, input, h('button', { type: 'button', class: 'btn soft', onclick: addOne }, icon('plus', 'sm'), 'Add')), err),
+      get: () => [...items],
+    };
+  }
+
+  PAGES.settings = (root) => {
+    if (state.admin.role !== 'owner') { location.hash = '#/dashboard'; return; }
+    setTitle('Login & WhatsApp', 'Who gets the login code and alerts, and the WhatsApp API for all apps.');
+    root.append(h('div', { class: 'empty' }, 'Loading…'));
+    api('GET', '/settings').then((s) => {
+      root.replaceChildren();
+      if (!s.ready) {
+        root.append(h('section', { class: 'card' }, h('div', { class: 'card-body' },
+          h('h3', {}, 'One step left'),
+          h('p', { class: 'muted' }, 'Run admin/backend/database/admin_schema.sql in Supabase (SQL Editor), then open this page again.'))));
+        return;
+      }
+      root.append(h('div', { class: 'grid-2 settings-grid' }, securityCard(s.security), whatsappCard(s.whatsapp, s.security)));
+    }).catch((e) => root.replaceChildren(h('div', { class: 'empty' }, e.message)));
+  };
+
+  function securityCard(sec) {
+    const otp = phoneEditor(sec.otpPhones, 'login code number');
+    const alerts = phoneEditor(sec.alertPhones, 'alert number');
+    const save = h('button', { class: 'btn primary', type: 'button' }, icon('check', 'sm'), 'Save numbers');
+    save.addEventListener('click', async () => {
+      const otpPhones = otp.get();
+      const changed = otpPhones.join() !== sec.otpPhones.join();
+      if (changed && otpPhones.length) {
+        const ok = await modal({ title: 'Change login code numbers?', confirm: 'Save',
+          text: `The next login will need the code sent to ${otpPhones.map((p) => `+91 ${p}`).join(', ')}. Send a test message first, so you are sure WhatsApp reaches these numbers.` });
+        if (!ok) return;
+      }
+      if (changed && !otpPhones.length) {
+        const ok = await modal({ title: 'Turn off the login code?', danger: true, confirm: 'Turn off',
+          text: 'Without a number, only the password is asked at login. This is less safe.' });
+        if (!ok) return;
+      }
+      const out = await act(save, () => api('PUT', '/settings/security', { otpPhones, alertPhones: alerts.get() }), 'Numbers saved.');
+      if (out) { sec.otpPhones = out.security.otpPhones; sec.alertPhones = out.security.alertPhones; }
+    });
+    const warn = sec.otpPhones.length && sec.codeActive === false
+      ? h('div', { class: 'status-line t-red' }, icon('x', 'sm'), h('span', {}, h('b', {}, 'Login code is not working yet: '),
+        'no WhatsApp API is set, so only the password is asked. Save the WhatsApp API on the right, then the code starts.'))
+      : null;
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h3', {}, 'Login security')),
+      h('div', { class: 'card-body', style: 'display:grid;gap:18px' },
+        warn,
+        h('div', { class: 'setting-block' },
+          h('b', {}, 'Login code numbers'),
+          h('small', { class: 'muted' }, 'After the password, a 6 digit code is sent on WhatsApp to these numbers. Only someone with the code can log in.'),
+          otp.el),
+        h('div', { class: 'setting-block' },
+          h('b', {}, 'Alert numbers'),
+          h('small', { class: 'muted' }, 'A WhatsApp alert is sent here on every admin login, and when a login is locked after 5 wrong passwords.'),
+          alerts.el),
+        h('div', {}, save)));
+  }
+
+  function whatsappCard(wa, sec) {
+    const provider = h('select', { class: 'select', 'aria-label': 'Provider' },
+      Object.keys(wa.providers).map((p) => h('option', { value: p }, PROVIDER_NAMES[p] || p)));
+    provider.value = wa.savedProvider || wa.provider;
+    const fieldsBox = h('div', { style: 'display:grid;gap:12px' });
+    const inputs = {};
+    const status = h('div', { class: 'status-line' });
+    const reset = h('button', { class: 'btn ghost', type: 'button' }, 'Use server settings');
+    function drawStatus() {
+      status.replaceChildren(icon(wa.provider === 'mock' ? 'x' : 'check', 'sm'),
+        h('span', {}, 'In use now: ', h('b', {}, PROVIDER_NAMES[wa.provider] || wa.provider),
+          wa.source === 'admin' ? ' (saved here)' : ' (from the server settings on Render)'));
+      status.className = `status-line ${wa.provider === 'mock' ? 't-red' : 't-green'}`;
+      reset.hidden = wa.source !== 'admin';
+    }
+    function drawFields() {
+      const keys = wa.providers[provider.value] || [];
+      for (const k of Object.keys(inputs)) delete inputs[k];
+      fieldsBox.replaceChildren(...(keys.length ? keys.map((k) => {
+        const f = wa.fields[k] || {};
+        const keep = f.saved ? `Saved ${f.hint || ''} · leave blank to keep` : f.inServerSettings ? 'Set on Render · leave blank to use it' : '';
+        const input = h('input', { class: 'input', type: f.secret ? 'password' : 'text', autocomplete: 'off', value: f.value || '', placeholder: keep || KEY_NAMES[k] || k, maxlength: 500 });
+        inputs[k] = input;
+        return h('label', { class: 'field' }, KEY_NAMES[k] || k, input);
+      }) : [h('p', { class: 'muted' }, 'No messages are sent. Login codes only show in the server log.')]));
+    }
+    const keysNow = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()]));
+    provider.addEventListener('change', drawFields);
+
+    const save = h('button', { class: 'btn primary', type: 'button' }, icon('check', 'sm'), 'Save API');
+    save.addEventListener('click', async () => {
+      if (provider.value === 'mock') {
+        const ok = await modal({ title: 'Turn WhatsApp off?', danger: true, confirm: 'Turn off', text: 'Customers and businesses will not get their login OTP, and you will not get the admin login code.' });
+        if (!ok) return;
+      }
+      const out = await act(save, () => api('PUT', '/settings/whatsapp', { provider: provider.value, keys: keysNow() }), 'Saved. All apps use it within a minute.');
+      if (out) { Object.assign(wa, out.whatsapp); drawStatus(); drawFields(); }
+    });
+    reset.addEventListener('click', async () => {
+      const ok = await modal({ title: 'Use the server settings?', confirm: 'Use server settings', text: 'The API saved here is removed. All apps go back to the WhatsApp settings on Render.' });
+      if (!ok) return;
+      const out = await act(reset, () => api('DELETE', '/settings/whatsapp'), 'Back to the server settings.');
+      if (out) { Object.assign(wa, out.whatsapp); provider.value = wa.provider; drawStatus(); drawFields(); }
+    });
+    const testPhone = h('input', { class: 'input', inputmode: 'numeric', maxlength: 14, value: sec.otpPhones[0] || '', placeholder: '10 digit mobile number', 'aria-label': 'Test number' });
+    const test = h('button', { class: 'btn soft', type: 'button' }, icon('send', 'sm'), 'Send test');
+    test.addEventListener('click', () => act(test, () => api('POST', '/settings/whatsapp/test', { phone: testPhone.value, provider: provider.value, keys: keysNow() }),
+      'Test message sent. Check WhatsApp.'));
+
+    drawStatus(); drawFields();
+    return h('section', { class: 'card' },
+      h('div', { class: 'card-head' }, h('h3', {}, 'WhatsApp API')),
+      h('div', { class: 'card-body', style: 'display:grid;gap:14px' },
+        status,
+        h('small', { class: 'muted' }, 'Used for every OTP and alert: the customer app, the business app and this panel. Keys are stored in your Supabase database and never shown in full again.'),
+        h('label', { class: 'field' }, 'Provider', provider),
+        fieldsBox,
+        h('div', { class: 'toolbar' }, save, reset),
+        h('div', { class: 'setting-block' },
+          h('b', {}, 'Test it'),
+          h('small', { class: 'muted' }, 'Sends a test message with the details above (saved or not).'),
+          h('div', { class: 'inline-add' }, testPhone, test))));
+  }
 
   // ---------------------------------------------------------------- account
   PAGES.account = (root) => {

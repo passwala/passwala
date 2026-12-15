@@ -121,6 +121,16 @@ const a = (m, u, b, t) => call(A, m, u, b, t);
 const c = (m, u, b, t) => call(C, m, u, b, t);
 const v = (m, u, b, t) => call(V, m, u, b, t);
 
+const wa = await import(pathToFileURL(path.join(BACKEND, 'src/services/whatsapp.js')).href);
+const customerWa = await import(pathToFileURL(path.join(CUSTOMER_BACKEND, 'src/services/whatsapp.js')).href);
+/** Password, then the WhatsApp code (read from the test outbox). */
+async function adminLogin(email, password) {
+  const first = await a('POST', '/auth/login', { email, password });
+  if (!first.json?.needCode) return first;
+  return a('POST', '/auth/verify-code', { challengeId: first.json.challengeId, code: first.json.devCode });
+}
+const outboxTo = (phone, part) => wa.mockOutbox.filter((m) => m.phone === phone && m.text.includes(part));
+
 async function customerLogin(phone, name = 'Asha Customer') {
   await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = $1`, [phone]);
   const r = await c('POST', '/auth/send-otp', { phone });
@@ -210,9 +220,28 @@ try {
   r = await a('POST', '/auth/login', { email: OWNER.email, password: 'Wrong-pass-1' });
   ok('first owner is not created with a wrong password', r.status === 401, show(r));
   r = await a('POST', '/auth/login', { email: OWNER.email.toUpperCase(), password: OWNER.password });
-  ok('first login creates the owner from ADMIN_EMAIL / ADMIN_PASSWORD', r.status === 200 && r.json.admin.role === 'owner' && r.json.token, show(r));
+  ok('right password asks for the WhatsApp code (no token yet)', r.status === 200 && r.json.needCode && !r.json.token
+    && r.json.sentTo?.[0] === '+91 63******39', show(r));
+  const challenge = r.json.challengeId;
+  const loginCode = r.json.devCode;
+  ok('login code goes to 6351396239 on WhatsApp', outboxTo('6351396239', loginCode).length === 1);
+  r = await a('POST', '/auth/verify-code', { challengeId: challenge, code: loginCode === '000000' ? '111111' : '000000' });
+  ok('wrong login code refused', r.status === 400 && !r.json.token, show(r));
+  r = await a('POST', '/auth/verify-code', { challengeId: challenge, code: loginCode });
+  ok('right code: first login creates the owner from ADMIN_EMAIL / ADMIN_PASSWORD', r.status === 200 && r.json.admin.role === 'owner' && r.json.token, show(r));
   let token = r.json.token;
   const ownerId = r.json.admin?.id;
+  r = await a('POST', '/auth/verify-code', { challengeId: challenge, code: loginCode });
+  ok('a login code works only once', r.status === 400 && !r.json.token, show(r));
+  await new Promise((done) => setTimeout(done, 300));
+  ok('login alert sent to 6351396239', outboxTo('6351396239', `${OWNER.email} logged in`).length === 1);
+  {
+    const f = await a('POST', '/auth/login', { email: OWNER.email, password: OWNER.password });
+    let last;
+    for (let i = 0; i < 5; i++) last = await a('POST', '/auth/verify-code', { challengeId: f.json.challengeId, code: f.json.devCode === '000000' ? '111111' : '000000' });
+    r = await a('POST', '/auth/verify-code', { challengeId: f.json.challengeId, code: f.json.devCode });
+    ok('5 wrong codes end that login (right code no longer works)', last.status === 400 && r.status === 400, show(r));
+  }
   ok('no password hash sent to the browser', !JSON.stringify(r.json).includes('scrypt'));
   r = await a('GET', '/me', null, token);
   ok('me', r.status === 200 && r.json.admin.email === OWNER.email, show(r));
@@ -231,20 +260,64 @@ try {
   const staffId = r.json.admin.id;
   r = await a('POST', '/admins', { email: 'staff@passwala.test', name: 'Again', password: 'Staff-pass-2026' }, token);
   ok('same email twice refused', r.status === 409, show(r));
-  r = await a('POST', '/auth/login', { email: 'staff@passwala.test', password: 'Staff-pass-2026' });
+  r = await adminLogin('staff@passwala.test', 'Staff-pass-2026');
   const staffToken = r.json.token;
   ok('staff logs in', r.status === 200 && staffToken, show(r));
   r = await a('GET', '/admins', null, staffToken);
   ok('staff cannot manage admins', r.status === 403, show(r));
   r = await a('GET', '/dashboard', null, staffToken);
   ok('staff sees the dashboard', r.status === 200, show(r));
+  r = await a('GET', '/settings', null, staffToken);
+  ok('staff cannot open Settings', r.status === 403, show(r));
   for (let i = 0; i < 5; i++) await a('POST', '/auth/login', { email: 'staff@passwala.test', password: 'Wrong-pass-1' });
   r = await a('POST', '/auth/login', { email: 'staff@passwala.test', password: 'Staff-pass-2026' });
   ok('5 wrong passwords lock the account for a while', r.status === 429, show(r));
+  await new Promise((done) => setTimeout(done, 300));
+  ok('lock alert sent on WhatsApp', outboxTo('6351396239', 'wrong passwords for staff@passwala.test').length === 1);
   r = await a('PATCH', `/admins/${staffId}`, { isActive: false }, token);
   ok('owner turns off a staff admin', r.status === 200 && r.json.admin.isActive === false, show(r));
   r = await a('GET', '/dashboard', null, staffToken);
   ok('turned-off admin is logged out at once', r.status === 401, show(r));
+
+  // ------------------------------------------------------------- settings
+  r = await a('GET', '/settings', null, token);
+  ok('settings: login code and alerts go to 6351396239', r.status === 200 && r.json.ready
+    && r.json.security.otpPhones.join() === '6351396239' && r.json.security.alertPhones.join() === '6351396239', show(r));
+  ok('settings: WhatsApp API comes from the server settings at first', r.json.whatsapp?.source === 'env' && r.json.whatsapp.provider === 'mock', show(r));
+  r = await a('PUT', '/settings/security', { otpPhones: ['12345'], alertPhones: [] }, token);
+  ok('settings: a wrong number is refused', r.status === 400, show(r));
+  r = await a('PUT', '/settings/security', { otpPhones: ['+91 63513 96239', '9876501234'], alertPhones: ['6351396239'] }, token);
+  ok('settings: add a second login code number', r.status === 200 && r.json.security.otpPhones.join() === '6351396239,9876501234', show(r));
+  r = await a('POST', '/auth/login', { email: OWNER.email, password: OWNER.password });
+  ok('login code goes to every login code number', r.json.sentTo?.length === 2 && outboxTo('9876501234', r.json.devCode).length === 1, show(r));
+  r = await a('PUT', '/settings/whatsapp', { provider: 'evolution', keys: { EVOLUTION_API_URL: 'https://wa.example.test' } }, token);
+  ok('settings: WhatsApp API needs every key', r.status === 400 && /EVOLUTION_INSTANCE/.test(r.json.error), show(r));
+  r = await a('PUT', '/settings/whatsapp', { provider: 'evolution', keys: { EVOLUTION_API_URL: 'https://wa.example.test', EVOLUTION_INSTANCE: 'passwala', EVOLUTION_API_KEY: 'secret-key-9876' } }, token);
+  ok('settings: save the WhatsApp API in the admin panel', r.status === 200 && r.json.whatsapp.source === 'admin' && r.json.whatsapp.provider === 'evolution', show(r));
+  ok('settings: the API key is never sent back in full', !JSON.stringify(r.json).includes('secret-key-9876') && r.json.whatsapp.fields.EVOLUTION_API_KEY.hint === '••••9876'
+    && r.json.whatsapp.fields.EVOLUTION_API_URL.value === 'https://wa.example.test', show(r));
+  r = await a('PUT', '/settings/whatsapp', { provider: 'evolution', keys: { EVOLUTION_INSTANCE: 'passwala2' } }, token);
+  ok('settings: a key left blank keeps the saved one', r.status === 200 && r.json.whatsapp.fields.EVOLUTION_API_KEY.hint === '••••9876'
+    && r.json.whatsapp.fields.EVOLUTION_INSTANCE.value === 'passwala2', show(r));
+  customerWa.clearWhatsappCache();
+  {
+    const cfg = await customerWa.whatsappConfig();
+    ok('customer server uses the API saved in the admin panel', cfg.source === 'admin' && cfg.provider === 'evolution' && cfg.keys.EVOLUTION_API_KEY === 'secret-key-9876', cfg.source);
+  }
+  r = await a('DELETE', '/settings/whatsapp', null, token);
+  ok('settings: back to the server settings', r.status === 200 && r.json.whatsapp.source === 'env', show(r));
+  customerWa.clearWhatsappCache();
+  ok('customer server is back on the server settings', (await customerWa.whatsappConfig()).source === 'env');
+  {
+    const { loginCodeActive } = await import(pathToFileURL(path.join(BACKEND, 'src/lib/settings.js')).href);
+    const sec = { otpPhones: ['6351396239'] };
+    ok('online with no WhatsApp API the login code is skipped (no lock-out)', loginCodeActive(sec, 'mock', true) === false
+      && loginCodeActive(sec, 'evolution', true) === true && loginCodeActive({ otpPhones: [] }, 'evolution', true) === false);
+  }
+  r = await a('POST', '/settings/whatsapp/test', { phone: '6351396239' }, token);
+  ok('settings: test message', r.status === 200 && outboxTo('6351396239', 'test message').length === 1, show(r));
+  r = await a('PUT', '/settings/security', { otpPhones: ['6351396239'], alertPhones: ['6351396239'] }, token);
+  ok('settings: back to one number', r.status === 200, show(r));
 
   // ------------------------------------------------------------- dashboard
   r = await a('GET', '/dashboard', null, token);
@@ -428,14 +501,14 @@ try {
   // ------------------------------------------------------------- audit, password, logout
   r = await a('GET', '/audit', null, token);
   const actions = (r.json.entries || []).map((e) => e.action);
-  ok('every change is recorded', ['block_user', 'hide_shop', 'booking_cancelled', 'update_ticket', 'delete_review', 'suspend_vendor', 'approve_vendor', 'send_notification', 'add_festival', 'update_festival', 'delete_festival']
+  ok('every change is recorded', ['block_user', 'hide_shop', 'booking_cancelled', 'update_ticket', 'delete_review', 'suspend_vendor', 'approve_vendor', 'send_notification', 'add_festival', 'update_festival', 'delete_festival', 'update_login_security', 'update_whatsapp_api', 'reset_whatsapp_api']
     .every((x) => actions.includes(x)), actions.join(','));
   r = await a('PATCH', '/me/password', { currentPassword: 'nope', newPassword: 'New-owner-pass-1' }, token);
   ok('password change needs the current one', r.status === 400, show(r));
   r = await a('PATCH', '/me/password', { currentPassword: OWNER.password, newPassword: 'New-owner-pass-1' }, token);
   ok('change own password', r.status === 200, show(r));
-  r = await a('POST', '/auth/login', { email: OWNER.email, password: 'New-owner-pass-1' });
-  ok('log in with the new password', r.status === 200, show(r));
+  r = await adminLogin(OWNER.email, 'New-owner-pass-1');
+  ok('log in with the new password', r.status === 200 && r.json.token, show(r));
   r = await a('POST', '/auth/logout', null, token);
   r = await a('GET', '/me', null, token);
   ok('logged out token stops working', r.status === 401, show(r));

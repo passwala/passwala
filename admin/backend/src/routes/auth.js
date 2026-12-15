@@ -1,4 +1,6 @@
-// Admin login (email + password), logout, own profile and the admin team.
+// Admin login (email + password, then a WhatsApp code), logout, own profile
+// and the admin team.
+import crypto from 'crypto';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { db } from '../config/supabase.js';
@@ -9,6 +11,8 @@ import { createToken, TOKEN_TTL_SECONDS } from '../lib/token.js';
 import { cleanText, requireUuid } from '../lib/validate.js';
 import { requireAdmin, requireOwner } from '../middleware/auth.js';
 import { audit } from '../services/audit.js';
+import { loginCodeActive, securitySettings } from '../lib/settings.js';
+import { sendOtp, sendWhatsAppMessage, whatsappConfig } from '../services/whatsapp.js';
 
 const router = express.Router();
 const MAX_ATTEMPTS = 5;
@@ -65,8 +69,92 @@ router.post('/auth/login', loginLimiter, handle(async (req, res) => {
   await db.rpc('app_admin_password_attempt', {
     p_admin_id: admin.id, p_ok: good, p_max_attempts: MAX_ATTEMPTS, p_lock_minutes: LOCK_MINUTES,
   });
-  if (!good) fail(401, 'Email or password is not right.');
+  if (!good) {
+    if ((admin.password_failed ?? 0) + 1 >= MAX_ATTEMPTS) {
+      alertOwner(`Passwala Admin: ${MAX_ATTEMPTS} wrong passwords for ${admin.email}. Login is locked for ${LOCK_MINUTES} minutes.`);
+    }
+    fail(401, 'Email or password is not right.');
+  }
 
+  // Second step: a code on WhatsApp, when login code numbers are set.
+  const security = await securitySettings();
+  const provider = (await whatsappConfig()).provider;
+  if (!loginCodeActive(security, provider, env.isProduction)) return res.json(await openSession(req, admin));
+
+  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const id = crypto.randomUUID();
+  check(await db.from('app_admin_login_codes').insert({
+    id,
+    admin_id: admin.id,
+    code_hash: hashCode(id, code),
+    device: cleanText(req.get('user-agent'), 200),
+    expires_at: new Date(Date.now() + CODE_MINUTES * 60 * 1000).toISOString(),
+  }));
+  const sentTo = [];
+  for (const phone of security.otpPhones) {
+    try {
+      await sendOtp(phone, code, 'Passwala Admin login');
+      sentTo.push(maskPhone(phone));
+    } catch (err) {
+      console.error('admin login code not sent:', err.message);
+    }
+  }
+  if (!sentTo.length) fail(502, 'Could not send the login code on WhatsApp. Try again in a minute.');
+  const mock = !env.isProduction && provider === 'mock';
+  res.json({ success: true, needCode: true, challengeId: id, sentTo, ...(mock ? { devCode: code } : {}) });
+}));
+
+// Second step of the login: the 6 digit code from WhatsApp.
+router.post('/auth/verify-code', loginLimiter, handle(async (req, res) => {
+  const id = String(req.body?.challengeId ?? '');
+  const code = String(req.body?.code ?? '').replace(/\D/g, '');
+  if (!/^[0-9a-f-]{36}$/i.test(id) || code.length !== 6) fail(400, 'Enter the 6 digit code.');
+  const row = check(await db.from('app_admin_login_codes').select('*').eq('id', id).maybeSingle());
+  const expired = 'This code has expired. Log in again to get a new code.';
+  if (!row || row.used_at || new Date(row.expires_at) < new Date() || row.attempts >= CODE_TRIES) fail(400, expired);
+
+  const given = Buffer.from(hashCode(id, code));
+  const saved = Buffer.from(row.code_hash);
+  if (given.length !== saved.length || !crypto.timingSafeEqual(given, saved)) {
+    await db.from('app_admin_login_codes').update({ attempts: row.attempts + 1 }).eq('id', id);
+    fail(400, row.attempts + 1 >= CODE_TRIES ? 'Too many wrong codes. Log in again.' : 'Wrong code. Check WhatsApp and try again.');
+  }
+  // Each code works once, also when two tabs send it together.
+  const used = check(await db.from('app_admin_login_codes').update({ used_at: new Date().toISOString() })
+    .eq('id', id).is('used_at', null).select('id'));
+  if (!used.length) fail(400, expired);
+
+  const admin = check(await db.from('app_admins').select('*').eq('id', row.admin_id).maybeSingle());
+  if (!admin || !admin.is_active) fail(401, 'Email or password is not right.');
+  res.json(await openSession(req, admin));
+}));
+
+const CODE_MINUTES = 5;
+const CODE_TRIES = 5;
+const hashCode = (id, code) => crypto.createHmac('sha256', env.jwtSecret).update(`${id}:${code}`).digest('hex');
+const maskPhone = (p) => `+91 ${p.slice(0, 2)}******${p.slice(-2)}`;
+
+/** "Chrome on Windows" from a browser's user-agent. */
+function deviceName(ua = '') {
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome'
+    : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'a browser';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Windows/.test(ua) ? 'Windows'
+    : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'unknown device';
+  return `${browser} on ${os}`;
+}
+
+const nowInIndia = () => new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+
+/** WhatsApp alert to the alert numbers. Never fails or slows the request. */
+function alertOwner(text) {
+  securitySettings()
+    .then((s) => Promise.all(s.alertPhones.map((phone) => sendWhatsAppMessage(phone, text)
+      .catch((err) => console.error('admin alert not sent:', err.message)))))
+    .catch((err) => console.error('admin alert not sent:', err.message));
+}
+
+/** Logs the admin in: a new session and token, plus a login alert. */
+async function openSession(req, admin) {
   const session = check(await db.from('app_admin_sessions').insert({
     admin_id: admin.id,
     device: cleanText(req.get('user-agent'), 200),
@@ -74,8 +162,10 @@ router.post('/auth/login', loginLimiter, handle(async (req, res) => {
   }).select('id').single());
   req.admin = admin;
   await audit(req, 'login', 'admin', admin.id);
-  res.json({ success: true, token: createToken(admin.id, session.id), admin: publicAdmin(admin) });
-}));
+  alertOwner(`Passwala Admin login: ${admin.email} logged in on ${nowInIndia()} from ${deviceName(req.get('user-agent'))}. `
+    + 'Not you? Open the admin panel and change the password now.');
+  return { success: true, token: createToken(admin.id, session.id), admin: publicAdmin(admin) };
+}
 
 router.post('/auth/logout', requireAdmin, handle(async (req, res) => {
   await db.from('app_admin_sessions').update({ revoked_at: new Date().toISOString() }).eq('id', req.sessionId);

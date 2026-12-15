@@ -50,6 +50,35 @@ alter table public.app_vendors add column if not exists pincode text;
 -- Note added by an admin when replying to a support request.
 alter table public.app_support_tickets add column if not exists admin_reply text;
 
+-- Settings changed from the admin panel: the WhatsApp API (key 'whatsapp',
+-- used by the customer, vendor and admin servers) and who gets the admin
+-- login code and alerts (key 'admin_security').
+create table if not exists public.app_settings (
+  key        text primary key,
+  value      jsonb not null default '{}',
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
+-- One row per admin login waiting for its WhatsApp code (5 minutes).
+create table if not exists public.app_admin_login_codes (
+  id         uuid primary key default gen_random_uuid(),
+  admin_id   uuid not null references public.app_admins(id) on delete cascade,
+  code_hash  text not null,
+  attempts   int not null default 0,
+  device     text,
+  expires_at timestamptz not null,
+  used_at    timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists app_admin_login_codes_admin_idx on public.app_admin_login_codes (admin_id, created_at desc);
+
+-- First time only: login code and alerts go to the owner's WhatsApp.
+-- Change the numbers later in the admin panel (Settings).
+insert into public.app_settings (key, value)
+  values ('admin_security', '{"otpPhones": ["6351396239"], "alertPhones": ["6351396239"]}')
+  on conflict (key) do nothing;
+
 drop trigger if exists app_admins_updated_at on public.app_admins;
 create trigger app_admins_updated_at before update on public.app_admins
   for each row execute function public.passwala_set_updated_at();
@@ -58,7 +87,7 @@ create trigger app_admins_updated_at before update on public.app_admins
 do $$
 declare t text;
 begin
-  foreach t in array array['app_admins', 'app_admin_sessions', 'app_admin_audit'] loop
+  foreach t in array array['app_admins', 'app_admin_sessions', 'app_admin_audit', 'app_settings', 'app_admin_login_codes'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;

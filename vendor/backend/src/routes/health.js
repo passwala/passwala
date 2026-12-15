@@ -4,6 +4,7 @@ import { db } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { check, handle } from '../lib/http.js';
 import { mailConfigured } from '../services/mailer.js';
+import { whatsappConfig } from '../services/whatsapp.js';
 
 const router = express.Router();
 router.get('/health', handle(async (req, res) => {
@@ -13,7 +14,7 @@ router.get('/health', handle(async (req, res) => {
     success: true,
     status: 'ok',
     // How codes go out (no secrets): helps check the Render settings.
-    whatsapp: env.whatsappProvider,
+    whatsapp: (await whatsappConfig()).provider,
     emailCodes: env.emailCodesVia === 'supabase' ? 'supabase' : (mailConfigured() ? 'server' : 'off'),
   });
 }));

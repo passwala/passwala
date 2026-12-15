@@ -12,6 +12,7 @@ import listings from './listings.js';
 import bookings from './bookings.js';
 import support from './support.js';
 import festivals from './festivals.js';
+import settings from './settings.js';
 
 const router = express.Router();
 
@@ -32,5 +33,6 @@ router.use(listings);      // /shops, /products, /services, /events
 router.use(bookings);      // /bookings
 router.use(support);       // /tickets, /reviews, /categories, /notifications
 router.use(festivals);     // /festivals
+router.use(settings);      // /settings (owner only)
 
 export default router;
