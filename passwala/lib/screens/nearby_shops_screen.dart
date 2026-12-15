@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/location_service.dart';
@@ -1724,7 +1726,13 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            return Container(
+            final bottomInset =
+                (!kIsWeb && Platform.isIOS)
+                    ? MediaQuery.viewInsetsOf(ctx).bottom
+                    : 0.0;
+            return Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: Container(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(ctx).size.height * 0.88,
               ),
@@ -2122,45 +2130,49 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                   ),
 
                   // Apply Filters Button
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          final typedArea = areaController.text.trim();
-                          if (typedArea.isNotEmpty) _searchArea(typedArea);
-                          setState(() {
-                            _selectedCategoryIndex = tempCategoryIndex;
-                            _filterOpenNowOnly = tempOpenNow;
-                            _filterDistanceRange = tempDistance;
-                            _filterSortPreference = tempSort;
-                          });
-                          Navigator.of(ctx).pop();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            final typedArea = areaController.text.trim();
+                            if (typedArea.isNotEmpty) _searchArea(typedArea);
+                            setState(() {
+                              _selectedCategoryIndex = tempCategoryIndex;
+                              _filterOpenNowOnly = tempOpenNow;
+                              _filterDistanceRange = tempDistance;
+                              _filterSortPreference = tempSort;
+                            });
+                            Navigator.of(ctx).pop();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            elevation: 0,
                           ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          'Apply Filters',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            'Apply Filters',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ],
+              ),
               ),
             );
           },

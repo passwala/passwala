@@ -1,0 +1,101 @@
+name: Build iOS IPAs (Passwala & Vendor)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Which app to build for iOS
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - passwala
+          - vendor
+
+jobs:
+  build-passwala-ios:
+    if: ${{ inputs.app == 'both' || inputs.app == 'passwala' || github.event_name != 'workflow_dispatch' }}
+    name: Build Passwala Customer (.ipa)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: passwala
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Install iOS CocoaPods
+        working-directory: passwala/ios
+        run: pod install --repo-update
+
+      - name: Build unsigned iOS release
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Passwala IPA
+        run: |
+          rm -rf build/ipa_tmp
+          mkdir -p build/ipa_tmp/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa_tmp/Payload/
+          cd build/ipa_tmp
+          zip -r -y ../passwala-ios-unsigned.ipa Payload
+
+      - name: Upload Passwala iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: passwala-ios-unsigned-ipa
+          path: passwala/build/passwala-ios-unsigned.ipa
+          retention-days: 14
+
+  build-vendor-ios:
+    if: ${{ inputs.app == 'both' || inputs.app == 'vendor' || github.event_name != 'workflow_dispatch' }}
+    name: Build Passwala Business Vendor (.ipa)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: vendor
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Install iOS CocoaPods
+        working-directory: vendor/ios
+        run: pod install --repo-update
+
+      - name: Build unsigned iOS release
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Vendor IPA
+        run: |
+          rm -rf build/ipa_tmp
+          mkdir -p build/ipa_tmp/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa_tmp/Payload/
+          cd build/ipa_tmp
+          zip -r -y ../passwala-vendor-ios-unsigned.ipa Payload
+
+      - name: Upload Vendor iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: passwala-vendor-ios-unsigned-ipa
+          path: vendor/build/passwala-vendor-ios-unsigned.ipa
+          retention-days: 14

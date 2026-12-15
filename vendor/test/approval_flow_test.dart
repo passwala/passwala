@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:passwala_vendor/core/api/vendor_api.dart';
@@ -64,6 +65,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     VendorApprovalWaitScreen.pollEvery = const Duration(seconds: 1);
     final api = VendorApi.instance;
     final phone = '97${DateTime.now().millisecondsSinceEpoch % 100000000}'
@@ -192,7 +194,9 @@ void main() {
     expect(api.profile!.approvedBy, 'auto');
 
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 75)); // dashboard request timeouts
+    await tester.pump(
+      const Duration(seconds: 75),
+    ); // dashboard request timeouts
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );

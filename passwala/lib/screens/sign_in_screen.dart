@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../constants/feature_flags.dart';
 import '../services/api_service.dart';
+import '../services/google_auth_service.dart';
 import '../widgets/city_skyline_illustration.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/google_auth_sheet.dart';
@@ -207,36 +209,45 @@ class _SignInScreenState extends State<SignInScreen> {
                       isLoading: _isLoading,
                       onPressed: _handleContinue,
                     ),
-                    const SizedBox(height: 22),
+                    if (FeatureFlags.showGoogleLogin &&
+                        GoogleAuthService.isConfiguredForCurrentPlatform) ...[
+                      const SizedBox(height: 22),
 
-                    // Separator: or
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Divider(color: AppColors.border, thickness: 1),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            'or',
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              color: AppColors.textMuted,
+                      // Separator: or
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Divider(
+                              color: AppColors.border,
+                              thickness: 1,
                             ),
                           ),
-                        ),
-                        const Expanded(
-                          child: Divider(color: AppColors.border, thickness: 1),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 22),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              'or',
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                          const Expanded(
+                            child: Divider(
+                              color: AppColors.border,
+                              thickness: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
 
-                    // Continue with Google Button (Pure Vector G)
-                    SocialAuthButton(
-                      showArrow: false,
-                      onPressed: () => GoogleAuthSheet.startSignIn(context),
-                    ),
+                      // Continue with Google Button (Pure Vector G)
+                      SocialAuthButton(
+                        showArrow: false,
+                        onPressed: () => GoogleAuthSheet.startSignIn(context),
+                      ),
+                    ],
                     const SizedBox(height: 22),
 
                     // Don't have an account? Sign Up

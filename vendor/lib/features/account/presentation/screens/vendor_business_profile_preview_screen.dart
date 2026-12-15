@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -412,7 +414,9 @@ class VendorBusinessProfilePreviewScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       _buildContactRow(
-                        icon: Icons.phone_android_rounded,
+                        icon: (!kIsWeb && Platform.isIOS)
+                            ? Icons.smartphone_rounded
+                            : Icons.phone_android_rounded,
                         label: 'Business Phone',
                         value: draft.businessContactMobile.isNotEmpty
                             ? '+91 ${draft.businessContactMobile}'

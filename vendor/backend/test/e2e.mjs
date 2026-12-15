@@ -502,6 +502,61 @@ try {
   r = await v('GET', '/me', null, otherToken); ok('suspended vendor is locked out', r.status === 403, show(r));
   r = await v('POST', '/auth/send-otp', { phone: '9811122233' }); ok('suspended vendor gets no OTP', r.status === 403, show(r));
 
+  // ------------------------------------------------------------- delete account (Play Store rule)
+  {
+    const reg = { email: 'delete.me@example.com', businessName: 'Delete Me Store', aadhaarNumber: validAadhaar('34567890123') };
+    let d = await signUp('9833344455', reg);
+    const dToken = d.json.token;
+    const dId = d.json.vendor?.id;
+    ok('delete: a business signs up', d.status === 200 && dToken, show(d));
+    const shop = (await client.query('select id from app_shops where vendor_id is null and is_active limit 1')).rows[0];
+    await client.query('update app_shops set vendor_id = $1 where id = $2', [dId, shop.id]);
+    r = await v('DELETE', '/me', {}, dToken);
+    ok('delete: needs the code', r.status === 400, show(r));
+    await client.query(`update app_vendor_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9833344455'`);
+    r = await v('POST', '/me/delete/send-code', null, dToken);
+    ok('delete: code sent on WhatsApp to the own number', r.status === 200 && r.json.via === 'whatsapp' && r.json.to === '+91 98******55' && r.json.otp, show(r));
+    const delCode = r.json.otp;
+    r = await v('DELETE', '/me', { otp: delCode === '111111' ? '222222' : '111111' }, dToken);
+    ok('delete: wrong code refused', r.status === 400, show(r));
+    r = await v('POST', '/auth/verify-otp', { phone: '9833344455', otp: delCode });
+    ok('delete: the delete code cannot be used to log in', r.status !== 200, show(r));
+    await client.query(`update app_vendor_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9833344455'`);
+    r = await v('POST', '/me/delete/send-code', null, dToken);
+    r = await v('DELETE', '/me', { otp: r.json.otp }, dToken);
+    ok('delete: right code deletes the account', r.status === 200, show(r));
+    r = await v('GET', '/me', null, dToken);
+    ok('delete: logged out everywhere', r.status === 401, show(r));
+    const left = (await client.query('select (select count(*) from app_vendors where id = $1) v, (select is_active from app_shops where id = $2) s', [dId, shop.id])).rows[0];
+    ok('delete: account removed and its shop hidden from customers', Number(left.v) === 0 && left.s === false, JSON.stringify(left));
+    d = await signUp('9833344455', reg);
+    ok('delete: the number can make a new account later', d.status === 200 && d.json.vendor?.id !== dId, show(d));
+  }
+
+  // ------------------------------------------------------------- website pages and delete without the app
+  {
+    const SITE = V.replace('/api/vendor', '');
+    for (const p of ['/privacy', '/terms', '/delete-account']) {
+      const pg = await fetch(SITE + p);
+      const html = await pg.text();
+      ok(`web page ${p} is served`, pg.status === 200 && html.includes('Passwala') && (p !== '/delete-account' || html.includes('Passwala Business</b> account')), pg.status);
+    }
+    const reg = { email: 'web.delete@example.com', businessName: 'Web Delete Store', aadhaarNumber: validAadhaar('67890123456') };
+    const d = await signUp('9844455566', reg);
+    r = await v('POST', '/web/delete/send-code', { phone: '9000000009' });
+    ok('web delete: unknown number gets the same answer and no code', r.status === 200 && !r.json.otp, show(r));
+    await client.query(`update app_vendor_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9844455566'`);
+    r = await v('POST', '/web/delete/send-code', { phone: '9844455566' });
+    ok('web delete: code sent on WhatsApp', r.status === 200 && r.json.otp, show(r));
+    const webCode = r.json.otp;
+    r = await v('POST', '/web/delete/confirm', { phone: '9844455566', otp: webCode === '111111' ? '222222' : '111111' });
+    ok('web delete: wrong code refused', r.status === 400, show(r));
+    r = await v('POST', '/web/delete/confirm', { phone: '9844455566', otp: webCode });
+    ok('web delete: right code deletes the business', r.status === 200, show(r));
+    r = await v('GET', '/me', null, d.json.token);
+    ok('web delete: the business is logged out', r.status === 401, show(r));
+  }
+
   // ------------------------------------------------------------- database without the address columns
   // A live database where vendor_schema.sql was not re-run yet.
   await client.query('alter table app_vendors drop column address_line, drop column city, drop column state, drop column pincode, drop column photo_url, drop column submitted_at, drop column approved_at, drop column approved_by');

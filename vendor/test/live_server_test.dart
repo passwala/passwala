@@ -8,6 +8,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:passwala_vendor/core/api/vendor_api.dart';
@@ -54,6 +55,7 @@ void main() {
     'vendor app: sign up, shop, product, service, event, orders',
     () async {
       SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
       final api = VendorApi.instance;
       final sync = VendorSync.instance;
       final phone = '98${DateTime.now().millisecondsSinceEpoch % 100000000}'

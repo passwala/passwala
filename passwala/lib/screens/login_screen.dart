@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../services/google_auth_service.dart';
 import '../widgets/google_auth_sheet.dart';
 import '../widgets/google_logo.dart';
 import '../widgets/whatsapp_logo.dart';
@@ -589,7 +590,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 24),
 
-                        if (FeatureFlags.showGoogleLogin) ...[
+                        if (FeatureFlags.showGoogleLogin &&
+                            GoogleAuthService.isConfiguredForCurrentPlatform) ...[
                           // 5. Divider: "OR CONTINUE WITH"
                           _buildDivider(),
 

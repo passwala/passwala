@@ -1,18 +1,49 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'api_service.dart';
 
 /// Authentic Google Sign-In Service
-/// Directly interfaces with Android Google Play Services
+/// Directly interfaces with Android Google Play Services / iOS GIDSignIn.
 class GoogleAuthService {
   static final GoogleAuthService _instance = GoogleAuthService._internal();
   factory GoogleAuthService() => _instance;
   GoogleAuthService._internal();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+  // Optional iOS OAuth client ID passed via --dart-define=IOS_GOOGLE_CLIENT_ID=...
+  // Without an iOS client ID, calling google_sign_in on iOS throws a fatal
+  // native NSInvalidArgumentException in GIDSignIn.
+  static const String _iosClientId = String.fromEnvironment(
+    'IOS_GOOGLE_CLIENT_ID',
+  );
+  static const String _iosServerClientId = String.fromEnvironment(
+    'IOS_GOOGLE_SERVER_CLIENT_ID',
+  );
 
-  /// Performs authentic Google Sign-In using Android Google Play Services
+  static bool get isConfiguredForCurrentPlatform =>
+      kIsWeb || !Platform.isIOS || _iosClientId.isNotEmpty;
+
+  late final GoogleSignIn _googleSignIn = (!kIsWeb &&
+          Platform.isIOS &&
+          _iosClientId.isNotEmpty)
+      ? GoogleSignIn(
+          scopes: ['email', 'profile'],
+          clientId: _iosClientId,
+          serverClientId:
+              _iosServerClientId.isNotEmpty ? _iosServerClientId : null,
+        )
+      : GoogleSignIn(scopes: ['email', 'profile']);
+
+  /// Performs authentic Google Sign-In using native Google Sign-In SDK.
   Future<Map<String, dynamic>> signInWithGoogle() async {
+    if (!isConfiguredForCurrentPlatform) {
+      return {
+        'success': false,
+        'canceled': false,
+        'notConfigured': true,
+        'error': 'Google Sign-In is not configured for iOS yet.',
+      };
+    }
     try {
       // Disconnect or sign out previous cached session to always show real account picker
       try {

@@ -12,6 +12,7 @@ import '../../../support/presentation/screens/vendor_help_center_screen.dart';
 import '../../data/models/vendor_security_settings.dart';
 import '../../data/vendor_settings_store.dart';
 import '../widgets/settings_group_card.dart';
+import 'vendor_delete_account_screen.dart';
 
 /// SCREEN 100 – VENDOR APP SETTINGS & ABOUT
 /// Application preferences, locale configuration, legal notices, platform about section,
@@ -686,6 +687,42 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
                         ),
                       ),
                     ),
+                    ListTile(
+                      key: const Key('settings-delete-account'),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const VendorDeleteAccountScreen(),
+                        ),
+                      ),
+                      leading: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF2F2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.delete_forever_outlined,
+                          size: 18,
+                          color: Color(0xFFDC2626),
+                        ),
+                      ),
+                      title: Text(
+                        'Delete account',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFDC2626),
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Remove your business and its data',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: VendorColors.secondaryText,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
 
@@ -693,7 +730,7 @@ class _VendorAppSettingsScreenState extends State<VendorAppSettingsScreen> {
 
                 Center(
                   child: Text(
-                    'Passwala Vendor App • Built for Indian Merchants',
+                    'Passwala Business • Built for Indian Merchants',
                     style: GoogleFonts.poppins(
                       fontSize: 11.5,
                       color: VendorColors.secondaryText.withValues(alpha: 0.6),

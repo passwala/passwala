@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/utils/id_validators.dart';
@@ -423,7 +425,9 @@ class _VendorEditProfileScreenState extends State<VendorEditProfileScreen> {
                     keyboardType: TextInputType.phone,
                     decoration: _inputDecoration(
                       hintText: '10-digit mobile number',
-                      prefixIcon: Icons.phone_android_rounded,
+                      prefixIcon: (!kIsWeb && Platform.isIOS)
+                          ? Icons.smartphone_rounded
+                          : Icons.phone_android_rounded,
                       prefixText: '+91 ',
                     ),
                     style: GoogleFonts.poppins(fontSize: 14),

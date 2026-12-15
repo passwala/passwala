@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +13,10 @@ class NotificationPermission {
 
   static Future<bool> isGranted() async {
     try {
+      if (!kIsWeb && Platform.isIOS) {
+        final status = await Permission.notification.status;
+        return status.isGranted || status.isProvisional;
+      }
       return await Permission.notification.isGranted;
     } catch (e) {
       debugPrint('Notification permission check failed: $e');
@@ -58,10 +64,13 @@ class NotificationPermission {
   /// Apps cannot switch notifications off themselves: after asking, open the
   /// phone's settings and wait for the user to return. Returns the new state.
   static Future<bool> turnOff(BuildContext context) async {
+    final isIos = !kIsWeb && Platform.isIOS;
     final open = await _askToOpenSettings(
       context,
       'Turn off notifications?',
-      'Android lets you turn off app notifications only from phone settings. Open settings now?',
+      isIos
+          ? 'iPhone lets you turn off app notifications only from Settings. Open Settings now?'
+          : 'Android lets you turn off app notifications only from phone settings. Open settings now?',
     );
     if (open) await _openSettingsAndWait();
     return isGranted();

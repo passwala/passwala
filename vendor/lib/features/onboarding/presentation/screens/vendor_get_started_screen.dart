@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/awning.dart';
 import '../../../../core/widgets/shop_mark_glyph.dart';
@@ -23,244 +25,229 @@ class VendorGetStartedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     final type = VendorSession.instance.type;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: ResponsiveLayout(
-        padding: EdgeInsets.zero,
-        scrollable: false,
-        child: Column(
+    final compactIos =
+        !kIsWeb && Platform.isIOS && MediaQuery.sizeOf(context).height < 640;
+
+    final hero = ClipPath(
+      clipper: const ScallopClipper(scallop: 44, depth: 16),
+      child: Container(
+        width: double.infinity,
+        height: compactIos ? 240 : null,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
+          ),
+        ),
+        child: Stack(
           children: [
-            // Hero
-            Expanded(
-              flex: 8,
-              child: ClipPath(
-                clipper: const ScallopClipper(scallop: 44, depth: 16),
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFF8A24), Color(0xFFFF5A00)],
-                    ),
-                  ),
-                  child: Stack(
+            Positioned(
+              right: -60,
+              top: top - 20,
+              child: Opacity(
+                opacity: 0.10,
+                child: ShopMarkGlyph(size: 230),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, top + 16, 24, 38),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
                     children: [
-                      Positioned(
-                        right: -60,
-                        top: top - 20,
-                        child: Opacity(
-                          opacity: 0.10,
-                          child: ShopMarkGlyph(size: 230),
-                        ),
+                      PasswalaMark(size: 40, inverted: true),
+                      SizedBox(width: 10),
+                      PasswalaWordmark(
+                        fontSize: 18,
+                        onOrange: true,
+                        stacked: false,
                       ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(24, top + 16, 24, 38),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                PasswalaMark(size: 40, inverted: true),
-                                SizedBox(width: 10),
-                                PasswalaWordmark(
-                                  fontSize: 18,
-                                  onOrange: true,
-                                  stacked: false,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            Expanded(
-                              child: Center(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(28),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.15,
-                                        ),
-                                        blurRadius: 30,
-                                        offset: const Offset(0, 14),
-                                      ),
-                                    ],
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: Image.asset(
-                                    'assets/images/vendor_welcome_illustration.jpg',
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 900,
-                                  ),
-                                ),
-                              ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: Center(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 30,
+                              offset: const Offset(0, 14),
                             ),
                           ],
                         ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          'assets/images/vendor_welcome_illustration.jpg',
+                          fit: BoxFit.cover,
+                          cacheWidth: 900,
+                        ),
                       ),
-                    ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final actionsBody = SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
+        child: Column(
+          mainAxisSize: compactIos ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            _TypeChip(type: type),
+            const SizedBox(height: 12),
+            Text.rich(
+              TextSpan(
+                text: 'Sell more in your ',
+                children: [
+                  TextSpan(
+                    text: 'neighbourhood',
+                    style: GoogleFonts.poppins(
+                      color: VendorColors.primaryOrange,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+                color: VendorColors.primaryText,
+              ),
+            ),
+            if (compactIos) const SizedBox(height: 16) else const Spacer(),
+            const Row(
+              children: [
+                _Perk(icon: Icons.near_me_rounded, text: 'Customers\nnearby'),
+                _Perk(
+                  icon: Icons.notifications_active_rounded,
+                  text: 'Instant\norder alerts',
+                ),
+                _Perk(
+                  icon: Icons.bar_chart_rounded,
+                  text: 'Daily sales\nat a glance',
+                ),
+              ],
+            ),
+            if (compactIos) const SizedBox(height: 16) else const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton.icon(
+                onPressed: () => _push(context, const VendorPhoneLoginScreen()),
+                icon: const Icon(Icons.phone_iphone_rounded, size: 20),
+                label: Text(
+                  'Login with phone',
+                  style: GoogleFonts.poppins(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
               ),
             ),
-            // Text + actions
-            Expanded(
-              flex: 12,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
-                  child: Column(
-                    children: [
-                      _TypeChip(type: type),
-                      const SizedBox(height: 12),
-                      Text.rich(
-                        TextSpan(
-                          text: 'Sell more in your ',
-                          children: [
-                            TextSpan(
-                              text: 'neighbourhood',
-                              style: GoogleFonts.poppins(
-                                color: VendorColors.primaryOrange,
-                              ),
-                            ),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                          color: VendorColors.primaryText,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Row(
-                        children: [
-                          _Perk(
-                            icon: Icons.near_me_rounded,
-                            text: 'Customers\nnearby',
-                          ),
-                          _Perk(
-                            icon: Icons.notifications_active_rounded,
-                            text: 'Instant\norder alerts',
-                          ),
-                          _Perk(
-                            icon: Icons.bar_chart_rounded,
-                            text: 'Daily sales\nat a glance',
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton.icon(
-                          onPressed: () =>
-                              _push(context, const VendorPhoneLoginScreen()),
-                          icon: const Icon(
-                            Icons.phone_iphone_rounded,
-                            size: 20,
-                          ),
-                          label: Text(
-                            'Login with phone',
-                            style: GoogleFonts.poppins(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: OutlinedButton.icon(
-                          onPressed: () =>
-                              _push(context, const VendorLoginScreen()),
-                          icon: const Icon(
-                            Icons.alternate_email_rounded,
-                            size: 20,
-                          ),
-                          label: Text(
-                            'Login with email',
-                            style: GoogleFonts.poppins(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(
-                              color: VendorColors.primaryOrange,
-                              width: 1.4,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const Expanded(
-                            child: Divider(color: VendorColors.border),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
-                              'New to Passwala?',
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                color: VendorColors.secondaryText,
-                              ),
-                            ),
-                          ),
-                          const Expanded(
-                            child: Divider(color: VendorColors.border),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: FilledButton.icon(
-                          onPressed: () =>
-                              _push(context, const VendorRegistrationScreen()),
-                          icon: const Icon(
-                            Icons.person_add_alt_1_rounded,
-                            size: 20,
-                          ),
-                          label: Text(
-                            'Create account',
-                            style: GoogleFonts.poppins(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: VendorColors.lightOrange,
-                            foregroundColor: VendorColors.primaryOrange,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: () => _push(context, const VendorLoginScreen()),
+                icon: const Icon(Icons.alternate_email_rounded, size: 20),
+                label: Text(
+                  'Login with email',
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(
+                    color: VendorColors.primaryOrange,
+                    width: 1.4,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Expanded(child: Divider(color: VendorColors.border)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    'New to Passwala?',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: VendorColors.secondaryText,
+                    ),
+                  ),
+                ),
+                const Expanded(child: Divider(color: VendorColors.border)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton.icon(
+                onPressed: () =>
+                    _push(context, const VendorRegistrationScreen()),
+                icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                label: Text(
+                  'Create account',
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: VendorColors.lightOrange,
+                  foregroundColor: VendorColors.primaryOrange,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: ResponsiveLayout(
+        padding: EdgeInsets.zero,
+        scrollable: false,
+        child: compactIos
+            ? SingleChildScrollView(
+                child: Column(children: [hero, actionsBody]),
+              )
+            : Column(
+                children: [
+                  Expanded(flex: 8, child: hero),
+                  Expanded(flex: 12, child: actionsBody),
+                ],
+              ),
       ),
     );
   }

@@ -109,6 +109,25 @@ class GoogleAuthSheet {
     } else if (result['canceled'] == true) {
       // User tapped outside or cancelled the Google account chooser
       return;
+    } else if (result['notConfigured'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF1E293B),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          content: Text(
+            'Google Sign-In is not set up on iPhone yet. Please sign in with your mobile number or email.',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      );
+      return;
     } else {
       // Native Google Play Services error (e.g. SHA-1 needs Google Cloud registration)
       final errorStr = result['error']?.toString() ?? 'Sign in error';

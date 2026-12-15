@@ -4,6 +4,7 @@ import express from 'express';
 import { securityHeaders } from './middleware/security.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import api from './routes/index.js';
+import pages from './routes/pages.js';
 
 export function createApp() {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp() {
   app.get('/', (req, res) => res.json({ name: 'Passwala App API', status: 'online' }));
   app.use('/api/app', api);
 
+  app.use(pages); // /privacy, /terms, /delete-account (Play Store links)
   app.use(notFound);
   app.use(errorHandler);
   return app;

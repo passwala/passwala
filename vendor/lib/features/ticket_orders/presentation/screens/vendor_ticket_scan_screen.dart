@@ -223,7 +223,11 @@ class _VendorTicketScanScreenState extends State<VendorTicketScanScreen> {
                   shape: const CircleBorder(),
                   child: IconButton(
                     tooltip: 'Torch',
-                    onPressed: () => _camera?.toggleTorch(),
+                    onPressed: () async {
+                      try {
+                        await _camera?.toggleTorch();
+                      } catch (_) {}
+                    },
                     icon: const Icon(
                       Icons.flashlight_on_rounded,
                       color: Colors.white,

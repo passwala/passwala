@@ -483,6 +483,32 @@ try {
     r = await call('DELETE', '/me', { confirm: 'DELETE', otp: r.json.otp }, mailToken);
     ok('email code deletes the account', r.status === 200, JSON.stringify(r.json));
   }
+
+  // ---- website pages and delete without the app (Play Store links)
+  {
+    const SITE = `http://127.0.0.1:${API_PORT}`;
+    for (const p of ['/privacy', '/terms', '/delete-account']) {
+      const pg = await fetch(SITE + p);
+      const html = await pg.text();
+      ok(`web page ${p} is served`, pg.status === 200 && html.includes('Passwala') && /script-src 'self'/.test(pg.headers.get('content-security-policy') || ''), pg.status);
+    }
+    ok('delete page script is served', (await fetch(`${SITE}/delete-account.js`)).status === 200);
+    await login('9123400001');
+    r = await call('POST', '/web/delete/send-code', { phone: '9000000009' });
+    ok('web delete: unknown number gets the same answer and no code', r.status === 200 && !r.json.otp && /If a Passwala account/.test(r.json.message), JSON.stringify(r.json));
+    await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9123400001'`);
+    r = await call('POST', '/web/delete/send-code', { phone: '9123400001' });
+    ok('web delete: code sent on WhatsApp', r.status === 200 && r.json.otp, JSON.stringify(r.json));
+    const webCode = r.json.otp;
+    r = await call('POST', '/auth/verify-otp', { phone: '9123400001', otp: webCode });
+    ok('web delete: the delete code cannot log in', r.status !== 200, JSON.stringify(r.json));
+    r = await call('POST', '/web/delete/confirm', { phone: '9123400001', otp: webCode === '111111' ? '222222' : '111111' });
+    ok('web delete: wrong code refused', r.status === 400, JSON.stringify(r.json));
+    r = await call('POST', '/web/delete/confirm', { phone: '9123400001', otp: webCode });
+    ok('web delete: right code deletes the account', r.status === 200, JSON.stringify(r.json));
+    const left = (await client.query(`select count(*)::int n from app_users where phone = '9123400001'`)).rows[0].n;
+    ok('web delete: account is gone', left === 0, left);
+  }
 } catch (e) {
   ok('no crash', false, e.stack);
 } finally {

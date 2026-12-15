@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -212,11 +213,31 @@ class VendorApi extends ChangeNotifier {
   VendorProfile? get profile => _profile;
   bool get isLoggedIn => _token != null && _profile != null;
 
+  // The login token lives in Android Keystore-backed encrypted storage,
+  // never in plain SharedPreferences.
+  static const _secure = FlutterSecureStorage();
+
+  Future<String?> _readToken(SharedPreferences prefs) async {
+    final old = prefs.getString(_tokenKey);
+    try {
+      final saved = await _secure.read(key: _tokenKey);
+      if (saved != null) return saved;
+      if (old != null) {
+        // Older app versions kept it in plain storage: move it.
+        await _secure.write(key: _tokenKey, value: old);
+        await prefs.remove(_tokenKey);
+      }
+    } catch (_) {
+      // Secure storage not available: keep working with the old copy.
+    }
+    return old;
+  }
+
   /// Reads the saved login. Call once at start-up.
   Future<void> restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _token = prefs.getString(_tokenKey);
+      _token = await _readToken(prefs);
       final raw = prefs.getString(_profileKey);
       if (raw != null) {
         _profile = VendorProfile.fromJson(
@@ -235,8 +256,10 @@ class VendorApi extends ChangeNotifier {
     _profile = profile;
     notifyListeners();
     try {
+      await _secure.write(key: _tokenKey, value: token);
+    } catch (_) {}
+    try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_tokenKey, token);
       await prefs.setString(_profileKey, jsonEncode(profile.toJson()));
     } catch (_) {}
   }
@@ -254,6 +277,9 @@ class VendorApi extends ChangeNotifier {
     _token = null;
     _profile = null;
     notifyListeners();
+    try {
+      await _secure.delete(key: _tokenKey);
+    } catch (_) {}
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_tokenKey);
@@ -297,7 +323,9 @@ class VendorApi extends ChangeNotifier {
               .timeout(_timeout);
           break;
         case 'DELETE':
-          res = await client.delete(uri, headers: headers).timeout(_timeout);
+          res = await client
+              .delete(uri, headers: headers, body: encoded)
+              .timeout(_timeout);
           break;
         default:
           throw ArgumentError(method);
@@ -401,6 +429,18 @@ class VendorApi extends ChangeNotifier {
     } catch (_) {
       // Logged out on this phone either way.
     }
+    await clearSession();
+  }
+
+  /// Sends the delete-account code on WhatsApp; returns the masked number.
+  Future<String> sendDeleteCode() async {
+    final data = await _send('POST', '/me/delete/send-code');
+    return '${data['to'] ?? 'your number'}';
+  }
+
+  /// Deletes the business account (needs the WhatsApp code).
+  Future<void> deleteAccount(String otp) async {
+    await _send('DELETE', '/me', body: {'otp': otp});
     await clearSession();
   }
 

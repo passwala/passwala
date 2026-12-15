@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/api/vendor_api.dart';
 import '../../../../core/state/vendor_account.dart';
 import '../../../../core/state/vendor_session.dart';
@@ -158,6 +159,10 @@ class _VendorRegistrationScreenState extends State<VendorRegistrationScreen> {
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: ListView(
+            // Keep every field built, also when scrolled far away, so
+            // "Create account" checks all of them (a field that is not
+            // built is skipped by the form check).
+            cacheExtent: 100000,
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
               _Intro(type: _type),
@@ -750,16 +755,44 @@ class _AgreeBox extends StatelessWidget {
           children: [
             Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
             Expanded(
-              child: Text(
-                'I confirm these details are mine and agree to the Passwala '
-                'vendor terms and privacy policy.',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  height: 1.4,
-                  color: showError
-                      ? const Color(0xFFDC2626)
-                      : VendorColors.primaryText,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'I confirm these details are mine and agree to the Passwala '
+                    'terms and privacy policy. My Aadhaar number is used only '
+                    'to check my identity; Passwala keeps only its last 4 digits.',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: showError
+                          ? const Color(0xFFDC2626)
+                          : VendorColors.primaryText,
+                    ),
+                  ),
+                  TextButton(
+                    key: const Key('open-privacy-policy'),
+                    onPressed: () => launchUrl(
+                      Uri.parse(
+                        'https://passwala-vendor-api.onrender.com/privacy',
+                      ),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Read the privacy policy',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: VendorColors.primaryOrange,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

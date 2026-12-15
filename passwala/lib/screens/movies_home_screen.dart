@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
@@ -69,13 +71,21 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
               .where((c) => c.toLowerCase().contains(query))
               .toList();
 
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.65,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            ),
-            child: Column(
+          final bottomInset =
+              (!kIsWeb && Platform.isIOS)
+                  ? MediaQuery.viewInsetsOf(ctx).bottom
+                  : 0.0;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Container(
+              height: MediaQuery.of(context).size.height * 0.65,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
               children: [
                 const SizedBox(height: 12),
                 Container(
@@ -224,6 +234,8 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
                   ),
                 ),
               ],
+            ),
+            ),
             ),
           );
         },

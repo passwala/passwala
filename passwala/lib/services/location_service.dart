@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
@@ -104,11 +105,15 @@ class LocationResult {
 
   String get message => switch (problem) {
     LocationProblem.serviceOff =>
-      'Location is turned off. Please turn on location (GPS) and try again.',
+      (!kIsWeb && Platform.isIOS)
+          ? 'Location Services are turned off. Please turn them on in iPhone Settings → Privacy & Security → Location Services.'
+          : 'Location is turned off. Please turn on location (GPS) and try again.',
     LocationProblem.denied =>
       'Location permission is needed to find shops and services near you.',
     LocationProblem.deniedForever =>
-      'Location permission is blocked. Allow it in App Settings → Permissions → Location.',
+      (!kIsWeb && Platform.isIOS)
+          ? 'Location permission is blocked. Allow it in Settings → Passwala → Location.'
+          : 'Location permission is blocked. Allow it in App Settings → Permissions → Location.',
     LocationProblem.timeout =>
       'Could not get your location in time. Move near a window or try again.',
     _ => 'Could not find your location. Please search for your area instead.',

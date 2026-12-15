@@ -6,6 +6,7 @@ import '../widgets/google_auth_sheet.dart';
 import '../widgets/google_logo.dart';
 import '../constants/feature_flags.dart';
 import '../services/api_service.dart';
+import '../services/google_auth_service.dart';
 import 'get_started_screen.dart';
 import 'login_screen.dart';
 import 'verify_otp_screen.dart';
@@ -293,7 +294,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                 const SizedBox(height: 20),
 
-                if (FeatureFlags.showGoogleLogin) ...[
+                if (FeatureFlags.showGoogleLogin &&
+                    GoogleAuthService.isConfiguredForCurrentPlatform) ...[
                   // 10. Divider: "OR CONTINUE WITH"
                   _buildDivider(),
 

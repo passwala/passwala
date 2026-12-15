@@ -189,6 +189,8 @@ class _VendorShopSetupScreenState extends State<VendorShopSetupScreen> {
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
+          // Keep every field built so the form check sees all of them.
+          cacheExtent: 100000,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
             _PhotoBox(path: _photo, onTap: _pickPhoto),

@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_session.dart';
@@ -53,94 +55,112 @@ class _VendorWelcomeScreenState extends State<VendorWelcomeScreen> {
       body: ResponsiveLayout(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 18),
-              const Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compactIos =
+                  !kIsWeb && Platform.isIOS && constraints.maxHeight < 620;
+              final content = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize:
+                    compactIos ? MainAxisSize.min : MainAxisSize.max,
                 children: [
-                  PasswalaMark(size: 40),
-                  SizedBox(width: 10),
-                  PasswalaWordmark(fontSize: 18, stacked: false),
-                ],
-              ),
-              const Spacer(),
-              Text.rich(
-                TextSpan(
-                  text: 'What do you\n',
-                  children: [
-                    TextSpan(
-                      text: 'want to sell?',
-                      style: GoogleFonts.poppins(
-                        color: VendorColors.primaryOrange,
-                      ),
-                    ),
-                  ],
-                ),
-                style: GoogleFonts.poppins(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                  letterSpacing: -0.6,
-                  color: VendorColors.primaryText,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Pick one. We will set up the app for your kind of business.',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  height: 1.45,
-                  color: VendorColors.secondaryText,
-                ),
-              ),
-              const SizedBox(height: 22),
-              for (final type in VendorCategoryType.values) ...[
-                _TypeCard(
-                  type: type,
-                  icon: _style[type]!.$1,
-                  color: _style[type]!.$2,
-                  tint: _style[type]!.$3,
-                  selected: _picked == type,
-                  onTap: () => setState(() => _picked = type),
-                ),
-                const SizedBox(height: 12),
-              ],
-              const Spacer(flex: 2),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: _picked == null ? null : _continue,
-                  style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor: VendorColors.lightOrange,
-                    disabledForegroundColor: VendorColors.primaryOrange,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  const SizedBox(height: 18),
+                  const Row(
                     children: [
-                      Text(
-                        _picked == null
-                            ? 'Choose one to continue'
-                            : 'Continue as ${_picked!.shortName}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (_picked != null) ...[
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, size: 20),
-                      ],
+                      PasswalaMark(size: 40),
+                      SizedBox(width: 10),
+                      PasswalaWordmark(fontSize: 18, stacked: false),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
+                  if (compactIos)
+                    const SizedBox(height: 18)
+                  else
+                    const Spacer(),
+                  Text.rich(
+                    TextSpan(
+                      text: 'What do you\n',
+                      children: [
+                        TextSpan(
+                          text: 'want to sell?',
+                          style: GoogleFonts.poppins(
+                            color: VendorColors.primaryOrange,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: GoogleFonts.poppins(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                      letterSpacing: -0.6,
+                      color: VendorColors.primaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Pick one. We will set up the app for your kind of business.',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      height: 1.45,
+                      color: VendorColors.secondaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  for (final type in VendorCategoryType.values) ...[
+                    _TypeCard(
+                      type: type,
+                      icon: _style[type]!.$1,
+                      color: _style[type]!.$2,
+                      tint: _style[type]!.$3,
+                      selected: _picked == type,
+                      onTap: () => setState(() => _picked = type),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (compactIos)
+                    const SizedBox(height: 12)
+                  else
+                    const Spacer(flex: 2),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _picked == null ? null : _continue,
+                      style: ElevatedButton.styleFrom(
+                        disabledBackgroundColor: VendorColors.lightOrange,
+                        disabledForegroundColor: VendorColors.primaryOrange,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _picked == null
+                                ? 'Choose one to continue'
+                                : 'Continue as ${_picked!.shortName}',
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (_picked != null) ...[
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward_rounded, size: 20),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              );
+              if (compactIos) {
+                return SingleChildScrollView(child: content);
+              }
+              return content;
+            },
           ),
         ),
       ),

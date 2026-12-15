@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
@@ -33,7 +35,16 @@ class QuickActions {
       _snack(context, 'No phone number is listed.', error: true);
       return;
     }
-    final ok = await launchUrl(Uri(scheme: 'tel', path: digits));
+    bool ok = false;
+    if (!kIsWeb && Platform.isIOS) {
+      try {
+        ok = await launchUrl(Uri(scheme: 'tel', path: digits));
+      } catch (_) {
+        ok = false;
+      }
+    } else {
+      ok = await launchUrl(Uri(scheme: 'tel', path: digits));
+    }
     if (!ok && context.mounted) {
       _snack(context, 'Could not open the dialler. Number: $digits');
     }
@@ -62,7 +73,16 @@ class QuickActions {
       'api': '1',
       'query': query,
     });
-    final ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    bool ok = false;
+    if (!kIsWeb && Platform.isIOS) {
+      try {
+        ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        ok = false;
+      }
+    } else {
+      ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
     if (!ok && context.mounted) {
       _snack(context, 'Could not open maps.', error: true);
     }

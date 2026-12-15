@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../constants/legal_texts.dart';
@@ -363,7 +365,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        return Padding(
+        final content = Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
@@ -548,6 +550,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         );
+        if (!kIsWeb && Platform.isIOS) {
+          return SafeArea(
+            top: false,
+            child: SingleChildScrollView(child: content),
+          );
+        }
+        return content;
       },
     );
   }
@@ -1585,6 +1594,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label: 'Mobile Number',
             value: _mobileNumber,
           ),
+          // The number is checked with the WhatsApp OTP at sign up, login
+          // and every number change, so a saved number is always verified.
+          if (RegExp(r'\d{10}').hasMatch(_mobileNumber)) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                key: const Key('phone_verified'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.verified_rounded,
+                    size: 15,
+                    color: Color(0xFF16A34A),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Verified · WhatsApp',
+                    style: GoogleFonts.poppins(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF16A34A),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

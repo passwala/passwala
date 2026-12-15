@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:passwala_vendor/core/widgets/shop_mark_glyph.dart';
 
 const _res = String.fromEnvironment('ICON_RES');
+// iPhone icon: --dart-define=IOS_ICON=<path to a 1024 px png>
+const _iosIcon = String.fromEnvironment('IOS_ICON');
 
 const _densities = {
   'mdpi': 1.0,
@@ -91,6 +93,39 @@ void main() {
       48,
       (d) => '$_res/mipmap-$d/ic_launcher.png',
     );
+  });
+
+  testWidgets('iPhone icon (square, iOS rounds the corners)', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: RepaintBoundary(
+            key: key,
+            child: Container(
+              width: 256,
+              height: 256,
+              decoration: const BoxDecoration(gradient: _orange),
+              padding: const EdgeInsets.all(48),
+              child: _p(),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    if (_iosIcon.isEmpty) return;
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 4);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File(_iosIcon)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(png!.buffer.asUint8List());
+    });
   });
 
   testWidgets('adaptive foreground', (tester) async {

@@ -225,4 +225,107 @@ router.post('/me/phone/verify', requireVendor, otpVerifyLimiter, handle(async (r
   res.json({ success: true, vendor: publicVendor(check({ data, error: upErr })) });
 }));
 
+// ---------------------------------------------------------------- delete account
+// Play Store rule: an account made in the app can be deleted in the app.
+// A WhatsApp code to the business's own number confirms it.
+const deleteHash = (phone, code) => hashOtp(phone, `delete:${code}`);
+
+router.post('/me/delete/send-code', requireVendor, otpSendLimiter, handle(async (req, res) => {
+  const phone = req.vendor.phone;
+  if (!phone) fail(400, 'Add a mobile number first.');
+  const code = crypto.randomInt(100000, 1000000).toString();
+  const { data: status, error } = await db.rpc('app_vendor_otp_issue', {
+    p_phone: phone, p_hash: deleteHash(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
+    p_resend_seconds: 60, p_max_per_hour: 5,
+  });
+  check({ error });
+  if (status === 'WAIT') fail(429, 'Please wait a minute before asking for a new code.');
+  if (status === 'HOURLY_LIMIT') fail(429, 'Too many codes for this number. Please try again after an hour.');
+  if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  let result;
+  try {
+    result = await sendOtp(phone, code);
+  } catch (err) {
+    console.error('vendor delete-account OTP error:', err.message);
+    await db.from('app_vendor_otp_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('phone', phone);
+    fail(502, 'Could not send the code right now. Please try again.');
+  }
+  const payload = { success: true, via: 'whatsapp', to: `+91 ${phone.slice(-10, -8)}******${phone.slice(-2)}`, expiresInSeconds: PHONE_OTP_TTL_SECONDS };
+  if (result.provider === 'mock' && !env.isProduction) payload.otp = code; // local testing only
+  res.json(payload);
+}));
+
+router.delete('/me', requireVendor, otpVerifyLimiter, handle(async (req, res) => {
+  const v = req.vendor;
+  const code = String(req.body?.otp ?? '').trim();
+  if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit code.');
+  const { data: status, error } = await db.rpc('app_vendor_otp_check', {
+    p_phone: v.phone, p_hash: deleteHash(v.phone, code), p_max_attempts: 5, p_lock_minutes: PHONE_OTP_LOCK_MINUTES,
+  });
+  check({ error });
+  if (status === 'NO_CODE') fail(400, 'No code found. Please send a new code.');
+  if (status === 'EXPIRED') fail(400, 'Code expired. Please send a new code.');
+  if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
+
+  await removeVendor(v.id);
+  res.json({ success: true });
+}));
+
+/** Deletes a business account. */
+async function removeVendor(vendorId) {
+  // Customers stop seeing the business at once. Past orders stay with the
+  // customers who placed them, without the business's personal details.
+  for (const table of ['app_shops', 'app_services', 'app_events']) {
+    check(await db.from(table).update({ is_active: false }).eq('vendor_id', vendorId));
+  }
+  // Removes the account, its sessions, documents and payout details.
+  check(await db.from('app_vendors').delete().eq('id', vendorId));
+}
+
+// Delete on the website, without the app (Play Store rule). Unknown numbers
+// get the same answer, so the page does not tell who has an account.
+const WEB_DELETE_SENT = 'If a Passwala Business account uses this number, we sent a code to it on WhatsApp.';
+
+router.post('/web/delete/send-code', otpSendLimiter, handle(async (req, res) => {
+  const phone = cleanPhone(req.body?.phone);
+  if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
+  const vendor = check(await db.from('app_vendors').select('id').eq('phone', phone).maybeSingle());
+  if (!vendor) return res.json({ success: true, message: WEB_DELETE_SENT });
+  const code = crypto.randomInt(100000, 1000000).toString();
+  const { data: status, error } = await db.rpc('app_vendor_otp_issue', {
+    p_phone: phone, p_hash: deleteHash(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
+    p_resend_seconds: 60, p_max_per_hour: 5,
+  });
+  check({ error });
+  if (status === 'WAIT') fail(429, 'Please wait a minute before asking for a new code.');
+  if (status === 'HOURLY_LIMIT') fail(429, 'Too many codes for this number. Please try again after an hour.');
+  if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  let result;
+  try {
+    result = await sendOtp(phone, code);
+  } catch (err) {
+    console.error('vendor web delete OTP error:', err.message);
+    await db.from('app_vendor_otp_codes').update({ code_hash: null, last_sent_at: new Date(0).toISOString() }).eq('phone', phone);
+    fail(502, 'Could not send the code right now. Please try again.');
+  }
+  res.json({ success: true, message: WEB_DELETE_SENT, ...(result.provider === 'mock' && !env.isProduction ? { otp: code } : {}) });
+}));
+
+router.post('/web/delete/confirm', otpVerifyLimiter, handle(async (req, res) => {
+  const phone = cleanPhone(req.body?.phone);
+  const code = String(req.body?.otp ?? '').trim();
+  if (!phone || !/^\d{6}$/.test(code)) fail(400, 'Enter the mobile number and the 6 digit code.');
+  const { data: status, error } = await db.rpc('app_vendor_otp_check', {
+    p_phone: phone, p_hash: deleteHash(phone, code), p_max_attempts: 5, p_lock_minutes: PHONE_OTP_LOCK_MINUTES,
+  });
+  check({ error });
+  if (status === 'EXPIRED') fail(400, 'Code expired. Please send a new code.');
+  if (status === 'LOCKED') fail(429, `Too many wrong codes. Please try again after ${PHONE_OTP_LOCK_MINUTES} minutes.`);
+  if (status !== 'OK') fail(400, 'Incorrect code. Please try again.');
+  const vendor = check(await db.from('app_vendors').select('id').eq('phone', phone).maybeSingle());
+  if (vendor) await removeVendor(vendor.id);
+  res.json({ success: true });
+}));
+
 export default router;
