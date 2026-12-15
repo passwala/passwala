@@ -12,10 +12,19 @@ on:
           - both
           - passwala
           - vendor
+      output_type:
+        description: Build type (simulator = Appetize/browser, ipa = real iPhone, all = both)
+        required: true
+        default: simulator
+        type: choice
+        options:
+          - simulator
+          - ipa
+          - all
 
 jobs:
   build-passwala-ios:
-    if: ${{ inputs.app == 'both' || inputs.app == 'passwala' || github.event_name != 'workflow_dispatch' }}
+    if: ${{ (inputs.app == 'both' || inputs.app == 'passwala') && (inputs.output_type == 'ipa' || inputs.output_type == 'all') }}
     name: Build Passwala Customer (.ipa)
     runs-on: macos-latest
     timeout-minutes: 30
@@ -60,7 +69,7 @@ jobs:
           retention-days: 14
 
   build-vendor-ios:
-    if: ${{ inputs.app == 'both' || inputs.app == 'vendor' || github.event_name != 'workflow_dispatch' }}
+    if: ${{ (inputs.app == 'both' || inputs.app == 'vendor') && (inputs.output_type == 'ipa' || inputs.output_type == 'all') }}
     name: Build Passwala Business Vendor (.ipa)
     runs-on: macos-latest
     timeout-minutes: 30
@@ -102,4 +111,94 @@ jobs:
         with:
           name: passwala-vendor-ios-unsigned-ipa
           path: vendor/build/passwala-vendor-ios-unsigned.ipa
+          retention-days: 14
+
+  build-passwala-simulator:
+    if: ${{ (inputs.app == 'both' || inputs.app == 'passwala') && (inputs.output_type == 'simulator' || inputs.output_type == 'all') }}
+    name: Build Passwala Customer (Simulator .app)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: passwala
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies and iOS engine
+        run: |
+          flutter precache --ios
+          flutter pub get
+
+      - name: Install iOS CocoaPods
+        working-directory: passwala/ios
+        run: pod install --repo-update
+
+      - name: Build universal iOS Simulator .app (Appetize compatible)
+        run: |
+          flutter build ios --simulator --debug
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build/ios_sim" build
+          file build/ios_sim/Debug-iphonesimulator/Runner.app/Runner
+
+      - name: Package Passwala Simulator zip
+        run: |
+          cd build/ios_sim/Debug-iphonesimulator
+          zip -r -y ../../passwala-ios-simulator.zip Runner.app
+
+      - name: Upload Passwala Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: passwala-ios-simulator-zip
+          path: passwala/build/passwala-ios-simulator.zip
+          retention-days: 14
+
+  build-vendor-simulator:
+    if: ${{ (inputs.app == 'both' || inputs.app == 'vendor') && (inputs.output_type == 'simulator' || inputs.output_type == 'all') }}
+    name: Build Passwala Business Vendor (Simulator .app)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: vendor
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies and iOS engine
+        run: |
+          flutter precache --ios
+          flutter pub get
+
+      - name: Install iOS CocoaPods
+        working-directory: vendor/ios
+        run: pod install --repo-update
+
+      - name: Build universal iOS Simulator .app (Appetize compatible)
+        run: |
+          flutter build ios --simulator --debug
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build/ios_sim" build
+          file build/ios_sim/Debug-iphonesimulator/Runner.app/Runner
+
+      - name: Package Vendor Simulator zip
+        run: |
+          cd build/ios_sim/Debug-iphonesimulator
+          zip -r -y ../../passwala-vendor-ios-simulator.zip Runner.app
+
+      - name: Upload Vendor Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: passwala-vendor-ios-simulator-zip
+          path: vendor/build/passwala-vendor-ios-simulator.zip
           retention-days: 14
