@@ -32,8 +32,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install Dart dependencies
-        run: flutter pub get
+      - name: Install Dart dependencies and iOS engine
+        run: |
+          flutter precache --ios
+          flutter pub get
 
       - name: Install iOS CocoaPods
         working-directory: passwala/ios
@@ -75,8 +77,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install Dart dependencies
-        run: flutter pub get
+      - name: Install Dart dependencies and iOS engine
+        run: |
+          flutter precache --ios
+          flutter pub get
 
       - name: Install iOS CocoaPods
         working-directory: vendor/ios
