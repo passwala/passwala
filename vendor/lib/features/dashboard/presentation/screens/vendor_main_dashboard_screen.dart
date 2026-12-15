@@ -8,20 +8,14 @@ import '../../../events/presentation/screens/vendor_create_event_screen.dart';
 import '../../../services/presentation/screens/vendor_add_service_screen.dart';
 import '../../../../core/api/vendor_api.dart';
 import '../../../../core/state/vendor_sync.dart';
-import '../../../appointments/data/models/vendor_appointment_draft.dart';
-import '../../../appointments/data/vendor_appointment_store.dart';
 import '../../../appointments/presentation/screens/vendor_appointments_screen.dart';
 import '../../../events/data/vendor_event_store.dart';
 import '../../../inventory/presentation/screens/vendor_inventory_screen.dart';
-import '../../../orders/data/models/vendor_order.dart';
-import '../../../orders/data/vendor_order_store.dart';
 import '../../../orders/presentation/screens/vendor_orders_screen.dart';
 import '../../../product_catalog/data/vendor_catalog_store.dart';
 import '../../../services/data/vendor_service_store.dart';
 import '../../../services/presentation/screens/vendor_service_availability_screen.dart';
 import '../../../shop_setup/vendor_shop_setup_screen.dart';
-import '../../../ticket_orders/data/models/vendor_ticket_order.dart';
-import '../../../ticket_orders/data/vendor_ticket_order_store.dart';
 import '../../../ticket_orders/presentation/screens/vendor_ticket_orders_screen.dart';
 import '../../../../core/widgets/passwala_mark.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
@@ -29,11 +23,11 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../widgets/dashboard_empty_state.dart';
 import '../widgets/vendor_bottom_navigation.dart';
-import 'vendor_business_overview_screen.dart';
+import 'vendor_activity_screen.dart';
+import '../../../ticket_orders/presentation/screens/vendor_ticket_scan_screen.dart';
 import 'vendor_event_dashboard_screen.dart';
 import 'vendor_service_dashboard_screen.dart';
 import 'vendor_shop_dashboard_screen.dart';
-import '../../../attendees/presentation/screens/vendor_attendees_screen.dart';
 import '../../../finance/presentation/screens/vendor_earnings_screen.dart';
 import '../../../account/presentation/screens/vendor_account_screen.dart';
 import '../../../account/data/vendor_account_store.dart';
@@ -109,17 +103,6 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (context) => destination));
-  }
-
-  void _navigateToBusinessOverview() async {
-    final updated = await Navigator.of(context).push<VendorRegistrationDraft>(
-      MaterialPageRoute(
-        builder: (context) => VendorBusinessOverviewScreen(draft: _draft),
-      ),
-    );
-    if (updated != null && mounted) {
-      setState(() => _draft = updated);
-    }
   }
 
   void _navigateToAccountScreen() async {
@@ -213,79 +196,6 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
     );
   }
 
-  void _showActivityPreviewModal() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: VendorColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Icon(
-                Icons.analytics_outlined,
-                size: 36,
-                color: VendorColors.primaryOrange,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Business Activity Log',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.primaryText,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Order transactions, appointment milestones, and attendee check-ins will be logged here in real time after admin verification.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 12.5,
-                  color: VendorColors.secondaryText,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  double _calculateProfileCompletion() {
-    int total = 10;
-    int filled = 0;
-    if (_draft.businessName.isNotEmpty) filled++;
-    if (_draft.ownerLegalName.isNotEmpty) filled++;
-    if (_draft.businessContactMobile.isNotEmpty) filled++;
-    if (_draft.streetRoad.isNotEmpty) filled++;
-    if (_draft.mapLocationConfirmed) filled++;
-    if (_draft.weeklySchedule.isNotEmpty) filled++;
-    if (_draft.serviceRadiusKm > 0 || _draft.coveredCities.isNotEmpty) filled++;
-    if (_draft.isBusinessProofUploaded) filled++;
-    if (_draft.isIdentityProofUploaded) filled++;
-    if (_draft.isPayoutConfigured) filled++;
-    return (filled / total).clamp(0.0, 1.0);
-  }
-
   @override
   Widget build(BuildContext context) {
     final businessTitle = _draft.businessName.isNotEmpty
@@ -293,7 +203,6 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
         : 'Your Business';
     final categoryLabel =
         _draft.customBusinessCategory ?? _draft.businessCategory;
-    final completion = _calculateProfileCompletion();
 
     return Scaffold(
       backgroundColor: VendorColors.background,
@@ -332,13 +241,6 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                         itemsCount: '$_itemsCount',
                         onBell: _showNotificationModal,
                         onAvatar: _navigateToAccountScreen,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                      child: _SetupCard(
-                        completion: completion,
-                        onTap: _navigateToBusinessOverview,
                       ),
                     ),
                   ],
@@ -415,15 +317,22 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
       ),
       bottomNavigationBar: VendorBottomNavigation(
         currentIndex: _currentNavIndex,
-        onTabSelected: (index) {
+        onTabSelected: (index) async {
+          if (index == 0) return;
           setState(() => _currentNavIndex = index);
           if (index == 1) {
-            _navigateToBusinessOverview();
+            _navigateToCategoryDashboard();
           } else if (index == 2) {
-            _showActivityPreviewModal();
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => VendorActivityScreen(draft: _draft),
+              ),
+            );
           } else if (index == 3) {
             _navigateToAccountScreen();
           }
+          // Back on the dashboard: Home is the open tab again.
+          if (mounted) setState(() => _currentNavIndex = 0);
         },
       ),
     );
@@ -456,34 +365,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
 
   /// Latest customer orders and bookings (any kind), newest first.
   List<Widget> _recentActivity() {
-    final rows =
-        <({DateTime at, String title, String sub, IconData icon, Widget page})>[
-          for (final o in VendorOrderStore.instance.orders)
-            (
-              at: o.createdAt,
-              title: '${o.customerName} • ${o.totalItemCount} item(s)',
-              sub: '${o.status.label} • ${_rupees(o.totalAmount)}',
-              icon: Icons.shopping_bag_rounded,
-              page: VendorOrdersScreen(draft: _draft),
-            ),
-          for (final a in VendorAppointmentStore.instance.appointments)
-            (
-              at: a.createdAt,
-              title:
-                  '${a.customerDetails.customerName} • ${a.serviceDetails.serviceTitle}',
-              sub: '${a.status.label} • ${a.timeSlot}',
-              icon: Icons.event_available_rounded,
-              page: VendorAppointmentsScreen(draft: _draft),
-            ),
-          for (final t in VendorTicketOrderStore.instance.orders)
-            (
-              at: t.createdAt,
-              title: '${t.customerName} • ${t.quantity} ticket(s)',
-              sub: '${t.eventTitle} • ${t.status.label}',
-              icon: Icons.confirmation_number_rounded,
-              page: VendorTicketOrdersScreen(draft: _draft),
-            ),
-        ]..sort((a, b) => b.at.compareTo(a.at));
+    final rows = vendorActivities(_draft);
     if (rows.isEmpty) {
       return const [
         DashboardEmptyState(
@@ -501,7 +383,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             child: ListTile(
-              onTap: () => _open(r.page),
+              onTap: () => _open(r.page()),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: const BorderSide(color: VendorColors.border),
@@ -528,7 +410,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                 ),
               ),
               subtitle: Text(
-                r.sub,
+                [r.sub, r.amount].where((s) => s.isNotEmpty).join(' • '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(
@@ -644,14 +526,10 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
             () => _open(VendorTicketOrdersScreen(draft: _draft)),
           ),
           _Module(
-            'Attendees',
-            'Guest list & entry',
+            'Scan tickets',
+            'Entry by QR code',
             Icons.qr_code_scanner_rounded,
-            () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const VendorAttendeesScreen(),
-              ),
-            ),
+            () => _open(const VendorTicketScanScreen()),
           ),
           _Module(
             'Earnings',
@@ -995,100 +873,6 @@ class _Stat extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// White card over the header edge: how much of the setup is done.
-class _SetupCard extends StatelessWidget {
-  final double completion;
-  final VoidCallback onTap;
-
-  const _SetupCard({required this.completion, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = (completion * 100).round();
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.07),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 54,
-                height: 54,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: completion,
-                        strokeWidth: 5,
-                        strokeCap: StrokeCap.round,
-                        backgroundColor: VendorColors.lightOrange,
-                        color: VendorColors.primaryOrange,
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.primaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      percent >= 100 ? 'Setup complete' : 'Finish your setup',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: VendorColors.primaryText,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Add details and documents to go live faster.',
-                      style: GoogleFonts.poppins(
-                        fontSize: 11.5,
-                        color: VendorColors.secondaryText,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: VendorColors.primaryOrange,
-              ),
-            ],
-          ),
         ),
       ),
     );

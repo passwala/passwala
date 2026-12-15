@@ -182,6 +182,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         cleanPhone,
         enteredCode,
         fullName: widget.fullName,
+        purpose: 'signup',
       );
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -253,7 +254,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final target = widget.destination ?? '';
     final cleanPhone = target.replaceAll(RegExp(r'\D'), '');
 
-    final res = await ApiService().sendOtp(cleanPhone);
+    final res = await ApiService().sendOtp(cleanPhone, purpose: 'signup');
     if (!mounted) return;
 
     if (res['success'] != true) {

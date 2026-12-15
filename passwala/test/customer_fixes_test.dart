@@ -41,10 +41,16 @@ Future<void> _login() async {
       'content-type': 'application/json',
       'x-forwarded-for': '10.8.${stamp % 200}.${stamp % 97}',
     },
-    body: jsonEncode({'phone': phone}),
+    body: jsonEncode({'phone': phone, 'purpose': 'signup'}),
   );
   final otp = (jsonDecode(r.body) as Map)['otp'] as String;
-  final ok = await ApiService().verifyOtp(phone, otp, fullName: 'Fix Tester');
+  // A new number: create the account (Sign up), not log in.
+  final ok = await ApiService().verifyOtp(
+    phone,
+    otp,
+    fullName: 'Fix Tester',
+    purpose: 'signup',
+  );
   expect(ok['success'], isTrue, reason: '$ok');
 }
 

@@ -8,6 +8,8 @@ import '../utils/format.dart';
 import 'explore_screen.dart';
 import 'order_invoice_screen.dart';
 import '../widgets/app_bottom_nav.dart';
+import 'event_eticket_screen.dart';
+import '../models/event_ticket_model.dart';
 
 /// Passwala – Screen 11: Bookings Screen
 ///
@@ -70,6 +72,9 @@ class BookingItem {
   final String? total;
   final bool canCancel;
 
+  /// The server's booking, kept so an event booking can open its ticket.
+  final Map<String, dynamic>? raw;
+
   const BookingItem({
     required this.id,
     required this.title,
@@ -82,6 +87,7 @@ class BookingItem {
     this.serverId,
     this.total,
     this.canCancel = false,
+    this.raw,
   });
 
   /// Builds a card from a booking returned by GET /api/app/bookings.
@@ -132,6 +138,7 @@ class BookingItem {
       total: Fmt.rupees(b['total']),
       canCancel:
           (b['status'] == 'pending' || b['status'] == 'confirmed') && !started,
+      raw: b,
     );
   }
 
@@ -558,6 +565,45 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+
+              if (item.category == BookingCategoryType.events &&
+                  item.raw != null &&
+                  item.status != BookingStatus.cancelled) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: ElevatedButton.icon(
+                    key: const Key('show-ticket-qr'),
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => EventETicketScreen(
+                            ticket: ticketFromBooking(item.raw!),
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                    label: Text(
+                      'Show ticket QR',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

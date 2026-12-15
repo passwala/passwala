@@ -124,6 +124,47 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
+  /// The number has no account (new, or its account was deleted): it has
+  /// to be created with Sign up first.
+  Future<void> _offerSignUp() async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const Key('no-account-dialog'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'No account with this number',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
+        content: Text(
+          'Create your Passwala account first. After that you can log in with this number.',
+          style: GoogleFonts.poppins(fontSize: 13.5, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            key: const Key('go-sign-up'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+            child: const Text('Create account'),
+          ),
+        ],
+      ),
+    );
+    if (go == true && mounted) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SignUpScreen()));
+    }
+  }
+
   // ── Send WhatsApp OTP ──────────────────────────────────────────────────────
   Future<void> _handleSendWhatsAppOtp() async {
     FocusScope.of(context).unfocus();
@@ -215,6 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
               result['error'] ??
               'Failed to send WhatsApp OTP. Please try again.';
         });
+        if (result['code'] == 'NO_ACCOUNT') _offerSignUp();
       }
     } catch (_) {
       _slowTimer?.cancel();

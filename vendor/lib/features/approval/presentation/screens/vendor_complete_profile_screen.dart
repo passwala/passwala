@@ -84,7 +84,9 @@ class _VendorCompleteProfileScreenState
       if (!mounted) return;
       setState(() => _profile = p);
       // Approved or already sent (e.g. from another phone): move on.
-      if (p.isApproved || p.isWaiting) openDashboardFor(context, p);
+      if ((p.isApproved || p.isWaiting) && p.profilePercent >= 100) {
+        openDashboardFor(context, p);
+      }
     } on VendorApiException catch (e) {
       if (mounted) showVendorMessage(context, e.message);
     } finally {
@@ -218,6 +220,11 @@ class _VendorCompleteProfileScreenState
       sent = await _api.submitProfile();
     });
     if (!ok || !mounted || sent == null) return;
+    if (sent!.isApproved) {
+      // Approved earlier: the profile is now complete, open Home.
+      openDashboardFor(context, sent!);
+      return;
+    }
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const VendorApprovalWaitScreen()),
       (route) => false,

@@ -180,6 +180,7 @@ void main() {
           phone,
           otp,
           fullName: 'Pro File',
+          purpose: 'signup',
         );
         expect(ok['success'], isTrue);
       });

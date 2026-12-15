@@ -11,7 +11,12 @@ class VendorApiException implements Exception {
   final String message;
   final int? status;
 
-  const VendorApiException(this.message, {this.status});
+  /// The server's whole reply (e.g. `code`, `ticket`), when there was one.
+  final Map<String, dynamic> data;
+
+  const VendorApiException(this.message, {this.status, this.data = const {}});
+
+  String? get code => data['code'] as String?;
 
   @override
   String toString() => message;
@@ -331,6 +336,7 @@ class VendorApi extends ChangeNotifier {
           ? msg
           : 'Something went wrong (${res.statusCode}). Please try again.',
       status: res.statusCode,
+      data: data,
     );
   }
 
@@ -552,6 +558,18 @@ class VendorApi extends ChangeNotifier {
       '/orders/$id/status',
       body: {'status': status, 'reason': ?reason},
     ))['order'],
+  );
+
+  // ------------------------------------------------------- event entry (QR)
+  /// Looks at a ticket (QR text or Booking ID) without using it.
+  Future<Map<String, dynamic>> lookupTicket(String code) async => _map(
+    (await _send('POST', '/tickets/lookup', body: {'code': code}))['ticket'],
+  );
+
+  /// Lets the ticket holder in. Throws [VendorApiException] with `code`
+  /// ALREADY_USED, CANCELLED or NOT_FOUND (and `data['ticket']` when known).
+  Future<Map<String, dynamic>> checkInTicket(String code) async => _map(
+    (await _send('POST', '/tickets/check-in', body: {'code': code}))['ticket'],
   );
 
   Future<Map<String, dynamic>> dashboard() async =>

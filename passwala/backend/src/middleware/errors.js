@@ -8,7 +8,7 @@ export function notFound(req, res) {
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
   if (err instanceof HttpError && err.status < 500) {
-    return res.status(err.status).json({ success: false, error: err.message });
+    return res.status(err.status).json({ success: false, error: err.message, ...(err.code ? { code: err.code } : {}) });
   }
   // fail(502/503, '...') carries a message written for the user (for example
   // "Could not send the email"); only plain 500s hide their details.

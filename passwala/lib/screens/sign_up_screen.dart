@@ -107,19 +107,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
       setState(() => _isLoading = true);
 
       final phone = _phoneController.text.replaceAll(RegExp(r'\D'), '');
-      ApiService().sendOtp(phone).then((result) {
+      ApiService().sendOtp(phone, purpose: 'signup').then((result) {
         if (!mounted) return;
         setState(() => _isLoading = false);
 
         if (result['success'] != true) {
+          final exists = result['code'] == 'ACCOUNT_EXISTS';
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: exists ? 6 : 4),
               content: Text(
                 result['error']?.toString() ?? 'Could not send OTP.',
                 style: GoogleFonts.poppins(color: Colors.white),
               ),
+              action: exists
+                  ? SnackBarAction(
+                      label: 'LOG IN',
+                      textColor: Colors.white,
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      ),
+                    )
+                  : null,
             ),
           );
           return;

@@ -434,9 +434,28 @@ try {
   ok('cannot cut seats below tickets sold', r.status === 409, show(r));
   r = await v('PATCH', `/events/${event.id}`, { totalSeats: 20 }, token);
   ok('more seats added, sold ones kept', r.status === 200 && r.json.event.total_seats === 20 && r.json.event.available_seats === 17, show(r));
+  // ---- event entry: scan the ticket QR at the gate
+  r = await v('POST', '/tickets/check-in', { code: 'hello' }, token);
+  ok('scan: not a Passwala ticket', r.status === 400, show(r));
+  r = await v('POST', '/tickets/check-in', { code: `PASSWALA-TICKET:${ticket.reference}` }, otherToken);
+  ok('scan: other vendor cannot use my ticket', r.status === 404 && r.json.code === 'NOT_FOUND', show(r));
+  r = await v('POST', '/tickets/lookup', { code: ticket.reference.toLowerCase() }, token);
+  ok('scan: look up by Booking ID', r.status === 200 && r.json.ticket.quantity === 3 && r.json.ticket.checkedInAt === null
+    && r.json.ticket.customerName === 'Asha Customer' && r.json.ticket.eventTitle === 'Garba Night', show(r));
+  r = await v('POST', '/tickets/check-in', { code: `PASSWALA-TICKET:${ticket.reference}` }, token);
+  ok('scan: first scan lets them in', r.status === 200 && r.json.ticket.checkedInAt && r.json.ticket.reference === ticket.reference, show(r));
+  r = await v('POST', '/tickets/check-in', { code: `PASSWALA-TICKET:${ticket.reference}` }, token);
+  ok('scan: second scan says already used', r.status === 409 && r.json.code === 'ALREADY_USED' && r.json.ticket.checkedInAt, show(r));
+  r = await v('POST', '/tickets/check-in', { code: order.reference }, token);
+  ok('scan: a shop order is not a ticket', r.status === 404, show(r));
+  const entryNote = (await client.query(`select count(*)::int n from app_notifications where title = 'Entry confirmed'`)).rows[0].n;
+  ok('scan: customer is told entry is confirmed', entryNote === 1, entryNote);
   r = await v('PATCH', `/orders/${ticket.id}/status`, { status: 'cancelled', reason: 'Venue changed' }, token);
   ok('vendor cancels the tickets', r.status === 200 && r.json.order.status === 'cancelled', show(r));
   const seats = (await client.query('select available_seats from app_events where id = $1', [event.id])).rows[0].available_seats;
+  await client.query('update app_bookings set checked_in_at = null where id = $1', [ticket.id]);
+  r = await v('POST', '/tickets/check-in', { code: ticket.reference }, token);
+  ok('scan: cancelled ticket is refused', r.status === 400 && r.json.code === 'CANCELLED', show(r));
   ok('cancelled seats go back on sale', seats === 20, seats);
   r = await v('PATCH', `/orders/${appointment.id}/status`, { status: 'confirmed' }, token);
   ok('appointment accepted', r.status === 409 || r.status === 200, show(r)); // customer bookings start as confirmed

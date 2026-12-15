@@ -64,6 +64,9 @@ VendorRegistrationDraft draftFromProfile(
 /// Where a logged-in vendor belongs: the profile steps until it is 100% and
 /// sent, the waiting screen until Passwala approves it, then the dashboard.
 Widget vendorHomeFor(VendorProfile profile, VendorRegistrationDraft draft) {
+  // Home opens only with a 100% profile, also for accounts approved before
+  // the profile steps existed.
+  if (profile.profilePercent < 100) return const VendorCompleteProfileScreen();
   if (profile.isApproved) return VendorMainDashboardScreen(draft: draft);
   if (profile.isWaiting) return const VendorApprovalWaitScreen();
   return const VendorCompleteProfileScreen();

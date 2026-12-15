@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../constants/app_colors.dart';
 import '../models/event_ticket_model.dart';
 import 'event_organizer_profile_screen.dart';
@@ -199,7 +200,7 @@ class EventETicketScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Show this booking ID at the entry. The organiser checks it against their booking list.',
+                      'Show this QR code at the entry. The organiser scans it to let you in. Each ticket works once.',
                       style: GoogleFonts.poppins(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -484,6 +485,41 @@ class EventETicketScreen extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
+                              if (ticket?.id != null &&
+                                  ticket?.status != 'Cancelled') ...[
+                                Container(
+                                  key: const Key('ticket-qr'),
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: QrImageView(
+                                    data: ticketQrData(ticket!.id!),
+                                    size: 184,
+                                    backgroundColor: Colors.white,
+                                    eyeStyle: const QrEyeStyle(
+                                      eyeShape: QrEyeShape.square,
+                                      color: Color(0xFF1F1F1F),
+                                    ),
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape: QrDataModuleShape.square,
+                                      color: Color(0xFF1F1F1F),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ] else if (ticket?.status == 'Cancelled') ...[
+                                Text(
+                                  'CANCELLED – NOT VALID FOR ENTRY',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFFDC2626),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
                               Text(
                                 ticket?.id ?? '-',
                                 style: GoogleFonts.poppins(

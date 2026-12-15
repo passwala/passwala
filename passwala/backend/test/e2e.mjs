@@ -456,7 +456,23 @@ try {
   r = await call('DELETE', '/me', { confirm: 'DELETE', otp: delOtp }, token);
   ok('right code deletes the account', r.status === 200, JSON.stringify(r.json));
   r = await call('GET', '/me', null, token); ok('deleted account token stops working', r.status === 401);
-
+  // After deleting, the same number cannot just log in: it must sign up again.
+  await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9876543210'`);
+  r = await call('POST', '/auth/send-otp', { phone: '9876543210', purpose: 'login' });
+  ok('deleted number: login refused, asks to create account', r.status === 404 && r.json.code === 'NO_ACCOUNT', JSON.stringify(r.json));
+  r = await call('POST', '/auth/send-otp', { phone: '9876543210', purpose: 'signup' });
+  const signOtp = r.json?.otp;
+  ok('deleted number: sign up sends OTP', r.status === 200 && /^\d{6}$/.test(signOtp), JSON.stringify(r.json));
+  r = await call('POST', '/auth/verify-otp', { phone: '9876543210', otp: signOtp, purpose: 'login' });
+  ok('login verify cannot create an account', r.status === 404 && r.json.code === 'NO_ACCOUNT');
+  r = await call('POST', '/auth/verify-otp', { phone: '9876543210', otp: signOtp, purpose: 'signup', fullName: 'Karan Again' });
+  ok('sign up creates a fresh account', r.status === 200 && r.json.isNewUser === true && r.json.user.displayName === 'Karan Again', JSON.stringify(r.json));
+  await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9876543210'`);
+  r = await call('POST', '/auth/send-otp', { phone: '9876543210', purpose: 'signup' });
+  ok('sign up with an existing number says log in', r.status === 409 && r.json.code === 'ACCOUNT_EXISTS');
+  await client.query(`update app_otp_codes set last_sent_at = now() - interval '2 minutes' where phone = '9876543210'`);
+  r = await call('POST', '/auth/send-otp', { phone: '9876543210', purpose: 'login' });
+  ok('login works again for the new account', r.status === 200, JSON.stringify(r.json));
   // An account with no mobile gets the code on its verified email.
   const mailOnly = (await client.query(`insert into app_users (email, email_verified_at, full_name) values ('mailonly@example.com', now(), 'Mail Only') returning id`)).rows[0].id;
   const mailSession = (await client.query(`insert into app_sessions (user_id, expires_at) values ($1, now() + interval '1 day') returning id`, [mailOnly])).rows[0].id;

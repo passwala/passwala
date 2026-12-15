@@ -356,3 +356,8 @@ update public.app_vendors v set approved_at = now(), approved_by = 'existing', s
    and (exists (select 1 from public.app_shops s where s.vendor_id = v.id)
      or exists (select 1 from public.app_services s where s.vendor_id = v.id)
      or exists (select 1 from public.app_events e where e.vendor_id = v.id));
+
+-- Event entry: the QR code on a customer's ticket is scanned once at the gate
+-- (vendor API POST /tickets/check-in). Safe to run again.
+alter table public.app_bookings add column if not exists checked_in_at timestamptz;
+alter table public.app_bookings add column if not exists checked_in_by uuid references public.app_vendors(id) on delete set null;

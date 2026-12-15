@@ -103,3 +103,7 @@ EventTicketModel ticketFromBooking(Map<String, dynamic> b) {
 class EventPassSession {
   static final List<EventTicketModel> passes = [];
 }
+
+/// What the ticket's QR code holds. The organiser's Passwala Business app
+/// scans it at the entry (vendor API POST /tickets/check-in).
+String ticketQrData(String bookingId) => 'PASSWALA-TICKET:$bookingId';

@@ -115,22 +115,33 @@ class ApiService {
   // ---------------------------------------------------------------------------
   //  Login (WhatsApp OTP)
   // ---------------------------------------------------------------------------
-  Future<Map<String, dynamic>> sendOtp(String phone) async {
+  /// [purpose] 'login' works only for a number that has an account (the
+  /// reply has `code: NO_ACCOUNT` otherwise, e.g. after the account was
+  /// deleted). 'signup' works only for a new number (`code: ACCOUNT_EXISTS`).
+  Future<Map<String, dynamic>> sendOtp(
+    String phone, {
+    String purpose = 'login',
+  }) async {
     final clean = phone.replaceAll(RegExp(r'\D'), '');
-    final r = await request('POST', '/auth/send-otp', body: {'phone': clean});
+    final r = await request(
+      'POST',
+      '/auth/send-otp',
+      body: {'phone': clean, 'purpose': purpose},
+    );
     if (r.ok) return {'success': true, ...r.data};
 
     // Offline demo login only in debug builds, never in the release APK.
     if (kDebugMode && r.status == 0) {
       return {'success': true, 'provider': 'mock', 'otp': '123456'};
     }
-    return {'success': false, 'error': r.error};
+    return {'success': false, 'error': r.error, 'code': r.data['code']};
   }
 
   Future<Map<String, dynamic>> verifyOtp(
     String phone,
     String otp, {
     String? fullName,
+    String purpose = 'login',
   }) async {
     final clean = phone.replaceAll(RegExp(r'\D'), '');
     final r = await request(
@@ -139,6 +150,7 @@ class ApiService {
       body: {
         'phone': clean,
         'otp': otp.trim(),
+        'purpose': purpose,
         if (fullName != null && fullName.trim().isNotEmpty)
           'fullName': fullName.trim(),
       },
@@ -158,7 +170,7 @@ class ApiService {
       await saveUserSession(mockUser);
       return {'success': true, 'user': mockUser};
     }
-    return {'success': false, 'error': r.error};
+    return {'success': false, 'error': r.error, 'code': r.data['code']};
   }
 
   /// Email + password login. Only for an existing account that has set a

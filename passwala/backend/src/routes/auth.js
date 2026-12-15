@@ -1,7 +1,7 @@
 // Login with WhatsApp OTP, and logout.
 import express from 'express';
 import { db } from '../config/supabase.js';
-import { check, fail, handle } from '../lib/http.js';
+import { check, fail, handle, HttpError } from '../lib/http.js';
 import {
   cleanText, isUuid, money, newReference, paging, requireUuid, searchTerm, TARGET_TABLES,
 } from '../lib/validate.js';
@@ -23,9 +23,33 @@ const OTP_MAX_ATTEMPTS = 5;        // wrong guesses before the phone is locked
 const OTP_LOCK_MINUTES = 30;
 
 const router = express.Router();
+
+// purpose 'login': only for a number that has an account (a deleted
+// account must be created again with Sign up first). purpose 'signup':
+// only for a new number. No purpose (older app versions): either.
+function otpPurpose(body) {
+  const p = body?.purpose;
+  return p === 'login' || p === 'signup' ? p : null;
+}
+function noAccount() {
+  const err = new HttpError(404, 'No Passwala account uses this number. Please create an account first.');
+  err.code = 'NO_ACCOUNT'; return err;
+}
+function accountExists() {
+  const err = new HttpError(409, 'An account with this number already exists. Please log in.');
+  err.code = 'ACCOUNT_EXISTS'; return err;
+}
+async function checkPurpose(phone, purpose) {
+  if (!purpose) return;
+  const user = check(await db.from('app_users').select('id').eq('phone', phone).maybeSingle());
+  if (purpose === 'login' && !user) throw noAccount();
+  if (purpose === 'signup' && user) throw accountExists();
+}
+
 router.post('/auth/send-otp', otpSendLimiter, handle(async (req, res) => {
   const phone = cleanPhone(req.body?.phone);
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
+  await checkPurpose(phone, otpPurpose(req.body));
 
   const code = crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_otp_issue', {
@@ -57,6 +81,9 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
   const phone = cleanPhone(req.body?.phone);
   const code = String(req.body?.otp ?? '').trim();
   if (!phone || !/^\d{6}$/.test(code)) fail(400, 'Enter the 6 digit OTP.');
+  // Before the OTP is used up, so the user can still sign up with it.
+  const purpose = otpPurpose(req.body);
+  await checkPurpose(phone, purpose);
 
   const { data: status, error } = await db.rpc('app_otp_check', {
     p_phone: phone, p_hash: hashOtp(phone, code),
@@ -70,6 +97,8 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
 
   let user = check(await db.from('app_users').select('*').eq('phone', phone).maybeSingle());
   const isNewUser = !user;
+  if (purpose === 'login' && !user) throw noAccount();
+  if (purpose === 'signup' && user) throw accountExists();
   if (user && !user.is_active) fail(403, 'This account has been deactivated.');
 
   const fullName = cleanText(req.body?.fullName, 80);
