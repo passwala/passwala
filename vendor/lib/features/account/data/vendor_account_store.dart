@@ -19,6 +19,11 @@ class VendorAccountStore extends ChangeNotifier {
 
   bool get hasExplicitDraft => _activeDraft != null;
 
+  /// Drops the registration draft (logout / account delete).
+  void clear() {
+    _activeDraft = null;
+  }
+
   void updateDraft(VendorRegistrationDraft draft) {
     _activeDraft = draft;
     notifyListeners();

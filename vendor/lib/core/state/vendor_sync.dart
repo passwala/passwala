@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../features/appointments/data/models/vendor_appointment_draft.dart';
 import '../../features/appointments/data/vendor_appointment_store.dart';
+import '../../features/attendees/data/vendor_attendee_store.dart';
+import '../../features/account/data/vendor_account_store.dart';
+import '../../features/communications/data/vendor_communication_store.dart';
+import '../../features/finance/data/vendor_finance_store.dart';
+import '../../features/offers/data/vendor_offer_store.dart';
+import '../../features/reviews/data/vendor_review_store.dart';
+import '../../features/settings/data/vendor_settings_store.dart';
+import '../../features/support/data/vendor_support_store.dart';
+import '../../features/team/data/vendor_team_store.dart';
 import '../../features/events/data/models/vendor_event_draft.dart';
 import '../../features/events/data/vendor_event_store.dart';
 import '../../features/orders/data/models/vendor_order.dart';
@@ -17,10 +26,21 @@ import '../api/vendor_api.dart';
 /// Keeps the app's lists in step with the server. What a vendor saves here
 /// goes into the same tables the Passwala customer app reads.
 class VendorSync extends ChangeNotifier {
-  VendorSync._();
+  VendorSync._() {
+    _api.addListener(_onSessionChanged);
+  }
   static final VendorSync instance = VendorSync._();
 
   final _api = VendorApi.instance;
+  bool _wasLoggedIn = false;
+
+  /// Any way the session ends (logout, account delete on the web, token
+  /// expired) clears this vendor's data, so the next account starts empty.
+  void _onSessionChanged() {
+    final loggedIn = _api.isLoggedIn;
+    if (_wasLoggedIn && !loggedIn) reset();
+    _wasLoggedIn = loggedIn;
+  }
 
   /// The vendor's shop (the first one), as the server sends it.
   Map<String, dynamic>? shop;
@@ -38,7 +58,7 @@ class VendorSync extends ChangeNotifier {
   String? get shopId => shop?['id'] as String?;
   String get shopCity => '${shop?['city'] ?? ''}';
 
-  /// Clears everything on logout.
+  /// Clears every piece of this vendor's data (logout, account delete).
   void reset() {
     shop = null;
     stats = const {};
@@ -48,10 +68,19 @@ class VendorSync extends ChangeNotifier {
     serviceCities.clear();
     VendorCatalogStore.instance.replaceAll(const []);
     VendorServiceStore.instance.replaceAll(const []);
-    VendorEventStore.instance.replaceAll(const []);
+    VendorEventStore.instance.clear();
     VendorOrderStore.instance.replaceAll(const []);
     VendorAppointmentStore.instance.replaceAll(const []);
-    VendorTicketOrderStore.instance.replaceAll(const []);
+    VendorTicketOrderStore.instance.clear();
+    VendorAttendeeStore.instance.clear();
+    VendorFinanceStore.instance.clear();
+    VendorOfferStore.instance.clear();
+    VendorReviewStore.instance.clear();
+    VendorCommunicationStore.instance.clear();
+    VendorSettingsStore.instance.clear();
+    VendorSupportStore.instance.clear();
+    VendorTeamStore.instance.clear();
+    VendorAccountStore.instance.clear();
     notifyListeners();
   }
 

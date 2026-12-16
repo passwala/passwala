@@ -67,6 +67,11 @@ class VendorSupportStore extends ChangeNotifier {
     return newTicket;
   }
 
+  /// Empties support tickets (logout / account delete). FAQs stay.
+  void clear() {
+    _tickets.clear();
+  }
+
   void addTimelineNote({required String ticketId, required String noteText}) {
     final index = _tickets.indexWhere((t) => t.id == ticketId);
     if (index != -1) {

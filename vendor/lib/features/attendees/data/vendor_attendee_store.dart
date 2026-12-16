@@ -38,6 +38,11 @@ class VendorAttendeeStore {
     return _attendees.where((a) => a.orderId == orderId).toList();
   }
 
+  /// Empties all attendees (logout / account delete).
+  void clear() {
+    _attendees = [];
+  }
+
   void addAttendee(VendorAttendee attendee) {
     _attendees.add(attendee);
   }

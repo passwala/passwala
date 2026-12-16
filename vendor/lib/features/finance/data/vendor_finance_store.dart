@@ -79,6 +79,11 @@ class VendorFinanceStore {
     return matches.isNotEmpty ? matches.first : null;
   }
 
+  /// Empties all transactions (logout / account delete).
+  void clear() {
+    _transactions = [];
+  }
+
   void addTransaction(VendorTransaction txn) {
     _transactions.add(txn);
   }

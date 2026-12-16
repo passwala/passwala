@@ -50,6 +50,12 @@ class VendorReviewStore extends ChangeNotifier {
     }
   }
 
+  /// Empties reviews and preferences (logout / account delete).
+  void clear() {
+    _reviews.clear();
+    _preferences = const VendorReviewPreferences();
+  }
+
   void addReply({required String reviewId, required String replyText}) {
     final index = _reviews.indexWhere((r) => r.id == reviewId);
     if (index != -1) {

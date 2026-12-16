@@ -109,6 +109,13 @@ class VendorEventStore {
   }
 
   /// Replaces everything with the list from the server.
+  /// Empties events, ticket categories and schedule (logout / account delete).
+  void clear() {
+    _events = [];
+    _ticketCategories = [];
+    _scheduleItems = [];
+  }
+
   void replaceAll(List<VendorEventDraft> items) {
     _events = List.of(items);
   }

@@ -56,6 +56,14 @@ class VendorCommunicationStore extends ChangeNotifier {
     }
   }
 
+  /// Empties conversations, inquiries and notifications (logout / account delete).
+  void clear() {
+    _conversations.clear();
+    _inquiries.clear();
+    _notifications.clear();
+    _settings = const VendorNotificationSettings();
+  }
+
   void sendMessagePreview({
     required String conversationId,
     required String text,

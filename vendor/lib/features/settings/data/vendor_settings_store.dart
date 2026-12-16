@@ -16,6 +16,12 @@ class VendorSettingsStore extends ChangeNotifier {
   AppLanguage get language => _language;
   bool get darkModePreview => _darkModePreview;
 
+  /// Back to defaults (logout / account delete).
+  void clear() {
+    _security = const VendorSecuritySettings();
+    _darkModePreview = false;
+  }
+
   void toggleBiometrics(bool enabled) {
     _security = _security.copyWith(biometricLoginEnabled: enabled);
     notifyListeners();

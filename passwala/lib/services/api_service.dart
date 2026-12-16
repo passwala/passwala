@@ -118,15 +118,23 @@ class ApiService {
   /// [purpose] 'login' works only for a number that has an account (the
   /// reply has `code: NO_ACCOUNT` otherwise, e.g. after the account was
   /// deleted). 'signup' works only for a new number (`code: ACCOUNT_EXISTS`).
+  /// For sign up, [email] is checked before any OTP is sent: the reply has
+  /// `code: EMAIL_EXISTS` when another account already uses it.
   Future<Map<String, dynamic>> sendOtp(
     String phone, {
     String purpose = 'login',
+    String? email,
   }) async {
     final clean = phone.replaceAll(RegExp(r'\D'), '');
+    final cleanEmail = email?.trim();
     final r = await request(
       'POST',
       '/auth/send-otp',
-      body: {'phone': clean, 'purpose': purpose},
+      body: {
+        'phone': clean,
+        'purpose': purpose,
+        if (cleanEmail != null && cleanEmail.isNotEmpty) 'email': cleanEmail,
+      },
     );
     if (r.ok) return {'success': true, ...r.data};
 

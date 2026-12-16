@@ -29,6 +29,11 @@ class VendorTeamStore extends ChangeNotifier {
     }
   }
 
+  /// Empties team members (logout / account delete).
+  void clear() {
+    _members.clear();
+  }
+
   void addMemberPreview({
     required String name,
     required String email,

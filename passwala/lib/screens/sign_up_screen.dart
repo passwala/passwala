@@ -108,12 +108,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
       setState(() => _isLoading = true);
 
       final phone = _phoneController.text.replaceAll(RegExp(r'\D'), '');
-      ApiService().sendOtp(phone, purpose: 'signup').then((result) {
+      ApiService()
+          .sendOtp(
+            phone,
+            purpose: 'signup',
+            email: _emailController.text.trim(),
+          )
+          .then((result) {
         if (!mounted) return;
         setState(() => _isLoading = false);
 
         if (result['success'] != true) {
-          final exists = result['code'] == 'ACCOUNT_EXISTS';
+          final exists = result['code'] == 'ACCOUNT_EXISTS' ||
+              result['code'] == 'EMAIL_EXISTS';
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: AppColors.error,

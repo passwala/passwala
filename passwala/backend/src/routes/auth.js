@@ -35,21 +35,39 @@ function noAccount() {
   const err = new HttpError(404, 'No Passwala account uses this number. Please create an account first.');
   err.code = 'NO_ACCOUNT'; return err;
 }
+function emailExists() {
+  const err = new HttpError(409, 'This email is already registered with another account. Please log in, or use a different email.');
+  err.code = 'EMAIL_EXISTS'; return err;
+}
 function accountExists() {
   const err = new HttpError(409, 'An account with this number already exists. Please log in.');
   err.code = 'ACCOUNT_EXISTS'; return err;
 }
-async function checkPurpose(phone, purpose) {
+async function checkPurpose(phone, purpose, email) {
   if (!purpose) return;
   const user = check(await db.from('app_users').select('id').eq('phone', phone).maybeSingle());
   if (purpose === 'login' && !user) throw noAccount();
   if (purpose === 'signup' && user) throw accountExists();
+  // Sign up with an email: refuse before any OTP is sent if the email is taken.
+  if (purpose === 'signup' && email) {
+    const owner = check(await db.from('app_users').select('id').eq('email', email).maybeSingle());
+    if (owner) throw emailExists();
+  }
+}
+
+// Optional email sent with sign up. Stored lower-case, as the rest of the app does.
+function signupEmail(body) {
+  const raw = cleanText(body?.email, 120);
+  if (!raw) return null;
+  const email = raw.toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
+  return email;
 }
 
 router.post('/auth/send-otp', otpSendLimiter, handle(async (req, res) => {
   const phone = cleanPhone(req.body?.phone);
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
-  await checkPurpose(phone, otpPurpose(req.body));
+  await checkPurpose(phone, otpPurpose(req.body), signupEmail(req.body));
 
   const code = crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_otp_issue', {

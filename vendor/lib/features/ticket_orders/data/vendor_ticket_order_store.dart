@@ -13,6 +13,11 @@ class VendorTicketOrderStore {
 
   late List<VendorTicketOrder> _orders;
 
+  /// Empties ticket orders (logout / account delete).
+  void clear() {
+    _orders = [];
+  }
+
   List<VendorTicketOrder> get orders => List.unmodifiable(_orders);
 
   // Honest metrics derived strictly from actual local orders (starts at 0)

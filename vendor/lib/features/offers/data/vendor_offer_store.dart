@@ -60,6 +60,12 @@ class VendorOfferStore extends ChangeNotifier {
     );
   }
 
+  /// Empties offers and coupons (logout / account delete).
+  void clear() {
+    _offers.clear();
+    _coupons.clear();
+  }
+
   void createOffer(VendorOffer offer) {
     _offers.insert(0, offer);
 
