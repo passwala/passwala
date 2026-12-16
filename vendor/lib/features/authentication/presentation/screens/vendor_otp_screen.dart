@@ -10,6 +10,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/vendor_category_card.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import 'vendor_login_screen.dart';
+import '../../../../core/widgets/device_check.dart';
 
 enum VendorOtpFlow { login, registration, forgotPassword }
 
@@ -139,12 +140,17 @@ class _VendorOtpScreenState extends State<VendorOtpScreen> {
 
     setState(() => _busy = true);
     try {
-      final profile = await VendorApi.instance.verifyOtp(
-        _phone,
-        code,
-        registration: widget.flow == VendorOtpFlow.registration
-            ? widget.registration
-            : null,
+      final registration = widget.flow == VendorOtpFlow.registration
+          ? widget.registration
+          : null;
+      final profile = await loginWithDeviceCheck(
+        context,
+        ({required replaceOtherDevice}) => VendorApi.instance.verifyOtp(
+          _phone,
+          code,
+          registration: registration,
+          replaceOtherDevice: replaceOtherDevice,
+        ),
       );
       if (!mounted) return;
       openDashboardFor(context, profile);

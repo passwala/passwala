@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/feature_flags.dart';
 import '../services/api_service.dart';
 import 'support_tickets_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class ContactSupportScreen extends StatefulWidget {
   final String? initialCategory;
@@ -176,6 +177,7 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/order_invoice_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 109: Order Details & Tax Invoice
 ///
@@ -23,6 +24,7 @@ class OrderInvoiceScreen extends StatelessWidget {
     final hasGenuine = invoice != null && invoice!.hasGenuineOrder;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

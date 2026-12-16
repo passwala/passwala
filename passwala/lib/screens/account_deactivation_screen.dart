@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
 import 'get_started_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 101 – Account Deactivation & Privacy
 ///
@@ -153,6 +154,7 @@ class _AccountDeactivationScreenState extends State<AccountDeactivationScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

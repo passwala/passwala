@@ -4,6 +4,7 @@ import '../constants/feature_flags.dart';
 import 'contact_support_screen.dart';
 import 'help_support_screen.dart';
 import 'privacy_policy_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SafetyCenterScreen extends StatelessWidget {
   const SafetyCenterScreen({super.key});
@@ -13,6 +14,7 @@ class SafetyCenterScreen extends StatelessWidget {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/movie_booking_model.dart';
 import 'movie_booking_summary_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 86 – Movie Food & Beverage Add-ons
 ///
@@ -177,6 +178,7 @@ class _MovieAddonsScreenState extends State<MovieAddonsScreen> {
               .toList();
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

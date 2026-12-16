@@ -13,6 +13,7 @@ import 'rides_screen.dart';
 import 'search_results_screen.dart';
 import 'service_categories_screen.dart';
 import 'shop_categories_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 70: Global Search
 ///
@@ -201,6 +202,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

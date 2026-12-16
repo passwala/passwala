@@ -1,3 +1,4 @@
+import 'models/vendor_event_date.dart';
 import 'models/vendor_event_draft.dart';
 
 /// In-memory state store for Event Organizer event drafts, ticket categories, and agendas.
@@ -9,9 +10,11 @@ class VendorEventStore {
     _events = [];
     _ticketCategories = [];
     _scheduleItems = [];
+    _eventDates = [];
   }
 
   late List<VendorEventDraft> _events;
+  late List<VendorEventDate> _eventDates;
   late List<VendorTicketCategoryDraft> _ticketCategories;
   late List<VendorEventScheduleItem> _scheduleItems;
 
@@ -66,11 +69,31 @@ class VendorEventStore {
     // Cascade deletion of associated ticket categories and schedule items
     _ticketCategories.removeWhere((tc) => tc.eventId == id);
     _scheduleItems.removeWhere((si) => si.eventId == id);
+    _eventDates.removeWhere((d) => d.eventId == id);
   }
 
   // Ticket Categories CRUD
   List<VendorTicketCategoryDraft> getTicketCategoriesForEvent(String eventId) {
     return _ticketCategories.where((tc) => tc.eventId == eventId).toList();
+  }
+
+  List<VendorEventDate> datesFor(String eventId) {
+    return _eventDates.where((d) => d.eventId == eventId).toList();
+  }
+
+  /// Replaces all dates of one event (used after a server sync).
+  void replaceDates(String eventId, List<VendorEventDate> dates) {
+    _eventDates.removeWhere((d) => d.eventId == eventId);
+    _eventDates.addAll(dates);
+  }
+
+  /// Replaces all ticket types of one event (used after a server sync).
+  void replaceTicketCategories(
+    String eventId,
+    List<VendorTicketCategoryDraft> categories,
+  ) {
+    _ticketCategories.removeWhere((tc) => tc.eventId == eventId);
+    _ticketCategories.addAll(categories);
   }
 
   void addTicketCategory(VendorTicketCategoryDraft category) {
@@ -114,6 +137,7 @@ class VendorEventStore {
     _events = [];
     _ticketCategories = [];
     _scheduleItems = [];
+    _eventDates = [];
   }
 
   void replaceAll(List<VendorEventDraft> items) {

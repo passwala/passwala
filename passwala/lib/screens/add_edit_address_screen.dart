@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../models/saved_address_model.dart';
 import '../services/api_service.dart';
 import '../services/location_service.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 99 – Add / Edit Saved Address
 ///
@@ -213,6 +214,7 @@ class _AddEditAddressScreenState extends State<AddEditAddressScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

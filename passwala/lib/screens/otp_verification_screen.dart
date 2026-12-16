@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../utils/device_check.dart';
 import '../widgets/custom_button.dart';
 import 'home_screen.dart';
 
@@ -86,7 +87,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final res = await ApiService().verifyOtp(widget.phoneNumber, otp);
+      final first = await ApiService().verifyOtp(widget.phoneNumber, otp);
+      if (!mounted) return;
+      final res = await resolveDeviceConflict(
+        context,
+        first,
+        () => ApiService().verifyOtp(
+          widget.phoneNumber,
+          otp,
+          replaceOtherDevice: true,
+        ),
+      );
       if (!mounted) return;
       setState(() => _isLoading = false);
 

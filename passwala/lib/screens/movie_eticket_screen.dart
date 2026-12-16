@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/movie_booking_model.dart';
 import 'theatre_details_screen.dart';
 import 'home_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 88 – Movie E-Ticket Preview
 ///
@@ -42,6 +43,7 @@ class MovieETicketScreen extends StatelessWidget {
     final seatsCount = booking.selectedSeats.length;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFF171717), // Dark cinema backdrop
       appBar: AppBar(
       automaticallyImplyLeading: false,

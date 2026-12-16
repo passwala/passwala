@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/movie_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 89 – Theatre Details
 ///
@@ -40,6 +41,7 @@ class TheatreDetailsScreen extends StatelessWidget {
         : 'Partner City Multiplex';
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

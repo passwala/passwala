@@ -89,6 +89,7 @@ create table if not exists public.app_sessions (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null references public.app_users(id) on delete cascade,
   device       text,
+  device_id    text,                        -- app install id; one phone per account
   created_at   timestamptz not null default now(),
   last_seen_at timestamptz not null default now(),
   expires_at   timestamptz not null,

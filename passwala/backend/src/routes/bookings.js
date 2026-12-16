@@ -76,15 +76,45 @@ async function priceEvent(body) {
   const eventId = requireUuid(body.eventId, 'Event');
   const event = check(await db.from('app_events').select('id, title, price, starts_at, is_active').eq('id', eventId).maybeSingle());
   if (!event?.is_active) fail(404, 'Event not found.');
-  if (new Date(event.starts_at).getTime() < Date.now()) fail(400, 'This event has already started.');
   const qty = parseInt(body.quantity ?? 1, 10);
   if (!(qty >= 1 && qty <= 10)) fail(400, 'You can book 1 to 10 tickets at a time.');
-  const subtotal = money(event.price * qty);
-  return {
-    row: { kind: 'event', event_id: eventId, quantity: qty, scheduled_at: event.starts_at, subtotal, total: subtotal },
-    lines: [],
-    title: event.title,
-  };
+
+  // Dates (multi-day / tour stops). Without any, the event's own start time is used.
+  const dates = check(await db.from('app_event_dates').select('id, starts_at').eq('event_id', eventId).order('starts_at'));
+  let when = event.starts_at;
+  let eventDateId = null;
+  if (dates.length) {
+    const chosen = dates.find((d) => d.id === body.eventDateId);
+    if (!chosen) fail(400, 'Choose a date for this event.');
+    when = chosen.starts_at;
+    eventDateId = chosen.id;
+  }
+  if (new Date(when).getTime() < Date.now()) fail(400, 'This event has already started.');
+
+  // Ticket types (price + seats each). Without any, the event's own price is used.
+  const tickets = check(await db.from('app_event_tickets').select('id, name, price, is_active')
+    .eq('event_id', eventId).eq('is_active', true));
+  let unitPrice = money(event.price);
+  let ticket = null;
+  if (tickets.length) {
+    ticket = tickets.find((t) => t.id === body.ticketId);
+    if (!ticket) fail(400, 'Choose a ticket type.');
+    unitPrice = money(ticket.price);
+  }
+
+  const subtotal = money(unitPrice * qty);
+  const row = { kind: 'event', event_id: eventId, quantity: qty, scheduled_at: when, subtotal, total: subtotal };
+  if (ticket) { row.ticket_id = ticket.id; row.ticket_name = ticket.name; }
+  if (eventDateId) row.event_date_id = eventDateId;
+  return { row, lines: [], title: event.title };
+}
+
+async function releaseEventSeats(booking) {
+  if (booking.ticket_id) {
+    await db.rpc('app_release_ticket_seats', { p_ticket_id: booking.ticket_id, p_qty: booking.quantity });
+  } else {
+    await db.rpc('app_release_event_seats', { p_event_id: booking.event_id, p_qty: booking.quantity });
+  }
 }
 
 const BOOKING_SELECT = '*, items:app_booking_items(*), shop:app_shops(id, name, address, phone), '
@@ -108,16 +138,20 @@ router.post('/bookings', requireUser, handle(async (req, res) => {
     fail(400, 'Not enough wallet balance.');
   }
 
-  // Event seats are taken first so two people can never get the last seat.
+  // Seats are taken first so two people can never get the last seat.
+  // A ticket type has its own seats; otherwise the event's seats are used.
   if (priced.row.kind === 'event') {
-    const { error } = await db.rpc('app_reserve_event_seats', { p_event_id: priced.row.event_id, p_qty: priced.row.quantity });
+    const { error } = priced.row.ticket_id
+      ? await db.rpc('app_reserve_ticket_seats', { p_ticket_id: priced.row.ticket_id, p_qty: priced.row.quantity })
+      : await db.rpc('app_reserve_event_seats', { p_event_id: priced.row.event_id, p_qty: priced.row.quantity });
     if (error?.message?.includes('NOT_ENOUGH_SEATS')) fail(409, 'Sorry, not enough seats are left.');
+    if (error?.message?.includes('TICKET_NOT_FOUND')) fail(400, 'This ticket type is no longer available.');
     if (error) check({ error });
   }
 
   const releaseSeats = async () => {
     if (priced.row.kind === 'event') {
-      await db.rpc('app_release_event_seats', { p_event_id: priced.row.event_id, p_qty: priced.row.quantity });
+      await releaseEventSeats(priced.row);
     }
   };
 
@@ -206,7 +240,7 @@ router.post('/bookings/:id/cancel', requireUser, handle(async (req, res) => {
   }
 
   if (cancelled.kind === 'event') {
-    await db.rpc('app_release_event_seats', { p_event_id: cancelled.event_id, p_qty: cancelled.quantity });
+    await releaseEventSeats(cancelled);
   }
   if (cancelled.payment_method === 'wallet' && cancelled.payment_status === 'paid' && Number(cancelled.total) > 0) {
     const { error } = await db.rpc('app_apply_wallet_change', {

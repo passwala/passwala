@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -216,6 +217,26 @@ class VendorApi extends ChangeNotifier {
   // The login token lives in Android Keystore-backed encrypted storage,
   // never in plain SharedPreferences.
   static const _secure = FlutterSecureStorage();
+  static const _deviceKey = 'device_id';
+
+  /// Random id for this install, sent as X-Device-Id. One phone per business
+  /// account at a time is enforced with it.
+  Future<String> _deviceId() async {
+    try {
+      var id = await _secure.read(key: _deviceKey);
+      if (id == null || id.isEmpty) {
+        final rnd = Random.secure();
+        id = List.generate(
+          16,
+          (_) => rnd.nextInt(256).toRadixString(16).padLeft(2, '0'),
+        ).join();
+        await _secure.write(key: _deviceKey, value: id);
+      }
+      return id;
+    } catch (_) {
+      return '';
+    }
+  }
 
   Future<String?> _readToken(SharedPreferences prefs) async {
     final old = prefs.getString(_tokenKey);
@@ -299,10 +320,12 @@ class VendorApi extends ChangeNotifier {
     if (query != null && query.isNotEmpty) {
       uri = uri.replace(queryParameters: query);
     }
+    final deviceId = await _deviceId();
     final headers = <String, String>{
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
       if (auth && _token != null) 'Authorization': 'Bearer $_token',
+      if (deviceId.isNotEmpty) 'X-Device-Id': deviceId,
     };
 
     http.Response res;
@@ -320,6 +343,11 @@ class VendorApi extends ChangeNotifier {
         case 'PATCH':
           res = await client
               .patch(uri, headers: headers, body: encoded)
+              .timeout(_timeout);
+          break;
+        case 'PUT':
+          res = await client
+              .put(uri, headers: headers, body: encoded)
               .timeout(_timeout);
           break;
         case 'DELETE':
@@ -397,24 +425,38 @@ class VendorApi extends ChangeNotifier {
     String phone,
     String otp, {
     Map<String, dynamic>? registration,
+    bool replaceOtherDevice = false,
   }) async {
     final data = await _send(
       'POST',
       '/auth/verify-otp',
       auth: false,
-      body: {'phone': phone, 'otp': otp, 'registration': ?registration},
+      body: {
+        'phone': phone,
+        'otp': otp,
+        'registration': ?registration,
+        if (replaceOtherDevice) 'replaceOtherDevice': true,
+      },
     );
     final profile = VendorProfile.fromJson(_map(data['vendor']));
     await _saveSession('${data['token']}', profile);
     return profile;
   }
 
-  Future<VendorProfile> loginWithEmail(String email, String password) async {
+  Future<VendorProfile> loginWithEmail(
+    String email,
+    String password, {
+    bool replaceOtherDevice = false,
+  }) async {
     final data = await _send(
       'POST',
       '/auth/login-email',
       auth: false,
-      body: {'email': email, 'password': password},
+      body: {
+        'email': email,
+        'password': password,
+        if (replaceOtherDevice) 'replaceOtherDevice': true,
+      },
     );
     final profile = VendorProfile.fromJson(_map(data['vendor']));
     await _saveSession('${data['token']}', profile);
@@ -578,6 +620,32 @@ class VendorApi extends ChangeNotifier {
     String id,
     Map<String, dynamic> body,
   ) async => _map((await _send('PATCH', '/events/$id', body: body))['event']);
+
+  /// Replaces the dates of a multi-day or tour event.
+  Future<List<Map<String, dynamic>>> setEventDates(
+    String eventId,
+    List<Map<String, dynamic>> dates,
+  ) async {
+    final data = await _send('PUT', '/events/$eventId/dates', body: {'dates': dates});
+    return (data['dates'] as List? ?? [])
+        .map((t) => Map<String, dynamic>.from(t as Map))
+        .toList();
+  }
+
+  /// Replaces the ticket types of an event (price and seats each).
+  Future<List<Map<String, dynamic>>> setEventTickets(
+    String eventId,
+    List<Map<String, dynamic>> tickets,
+  ) async {
+    final data = await _send(
+      'PUT',
+      '/events/$eventId/tickets',
+      body: {'tickets': tickets},
+    );
+    return (data['tickets'] as List? ?? [])
+        .map((t) => Map<String, dynamic>.from(t as Map))
+        .toList();
+  }
 
   Future<void> deleteEvent(String id) async {
     await _send('DELETE', '/events/$id');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/community_group_model.dart';
 import 'community_polls_screen.dart';
 import 'group_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 103: Community Groups Hub
 ///
@@ -85,6 +86,7 @@ class _CommunityGroupsScreenState extends State<CommunityGroupsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

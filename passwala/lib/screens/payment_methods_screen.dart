@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import 'add_payment_method_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 94 – Saved Payment Methods
 ///
@@ -108,6 +109,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

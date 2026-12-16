@@ -242,6 +242,7 @@ async function readEvent(b, isNew, vendor, current) {
     ends_at: ifSent(b, 'endsAt', (v) => dateTime(v, 'End time')),
     price: ifSent(b, 'price', (v) => price(v, 'Ticket price') ?? 0),
     tags: ifSent(b, 'tags', tags),
+    event_type: ifSent(b, 'eventType', eventType),
     is_active: bool(b.isActive, 'isActive'),
   });
   if (row.category_id !== undefined) row.category_id = await categoryId(row.category_id, 'event', { required: isNew });
@@ -269,10 +270,140 @@ const seatsField = (b) => (Object.hasOwn(b, 'totalSeats')
   ? (b.totalSeats === null || b.totalSeats === '' ? null : int(b.totalSeats, 'Total seats', { min: 1, max: 100_000 }))
   : undefined);
 
+const EVENT_TYPES = ['single', 'multi_day', 'tour'];
+function eventType(v) {
+  if (!EVENT_TYPES.includes(v)) fail(400, 'Event type must be single, multi_day or tour.');
+  return v;
+}
+
+const MAX_TICKETS = 10;
+const MAX_DATES = 60;
+
 router.get('/events', handle(async (req, res) => {
   const rows = check(await db.from('app_events').select(`*, ${CATEGORY}`).eq('vendor_id', req.vendor.id)
     .order('starts_at', { ascending: false }));
-  res.json({ success: true, events: rows });
+  const ids = rows.map((r) => r.id);
+  const tickets = ids.length ? check(await db.from('app_event_tickets').select('*').in('event_id', ids).eq('is_active', true).order('sort_order')) : [];
+  const dates = ids.length ? check(await db.from('app_event_dates').select('*').in('event_id', ids).order('starts_at')) : [];
+  res.json({
+    success: true,
+    events: rows.map((e) => ({
+      ...e,
+      tickets: tickets.filter((t) => t.event_id === e.id),
+      dates: dates.filter((d) => d.event_id === e.id),
+    })),
+  });
+}));
+
+// Replaces the ticket types of an event. Each one has its own price and seats.
+// Rows with an id are updated; rows left out are switched off (not deleted), so
+// old bookings keep their ticket name. Seats already sold stay sold.
+router.put('/events/:id/tickets', handle(async (req, res) => {
+  const event = await owned('app_events', req.params.id, req.vendor.id, 'Event');
+  const list = req.body?.tickets;
+  if (!Array.isArray(list) || list.length < 1 || list.length > MAX_TICKETS) {
+    fail(400, `Add between 1 and ${MAX_TICKETS} ticket types.`);
+  }
+  const existing = check(await db.from('app_event_tickets').select('*').eq('event_id', event.id));
+  const byId = new Map(existing.map((t) => [t.id, t]));
+  const seen = new Set();
+  const rows = list.map((raw, i) => {
+    const name = text(raw?.name, 'Ticket name', { min: 1, max: 60, required: true });
+    if (seen.has(name.toLowerCase())) fail(400, `Two ticket types are named "${name}".`);
+    seen.add(name.toLowerCase());
+    const id = raw.id == null ? null : requireUuid(raw.id, 'Ticket');
+    if (id && !byId.has(id)) fail(400, 'Ticket type not found for this event.');
+    const totalSeats = raw.totalSeats === null || raw.totalSeats === '' || raw.totalSeats === undefined
+      ? null : int(raw.totalSeats, `Seats for ${name}`, { min: 0, max: 100_000 });
+    return {
+      id, name,
+      price: price(raw.price, `Price for ${name}`, { required: true }),
+      total_seats: totalSeats,
+      sort_order: i,
+    };
+  });
+
+  for (const row of rows) {
+    const old = row.id ? byId.get(row.id) : null;
+    let available = row.total_seats;
+    if (row.total_seats !== null) {
+      // Seats sold so far = old total - old available (0 when nothing was tracked).
+      const sold = old && old.total_seats !== null && old.available_seats !== null ? old.total_seats - old.available_seats : 0;
+      if (sold > row.total_seats) fail(409, `${row.name}: more tickets are already sold than ${row.total_seats} seats.`);
+      available = row.total_seats - sold;
+    }
+    const data = { name: row.name, price: row.price, total_seats: row.total_seats, available_seats: available, sort_order: row.sort_order, is_active: true };
+    if (old) check(await db.from('app_event_tickets').update(data).eq('id', old.id));
+    else check(await db.from('app_event_tickets').insert({ ...data, event_id: event.id }));
+  }
+  const keptIds = new Set(rows.map((r) => r.id).filter(Boolean));
+  for (const t of existing) {
+    if (!keptIds.has(t.id)) check(await db.from('app_event_tickets').update({ is_active: false }).eq('id', t.id));
+  }
+
+  // The event's "from" price is the cheapest ticket.
+  const cheapest = Math.min(...rows.map((r) => r.price));
+  check(await db.from('app_events').update({ price: cheapest }).eq('id', event.id));
+
+  const saved = check(await db.from('app_event_tickets').select('*').eq('event_id', event.id).order('sort_order'));
+  res.json({ success: true, tickets: saved });
+}));
+
+// Replaces the dates of a multi-day or tour event. Dates with bookings cannot
+// be removed, so old bookings keep their date.
+router.put('/events/:id/dates', handle(async (req, res) => {
+  const event = await owned('app_events', req.params.id, req.vendor.id, 'Event');
+  const list = req.body?.dates;
+  if (!Array.isArray(list) || list.length > MAX_DATES) {
+    fail(400, `Add up to ${MAX_DATES} dates.`);
+  }
+  const existing = check(await db.from('app_event_dates').select('*').eq('event_id', event.id));
+  const byId = new Map(existing.map((d) => [d.id, d]));
+  const rows = list.map((raw, i) => {
+    const startsAt = dateTime(raw?.startsAt, 'Date and time', { required: true });
+    const endsAt = dateTime(raw.endsAt, 'End time');
+    if (endsAt && new Date(endsAt) <= new Date(startsAt)) fail(400, 'End time must be after the start time.');
+    if (new Date(startsAt).getTime() < Date.now() + 60 * 60 * 1000) fail(400, 'Each date must be at least 1 hour from now.');
+    const id = raw.id == null ? null : requireUuid(raw.id, 'Date');
+    if (id && !byId.has(id)) fail(400, 'Date not found for this event.');
+    return {
+      id,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      venue: text(raw.venue, 'Venue', { min: 2, max: 200 }),
+      city: text(raw.city, 'City', { min: 2, max: 60 }),
+      sort_order: i,
+    };
+  });
+  rows.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+
+  const keptIds = new Set(rows.map((r) => r.id).filter(Boolean));
+  for (const d of existing) {
+    if (keptIds.has(d.id)) continue;
+    const { count, error } = await db.from('app_bookings').select('id', { count: 'exact', head: true }).eq('event_date_id', d.id);
+    check({ data: null, error });
+    if (count) fail(409, 'A date that already has bookings cannot be removed.');
+    check(await db.from('app_event_dates').delete().eq('id', d.id));
+  }
+  for (const row of rows) {
+    const { id, ...data } = row;
+    if (id) check(await db.from('app_event_dates').update(data).eq('id', id));
+    else check(await db.from('app_event_dates').insert({ ...data, event_id: event.id }));
+  }
+
+  // The event's own start/end show the first and last date in lists.
+  if (rows.length) {
+    const last = rows[rows.length - 1];
+    check(await db.from('app_events').update({
+      starts_at: rows[0].starts_at,
+      ends_at: last.ends_at ?? last.starts_at,
+      venue: rows[0].venue ?? event.venue,
+      city: rows[0].city ?? event.city,
+    }).eq('id', event.id));
+  }
+
+  const saved = check(await db.from('app_event_dates').select('*').eq('event_id', event.id).order('starts_at'));
+  res.json({ success: true, dates: saved });
 }));
 
 router.post('/events', handle(async (req, res) => {

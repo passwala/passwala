@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/movie_booking_model.dart';
 import 'movie_addons_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 85 – Movie Seat Selection
 ///
@@ -127,6 +128,7 @@ class _MovieSeatSelectionScreenState extends State<MovieSeatSelectionScreen> {
         : 'Showtime Preview';
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

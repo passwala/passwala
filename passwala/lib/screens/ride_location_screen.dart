@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/ride_booking_model.dart';
 import 'ride_selection_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 31: Pickup & Drop Location Screen
 ///
@@ -260,6 +261,7 @@ class _RideLocationScreenState extends State<RideLocationScreen> {
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

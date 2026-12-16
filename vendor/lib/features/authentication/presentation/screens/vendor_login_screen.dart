@@ -9,6 +9,7 @@ import '../../../../core/state/vendor_account.dart';
 import 'vendor_forgot_password_screen.dart';
 import 'vendor_phone_login_screen.dart';
 import 'vendor_registration_screen.dart';
+import '../../../../core/widgets/device_check.dart';
 
 /// SCREEN 06 – VENDOR EMAIL LOGIN SCREEN
 /// Dedicated separate screen for Email & Password authentication.
@@ -57,9 +58,13 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
       _busy = true;
     });
     try {
-      final profile = await VendorApi.instance.loginWithEmail(
-        email.toLowerCase(),
-        password,
+      final profile = await loginWithDeviceCheck(
+        context,
+        ({required replaceOtherDevice}) => VendorApi.instance.loginWithEmail(
+          email.toLowerCase(),
+          password,
+          replaceOtherDevice: replaceOtherDevice,
+        ),
       );
       if (!mounted) return;
       openDashboardFor(context, profile);

@@ -7,6 +7,7 @@ import 'package:passwala/screens/partner_add_item_screen.dart';
 import 'package:passwala/screens/partner_orders_screen.dart';
 import 'package:passwala/screens/partner_store_profile_screen.dart';
 import 'package:passwala/screens/help_support_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 80 – Partner Dashboard Hub
 ///
@@ -64,6 +65,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
     final catalogCount = PartnerCatalogSession.items.length;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

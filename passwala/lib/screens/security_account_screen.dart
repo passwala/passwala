@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'change_password_screen.dart';
 import 'account_deactivation_screen.dart';
 import 'user_activity_log_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SecurityAccountScreen extends StatefulWidget {
   const SecurityAccountScreen({super.key});
@@ -232,6 +233,7 @@ class _SecurityAccountScreenState extends State<SecurityAccountScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

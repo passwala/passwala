@@ -6,6 +6,7 @@ import '../controllers/saved_items_controller.dart';
 import 'nearby_shops_screen.dart';
 import 'product_listing_screen.dart';
 import 'shop_reviews_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 16: Shop Details Screen
 ///
@@ -169,6 +170,7 @@ class _ShopDetailsScreenState extends State<ShopDetailsScreen> {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
           backgroundColor: const Color(0xFFFAFAFA),
           body: Stack(
             children: [

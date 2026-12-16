@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../constants/app_colors.dart';
 import '../models/event_ticket_model.dart';
 import 'event_organizer_profile_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 90 – Event E-Ticket Preview
 ///
@@ -28,6 +29,7 @@ class EventETicketScreen extends StatelessWidget {
     final event = ticket?.event;
     if (ticket == null || event == null) {
       return Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
         backgroundColor: const Color(0xFFFAFAFA),
         appBar: AppBar(
       automaticallyImplyLeading: false,

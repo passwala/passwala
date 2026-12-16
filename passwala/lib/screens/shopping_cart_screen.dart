@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../services/cart_service.dart';
 import 'checkout_screen.dart';
 import 'shop_categories_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 19: Shopping Cart Screen
 ///
@@ -135,6 +136,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: ListenableBuilder(

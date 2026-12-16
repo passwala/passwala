@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../controllers/saved_items_controller.dart';
 import '../models/movie_model.dart';
 import 'movie_showtimes_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 48: Movie Details Screen
 ///
@@ -226,6 +227,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

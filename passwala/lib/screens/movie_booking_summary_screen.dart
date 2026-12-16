@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/movie_booking_model.dart';
 import 'movie_addons_screen.dart';
 import 'movie_eticket_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 87 – Movie Booking Summary
 ///
@@ -41,6 +42,7 @@ class MovieBookingSummaryScreen extends StatelessWidget {
     final seatsCount = booking.selectedSeats.length;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/movie_model.dart';
 import 'movie_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 46: Movie Categories & Genres Screen
 ///
@@ -57,6 +58,7 @@ class _MovieCategoriesScreenState extends State<MovieCategoriesScreen> {
     }).toList();
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

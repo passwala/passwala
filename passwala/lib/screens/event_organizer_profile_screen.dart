@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/event_model.dart';
 import 'event_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 92 – Event Organizer Profile
 ///
@@ -61,6 +62,7 @@ class _EventOrganizerProfileScreenState
         : <EventModel>[];
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

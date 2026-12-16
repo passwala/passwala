@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../../core/api/vendor_api.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../data/models/vendor_event_draft.dart';
 import '../../data/vendor_event_store.dart';
 import '../widgets/ticket_category_card.dart';
+import 'vendor_event_dates_screen.dart';
 
 /// SCREEN 59 – TICKET CATEGORIES
 /// Configure pass categories, ticket tiers, and pricing quotas for event drafts.
@@ -361,6 +364,7 @@ class _VendorTicketCategoriesScreenState
 
                           Navigator.of(ctx).pop();
                           setState(() {});
+                          _syncTickets();
                         },
                       ),
                     ],
@@ -372,6 +376,21 @@ class _VendorTicketCategoriesScreenState
         );
       },
     );
+  }
+
+  /// Saves the ticket types of the selected event to the server.
+  Future<void> _syncTickets() async {
+    final id = _selectedEventId;
+    if (id == null) return;
+    try {
+      await VendorSync.instance.syncEventTickets(id);
+      if (mounted) setState(() {});
+    } on VendorApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    }
   }
 
   void _confirmDeleteCategory(VendorTicketCategoryDraft category) {
@@ -410,6 +429,7 @@ class _VendorTicketCategoriesScreenState
                 Navigator.of(ctx).pop();
                 VendorEventStore.instance.deleteTicketCategory(category.id);
                 setState(() {});
+                _syncTickets();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
@@ -502,6 +522,17 @@ class _VendorTicketCategoriesScreenState
           style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.event_repeat_rounded),
+            tooltip: 'Event type & dates',
+            onPressed: _selectedEventId == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => VendorEventDatesScreen(eventId: _selectedEventId!),
+                    ),
+                  ),
+          ),
           IconButton(
             icon: const Icon(Icons.add_rounded, size: 24),
             tooltip: 'Add Ticket Category',

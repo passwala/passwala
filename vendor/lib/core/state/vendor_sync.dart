@@ -11,6 +11,7 @@ import '../../features/reviews/data/vendor_review_store.dart';
 import '../../features/settings/data/vendor_settings_store.dart';
 import '../../features/support/data/vendor_support_store.dart';
 import '../../features/team/data/vendor_team_store.dart';
+import '../../features/events/data/models/vendor_event_date.dart';
 import '../../features/events/data/models/vendor_event_draft.dart';
 import '../../features/events/data/vendor_event_store.dart';
 import '../../features/orders/data/models/vendor_order.dart';
@@ -476,11 +477,99 @@ class VendorSync extends ChangeNotifier {
   /// Ticket price and seats of an event, as on the server.
   final Map<String, Map<String, dynamic>> eventExtras = {};
 
+  static final _uuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  );
+
+  /// Sends this event's ticket types (price + seats each) to the server.
+  /// The list sent is the whole set: types removed here are switched off there.
+  Future<void> syncEventTickets(String eventId) async {
+    final local = VendorEventStore.instance.getTicketCategoriesForEvent(eventId);
+    final saved = await _api.setEventTickets(eventId, [
+      for (final t in local)
+        {
+          if (_uuid.hasMatch(t.id)) 'id': t.id,
+          'name': t.categoryName,
+          'price': t.price,
+          'totalSeats': t.capacity,
+        },
+    ]);
+    VendorEventStore.instance.replaceTicketCategories(
+      eventId,
+      saved.map((s) => _ticketTypeFromServer(s, eventId, local)).toList(),
+    );
+    notifyListeners();
+  }
+
+  /// Saves the event type: 'single', 'multi_day' or 'tour'.
+  Future<void> saveEventType(String eventId, String type) async {
+    await _api.updateEvent(eventId, {'eventType': type});
+    (eventExtras[eventId] ??= {})['eventType'] = type;
+    notifyListeners();
+  }
+
+  /// Sends the dates of this event. The list sent is the whole set.
+  Future<void> syncEventDates(String eventId, List<VendorEventDate> dates) async {
+    final saved = await _api.setEventDates(eventId, [
+      for (final d in dates)
+        {
+          if (_uuid.hasMatch(d.id)) 'id': d.id,
+          'startsAt': d.startsAt.toUtc().toIso8601String(),
+          'endsAt': d.endsAt?.toUtc().toIso8601String(),
+          'venue': d.venue,
+          'city': d.city,
+        },
+    ]);
+    VendorEventStore.instance.replaceDates(eventId, [
+      for (final s in saved) _dateFromServer(s, eventId),
+    ]);
+    notifyListeners();
+  }
+
+  VendorEventDate _dateFromServer(Map<String, dynamic> s, String eventId) {
+    return VendorEventDate(
+      id: '${s['id']}',
+      eventId: eventId,
+      startsAt: (_date(s['starts_at']) ?? DateTime.now()).toLocal(),
+      endsAt: _date(s['ends_at'])?.toLocal(),
+      venue: '${s['venue'] ?? ''}',
+      city: '${s['city'] ?? ''}',
+    );
+  }
+
+  VendorTicketCategoryDraft _ticketTypeFromServer(
+    Map<String, dynamic> s,
+    String eventId,
+    List<VendorTicketCategoryDraft> local,
+  ) {
+    final name = '${s['name']}';
+    final old = local.where((t) => t.categoryName == name).firstOrNull;
+    return VendorTicketCategoryDraft(
+      id: '${s['id']}',
+      eventId: eventId,
+      categoryName: name,
+      description: old?.description,
+      price: _num(s['price'])?.toDouble() ?? 0,
+      capacity: _num(s['total_seats'])?.toInt(),
+      perCustomerLimit: old?.perCustomerLimit,
+    );
+  }
+
   VendorEventDraft _eventFromServer(
     Map<String, dynamic> r, {
     VendorEventDraft? local,
   }) {
     final id = '${r['id']}';
+    if (r['tickets'] is List) {
+      VendorEventStore.instance.replaceTicketCategories(id, [
+        for (final t in r['tickets'] as List)
+          _ticketTypeFromServer(
+            Map<String, dynamic>.from(t as Map),
+            id,
+            VendorEventStore.instance.getTicketCategoriesForEvent(id),
+          ),
+      ]);
+    }
     final old = local ?? VendorEventStore.instance.findEventById(id);
     final starts = (_date(r['starts_at']) ?? DateTime.now()).toLocal();
     final ends = (_date(r['ends_at']) ?? starts).toLocal();
@@ -489,7 +578,14 @@ class VendorSync extends ChangeNotifier {
       'totalSeats': r['total_seats'],
       'availableSeats': r['available_seats'],
       'coverImageUrl': r['cover_image_url'],
+      'eventType': r['event_type'] ?? 'single',
     };
+    if (r['dates'] is List) {
+      VendorEventStore.instance.replaceDates(id, [
+        for (final d in r['dates'] as List)
+          _dateFromServer(Map<String, dynamic>.from(d as Map), id),
+      ]);
+    }
     final active = r['is_active'] != false;
     final status = !active
         ? EventDraftStatus.cancelled

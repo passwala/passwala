@@ -5,6 +5,7 @@ import '../models/event_model.dart';
 import '../models/event_ticket_model.dart';
 import '../services/api_service.dart';
 import 'event_eticket_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 44: Event Booking & Registration Preview Screen
 ///
@@ -42,11 +43,28 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
   final TextEditingController _phoneCtrl = TextEditingController();
 
   int _ticketQuantity = 1;
+  String? _ticketId;
+  String? _eventDateId;
 
   /// Up to 5 per booking, never more than the seats left.
   int get _maxTickets {
-    final left = widget.event.availableSeats;
+    final left = _selectedTicket?.availableSeats ?? widget.event.availableSeats;
     return left == null ? 5 : left.clamp(1, 5);
+  }
+
+  EventTicketOption? get _selectedTicket {
+    for (final t in widget.event.tickets) {
+      if (t.id == _ticketId) return t;
+    }
+    return null;
+  }
+
+  /// Price of one ticket: the chosen ticket type, else the event's price.
+  double get _unitPrice => _selectedTicket?.price ?? widget.event.price ?? 0;
+
+  String _formatDate(DateTime d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year}  ${two(d.hour)}:${two(d.minute)}';
   }
 
   String? _validationError;
@@ -55,6 +73,13 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
   @override
   void initState() {
     super.initState();
+    _ticketId = widget.event.tickets
+        .where((t) => !t.soldOut)
+        .map((t) => t.id)
+        .firstOrNull;
+    if (widget.event.dates.isNotEmpty) {
+      _eventDateId = widget.event.dates.first.id;
+    }
     _prefillFromProfile();
   }
 
@@ -83,6 +108,8 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
       'kind': 'event',
       'eventId': widget.event.id,
       'quantity': _ticketQuantity,
+      'ticketId': ?_ticketId,
+      'eventDateId': ?_eventDateId,
       'notes': 'Attendee: $name, $email, $phone',
     });
     if (!mounted) return;
@@ -281,6 +308,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,
@@ -318,6 +346,14 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
                         _buildValidationErrorBanner(),
                       _buildRegistrationForm(),
                       const SizedBox(height: 16),
+                      if (widget.event.dates.isNotEmpty) ...[
+                        _buildDatePicker(),
+                        const SizedBox(height: 16),
+                      ],
+                      if (widget.event.tickets.isNotEmpty) ...[
+                        _buildTicketPicker(),
+                        const SizedBox(height: 16),
+                      ],
                       _buildQuantitySelector(),
                       const SizedBox(height: 16),
                       _buildPriceSummary(),
@@ -624,6 +660,67 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
   }
 
   // 3. QUANTITY SELECTOR
+  Widget _choiceCard(String title, List<Widget> chips) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.lightBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: chips),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTicketPicker() {
+    return _choiceCard('Choose ticket', [
+      for (final t in widget.event.tickets)
+        ChoiceChip(
+          label: Text(
+            '${t.name} · ₹${t.price.toStringAsFixed(0)}'
+            '${t.soldOut ? ' · Sold out' : (t.availableSeats != null ? ' · ${t.availableSeats} left' : '')}',
+            style: GoogleFonts.poppins(fontSize: 12.5),
+          ),
+          selected: _ticketId == t.id,
+          onSelected: t.soldOut
+              ? null
+              : (_) => setState(() {
+                  _ticketId = t.id;
+                  if (_ticketQuantity > _maxTickets) _ticketQuantity = _maxTickets;
+                }),
+        ),
+    ]);
+  }
+
+  Widget _buildDatePicker() {
+    return _choiceCard('Choose date', [
+      for (final d in widget.event.dates)
+        ChoiceChip(
+          label: Text(
+            '${_formatDate(d.startsAt)}'
+            '${d.city != null && d.city!.isNotEmpty ? ' · ${d.city}' : ''}',
+            style: GoogleFonts.poppins(fontSize: 12.5),
+          ),
+          selected: _eventDateId == d.id,
+          onSelected: (_) => setState(() => _eventDateId = d.id),
+        ),
+    ]);
+  }
+
   Widget _buildQuantitySelector() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -694,7 +791,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
 
   // 4. PRICE SUMMARY
   Widget _buildPriceSummary() {
-    final hasPrice = widget.event.price != null;
+    final hasPrice = _selectedTicket != null || widget.event.price != null;
     final isFree =
         widget.event.isFree ||
         (widget.event.price != null && widget.event.price == 0);
@@ -724,7 +821,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
                 isFree
                     ? 'Free'
                     : (hasPrice
-                          ? '₹${(widget.event.price! * _ticketQuantity).toStringAsFixed(0)}'
+                          ? '₹${(_unitPrice * _ticketQuantity).toStringAsFixed(0)}'
                           : 'To be confirmed'),
                 style: GoogleFonts.poppins(
                   fontSize: 15,
@@ -739,7 +836,7 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
             isFree
                 ? 'This event has no registration or ticket fee.'
                 : (hasPrice
-                      ? 'Base price: ${widget.event.priceDisplay} × $_ticketQuantity pass(es).'
+                      ? '${_selectedTicket?.name ?? 'Base price'}: ₹${_unitPrice.toStringAsFixed(0)} × $_ticketQuantity.'
                       : 'The organiser has not set a ticket price yet.'),
             style: GoogleFonts.poppins(
               fontSize: 11.5,

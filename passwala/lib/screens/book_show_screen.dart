@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class BookShowScreen extends StatefulWidget {
   const BookShowScreen({super.key});
@@ -43,6 +44,7 @@ class _BookShowScreenState extends State<BookShowScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

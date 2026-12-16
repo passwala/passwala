@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/community_post_model.dart';
 import 'community_post_details_screen.dart';
 import 'create_community_post_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 36: Community Category & Post Listing Screen
 ///
@@ -94,6 +95,7 @@ class _CommunityCategoryScreenState extends State<CommunityCategoryScreen> {
     }).toList();
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

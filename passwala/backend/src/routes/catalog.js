@@ -111,7 +111,14 @@ router.get('/events/:id', handle(async (req, res) => {
   const event = check(await db.from('app_events').select('*, category:app_categories(id, name, icon)')
     .eq('id', id).eq('is_active', true).maybeSingle());
   if (!event) fail(404, 'Event not found.');
-  res.json({ success: true, event });
+  // Ticket types and dates; empty lists mean the plain single-price event.
+  const tickets = check(await db.from('app_event_tickets')
+    .select('id, name, price, total_seats, available_seats, sort_order')
+    .eq('event_id', id).eq('is_active', true).order('sort_order'));
+  const dates = check(await db.from('app_event_dates')
+    .select('id, starts_at, ends_at, venue, city, sort_order')
+    .eq('event_id', id).gte('starts_at', new Date().toISOString()).order('starts_at'));
+  res.json({ success: true, event: { ...event, tickets, dates } });
 }));
 
 router.get('/search', handle(async (req, res) => {

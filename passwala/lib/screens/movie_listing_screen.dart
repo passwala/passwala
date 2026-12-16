@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/movie_model.dart';
 import 'movie_categories_screen.dart';
 import 'movie_details_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 47: Movie Listing Screen
 ///
@@ -89,6 +90,7 @@ class _MovieListingScreenState extends State<MovieListingScreen> {
     }).toList();
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

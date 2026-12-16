@@ -94,6 +94,10 @@ class EventModel {
   final String? coverImageUrl;
   final String? venue;
   final String? city;
+  /// Ticket types (price + seats). Empty = single price event.
+  final List<EventTicketOption> tickets;
+  /// Dates for multi-day or tour events. Empty = one date (startDateTime).
+  final List<EventDateOption> dates;
   final DateTime? startDateTime;
   final DateTime? endDateTime;
   final String? organizerName;
@@ -123,6 +127,8 @@ class EventModel {
     this.availableSeats,
     this.tags = const [],
     this.isFavourite = false,
+    this.tickets = const [],
+    this.dates = const [],
   });
 
   /// From GET /api/app/events.
@@ -148,6 +154,8 @@ class EventModel {
       isFree: price == 0,
       availableSeats: e['available_seats'] as int?,
       tags: (e['tags'] as List? ?? []).map((t) => t.toString()).toList(),
+      tickets: (e['tickets'] as List? ?? []).whereType<Map>().map((t) => EventTicketOption.fromServer(Map<String, dynamic>.from(t))).toList(),
+      dates: (e['dates'] as List? ?? []).whereType<Map>().map((d) => EventDateOption.fromServer(Map<String, dynamic>.from(d))).toList(),
     );
   }
 
@@ -179,6 +187,8 @@ class EventModel {
     int? availableSeats,
     List<String>? tags,
     bool? isFavourite,
+    List<EventTicketOption>? tickets,
+    List<EventDateOption>? dates,
   }) {
     return EventModel(
       id: id ?? this.id,
@@ -198,6 +208,71 @@ class EventModel {
       availableSeats: availableSeats ?? this.availableSeats,
       tags: tags ?? this.tags,
       isFavourite: isFavourite ?? this.isFavourite,
+      tickets: tickets ?? this.tickets,
+      dates: dates ?? this.dates,
+    );
+  }
+}
+
+/// Sorts events so the ones in [city] come first. Nothing is removed: an
+/// event in another city is still listed (after the local ones).
+List<EventModel> eventsCityFirst(List<EventModel> events, String? city) {
+  final mine = (city ?? '').trim().toLowerCase();
+  bool local(EventModel e) =>
+      mine.isNotEmpty && (e.city ?? '').trim().toLowerCase() == mine;
+  final sorted = List<EventModel>.from(events);
+  sorted.sort((a, b) => (local(a) ? 0 : 1).compareTo(local(b) ? 0 : 1));
+  return sorted;
+}
+
+/// One ticket type of an event: its own price and seats left.
+class EventTicketOption {
+  final String id;
+  final String name;
+  final double price;
+  final int? availableSeats; // null = unlimited
+
+  const EventTicketOption({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.availableSeats,
+  });
+
+  bool get soldOut => availableSeats == 0;
+
+  factory EventTicketOption.fromServer(Map<String, dynamic> t) {
+    return EventTicketOption(
+      id: t['id'].toString(),
+      name: t['name']?.toString() ?? 'Ticket',
+      price: double.tryParse(t['price']?.toString() ?? '') ?? 0,
+      availableSeats: t['available_seats'] as int?,
+    );
+  }
+}
+
+/// One date of a multi-day or tour event.
+class EventDateOption {
+  final String id;
+  final DateTime startsAt;
+  final String? venue;
+  final String? city;
+
+  const EventDateOption({
+    required this.id,
+    required this.startsAt,
+    this.venue,
+    this.city,
+  });
+
+  factory EventDateOption.fromServer(Map<String, dynamic> d) {
+    return EventDateOption(
+      id: d['id'].toString(),
+      startsAt:
+          DateTime.tryParse(d['starts_at']?.toString() ?? '')?.toLocal() ??
+          DateTime.now(),
+      venue: d['venue']?.toString(),
+      city: d['city']?.toString(),
     );
   }
 }

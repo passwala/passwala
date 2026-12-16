@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/ride_trip_summary_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 108: Ride Trip Summary & Rating
 ///
@@ -62,6 +63,7 @@ class _RideTripSummaryScreenState extends State<RideTripSummaryScreen> {
         widget.tripSummary != null && widget.tripSummary!.hasGenuineData;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -5,6 +5,7 @@ import '../models/event_ticket_model.dart';
 import '../services/api_service.dart';
 import 'event_eticket_screen.dart';
 import 'events_home_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 91 – My Event Passes
 ///
@@ -69,6 +70,7 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
     final currentList = _filteredPasses;
 
     final Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

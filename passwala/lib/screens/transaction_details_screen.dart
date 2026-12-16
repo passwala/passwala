@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/transaction_model.dart';
 import 'help_support_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Screen 97 – Transaction Details
 ///
@@ -39,6 +40,7 @@ class TransactionDetailsScreen extends StatelessWidget {
 
     if (transaction == null) {
       return Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
         backgroundColor: const Color(0xFFFAFAFA),
         appBar: AppBar(
       automaticallyImplyLeading: false,

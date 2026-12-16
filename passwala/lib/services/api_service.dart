@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -38,6 +39,26 @@ class ApiService {
   // never in plain SharedPreferences.
   static const _secure = FlutterSecureStorage();
   static const _tokenKey = 'authToken';
+  static const _deviceKey = 'deviceId';
+
+  /// A random id for this app install, sent as X-Device-Id. The server allows
+  /// only one phone per account at a time, using this id.
+  Future<String> _deviceId() async {
+    try {
+      var id = await _secure.read(key: _deviceKey);
+      if (id == null || id.isEmpty) {
+        final rnd = Random.secure();
+        id = List.generate(
+          16,
+          (_) => rnd.nextInt(256).toRadixString(16).padLeft(2, '0'),
+        ).join();
+        await _secure.write(key: _deviceKey, value: id);
+      }
+      return id;
+    } catch (_) {
+      return '';
+    }
+  }
   String? _token;
 
   Future<String?> _getToken() async {
@@ -63,9 +84,11 @@ class ApiService {
       '$_baseUrl/api/app$path',
     ).replace(queryParameters: (query == null || query.isEmpty) ? null : query);
     final token = await _getToken();
+    final deviceId = await _deviceId();
     final headers = {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
+      if (deviceId.isNotEmpty) 'X-Device-Id': deviceId,
     };
 
     try {
@@ -150,6 +173,7 @@ class ApiService {
     String otp, {
     String? fullName,
     String purpose = 'login',
+    bool replaceOtherDevice = false,
   }) async {
     final clean = phone.replaceAll(RegExp(r'\D'), '');
     final r = await request(
@@ -159,6 +183,7 @@ class ApiService {
         'phone': clean,
         'otp': otp.trim(),
         'purpose': purpose,
+        if (replaceOtherDevice) 'replaceOtherDevice': true,
         if (fullName != null && fullName.trim().isNotEmpty)
           'fullName': fullName.trim(),
       },
@@ -185,12 +210,17 @@ class ApiService {
   /// password in Profile. Returns {'success', 'error', 'status'}.
   Future<Map<String, dynamic>> loginWithEmail(
     String email,
-    String password,
-  ) async {
+    String password, {
+    bool replaceOtherDevice = false,
+  }) async {
     final r = await request(
       'POST',
       '/auth/login-email',
-      body: {'email': email.trim(), 'password': password},
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (replaceOtherDevice) 'replaceOtherDevice': true,
+      },
     );
     if (r.ok && r.data['token'] != null && r.data['user'] != null) {
       await _saveToken(r.data['token'] as String);

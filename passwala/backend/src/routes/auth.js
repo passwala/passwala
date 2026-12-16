@@ -118,6 +118,7 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
   if (purpose === 'login' && !user) throw noAccount();
   if (purpose === 'signup' && user) throw accountExists();
   if (user && !user.is_active) fail(403, 'This account has been deactivated.');
+  const deviceId = user ? await claimDevice(req, user) : deviceIdOf(req);
 
   const fullName = cleanText(req.body?.fullName, 80);
   if (!user) {
@@ -134,20 +135,49 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
   const session = check(await db.from('app_sessions').insert({
     user_id: user.id,
     device: cleanText(req.get('user-agent'), 200),
+    device_id: deviceId,
     expires_at: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000).toISOString(),
   }).select('id').single());
 
   res.json({ success: true, isNewUser, token: createToken(user.id, session.id), user: publicUser(user) });
 }));
 
+// One phone per account at a time. The app sends a stable X-Device-Id. If
+// another phone is logged in, the login is refused (409 DEVICE_IN_USE) unless
+// the app confirms with replaceOtherDevice, which logs that phone out.
+function deviceIdOf(req) {
+  return cleanText(req.get('x-device-id'), 80);
+}
+
+async function claimDevice(req, user) {
+  const deviceId = deviceIdOf(req);
+  if (!deviceId) return null; // older app builds send no id
+  const others = check(await db.from('app_sessions').select('id')
+    .eq('user_id', user.id).is('revoked_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .neq('device_id', deviceId));
+  if (others.length) {
+    if (req.body?.replaceOtherDevice !== true) {
+      const err = new HttpError(409, 'This number is logged in on another phone. Log out there first, or continue here to log that phone out.');
+      err.code = 'DEVICE_IN_USE';
+      throw err;
+    }
+    check(await db.from('app_sessions').update({ revoked_at: new Date().toISOString() })
+      .eq('user_id', user.id).is('revoked_at', null).neq('device_id', deviceId));
+  }
+  return deviceId;
+}
+
 // Log out this device.
 const PASSWORD_MAX_ATTEMPTS = 5;
 const PASSWORD_LOCK_MINUTES = 30;
 
 async function startSession(req, user) {
+  const deviceId = await claimDevice(req, user);
   const session = check(await db.from('app_sessions').insert({
     user_id: user.id,
     device: cleanText(req.get('user-agent'), 200),
+    device_id: deviceId,
     expires_at: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000).toISOString(),
   }).select('id').single());
   return createToken(user.id, session.id);

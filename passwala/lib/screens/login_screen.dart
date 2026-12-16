@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../utils/device_check.dart';
 import '../services/google_auth_service.dart';
 import '../widgets/google_auth_sheet.dart';
 import '../widgets/google_logo.dart';
@@ -292,7 +293,17 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      final res = await ApiService().verifyOtp(cleanPhone, enteredOtp);
+      final first = await ApiService().verifyOtp(cleanPhone, enteredOtp);
+      if (!mounted) return;
+      final res = await resolveDeviceConflict(
+        context,
+        first,
+        () => ApiService().verifyOtp(
+          cleanPhone,
+          enteredOtp,
+          replaceOtherDevice: true,
+        ),
+      );
       if (!mounted) return;
       setState(() => _isVerifyingOtp = false);
 
@@ -366,9 +377,18 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_emailFormKey.currentState?.validate() ?? false)) return;
 
     setState(() => _isEmailLoading = true);
-    final result = await ApiService().loginWithEmail(
-      _emailController.text.trim(),
-      _passwordController.text,
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final first = await ApiService().loginWithEmail(email, password);
+    if (!mounted) return;
+    final result = await resolveDeviceConflict(
+      context,
+      first,
+      () => ApiService().loginWithEmail(
+        email,
+        password,
+        replaceOtherDevice: true,
+      ),
     );
     if (!mounted) return;
     setState(() => _isEmailLoading = false);

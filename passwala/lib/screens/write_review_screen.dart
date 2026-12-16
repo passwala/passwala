@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 110: Write Store/Product Review
 ///
@@ -242,6 +243,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

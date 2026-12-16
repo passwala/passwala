@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../models/ride_booking_model.dart';
 import 'home_screen.dart';
 import 'ride_booking_status_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 33: Ride Booking Review Screen
 ///
@@ -191,6 +192,7 @@ class _RideBookingReviewScreenState extends State<RideBookingReviewScreen> {
     final vehicle = widget.booking.vehicleOption;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

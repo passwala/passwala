@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_colors.dart';
 import '../models/notification_model.dart';
 import '../services/notification_permission.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 52: Notification Preferences Screen
 ///
@@ -234,6 +235,7 @@ class _NotificationPreferencesScreenState
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

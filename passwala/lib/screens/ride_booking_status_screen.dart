@@ -7,6 +7,7 @@ import 'home_screen.dart';
 import 'ride_home_screen.dart';
 import 'ride_safety_toolkit_screen.dart';
 import 'ride_trip_summary_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 34: Ride Booking Status Screen
 ///
@@ -271,6 +272,7 @@ class RideBookingStatusScreen extends StatelessWidget {
   // ==========================================
   Widget _buildNoActiveRideView(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

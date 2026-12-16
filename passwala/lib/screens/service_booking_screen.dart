@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import 'service_booking_review_screen.dart';
 import 'service_listing_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Service Booking Form Data Model
 class ServiceBookingFormData {
@@ -276,6 +277,7 @@ class _ServiceBookingScreenState extends State<ServiceBookingScreen> {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: Column(

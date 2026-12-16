@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 112: Service Pro Rating & Feedback
 ///
@@ -131,6 +132,7 @@ class _ServiceReviewScreenState extends State<ServiceReviewScreen> {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

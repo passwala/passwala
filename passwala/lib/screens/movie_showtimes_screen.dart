@@ -7,6 +7,7 @@ import '../models/movie_model.dart';
 import '../models/movie_booking_model.dart';
 import 'home_screen.dart';
 import 'movie_seat_selection_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 49: Theatre & Showtimes Preview Screen
 ///
@@ -372,6 +373,7 @@ class _MovieShowtimesScreenState extends State<MovieShowtimesScreen> {
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/community_post_model.dart';
 import 'report_content_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 37: Community Post Details Screen
 ///
@@ -133,6 +134,7 @@ class _CommunityPostDetailsScreenState
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

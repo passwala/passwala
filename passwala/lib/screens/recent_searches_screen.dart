@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/search_history_service.dart';
 import 'explore_screen.dart';
 import 'search_results_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class RecentSearchesScreen extends StatefulWidget {
   const RecentSearchesScreen({super.key});
@@ -105,6 +106,7 @@ class _RecentSearchesScreenState extends State<RecentSearchesScreen> {
     final history = SearchHistoryService.instance.history;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

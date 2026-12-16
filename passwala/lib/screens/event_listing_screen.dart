@@ -52,18 +52,21 @@ class _EventListingScreenState extends State<EventListingScreen> {
   }
 
   Future<void> _loadFromServer() async {
-    final r = await ApiService().getEvents(city: LocationService.instance.city);
+    final r = await ApiService().getEvents();
     if (!mounted || !r.ok) return;
     final wanted = widget.category?.title.toLowerCase();
     setState(() {
-      _events = (r.data['events'] as List? ?? [])
-          .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
-          .where((e) {
-            if (wanted == null) return true;
-            final c = e.category.toLowerCase();
-            return c.contains(wanted) || wanted.contains(c);
-          })
-          .toList();
+      _events = eventsCityFirst(
+        (r.data['events'] as List? ?? [])
+            .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
+            .where((e) {
+              if (wanted == null) return true;
+              final c = e.category.toLowerCase();
+              return c.contains(wanted) || wanted.contains(c);
+            })
+            .toList(),
+        LocationService.instance.city,
+      );
     });
   }
 

@@ -56,7 +56,8 @@ class _EventsScreenState extends State<EventsScreen> {
       _loading = true;
       _error = null;
     });
-    final r = await ApiService().getEvents(city: _location.city);
+    // All upcoming events; the user's city is listed first.
+    final r = await ApiService().getEvents();
     if (!mounted) return;
     setState(() {
       _loading = false;
@@ -64,9 +65,12 @@ class _EventsScreenState extends State<EventsScreen> {
         _error = r.error ?? 'Could not load events.';
         return;
       }
-      _events = (r.data['events'] as List? ?? [])
-          .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
-          .toList();
+      _events = eventsCityFirst(
+        (r.data['events'] as List? ?? [])
+            .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
+            .toList(),
+        _location.city,
+      );
       if (_category != 'All' && !_categories.contains(_category)) {
         _category = 'All';
       }

@@ -7,6 +7,7 @@ import '../utils/format.dart';
 import '../controllers/saved_items_controller.dart';
 import '../models/event_model.dart';
 import 'event_booking_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 43: Event Details Screen
 ///
@@ -253,6 +254,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final isDesktop = mediaQuery.size.width > 600;
 
     Widget body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

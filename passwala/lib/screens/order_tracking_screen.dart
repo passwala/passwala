@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import 'nearby_shops_screen.dart';
 import 'order_confirmation_screen.dart';
 import 'shop_categories_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 22: Order Tracking Screen
 ///
@@ -83,6 +84,7 @@ class OrderTrackingScreen extends StatelessWidget {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: Column(

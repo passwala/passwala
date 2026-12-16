@@ -8,6 +8,7 @@ import 'nearby_shops_screen.dart';
 import 'order_invoice_screen.dart';
 import 'order_tracking_screen.dart';
 import 'shop_categories_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Order Summary Data Carrier
 class OrderSummaryData {
@@ -103,6 +104,7 @@ class OrderConfirmationScreen extends StatelessWidget {
         final isDesktop = constraints.maxWidth > 600;
 
         Widget content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.bookings),
           backgroundColor: const Color(0xFFFAFAFA),
           body: SafeArea(
             child: SingleChildScrollView(

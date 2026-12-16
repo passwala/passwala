@@ -11,6 +11,7 @@ import 'rides_screen.dart';
 import 'saved_items_screen.dart';
 import 'service_categories_screen.dart';
 import 'shop_categories_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 74: Discover Categories
 ///
@@ -97,6 +98,7 @@ class DiscoverCategoriesScreen extends StatelessWidget {
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final body = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

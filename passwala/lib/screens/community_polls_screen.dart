@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/community_poll_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 105: Neighborhood Polls
 ///
@@ -90,6 +91,7 @@ class _CommunityPollsScreenState extends State<CommunityPollsScreen>
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/user_activity_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 102: User Activity Log
 ///
@@ -53,6 +54,7 @@ class _UserActivityLogScreenState extends State<UserActivityLogScreen>
     final isDesktop = MediaQuery.of(context).size.width > 600;
 
     final content = Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
       automaticallyImplyLeading: false,

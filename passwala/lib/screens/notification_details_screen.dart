@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/notification_model.dart';
+import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 51: Notification Details Screen
 ///
@@ -162,6 +163,7 @@ class _NotificationDetailsScreenState extends State<NotificationDetailsScreen> {
   // 1. UNAVAILABLE STATE
   Widget _buildUnavailableState() {
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: Colors.white,
       appBar: AppBar(
       automaticallyImplyLeading: false,

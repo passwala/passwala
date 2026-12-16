@@ -48,13 +48,17 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
   List<EventModel>? _events;
 
   Future<void> _loadEvents() async {
-    final r = await ApiService().getEvents(city: LocationService.instance.city);
+    // All upcoming events; the user's city is listed first.
+    final r = await ApiService().getEvents();
     if (!mounted) return;
     setState(() {
       _events = r.ok
-          ? (r.data['events'] as List? ?? [])
-                .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
-                .toList()
+          ? eventsCityFirst(
+              (r.data['events'] as List? ?? [])
+                  .map((x) => EventModel.fromServer(Map<String, dynamic>.from(x)))
+                  .toList(),
+              LocationService.instance.city,
+            )
           : <EventModel>[];
     });
   }

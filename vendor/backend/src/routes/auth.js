@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import express from 'express';
 import { db } from '../config/supabase.js';
 import { env } from '../config/env.js';
-import { check, fail, handle } from '../lib/http.js';
+import { check, fail, handle, HttpError } from '../lib/http.js';
 import { cleanPhone, cleanText } from '../lib/validate.js';
 import {
   aadhaar, businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
@@ -54,10 +54,34 @@ async function readRegistration(raw) {
   return row;
 }
 
+// One phone per business account at a time (same rule as the customer app).
+// A second phone is refused (409 DEVICE_IN_USE) unless the app confirms with
+// replaceOtherDevice, which logs the other phone out.
+async function claimDevice(req, vendor) {
+  const deviceId = cleanText(req.get('x-device-id'), 80);
+  if (!deviceId) return null; // older app builds send no id
+  const others = check(await db.from('app_vendor_sessions').select('id')
+    .eq('vendor_id', vendor.id).is('revoked_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .neq('device_id', deviceId));
+  if (others.length) {
+    if (req.body?.replaceOtherDevice !== true) {
+      const err = new HttpError(409, 'This business account is logged in on another phone. Log out there first, or continue here to log that phone out.');
+      err.code = 'DEVICE_IN_USE';
+      throw err;
+    }
+    check(await db.from('app_vendor_sessions').update({ revoked_at: new Date().toISOString() })
+      .eq('vendor_id', vendor.id).is('revoked_at', null).neq('device_id', deviceId));
+  }
+  return deviceId;
+}
+
 async function startSession(req, vendor) {
+  const deviceId = await claimDevice(req, vendor);
   const session = check(await db.from('app_vendor_sessions').insert({
     vendor_id: vendor.id,
     device: cleanText(req.get('user-agent'), 200),
+    device_id: deviceId,
     expires_at: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000).toISOString(),
   }).select('id').single());
   return createToken(vendor.id, session.id);
