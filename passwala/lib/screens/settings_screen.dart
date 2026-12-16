@@ -116,18 +116,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: Color(0xFF171717),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        
         title: Text(
           'Settings',
           style: GoogleFonts.poppins(

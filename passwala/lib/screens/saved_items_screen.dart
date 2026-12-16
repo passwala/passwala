@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/feature_flags.dart';
 import '../controllers/saved_items_controller.dart';
 import 'explore_screen.dart';
-import 'home_screen.dart';
 import 'saved_events_movies_screen.dart';
 import 'saved_products_screen.dart';
 import 'saved_services_screen.dart';
@@ -54,26 +53,12 @@ class _SavedItemsScreenState extends State<SavedItemsScreen> {
     Widget body = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: Color(0xFF171717),
-          ),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const HomeScreen()),
-              );
-            }
-          },
-        ),
+        
         title: Text(
           'Saved Items',
           style: GoogleFonts.poppins(

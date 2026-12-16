@@ -5,7 +5,6 @@ import '../constants/app_colors.dart';
 import '../models/notification_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
-import 'home_screen.dart';
 import 'notification_details_screen.dart';
 import 'notification_preferences_screen.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -212,25 +211,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     Widget body = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const HomeScreen()),
-              );
-            }
-          },
-        ),
+        
         title: Text(
           'Notifications',
           style: GoogleFonts.poppins(

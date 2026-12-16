@@ -8,7 +8,6 @@ import 'community_category_screen.dart';
 import 'community_groups_screen.dart';
 import 'community_profile_screen.dart';
 import 'create_community_post_screen.dart';
-import 'home_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 35: Community Home Screen
@@ -358,24 +357,6 @@ class _CommunityHomeScreenState extends State<CommunityHomeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
       child: Row(
         children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 20,
-              color: AppColors.textPrimary,
-            ),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const HomeScreen()),
-                );
-              }
-            },
-          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

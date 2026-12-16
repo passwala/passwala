@@ -47,15 +47,10 @@ class _RidesScreenState extends State<RidesScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        
         title: Text(
           'Rides',
           style: GoogleFonts.poppins(

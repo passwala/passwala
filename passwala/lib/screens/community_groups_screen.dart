@@ -87,13 +87,10 @@ class _CommunityGroupsScreenState extends State<CommunityGroupsScreen> {
     final content = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF262626)),
-          onPressed: () => Navigator.pop(context),
-          tooltip: 'Back',
-        ),
+        
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

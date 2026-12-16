@@ -310,16 +310,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     Widget screenBody = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
-          ),
-          tooltip: 'Back',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -317,23 +317,12 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFFFAFAFA),
         appBar: AppBar(
+      automaticallyImplyLeading: false,
           backgroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,
           titleSpacing: 0,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 20,
-              color: Color(0xFF171717),
-            ),
-            onPressed: () async {
-              final canLeave = await _handleWillPop();
-              if (canLeave && context.mounted) {
-                Navigator.pop(context);
-              }
-            },
-          ),
+          
           title: Text(
             'Personal Information',
             style: GoogleFonts.poppins(

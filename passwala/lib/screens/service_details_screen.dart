@@ -296,10 +296,6 @@ class _ServiceDetailsScreenState extends State<ServiceDetailsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  _buildFloatingButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    onTap: () => Navigator.of(context).maybePop(),
-                  ),
                   const Spacer(),
                   _buildFloatingButton(
                     icon: _isFavourite

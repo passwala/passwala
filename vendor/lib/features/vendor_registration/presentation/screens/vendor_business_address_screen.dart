@@ -156,6 +156,12 @@ class _VendorBusinessAddressScreenState
           ? _landmarkController.text.trim()
           : null,
       city: _cityController.text.trim(),
+      // A new city needs its own pin; keep the old one only for the same city.
+      mapLocationConfirmed:
+          _cityController.text.trim().toLowerCase() ==
+              widget.draft.city.trim().toLowerCase()
+          ? widget.draft.mapLocationConfirmed
+          : false,
       state: _stateController.text.trim(),
       pinCode: _pinController.text.trim(),
       country: _countryController.text.trim().isNotEmpty

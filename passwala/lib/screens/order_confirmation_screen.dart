@@ -113,24 +113,6 @@ class OrderConfirmationScreen extends StatelessWidget {
                   // Top Back / Close row
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFEDEDED)),
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: Color(0xFF171717),
-                          ),
-                        ),
-                      ),
                       const Spacer(),
                     ],
                   ),

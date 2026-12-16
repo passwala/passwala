@@ -283,17 +283,11 @@ class _EventBookingScreenState extends State<EventBookingScreen> {
     Widget body = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        
         title: Text(
           'Event Registration',
           style: GoogleFonts.poppins(

@@ -8,7 +8,6 @@ import '../services/google_auth_service.dart';
 import '../widgets/google_auth_sheet.dart';
 import '../widgets/google_logo.dart';
 import '../widgets/whatsapp_logo.dart';
-import 'get_started_screen.dart';
 import 'home_screen.dart';
 import 'sign_up_screen.dart';
 import '../constants/feature_flags.dart';
@@ -490,26 +489,10 @@ class _LoginScreenState extends State<LoginScreen> {
     Widget screenBody = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
-          ),
-          tooltip: 'Back',
-          onPressed: () {
-            if (_otpSent) {
-              _handleChangePhoneNumber();
-            } else if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const GetStartedScreen()),
-              );
-            }
-          },
-        ),
+        
       ),
       body: SafeArea(
         child: LayoutBuilder(

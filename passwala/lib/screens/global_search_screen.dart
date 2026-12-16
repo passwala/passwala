@@ -203,18 +203,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final body = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF171717),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-          tooltip: 'Back',
-        ),
+        
         title: Text(
           'Search Passwala',
           style: GoogleFonts.poppins(

@@ -62,16 +62,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final Widget content = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF171717),
-            size: 20,
-          ),
-          onPressed: _backToLogin,
-        ),
+        
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -276,25 +270,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
           const SizedBox(height: 16),
 
-          // Return to Login
-          Center(
-            child: TextButton.icon(
-              onPressed: _backToLogin,
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                size: 16,
-                color: Color(0xFF6B6B6B),
-              ),
-              label: Text(
-                'Back to Login',
-                style: GoogleFonts.poppins(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF6B6B6B),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

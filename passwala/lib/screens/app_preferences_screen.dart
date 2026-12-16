@@ -131,18 +131,12 @@ class _AppPreferencesScreenState extends State<AppPreferencesScreen> {
     Widget body = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: Color(0xFF171717),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        
         title: Text(
           'App Preferences',
           style: GoogleFonts.poppins(

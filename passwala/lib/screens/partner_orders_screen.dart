@@ -53,18 +53,11 @@ class _PartnerOrdersScreenState extends State<PartnerOrdersScreen> {
     final body = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF171717),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-          tooltip: 'Back',
-        ),
+        
         title: Text(
           _moduleTitle,
           style: GoogleFonts.poppins(

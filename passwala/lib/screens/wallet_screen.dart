@@ -164,16 +164,10 @@ class _WalletView extends StatelessWidget {
       bottomNavigationBar: const AppBottomNav(current: AppTab.profile),
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF171717),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -392,20 +386,7 @@ class _WalletView extends StatelessWidget {
                   children: [
                     for (final tx in transactions!.take(5))
                       ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: tx.isCredit
-                              ? const Color(0xFFE8F7EE)
-                              : const Color(0xFFFFF1E6),
-                          child: Icon(
-                            tx.isCredit
-                                ? Icons.south_west_rounded
-                                : Icons.north_east_rounded,
-                            size: 18,
-                            color: tx.isCredit
-                                ? const Color(0xFF16A34A)
-                                : AppColors.primary,
-                          ),
-                        ),
+                        
                         title: Text(
                           tx.title,
                           maxLines: 1,

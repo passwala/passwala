@@ -8,6 +8,7 @@ import '../../data/models/vendor_registration_draft.dart';
 import '../widgets/map_preview_widget.dart';
 import '../widgets/vendor_registration_progress.dart';
 import 'vendor_working_hours_screen.dart';
+import '../../data/city_centres.dart';
 
 /// SCREEN 17 – MAP LOCATION PINPOINT SCREEN
 /// Interactive visual map preview allowing precise storefront pin placement.
@@ -27,13 +28,21 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
   late double _currentLat;
   late double _currentLng;
   late String _pinLocationLabel;
+  // Where the pin starts: the saved pin, or the centre of the typed city.
+  late double _baseLat;
+  late double _baseLng;
 
   @override
   void initState() {
     super.initState();
-    _currentLat = widget.draft.mapLatitude;
-    _currentLng = widget.draft.mapLongitude;
-    _pinLocationLabel = widget.draft.mapLocationPreviewLabel;
+    final centre = cityCentre(widget.draft.city);
+    final useCentre = !widget.draft.mapLocationConfirmed && centre != null;
+    _baseLat = useCentre ? centre.$1 : widget.draft.mapLatitude;
+    _baseLng = useCentre ? centre.$2 : widget.draft.mapLongitude;
+    _currentLat = _baseLat;
+    _currentLng = _baseLng;
+    _pinLocationLabel =
+        useCentre ? widget.draft.city : widget.draft.mapLocationPreviewLabel;
   }
 
   @override
@@ -45,8 +54,8 @@ class _VendorMapLocationScreenState extends State<VendorMapLocationScreen> {
   void _handlePinMoved(Offset offset) {
     setState(() {
       // Small simulated coordinate delta based on pin offset
-      _currentLat = widget.draft.mapLatitude + (offset.dy * -0.0001);
-      _currentLng = widget.draft.mapLongitude + (offset.dx * 0.0001);
+      _currentLat = _baseLat + (offset.dy * -0.0001);
+      _currentLng = _baseLng + (offset.dx * 0.0001);
       _pinLocationLabel =
           '${widget.draft.areaLocality.isNotEmpty ? widget.draft.areaLocality : "Custom Point"}, ${widget.draft.city}';
     });

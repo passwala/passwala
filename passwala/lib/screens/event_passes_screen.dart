@@ -71,16 +71,10 @@ class _EventPassesScreenState extends State<EventPassesScreen> {
     final Widget content = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF171717),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

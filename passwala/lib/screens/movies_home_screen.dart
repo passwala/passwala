@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/movie_model.dart';
-import 'home_screen.dart';
 import 'movie_categories_screen.dart';
 import 'movie_listing_screen.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -352,24 +351,6 @@ class _MoviesHomeScreenState extends State<MoviesHomeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
       child: Row(
         children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 20,
-              color: AppColors.textPrimary,
-            ),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const HomeScreen()),
-                );
-              }
-            },
-          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

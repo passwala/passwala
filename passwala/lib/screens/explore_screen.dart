@@ -64,7 +64,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   late String _selectedLocation;
-  int _selectedNavIndex = 1; // Explore tab is index 1
+  final int _selectedNavIndex = 1; // Explore tab is index 1
 
   final List<Map<String, dynamic>> _exploreCategories = const [
     {
@@ -997,28 +997,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => setState(() => _selectedNavIndex = 1),
-              icon: const Icon(Icons.arrow_back_rounded, size: 16),
-              label: Text(
-                'Back to Explore',
-                style: GoogleFonts.poppins(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
           ],
         ),
       ),

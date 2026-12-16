@@ -462,23 +462,31 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
     final content = Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header and search bar stay at the top; only the list scrolls.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // STEP 3: Header Section
+                  _buildHeader(),
+                  const SizedBox(height: 16),
+                  // STEP 4: Search Shops Bar
+                  _buildSearchBar(),
+                ],
+              ),
+            ),
+        Expanded(
+          child: SingleChildScrollView(
           controller: _scrollController,
           physics: const ClampingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
-
-              // STEP 3: Header Section
-              _buildHeader(),
-
-              const SizedBox(height: 16),
-
-              // STEP 4: Search Shops Bar
-              _buildSearchBar(),
-
               const SizedBox(height: 22),
 
               // STEP 5: Shop Categories
@@ -502,6 +510,9 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
               const SizedBox(height: 28),
             ],
           ),
+          ),
+        ),
+          ],
         ),
       ),
       bottomNavigationBar: const AppBottomNav(current: AppTab.explore),
@@ -556,29 +567,6 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
           children: [
             Row(
               children: [
-                if (Navigator.of(context).canPop())
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFAFAFA),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFEDEDED)),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.arrow_back_rounded,
-                          color: AppColors.textPrimary,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                  ),
-
                 // Passwala Brand Mark (P logo)
                 Image.asset(
                   'assets/images/passwala_p_logo.png',

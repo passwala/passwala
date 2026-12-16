@@ -9,7 +9,6 @@ import '../models/event_model.dart';
 import 'event_categories_screen.dart';
 import 'event_details_screen.dart';
 import 'event_listing_screen.dart';
-import 'home_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
 /// Passwala – Screen 40: Events Home Screen
@@ -300,24 +299,6 @@ class _EventsHomeScreenState extends State<EventsHomeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
       child: Row(
         children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 20,
-              color: AppColors.textPrimary,
-            ),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const HomeScreen()),
-                );
-              }
-            },
-          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

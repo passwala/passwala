@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
-import 'home_screen.dart';
 import 'nearby_shops_screen.dart';
 import 'shop_categories_screen.dart';
 import 'shop_details_screen.dart';
@@ -164,17 +163,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
   // NAVIGATION HANDLERS (BOTTOM NAV & POP)
   // ==========================================
 
-  void _navigateToHome() {
-    if (widget.onHomeTap != null) {
-      widget.onHomeTap!();
-    } else if (Navigator.of(context).canPop()) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-    }
-  }
 
   // ==========================================
   // BUILD METHOD (RESPONSIVE WRAPPER)
@@ -282,33 +270,6 @@ class _ShopListingScreenState extends State<ShopListingScreen> {
           children: [
             Row(
               children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop();
-                    } else {
-                      _navigateToHome();
-                    }
-                  },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    margin: const EdgeInsets.only(right: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAFAFA),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFEDEDED)),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        color: AppColors.textPrimary,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
 
                 // Passwala Brand Mark (P logo)
                 Image.asset(

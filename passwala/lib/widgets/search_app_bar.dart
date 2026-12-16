@@ -32,13 +32,7 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       titleSpacing: 0,
-      leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_rounded,
-          color: AppColors.textPrimary,
-        ),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
+      automaticallyImplyLeading: false,
       title: Text(
         title,
         style: GoogleFonts.poppins(

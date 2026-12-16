@@ -234,7 +234,7 @@ class BookingsScreen extends StatefulWidget {
 class _BookingsScreenState extends State<BookingsScreen> {
   // Filter tabs: 0: All, 1: Upcoming, 2: Ongoing, 3: Completed, 4: Cancelled
   int _selectedFilterIndex = 0;
-  int _selectedNavIndex = 2; // Bookings tab is index 2
+  final int _selectedNavIndex = 2; // Bookings tab is index 2
 
   final List<String> _filters = const [
     'All',
@@ -1394,28 +1394,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => setState(() => _selectedNavIndex = 2),
-              icon: const Icon(Icons.arrow_back_rounded, size: 16),
-              label: Text(
-                'Back to Bookings',
-                style: GoogleFonts.poppins(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
           ],
         ),
       ),

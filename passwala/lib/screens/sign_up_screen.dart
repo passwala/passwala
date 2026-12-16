@@ -7,7 +7,6 @@ import '../widgets/google_logo.dart';
 import '../constants/feature_flags.dart';
 import '../services/api_service.dart';
 import '../services/google_auth_service.dart';
-import 'get_started_screen.dart';
 import 'login_screen.dart';
 import 'verify_otp_screen.dart';
 
@@ -178,24 +177,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     Widget screenBody = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
-          ),
-          tooltip: 'Back',
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const GetStartedScreen()),
-              );
-            }
-          },
-        ),
+        
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -168,6 +168,7 @@ class _SearchFiltersScreenState extends State<SearchFiltersScreen> {
     Widget body = Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,

@@ -323,24 +323,6 @@ class _ShopReviewsScreenState extends State<ShopReviewsScreen> {
       child: Row(
         children: [
           // Back Button
-          InkWell(
-            onTap: () => Navigator.of(context).maybePop(),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAFAFA),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEDEDED)),
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 16,
-                color: Color(0xFF171717),
-              ),
-            ),
-          ),
 
           const SizedBox(width: 14),
 

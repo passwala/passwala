@@ -201,6 +201,7 @@ class _CreateCommunityPostScreenState extends State<CreateCommunityPostScreen> {
     Widget body = Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+      automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,

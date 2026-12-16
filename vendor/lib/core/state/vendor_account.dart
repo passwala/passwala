@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../features/vendor_registration/data/city_centres.dart';
 
 import '../../features/account/data/vendor_account_store.dart';
 import '../../features/approval/presentation/screens/vendor_approval_wait_screen.dart';
@@ -39,7 +40,7 @@ VendorRegistrationDraft draftFromProfile(
 }) {
   final type = vendorTypeFromServer(p.vendorType);
   final d = base ?? VendorRegistrationDraft();
-  return d.copyWith(
+  final draft = d.copyWith(
     vendorType: type,
     ownerLegalName: p.name,
     ownerMobile: p.phone,
@@ -59,6 +60,17 @@ VendorRegistrationDraft draftFromProfile(
     state: p.state ?? d.state,
     pinCode: p.pincode ?? d.pinCode,
   );
+  // The server has no map pin, so a pin that was not confirmed on this
+  // device starts at the profile's city, not at the default city.
+  final centre = cityCentre(draft.city);
+  if (centre != null && !draft.mapLocationConfirmed) {
+    return draft.copyWith(
+      mapLatitude: centre.$1,
+      mapLongitude: centre.$2,
+      mapLocationPreviewLabel: draft.city,
+    );
+  }
+  return draft;
 }
 
 /// Where a logged-in vendor belongs: the profile steps until it is 100% and
