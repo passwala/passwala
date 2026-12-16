@@ -61,8 +61,12 @@ class _VendorSplashScreenState extends State<VendorSplashScreen>
           );
         } catch (_) {}
         if (!mounted) return;
-        openDashboardFor(context, profile!);
-        return;
+        // A 401 during the refresh clears the saved session; in that case
+        // fall through to the welcome screen instead of the dashboard.
+        if (VendorApi.instance.isLoggedIn) {
+          openDashboardFor(context, profile!);
+          return;
+        }
       }
       if (mounted) {
         Navigator.of(context).pushReplacement(

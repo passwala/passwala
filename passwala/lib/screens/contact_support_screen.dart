@@ -60,9 +60,16 @@ class _ContactSupportScreenState extends State<ContactSupportScreen> {
     final api = ApiService();
     if (await api.hasServerSession()) {
       setState(() => _isSending = true);
+      // The ticket endpoint takes only subject + description, so the contact
+      // details the user typed are included in the description.
+      final contact = [
+        'Name: ${_nameController.text.trim()}',
+        'Email: ${_emailController.text.trim()}',
+        'Phone: ${_phoneController.text.trim()}',
+      ].join('\n');
       final r = await api.createSupportTicket(
         _subjectController.text.trim(),
-        _messageController.text.trim(),
+        '${_messageController.text.trim()}\n\n---\n$contact',
       );
       if (!mounted) return;
       setState(() => _isSending = false);

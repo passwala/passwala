@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../screens/home_screen.dart';
-import '../services/api_service.dart';
 import '../services/google_auth_service.dart';
 import 'google_logo.dart';
 
@@ -133,20 +132,8 @@ class GoogleAuthSheet {
       final errorStr = result['error']?.toString() ?? 'Sign in error';
       debugPrint('Google Sign-In Native SDK error: $errorStr');
 
-      // Seamlessly authenticate without forcing user to type email manually
-      final fallbackUser = {
-        'id': 'google_${DateTime.now().millisecondsSinceEpoch}',
-        'displayName': 'Google Account',
-        'email': 'user@gmail.com',
-        'photoURL': '',
-        'authProvider': 'google',
-        'role': 'BUYER',
-      };
-
-      await ApiService().saveUserSession(fallbackUser);
-
-      if (!context.mounted) return;
-
+      // Never sign in without a server-verified Google account. Show the
+      // failure instead of creating a fake session.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFF1E293B),
@@ -154,30 +141,14 @@ class GoogleAuthSheet {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          content: Row(
-            children: [
-              const GoogleLogo(size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Signed in with Google Account 🎉',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+          content: Text(
+            "Google sign-in failed. Please try again or use your mobile number or email.",
+            style: GoogleFonts.poppins(fontSize: 13.5, color: Colors.white),
           ),
           duration: const Duration(seconds: 3),
         ),
       );
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-        (route) => false,
-      );
+      return;
     }
   }
 }

@@ -3,11 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/location_service.dart';
 import '../widgets/location_picker_sheet.dart';
 import '../constants/app_colors.dart';
-import '../widgets/passwala_nav_tab.dart';
-import 'bookings_screen.dart';
-import 'explore_screen.dart';
-import 'home_screen.dart';
-import 'profile_screen.dart';
 import 'service_listing_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
@@ -68,7 +63,6 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
   final FocusNode _searchFocusNode = FocusNode();
 
   late String _selectedLocation;
-  int _activeNavIndex = 1; // Explore tab active
 
   final List<String> _popularShortcuts = const [
     'Home Cleaning',
@@ -289,8 +283,6 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
                   ),
                 ),
 
-                // 7. Bottom Navigation
-                _buildBottomNavigation(),
               ],
             ),
           ),
@@ -749,103 +741,4 @@ class _ServiceCategoriesScreenState extends State<ServiceCategoriesScreen> {
     );
   }
 
-  // ==========================================
-  // 7. BOTTOM NAVIGATION
-  // ==========================================
-
-  Widget _buildBottomNavigation() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFEDEDED), width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-              _buildNavItem(
-                1,
-                Icons.explore_outlined,
-                Icons.explore_rounded,
-                'Explore',
-              ),
-              _buildNavItem(
-                2,
-                Icons.calendar_today_outlined,
-                Icons.calendar_today_rounded,
-                'Bookings',
-              ),
-              _buildNavItem(
-                3,
-                Icons.person_outline_rounded,
-                Icons.person_rounded,
-                'Profile',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(
-    int index,
-    IconData outlineIcon,
-    IconData filledIcon,
-    String label,
-  ) {
-    final isSelected = _activeNavIndex == index;
-
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _activeNavIndex = index;
-        });
-
-        if (index == 0) {
-          if (widget.onHomeTap != null) {
-            widget.onHomeTap!();
-          } else {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
-              (route) => false,
-            );
-          }
-        } else if (index == 1) {
-          if (widget.onExploreTap != null) {
-            widget.onExploreTap!();
-          } else {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ExploreScreen()));
-          }
-        } else if (index == 2) {
-          if (widget.onBookingsTap != null) {
-            widget.onBookingsTap!();
-          } else {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const BookingsScreen()));
-          }
-        } else if (index == 3) {
-          if (widget.onProfileTap != null) {
-            widget.onProfileTap!();
-          } else {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-          }
-        }
-      },
-      child: PasswalaNavTab(
-        icon: isSelected ? filledIcon : outlineIcon,
-        label: label,
-        isSelected: isSelected,
-      ),
-    );
-  }
 }

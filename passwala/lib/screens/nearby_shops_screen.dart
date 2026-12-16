@@ -9,6 +9,7 @@ import '../constants/category_style.dart';
 import '../controllers/saved_items_controller.dart';
 import '../services/api_service.dart';
 import '../widgets/app_bottom_nav.dart';
+import 'shop_details_screen.dart';
 
 /// Passwala – Screen 13: Near Shops Screen
 ///
@@ -1640,7 +1641,14 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ShopDetailsScreen(shop: shop),
+                        ),
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -1650,7 +1658,7 @@ class _NearbyShopsScreenState extends State<NearbyShopsScreen> {
                       elevation: 0,
                     ),
                     child: Text(
-                      'Close Details',
+                      'View Shop & Products',
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,

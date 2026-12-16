@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/api/vendor_api.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -231,21 +232,38 @@ class _VendorSecurityPrivacyScreenState
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {
-                            if (formKey.currentState!.validate()) {
-                              _settingsStore.recordPasswordChangePreview();
-                              Navigator.of(ctx).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
+                          onPressed: () async {
+                            if (!formKey.currentState!.validate()) return;
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await VendorApi.instance.setPassword(
+                                newPasswordController.text,
+                              );
+                            } on VendorApiException catch (e) {
+                              messenger.showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Password updated.',
+                                    e.message,
                                     style: GoogleFonts.poppins(fontSize: 13),
                                   ),
                                   backgroundColor: VendorColors.primaryOrange,
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
+                              return;
                             }
+                            _settingsStore.recordPasswordChangePreview();
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Password updated.',
+                                  style: GoogleFonts.poppins(fontSize: 13),
+                                ),
+                                backgroundColor: VendorColors.primaryOrange,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: VendorColors.primaryOrange,
