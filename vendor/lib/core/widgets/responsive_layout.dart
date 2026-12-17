@@ -34,6 +34,10 @@ class ResponsiveLayout extends StatelessWidget {
         right: math.min(resolved.right, phoneSideGap),
       );
     }
+    // Keep the last item clear of the phone's gesture bar / home indicator.
+    resolved = resolved.copyWith(
+      bottom: resolved.bottom + MediaQuery.viewPaddingOf(context).bottom,
+    );
     Widget content = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),

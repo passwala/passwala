@@ -14,6 +14,7 @@ import '../../features/team/data/vendor_team_store.dart';
 import '../../features/events/data/models/vendor_event_date.dart';
 import '../../features/events/data/models/vendor_event_draft.dart';
 import '../../features/events/data/vendor_event_store.dart';
+import '../../features/tours/data/vendor_tour_store.dart';
 import '../../features/orders/data/models/vendor_order.dart';
 import '../../features/orders/data/vendor_order_store.dart';
 import '../../features/product_catalog/data/models/vendor_product_draft.dart';
@@ -70,6 +71,7 @@ class VendorSync extends ChangeNotifier {
     VendorCatalogStore.instance.replaceAll(const []);
     VendorServiceStore.instance.replaceAll(const []);
     VendorEventStore.instance.clear();
+    VendorTourStore.instance.clear();
     VendorOrderStore.instance.replaceAll(const []);
     VendorAppointmentStore.instance.replaceAll(const []);
     VendorTicketOrderStore.instance.clear();
@@ -484,7 +486,9 @@ class VendorSync extends ChangeNotifier {
   /// Sends this event's ticket types (price + seats each) to the server.
   /// The list sent is the whole set: types removed here are switched off there.
   Future<void> syncEventTickets(String eventId) async {
-    final local = VendorEventStore.instance.getTicketCategoriesForEvent(eventId);
+    final local = VendorEventStore.instance.getTicketCategoriesForEvent(
+      eventId,
+    );
     final saved = await _api.setEventTickets(eventId, [
       for (final t in local)
         {
@@ -509,7 +513,10 @@ class VendorSync extends ChangeNotifier {
   }
 
   /// Sends the dates of this event. The list sent is the whole set.
-  Future<void> syncEventDates(String eventId, List<VendorEventDate> dates) async {
+  Future<void> syncEventDates(
+    String eventId,
+    List<VendorEventDate> dates,
+  ) async {
     final saved = await _api.setEventDates(eventId, [
       for (final d in dates)
         {

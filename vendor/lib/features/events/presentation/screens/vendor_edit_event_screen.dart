@@ -6,7 +6,6 @@ import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/form_section.dart';
-import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../../data/models/vendor_event_draft.dart';
@@ -710,20 +709,17 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                   ),
 
                   const SizedBox(height: 28),
-
-                  PrimaryButton(
-                    text: _saving ? 'Saving...' : 'Save changes',
-                    isLoading: _saving,
-                    onPressed: _saving ? null : _saveChanges,
-                    icon: Icons.check_circle_outline_rounded,
-                  ),
-
-                  const SizedBox(height: 28),
                 ],
               ),
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: FormBottomBar(
+        primaryLabel: _saving ? 'Saving...' : 'Save changes',
+        primaryIcon: Icons.check_circle_outline_rounded,
+        onPrimary: _saveChanges,
+        loading: _saving,
       ),
     );
   }

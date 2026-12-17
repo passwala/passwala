@@ -8,6 +8,7 @@ import '../../../events/presentation/screens/vendor_create_event_screen.dart';
 import '../../../events/presentation/screens/vendor_event_schedule_screen.dart';
 import '../../../events/presentation/screens/vendor_events_screen.dart';
 import '../../../events/presentation/screens/vendor_ticket_categories_screen.dart';
+import '../../../tours/presentation/screens/vendor_tours_screen.dart';
 import '../../../attendees/presentation/screens/vendor_attendees_screen.dart';
 import '../../../finance/presentation/screens/vendor_earnings_screen.dart';
 import '../../../ticket_orders/presentation/screens/vendor_ticket_orders_screen.dart';
@@ -252,6 +253,21 @@ class _VendorEventDashboardScreenState
                           MaterialPageRoute(
                             builder: (context) =>
                                 const VendorTicketCategoriesScreen(),
+                          ),
+                        )
+                        .then((_) => setState(() {}));
+                  },
+                ),
+                const SizedBox(height: 8),
+                DashboardQuickActionCard(
+                  title: 'Tours',
+                  subtitle: 'Routes, per-person prices, seats & bookings',
+                  icon: Icons.tour_rounded,
+                  onTap: () {
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (context) => const VendorToursScreen(),
                           ),
                         )
                         .then((_) => setState(() {}));
