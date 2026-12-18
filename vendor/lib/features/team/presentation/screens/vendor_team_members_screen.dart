@@ -347,17 +347,6 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
         elevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: VendorColors.primaryText),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.person_add_alt_1_rounded,
-              color: VendorColors.primaryOrange,
-            ),
-            tooltip: 'Add Team Member',
-            onPressed: _showAddMemberModal,
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: AppBackground(
         showAmbientGlow: false,
@@ -510,18 +499,22 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddMemberModal,
-        backgroundColor: VendorColors.primaryOrange,
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: Text(
-          'Add Member',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-      ),
+      // One add button: this one when there are members, the big one in the empty
+      // state otherwise (before: three buttons doing the same thing).
+      floatingActionButton: _store.members.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _showAddMemberModal,
+              backgroundColor: VendorColors.primaryOrange,
+              icon: const Icon(Icons.add_rounded, color: Colors.white),
+              label: Text(
+                'Add Member',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
     );
   }
 

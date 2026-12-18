@@ -61,3 +61,9 @@ are stored.
 the customer API on one real Postgres + PostgREST and checks the whole path:
 sign-up, login, email OTP, listings showing in the customer app, orders,
 status changes, refunds, seats and photo uploads.
+
+## Earnings & withdrawals (Passwala Pay, vendor side)
+- A wallet-paid order / booking / ticket is added to the business balance when it is marked **completed** (database trigger in `migrations/2026-12-19_vendor_wallet.sql`, once per booking). Cash orders are not counted (the vendor already holds the cash).
+- `GET /api/vendor/wallet` (balance, history, withdrawals), `POST /api/vendor/wallet/payout` `{amount, upiId}` (min ₹100, up to 3 waiting). The amount leaves the balance at once.
+- The admin sends the money from their bank app and marks it paid in the admin panel under **Vendor payouts** (UTR needed), or rejects it and the balance returns.
+- No platform commission is taken (none was set). Run the migration in Supabase before deploying.

@@ -41,6 +41,8 @@ router.get('/dashboard', handle(async (req, res) => {
 
   const waitingPayments = await countOf('app_payments', (q) => q.eq('connector', 'upi').eq('status', 'processing')).catch(() => 0);
 
+  const waitingPayouts = await countOf('app_vendor_payouts', (q) => q.eq('status', 'requested')).catch(() => 0);
+
   // Daily bookings and earnings (not cancelled) for the last 14 days.
   const recent = check(await db.from('app_bookings').select('created_at, total, status')
     .gte('created_at', since).limit(5000));
@@ -71,7 +73,7 @@ router.get('/dashboard', handle(async (req, res) => {
   res.json({
     success: true,
     dashboard: {
-      users, usersToday, blockedUsers, vendors, suspendedVendors, waitingVendors, waitingPayments, shops, products, services,
+      users, usersToday, blockedUsers, vendors, suspendedVendors, waitingVendors, waitingPayments, waitingPayouts, shops, products, services,
       upcomingEvents, bookings, bookingsToday, openOrders, openTickets, amountToday, amount14,
       series,
       latestBookings: check(latestBookings),

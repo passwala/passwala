@@ -96,7 +96,7 @@ class _VendorOnboardingWizardScreenState
   // Step 3: Business Setup & Location Controllers
   final TextEditingController _businessNameController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
-  String _selectedCity = 'Ahmedabad';
+  String? _selectedCity; // chosen by the vendor, no default city
   bool _confirmAccuracy = true;
 
   final List<String> _cities = [
@@ -172,6 +172,10 @@ class _VendorOnboardingWizardScreenState
       );
       return;
     }
+    if (_selectedCity == null) {
+      setState(() => _stepError = 'Please choose your city');
+      return;
+    }
     if (!_confirmAccuracy) {
       setState(() => _stepError = 'Please check the confirmation box');
       return;
@@ -187,7 +191,7 @@ class _VendorOnboardingWizardScreenState
       customBusinessCategory: cat['title'] as String,
       businessName: bName,
       streetRoad: addr,
-      city: _selectedCity,
+      city: _selectedCity!,
       state: 'Gujarat',
       isIdentityProofUploaded: true,
       isBusinessProofUploaded: true,
@@ -895,6 +899,13 @@ class _VendorOnboardingWizardScreenState
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _selectedCity,
+              hint: Text(
+                'Choose your city',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: VendorColors.secondaryText,
+                ),
+              ),
               isExpanded: true,
               icon: const Icon(
                 Icons.keyboard_arrow_down_rounded,

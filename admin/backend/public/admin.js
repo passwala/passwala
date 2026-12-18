@@ -329,7 +329,7 @@
 
   // ---------------------------------------------------------------- shell
   const NAV = [
-    ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders'], ['payments', 'Wallet payments', 'wallet', 'waitingPayments']]],
+    ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders'], ['payments', 'Wallet payments', 'wallet', 'waitingPayments'], ['payouts', 'Vendor payouts', 'wallet', 'waitingPayouts']]],
     ['PEOPLE', [['users', 'Customers', 'users'], ['vendors', 'Businesses', 'vendors', 'waitingVendors']]],
     ['LISTINGS', [['shops', 'Shops', 'shops'], ['products', 'Products', 'products'], ['services', 'Services', 'services'], ['events', 'Events', 'events']]],
     ['CARE', [['tickets', 'Support', 'tickets', 'openTickets'], ['reviews', 'Reviews', 'reviews'], ['categories', 'Categories', 'categories'], ['festivals', 'Festivals', 'festivals'], ['messages', 'Send message', 'messages']]],
@@ -379,7 +379,7 @@
     } catch { /* shown elsewhere */ }
   }
   function setCounts(d) {
-    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets, waitingVendors: d.waitingVendors, waitingPayments: d.waitingPayments };
+    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets, waitingVendors: d.waitingVendors, waitingPayments: d.waitingPayments, waitingPayouts: d.waitingPayouts };
     for (const el of document.querySelectorAll('[data-count]')) {
       const n = state.counts[el.dataset.count] || 0;
       el.hidden = n === 0;
@@ -1003,6 +1003,54 @@
         !done && p.utr ? h('label', { class: 'field' }, 'Amount you received (₹)', amount) : null,
       ],
       foot: done ? null : [p.utr ? approve : null, reject],
+    });
+  }
+
+
+  // ---------------------------------------------------------------- vendor payouts
+  const PAYOUT_STATUS = { requested: ['Send money', 't-blue'], paid: ['Paid', 't-green'], rejected: ['Rejected', 't-red'] };
+  PAGES.payouts = (root) => {
+    setTitle('Vendor payouts', 'Businesses asked to withdraw their earnings. Send the money to their UPI ID, then mark it paid.');
+    root.append(listView({
+      endpoint: '/payouts', key: 'payouts', empty: 'No withdrawals here.', emptyIcon: 'wallet',
+      searchPlaceholder: 'Search reference or UPI ID',
+      filters: [{ type: 'chips', key: 'status', value: state.counts?.waitingPayouts ? 'requested' : '', options: [['requested', 'To pay'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['', 'All']] }],
+      columns: [
+        { label: 'Amount', cls: 'num-cell', render: (p) => twoLine(money(p.amount), p.reference) },
+        { label: 'Business', hideSm: true, render: (p) => twoLine(p.vendor?.business_name || 'Business', phoneFmt(p.vendor?.phone)) },
+        { label: 'UPI ID', hideSm: true, render: (p) => p.upi_id },
+        { label: 'Asked', hideSm: true, render: (p) => ago(p.created_at) },
+        { label: 'Status', render: (p) => badge(PAYOUT_STATUS[p.status]) },
+      ],
+      onRow: (p, reload) => openPayout(p, reload),
+    }).el);
+  };
+
+  function openPayout(p, reload) {
+    const utr = h('input', { class: 'input', inputmode: 'numeric', maxlength: 12, placeholder: '12 digit UTR of your transfer' });
+    const open = p.status === 'requested';
+    const paid = h('button', { class: 'btn success', onclick: async (e) => {
+      const out = await act(e.currentTarget, () => api('POST', `/payouts/${p.id}/paid`, { utr: utr.value.trim() }), 'Marked paid.');
+      if (out) { closeDrawer(); reload?.(); refreshCounts(); }
+    } }, 'I sent it: mark paid');
+    const reject = h('button', { class: 'btn danger', onclick: async (e) => {
+      const r = await modal({ title: 'Reject this withdrawal?', text: 'The amount goes back to the business balance.', confirm: 'Reject', danger: true,
+        fields: [{ name: 'note', label: 'Reason (shown in their history)', max: 200 }] });
+      if (r && await act(e.currentTarget, () => api('POST', `/payouts/${p.id}/reject`, { note: r.note }), 'Rejected. Balance returned.')) { closeDrawer(); reload?.(); refreshCounts(); }
+    } }, 'Reject');
+    drawer({
+      title: money(p.amount), subtitle: `${p.reference} · ${dateTime(p.created_at)}`,
+      head: h('div', { class: 'thumb', style: 'width:46px;height:46px' }, icon('wallet')),
+      body: [
+        h('div', { class: 'chips' }, badge(PAYOUT_STATUS[p.status])),
+        h('div', { class: 'row' }, h('div', { class: 'avatar' }, initials(p.vendor?.business_name)),
+          h('div', { class: 'grow' }, h('b', {}, p.vendor?.business_name || 'Business'), h('small', {}, `${p.vendor?.full_name || ''} · ${phoneFmt(p.vendor?.phone)}`))),
+        h('div', {}, h('p', { class: 'section-title' }, 'Send to this UPI ID'), h('div', { class: 'note-box', style: 'font-weight:700' }, p.upi_id)),
+        p.utr ? h('div', {}, h('p', { class: 'section-title' }, 'UTR'), h('div', { class: 'note-box' }, p.utr)) : null,
+        p.note ? h('div', {}, h('p', { class: 'section-title' }, 'Note'), h('div', { class: 'note-box' }, p.note)) : null,
+        open ? h('label', { class: 'field' }, 'UTR after you pay', utr) : null,
+      ],
+      foot: open ? [paid, reject] : null,
     });
   }
 

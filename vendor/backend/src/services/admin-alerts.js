@@ -37,3 +37,15 @@ export async function alertAdminsOfSubmission(vendor) {
     return { sent: 0 };
   }
 }
+
+/** WhatsApp a plain text line to the admin alert numbers. Never throws. */
+export async function alertAdminsText(text) {
+  try {
+    const phones = await alertPhones();
+    for (const phone of phones) {
+      try { await sendWhatsAppMessage(phone, text); } catch { /* try the next number */ }
+    }
+  } catch (e) {
+    console.error('Admin alert failed:', e?.message || e);
+  }
+}

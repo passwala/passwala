@@ -12,6 +12,22 @@ class VendorFinanceStore {
 
   late List<VendorTransaction> _transactions;
 
+  /// The balance the server holds (set after the earnings are loaded). When
+  /// set, it is the truth: it already counts withdrawals that are waiting.
+  double? serverBalance;
+  double minPayout = 100;
+
+  /// Replaces the ledger with the server's (earnings, withdrawals).
+  void replaceAll(
+    List<VendorTransaction> items, {
+    double? balance,
+    double? min,
+  }) {
+    _transactions = items;
+    serverBalance = balance;
+    if (min != null) minPayout = min;
+  }
+
   List<VendorTransaction> get transactions => List.unmodifiable(_transactions);
 
   bool get hasTransactions => _transactions.isNotEmpty;
@@ -33,6 +49,7 @@ class VendorFinanceStore {
   }
 
   double get availableBalance {
+    if (serverBalance != null) return serverBalance!;
     double bal = 0.0;
     for (final t in _transactions.where(
       (tx) => tx.status == TransactionStatus.completed,
@@ -82,6 +99,7 @@ class VendorFinanceStore {
   /// Empties all transactions (logout / account delete).
   void clear() {
     _transactions = [];
+    serverBalance = null;
   }
 
   void addTransaction(VendorTransaction txn) {

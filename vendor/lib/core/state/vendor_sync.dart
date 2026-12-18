@@ -5,6 +5,7 @@ import '../../features/appointments/data/vendor_appointment_store.dart';
 import '../../features/attendees/data/vendor_attendee_store.dart';
 import '../../features/account/data/vendor_account_store.dart';
 import '../../features/communications/data/vendor_communication_store.dart';
+import '../../features/finance/data/models/vendor_transaction.dart';
 import '../../features/finance/data/vendor_finance_store.dart';
 import '../../features/offers/data/vendor_offer_store.dart';
 import '../../features/reviews/data/vendor_review_store.dart';
@@ -113,6 +114,7 @@ class VendorSync extends ChangeNotifier {
       part(_loadEvents),
       part(_loadOrders),
       part(_loadStats),
+      part(_loadWallet),
     ]);
     loading = false;
     lastError = firstError;
@@ -158,6 +160,76 @@ class VendorSync extends ChangeNotifier {
   Future<void> _loadOrders() async {
     final rows = await _api.orders();
     _applyOrders(rows);
+  }
+
+  /// Earnings: sales credited to this business and its withdrawals.
+  Future<void> _loadWallet() async {
+    final w = await _api.wallet();
+    final items = <VendorTransaction>[];
+    List<Map<String, dynamic>> rows(dynamic v) => v is List
+        ? v.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList()
+        : const [];
+
+    for (final t in rows(w['transactions'])) {
+      if (t['type'] != 'sale') continue; // withdrawals come from 'payouts'
+      final booking = t['booking'] as Map?;
+      items.add(
+        VendorTransaction(
+          id: '${t['id']}',
+          referenceId: '${booking?['reference'] ?? t['id']}',
+          type: switch (booking?['kind']) {
+            'event' => TransactionType.eventTicketEarnings,
+            'service' => TransactionType.serviceEarnings,
+            _ => TransactionType.orderEarnings,
+          },
+          status: TransactionStatus.completed,
+          amount: _num(t['amount']) ?? 0,
+          timestamp: (_date(t['created_at']) ?? DateTime.now()).toLocal(),
+          relatedReference: booking?['reference']?.toString(),
+        ),
+      );
+    }
+    for (final p in rows(w['payouts'])) {
+      items.add(
+        VendorTransaction(
+          id: '${p['id']}',
+          referenceId: '${p['reference']}',
+          type: TransactionType.payout,
+          status: switch (p['status']) {
+            'paid' => TransactionStatus.completed,
+            'rejected' => TransactionStatus.failed,
+            _ => TransactionStatus.processing,
+          },
+          amount: _num(p['amount']) ?? 0,
+          timestamp: (_date(p['created_at']) ?? DateTime.now()).toLocal(),
+          notes: [
+            'To ${p['upi_id']}',
+            if (p['utr'] != null) 'UTR ${p['utr']}',
+            if (p['note'] != null) '${p['note']}',
+          ].join(' · '),
+        ),
+      );
+    }
+    items.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    VendorFinanceStore.instance.replaceAll(
+      items,
+      balance: _num(w['balance']) ?? 0,
+      min: _num(w['minPayout']),
+    );
+  }
+
+  /// Reloads earnings only (after a withdrawal request).
+  Future<void> reloadWallet() async {
+    try {
+      await _loadWallet();
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  /// Asks to withdraw to a UPI ID; throws [VendorApiException] with the reason.
+  Future<void> requestPayout(double amount, String upiId) async {
+    await _api.requestPayout(amount, upiId);
+    await reloadWallet();
   }
 
   Future<void> _loadStats() async {

@@ -10,6 +10,7 @@ import listings from './listings.js';
 import orders from './orders.js';
 import tickets from './tickets.js';
 import team from './team.js';
+import wallet from './wallet.js';
 
 const router = express.Router();
 
@@ -22,6 +23,7 @@ router.use(profile);   //      /me, /me/password, /me/email/send-code, /me/email
 router.use(uploads);   // POST /uploads (photo → link)
 router.use(listings);  //      /categories, /shops, /shops/:id/products, /products/:id, /services, /events
 router.use(orders);    //      /orders, /orders/:id/status, /dashboard
+router.use(wallet);    //      /wallet (earnings, withdraw to UPI)
 router.use(team);      //      /team (list, add, change role, remove)
 router.use(tickets);   // POST /tickets/lookup, /tickets/check-in (event entry by QR)
 

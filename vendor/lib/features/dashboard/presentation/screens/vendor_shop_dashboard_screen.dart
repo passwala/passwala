@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../orders/data/models/vendor_order.dart';
+import '../../../orders/data/vendor_order_store.dart';
+import '../../../product_catalog/data/vendor_catalog_store.dart';
+import '../widgets/dashboard_record_list.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
@@ -36,12 +41,64 @@ class VendorShopDashboardScreen extends StatefulWidget {
 
 class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
   int _selectedOrderFilterIndex = 0;
-  static const List<String> _orderFilters = [
-    'New (0)',
-    'Processing (0)',
-    'Completed (0)',
-    'Cancelled (0)',
+  static const List<String> _filterNames = [
+    'New',
+    'Processing',
+    'Completed',
+    'Cancelled',
   ];
+
+  /// The real orders of one queue (0 New, 1 Processing, 2 Completed, 3 Cancelled).
+  List<VendorOrder> _queue(int i) =>
+      VendorOrderStore.instance.orders.where((o) {
+        switch (i) {
+          case 0:
+            return o.status == OrderStatus.newOrder;
+          case 1:
+            return o.status == OrderStatus.accepted ||
+                o.status == OrderStatus.preparing ||
+                o.status == OrderStatus.ready;
+          case 2:
+            return o.status == OrderStatus.completed;
+          default:
+            return o.status == OrderStatus.cancelled;
+        }
+      }).toList();
+
+  List<String> get _orderFilters => [
+    for (var i = 0; i < _filterNames.length; i++)
+      '${_filterNames[i]} (${_queue(i).length})',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    VendorSync.instance.addListener(_changed);
+    // Fresh orders every time the Business tab opens.
+    VendorSync.instance.loadAll();
+  }
+
+  @override
+  void dispose() {
+    VendorSync.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  // Until the vendor taps a queue, show the first one that has something.
+  bool _pickedTab = false;
+
+  void _changed() {
+    if (!mounted) return;
+    setState(() {
+      if (_pickedTab) return;
+      for (var i = 0; i < 4; i++) {
+        if (_queue(i).isNotEmpty) {
+          _selectedOrderFilterIndex = i;
+          break;
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,29 +217,45 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
                   childAspectRatio: 1.35,
-                  children: const [
+                  children: [
                     DashboardSummaryCard(
                       title: 'Total Products',
-                      emptyValue: '--',
-                      subtitle: 'No products added yet',
+                      emptyValue: VendorCatalogStore.instance.totalCount > 0
+                          ? '${VendorCatalogStore.instance.totalCount}'
+                          : '--',
+                      subtitle: VendorCatalogStore.instance.totalCount > 0
+                          ? 'In your catalog'
+                          : 'No products added yet',
                       icon: Icons.inventory_2_outlined,
                     ),
                     DashboardSummaryCard(
                       title: 'Available Stock',
-                      emptyValue: '--',
-                      subtitle: 'Inventory not configured',
+                      emptyValue: VendorCatalogStore.instance.totalCount > 0
+                          ? '${VendorCatalogStore.instance.totalCount - VendorCatalogStore.instance.outOfStockCount}'
+                          : '--',
+                      subtitle: VendorCatalogStore.instance.totalCount > 0
+                          ? '${VendorCatalogStore.instance.outOfStockCount} out of stock, ${VendorCatalogStore.instance.lowStockCount} low'
+                          : 'Inventory not configured',
                       icon: Icons.shelves,
                     ),
                     DashboardSummaryCard(
                       title: 'Pending Orders',
-                      emptyValue: '--',
-                      subtitle: 'No orders received yet',
+                      emptyValue: VendorOrderStore.instance.newOrdersCount > 0
+                          ? '${VendorOrderStore.instance.newOrdersCount}'
+                          : '--',
+                      subtitle: VendorOrderStore.instance.newOrdersCount > 0
+                          ? 'Waiting for you to accept'
+                          : 'No new orders',
                       icon: Icons.pending_actions_outlined,
                     ),
                     DashboardSummaryCard(
                       title: 'Completed Orders',
-                      emptyValue: '--',
-                      subtitle: 'Activates after approval',
+                      emptyValue: VendorOrderStore.instance.completedCount > 0
+                          ? '${VendorOrderStore.instance.completedCount}'
+                          : '--',
+                      subtitle: VendorOrderStore.instance.completedCount > 0
+                          ? 'Delivered to customers'
+                          : 'None completed yet',
                       icon: Icons.task_alt_rounded,
                       accentColor: Color(0xFF059669),
                     ),
@@ -405,9 +478,10 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                           ),
                           onSelected: (val) {
                             if (val) {
-                              setState(
-                                () => _selectedOrderFilterIndex = entry.key,
-                              );
+                              setState(() {
+                                _pickedTab = true;
+                                _selectedOrderFilterIndex = entry.key;
+                              });
                             }
                           },
                         ),
@@ -418,11 +492,40 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
 
                 const SizedBox(height: 12),
 
-                const DashboardEmptyState(
-                  icon: Icons.shopping_basket_outlined,
-                  title: 'No Orders In This Queue',
-                  message:
-                      'Your customer orders will appear here once your retail store is activated by the admin.',
+                Builder(
+                  builder: (context) {
+                    final rows = _queue(_selectedOrderFilterIndex)
+                      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                    if (rows.isEmpty) {
+                      return const DashboardEmptyState(
+                        icon: Icons.shopping_basket_outlined,
+                        title: 'No Orders In This Queue',
+                        message:
+                            'Orders placed by customers in the Passwala app appear here.',
+                      );
+                    }
+                    return DashboardRecordList(
+                      records: [
+                        for (final o in rows.take(5))
+                          DashboardRecord(
+                            title: o.customerName.isEmpty
+                                ? 'Customer'
+                                : o.customerName,
+                            subtitle:
+                                '${o.totalItemCount} item${o.totalItemCount == 1 ? '' : 's'} · ${shortWhen(o.createdAt)}',
+                            trailing: rupees(o.totalAmount),
+                            status: o.status.label,
+                            statusColor: o.status.color,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    VendorOrdersScreen(draft: draft),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 22),

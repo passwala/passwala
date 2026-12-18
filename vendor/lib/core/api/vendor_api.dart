@@ -699,6 +699,21 @@ class VendorApi extends ChangeNotifier {
   Future<Map<String, dynamic>> dashboard() async =>
       _map((await _send('GET', '/dashboard'))['dashboard']);
 
+  // ---------------------------------------------------------------- earnings
+  /// Balance, history and withdrawals of this business (Passwala Pay).
+  Future<Map<String, dynamic>> wallet() async =>
+      _map(await _send('GET', '/wallet'));
+
+  /// Asks to withdraw [amount] to the business's own UPI ID.
+  Future<Map<String, dynamic>> requestPayout(double amount, String upiId) async =>
+      _map(
+        await _send(
+          'POST',
+          '/wallet/payout',
+          body: {'amount': amount, 'upiId': upiId},
+        ),
+      );
+
   // ---------------------------------------------------------------- photos
   /// Uploads a photo from this phone and returns its web link.
   /// Links (already uploaded) are returned as they are.

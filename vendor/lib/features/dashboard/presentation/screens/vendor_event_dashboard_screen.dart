@@ -3,7 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../events/data/vendor_event_store.dart';
+import '../../../ticket_orders/data/models/vendor_ticket_order.dart';
+import '../../../ticket_orders/data/vendor_ticket_order_store.dart';
+import '../widgets/dashboard_record_list.dart';
 import '../../../events/presentation/screens/vendor_create_event_screen.dart';
 import '../../../events/presentation/screens/vendor_event_schedule_screen.dart';
 import '../../../events/presentation/screens/vendor_events_screen.dart';
@@ -40,12 +44,58 @@ class VendorEventDashboardScreen extends StatefulWidget {
 class _VendorEventDashboardScreenState
     extends State<VendorEventDashboardScreen> {
   int _selectedTicketTab = 0;
-  static const List<String> _ticketTabs = [
-    'Orders (0)',
-    'Attendees (0)',
-    'Gate Passes (0)',
-    'Past Records (0)',
+
+  // The queues are the real ticket order statuses (from the customer app).
+  static const List<TicketOrderStatus> _tabStatuses = [
+    TicketOrderStatus.confirmed, // customer bookings arrive confirmed
+    TicketOrderStatus.pending,
+    TicketOrderStatus.cancelled,
+    TicketOrderStatus.refunded,
   ];
+
+  List<VendorTicketOrder> _ordersIn(TicketOrderStatus s) =>
+      VendorTicketOrderStore.instance.orders
+          .where((o) => o.status == s)
+          .toList();
+
+  List<String> get _ticketTabs => [
+    for (final s in _tabStatuses) '${s.label} (${_ordersIn(s).length})',
+  ];
+
+  /// Tickets sold = quantity of confirmed orders.
+  int get _attendees => _ordersIn(
+    TicketOrderStatus.confirmed,
+  ).fold(0, (sum, o) => sum + o.quantity);
+
+  @override
+  void initState() {
+    super.initState();
+    VendorSync.instance.addListener(_changed);
+    // Fresh orders every time the Business tab opens.
+    VendorSync.instance.loadAll();
+  }
+
+  @override
+  void dispose() {
+    VendorSync.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  // Until the vendor taps a queue, show the first one that has something.
+  bool _pickedTab = false;
+
+  void _changed() {
+    if (!mounted) return;
+    setState(() {
+      if (_pickedTab) return;
+      for (var i = 0; i < 4; i++) {
+        if (_ordersIn(_tabStatuses[i]).isNotEmpty) {
+          _selectedTicketTab = i;
+          break;
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +225,16 @@ class _VendorEventDashboardScreenState
                           : 'No events published yet',
                       icon: Icons.event_note_outlined,
                     ),
-                    const DashboardSummaryCard(
-                      title: 'Active Listings',
-                      emptyValue: '--',
-                      subtitle: 'No active ticket sales',
+                    DashboardSummaryCard(
+                      title: 'Ticket Orders',
+                      emptyValue:
+                          VendorTicketOrderStore.instance.totalOrdersCount > 0
+                          ? '${VendorTicketOrderStore.instance.totalOrdersCount}'
+                          : '--',
+                      subtitle:
+                          VendorTicketOrderStore.instance.totalOrdersCount > 0
+                          ? '${VendorTicketOrderStore.instance.confirmedOrdersCount} confirmed, ${VendorTicketOrderStore.instance.pendingOrdersCount} pending'
+                          : 'No ticket orders yet',
                       icon: Icons.confirmation_number_outlined,
                     ),
                     DashboardSummaryCard(
@@ -193,10 +249,12 @@ class _VendorEventDashboardScreenState
                           : 'Tiers not configured',
                       icon: Icons.local_activity_outlined,
                     ),
-                    const DashboardSummaryCard(
+                    DashboardSummaryCard(
                       title: 'Total Attendees',
-                      emptyValue: '--',
-                      subtitle: 'Activates on event launch',
+                      emptyValue: _attendees > 0 ? '$_attendees' : '--',
+                      subtitle: _attendees > 0
+                          ? 'Tickets sold (confirmed orders)'
+                          : 'No tickets sold yet',
                       icon: Icons.group_outlined,
                       accentColor: Color(0xFF059669),
                     ),
@@ -446,7 +504,10 @@ class _VendorEventDashboardScreenState
                           ),
                           onSelected: (val) {
                             if (val) {
-                              setState(() => _selectedTicketTab = entry.key);
+                              setState(() {
+                                _pickedTab = true;
+                                _selectedTicketTab = entry.key;
+                              });
                             }
                           },
                         ),
@@ -457,11 +518,40 @@ class _VendorEventDashboardScreenState
 
                 const SizedBox(height: 12),
 
-                const DashboardEmptyState(
-                  icon: Icons.confirmation_number_outlined,
-                  title: 'No Event Records',
-                  message:
-                      'Your event activity will appear here after your account is activated and events are published.',
+                Builder(
+                  builder: (context) {
+                    final status = _tabStatuses[_selectedTicketTab];
+                    final rows = _ordersIn(status)
+                      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                    if (rows.isEmpty) {
+                      return DashboardEmptyState(
+                        icon: Icons.confirmation_number_outlined,
+                        title: 'No ${status.label} Orders',
+                        message:
+                            'Ticket orders from the Passwala customer app appear here.',
+                      );
+                    }
+                    return DashboardRecordList(
+                      records: [
+                        for (final o in rows.take(5))
+                          DashboardRecord(
+                            title:
+                                '${o.customerName.isEmpty ? 'Customer' : o.customerName} · ${o.quantity} × ${o.ticketCategoryName.isEmpty ? 'Ticket' : o.ticketCategoryName}',
+                            subtitle:
+                                '${o.eventTitle} · ${shortWhen(o.createdAt)}',
+                            trailing: rupees(o.totalAmount),
+                            status: o.status.label,
+                            statusColor: o.status.color,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const VendorTicketOrdersScreen(),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 22),

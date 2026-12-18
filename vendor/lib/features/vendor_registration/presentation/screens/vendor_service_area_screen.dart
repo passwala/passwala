@@ -54,7 +54,7 @@ class _VendorServiceAreaScreenState extends State<VendorServiceAreaScreen> {
     _eventCoverageType = widget.draft.eventCoverageType;
     _primaryCity = widget.draft.primaryCity.isNotEmpty
         ? widget.draft.primaryCity
-        : 'Ahmedabad';
+        : widget.draft.city;
     _coveredCities = List.from(widget.draft.coveredCities);
   }
 

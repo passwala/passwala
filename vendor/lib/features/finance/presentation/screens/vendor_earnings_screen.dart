@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../../data/vendor_finance_store.dart';
+import '../widgets/vendor_withdraw_sheet.dart';
 import 'vendor_payout_methods_screen.dart';
 import 'vendor_transactions_screen.dart';
 
@@ -27,6 +29,24 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
     '90 Days',
     'All Time',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    VendorSync.instance.addListener(_changed);
+    // Fresh earnings every time this screen opens.
+    VendorSync.instance.reloadWallet();
+  }
+
+  @override
+  void dispose() {
+    VendorSync.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +245,29 @@ class _VendorEarningsScreenState extends State<VendorEarningsScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: availableBalance >= financeStore.minPayout
+                              ? () => showWithdrawSheet(context)
+                              : null,
+                          icon: const Icon(Icons.north_east_rounded, size: 16),
+                          label: Text(
+                            availableBalance >= financeStore.minPayout
+                                ? 'Withdraw to UPI'
+                                : 'Withdraw (from ₹${financeStore.minPayout.toStringAsFixed(0)})',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF059669),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       Row(
                         children: [
                           Expanded(

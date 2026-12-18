@@ -395,7 +395,7 @@ class VendorRegistrationDraft {
     this.streetRoad = '',
     this.areaLocality = '',
     this.landmark,
-    this.city = 'Ahmedabad',
+    this.city = '',
     this.state = 'Gujarat',
     this.pinCode = '',
     this.country = 'India',
@@ -404,7 +404,7 @@ class VendorRegistrationDraft {
     this.mapLatitude = 23.0225,
     this.mapLongitude = 72.5714,
     this.mapLocationConfirmed = false,
-    this.mapLocationPreviewLabel = 'Ahmedabad City Center',
+    this.mapLocationPreviewLabel = '',
     // Working hours defaults
     List<DaySchedule>? weeklySchedule,
     this.isSameHoursEveryDay = false,
@@ -417,7 +417,7 @@ class VendorRegistrationDraft {
     List<String>? serviceLocalities,
     this.maxTravelDistanceKm = 20,
     this.eventCoverageType = EventCoverageType.localCity,
-    this.primaryCity = 'Ahmedabad',
+    this.primaryCity = '',
     List<String>? coveredCities,
     // Batch 05 Verification Defaults
     this.businessProofType = 'Shop & Establishment Certificate',
@@ -435,10 +435,9 @@ class VendorRegistrationDraft {
     this.aadhaarLast4,
   }) : weeklySchedule = weeklySchedule ?? DaySchedule.defaultWeek(),
        serviceLocalities =
-           serviceLocalities ??
-           ['Satellite', 'Navrangpura', 'Bodakdev', 'Vastrapur', 'SG Highway'],
+           serviceLocalities ?? [],
        coveredCities =
-           coveredCities ?? ['Ahmedabad', 'Gandhinagar', 'Vadodara', 'Surat'];
+           coveredCities ?? [];
 
   String get fullAddress {
     final parts = [

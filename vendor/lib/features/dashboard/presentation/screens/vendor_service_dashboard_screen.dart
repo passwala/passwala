@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
+import '../../../appointments/data/models/vendor_appointment_draft.dart';
+import '../widgets/dashboard_record_list.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../appointments/data/vendor_appointment_store.dart';
@@ -38,12 +41,59 @@ class VendorServiceDashboardScreen extends StatefulWidget {
 class _VendorServiceDashboardScreenState
     extends State<VendorServiceDashboardScreen> {
   int _selectedAppointmentFilterIndex = 0;
-  static const List<String> _appointmentFilters = [
-    'New Requests (0)',
-    'Confirmed (0)',
-    'Rescheduled (0)',
-    'Completed (0)',
+  static const List<String> _filterNames = [
+    'New Requests',
+    'Confirmed',
+    'In Progress',
+    'Completed',
   ];
+  static const List<AppointmentStatus> _filterStatus = [
+    AppointmentStatus.pending,
+    AppointmentStatus.confirmed,
+    AppointmentStatus.inProgress,
+    AppointmentStatus.completed,
+  ];
+
+  List<VendorAppointmentDraft> _queue(int i) => VendorAppointmentStore
+      .instance
+      .appointments
+      .where((a) => a.status == _filterStatus[i])
+      .toList();
+
+  List<String> get _appointmentFilters => [
+    for (var i = 0; i < _filterNames.length; i++)
+      '${_filterNames[i]} (${_queue(i).length})',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    VendorSync.instance.addListener(_changed);
+    // Fresh orders every time the Business tab opens.
+    VendorSync.instance.loadAll();
+  }
+
+  @override
+  void dispose() {
+    VendorSync.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  // Until the vendor taps a queue, show the first one that has something.
+  bool _pickedTab = false;
+
+  void _changed() {
+    if (!mounted) return;
+    setState(() {
+      if (_pickedTab) return;
+      for (var i = 0; i < 4; i++) {
+        if (_queue(i).isNotEmpty) {
+          _selectedAppointmentFilterIndex = i;
+          break;
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -190,16 +240,36 @@ class _VendorServiceDashboardScreenState
                           : 'No pending booking inquiries',
                       icon: Icons.calendar_today_outlined,
                     ),
-                    const DashboardSummaryCard(
+                    DashboardSummaryCard(
                       title: 'Upcoming Bookings',
-                      emptyValue: '--',
-                      subtitle: 'No scheduled client visits',
+                      emptyValue:
+                          VendorAppointmentStore.instance.confirmedCount +
+                                  VendorAppointmentStore
+                                      .instance
+                                      .inProgressCount >
+                              0
+                          ? '${VendorAppointmentStore.instance.confirmedCount + VendorAppointmentStore.instance.inProgressCount}'
+                          : '--',
+                      subtitle:
+                          VendorAppointmentStore.instance.confirmedCount +
+                                  VendorAppointmentStore
+                                      .instance
+                                      .inProgressCount >
+                              0
+                          ? '${VendorAppointmentStore.instance.confirmedCount} confirmed, ${VendorAppointmentStore.instance.inProgressCount} in progress'
+                          : 'No scheduled client visits',
                       icon: Icons.event_available_outlined,
                     ),
-                    const DashboardSummaryCard(
+                    DashboardSummaryCard(
                       title: 'Completed Jobs',
-                      emptyValue: '--',
-                      subtitle: 'Activates after approval',
+                      emptyValue:
+                          VendorAppointmentStore.instance.completedCount > 0
+                          ? '${VendorAppointmentStore.instance.completedCount}'
+                          : '--',
+                      subtitle:
+                          VendorAppointmentStore.instance.completedCount > 0
+                          ? 'Finished appointments'
+                          : 'None completed yet',
                       icon: Icons.assignment_turned_in_outlined,
                       accentColor: Color(0xFF059669),
                     ),
@@ -405,10 +475,10 @@ class _VendorServiceDashboardScreenState
                           ),
                           onSelected: (val) {
                             if (val) {
-                              setState(
-                                () =>
-                                    _selectedAppointmentFilterIndex = entry.key,
-                              );
+                              setState(() {
+                                _pickedTab = true;
+                                _selectedAppointmentFilterIndex = entry.key;
+                              });
                             }
                           },
                         ),
@@ -419,11 +489,42 @@ class _VendorServiceDashboardScreenState
 
                 const SizedBox(height: 12),
 
-                const DashboardEmptyState(
-                  icon: Icons.event_busy_outlined,
-                  title: 'No Appointments Found',
-                  message:
-                      'Incoming client appointment requests will appear here once your service profile is approved.',
+                Builder(
+                  builder: (context) {
+                    final rows = _queue(_selectedAppointmentFilterIndex)
+                      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                    if (rows.isEmpty) {
+                      return const DashboardEmptyState(
+                        icon: Icons.event_busy_outlined,
+                        title: 'No Appointments Found',
+                        message:
+                            'Service bookings from the Passwala customer app appear here.',
+                      );
+                    }
+                    return DashboardRecordList(
+                      records: [
+                        for (final a in rows.take(5))
+                          DashboardRecord(
+                            title: a.customerDetails.customerName.isEmpty
+                                ? 'Customer'
+                                : a.customerDetails.customerName,
+                            subtitle:
+                                '${a.serviceDetails.serviceTitle} · ${shortWhen(a.appointmentDate)}',
+                            trailing: a.totalPrice == null
+                                ? '-'
+                                : rupees(a.totalPrice!),
+                            status: a.status.label,
+                            statusColor: a.status.color,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    VendorAppointmentsScreen(draft: draft),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 22),

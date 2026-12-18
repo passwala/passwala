@@ -12,6 +12,7 @@ import listings from './listings.js';
 import bookings from './bookings.js';
 import support from './support.js';
 import payments from './payments.js';
+import payouts from './payouts.js';
 import festivals from './festivals.js';
 import settings from './settings.js';
 
@@ -32,6 +33,7 @@ router.use(dashboard);     // /dashboard
 router.use(people);        // /users, /vendors
 router.use(listings);      // /shops, /products, /services, /events
 router.use(bookings);      // /bookings
+router.use(payouts);       // /payouts (vendor withdrawals to pay)
 router.use(payments);      // /payments (own UPI top-ups to approve)
 router.use(support);       // /tickets, /reviews, /categories, /notifications
 router.use(festivals);     // /festivals
