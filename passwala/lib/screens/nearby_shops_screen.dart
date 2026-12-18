@@ -152,7 +152,14 @@ class ShopItem {
       final n = now.hour * 60 + now.minute;
       int mins(String t) =>
           int.parse(t.substring(0, 2)) * 60 + int.parse(t.substring(3, 5));
-      isOpen = n >= mins(opens) && n < mins(closes);
+      final from = mins(opens);
+      final to = mins(closes);
+      // A shop open past midnight (22:00 - 02:00) is open late OR early.
+      isOpen = from == to
+          ? true
+          : from < to
+          ? n >= from && n < to
+          : n >= from || n < to;
     }
     final category = s['category'] as Map<String, dynamic>?;
     return ShopItem(

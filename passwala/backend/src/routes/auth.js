@@ -142,29 +142,22 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
   res.json({ success: true, isNewUser, token: createToken(user.id, session.id), user: publicUser(user) });
 }));
 
-// One phone per account at a time. The app sends a stable X-Device-Id. If
-// another phone is logged in, the login is refused (409 DEVICE_IN_USE) unless
-// the app confirms with replaceOtherDevice, which logs that phone out.
+// One phone per account at a time. The app sends a stable X-Device-Id.
+// Logging in (with a correct OTP or password, which proves it is the owner)
+// on a new phone logs every other phone out. Before, the old phone had to log
+// out first, which is impossible after the app was deleted or the phone lost:
+// and the confirm-and-retry used up the OTP, so the login could never finish.
 function deviceIdOf(req) {
-  return cleanText(req.get('x-device-id'), 80);
+  const id = cleanText(req.get('x-device-id'), 80);
+  return id && /^[A-Za-z0-9_-]+$/.test(id) ? id : null; // safe to use in a filter
 }
 
 async function claimDevice(req, user) {
   const deviceId = deviceIdOf(req);
   if (!deviceId) return null; // older app builds send no id
-  const others = check(await db.from('app_sessions').select('id')
+  check(await db.from('app_sessions').update({ revoked_at: new Date().toISOString() })
     .eq('user_id', user.id).is('revoked_at', null)
-    .gt('expires_at', new Date().toISOString())
-    .neq('device_id', deviceId));
-  if (others.length) {
-    if (req.body?.replaceOtherDevice !== true) {
-      const err = new HttpError(409, 'This number is logged in on another phone. Log out there first, or continue here to log that phone out.');
-      err.code = 'DEVICE_IN_USE';
-      throw err;
-    }
-    check(await db.from('app_sessions').update({ revoked_at: new Date().toISOString() })
-      .eq('user_id', user.id).is('revoked_at', null).neq('device_id', deviceId));
-  }
+    .or(`device_id.is.null,device_id.neq.${deviceId}`));
   return deviceId;
 }
 

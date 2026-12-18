@@ -15,6 +15,7 @@ Future<bool> showAddMoneySheet(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     isDismissible: false,
+    enableDrag: false, // a swipe must not drop a payment in progress
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),

@@ -55,24 +55,15 @@ async function readRegistration(raw) {
 }
 
 // One phone per business account at a time (same rule as the customer app).
-// A second phone is refused (409 DEVICE_IN_USE) unless the app confirms with
-// replaceOtherDevice, which logs the other phone out.
+// Logging in with a correct OTP / password on a new phone logs the other phones
+// out: the owner is proven, and an old phone may be gone (app deleted, lost).
 async function claimDevice(req, vendor) {
-  const deviceId = cleanText(req.get('x-device-id'), 80);
+  const id = cleanText(req.get('x-device-id'), 80);
+  const deviceId = id && /^[A-Za-z0-9_-]+$/.test(id) ? id : null; // safe to use in a filter
   if (!deviceId) return null; // older app builds send no id
-  const others = check(await db.from('app_vendor_sessions').select('id')
+  check(await db.from('app_vendor_sessions').update({ revoked_at: new Date().toISOString() })
     .eq('vendor_id', vendor.id).is('revoked_at', null)
-    .gt('expires_at', new Date().toISOString())
-    .neq('device_id', deviceId));
-  if (others.length) {
-    if (req.body?.replaceOtherDevice !== true) {
-      const err = new HttpError(409, 'This business account is logged in on another phone. Log out there first, or continue here to log that phone out.');
-      err.code = 'DEVICE_IN_USE';
-      throw err;
-    }
-    check(await db.from('app_vendor_sessions').update({ revoked_at: new Date().toISOString() })
-      .eq('vendor_id', vendor.id).is('revoked_at', null).neq('device_id', deviceId));
-  }
+    .or(`device_id.is.null,device_id.neq.${deviceId}`));
   return deviceId;
 }
 
