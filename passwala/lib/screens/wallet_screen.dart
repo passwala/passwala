@@ -5,6 +5,7 @@ import '../models/transaction_model.dart';
 import '../services/api_service.dart';
 import '../utils/format.dart';
 import 'transaction_history_screen.dart';
+import 'wallet_actions.dart';
 import '../widgets/app_bottom_nav.dart';
 
 /// Screen 93 – Wallet
@@ -31,6 +32,7 @@ class WalletScreen extends StatefulWidget {
 class _WalletScreenState extends State<WalletScreen> {
   double? _balance;
   List<TransactionModel>? _transactions;
+  bool _topupAvailable = false;
 
   @override
   void initState() {
@@ -46,36 +48,60 @@ class _WalletScreenState extends State<WalletScreen> {
     if (!mounted || !r.ok) return;
     setState(() {
       _balance = Fmt.toDouble(r.data['balance']);
+      _topupAvailable = r.data['topupAvailable'] == true;
       _transactions = (r.data['transactions'] as List? ?? []).map((raw) {
         final t = Map<String, dynamic>.from(raw);
         final type = t['type']?.toString();
         return TransactionModel(
           id: t['id'].toString(),
           title: t['description']?.toString() ?? 'Wallet',
-          type: type == 'credit'
-              ? 'Money Added'
-              : type == 'refund'
-              ? 'Refund'
-              : 'Payment',
+          type: switch (type) {
+            'credit' || 'topup' => 'Money Added',
+            'refund' => 'Refund',
+            'transfer_in' => 'Received',
+            'transfer_out' => 'Sent',
+            _ => 'Payment',
+          },
           description: t['description']?.toString() ?? '',
           amount: Fmt.toDouble(t['amount']),
           dateTime: Fmt.parse(t['created_at']) ?? DateTime.now(),
-          isCredit: type != 'debit',
+          isCredit: const ['credit', 'topup', 'refund', 'transfer_in'].contains(type),
         );
       }).toList();
     });
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _WalletView(genuineBalance: _balance, transactions: _transactions);
+  Widget build(BuildContext context) => _WalletView(
+    genuineBalance: _balance,
+    transactions: _transactions,
+    topupAvailable: _topupAvailable,
+    onChanged: _load,
+  );
 }
 
 class _WalletView extends StatelessWidget {
   final double? genuineBalance;
   final List<TransactionModel>? transactions;
 
-  const _WalletView({this.genuineBalance, this.transactions});
+  final bool topupAvailable;
+  final Future<void> Function() onChanged;
+
+  const _WalletView({
+    this.genuineBalance,
+    this.transactions,
+    required this.topupAvailable,
+    required this.onChanged,
+  });
+
+  Future<void> _addMoney(BuildContext context) async {
+    if (!topupAvailable) return _showAddMoneyNotice(context);
+    if (await showAddMoneySheet(context)) await onChanged();
+  }
+
+  Future<void> _sendMoney(BuildContext context) async {
+    if (await showSendMoneySheet(context)) await onChanged();
+  }
 
   void _showAddMoneyNotice(BuildContext context) {
     showDialog(
@@ -180,7 +206,7 @@ class _WalletView extends StatelessWidget {
               ),
             ),
             Text(
-              'Refunds & payments',
+              'Add, send & pay',
               style: GoogleFonts.poppins(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -323,7 +349,7 @@ class _WalletView extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      onPressed: () => _showAddMoneyNotice(context),
+                      onPressed: () => _addMoney(context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
@@ -334,6 +360,33 @@ class _WalletView extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (genuineBalance != null) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.send_rounded, size: 17),
+                        label: Text(
+                          'Send Money',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        onPressed: () => _sendMoney(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.35),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

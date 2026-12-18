@@ -6,6 +6,7 @@ import express from 'express';
 import { apiHeaders, pageHeaders } from './middleware/security.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import api from './routes/index.js';
+import approveLink from './routes/approve-link.js';
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -16,6 +17,8 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   app.use('/api/admin', apiHeaders, express.json({ limit: '50kb' }), api);
+  // One-tap vendor approval from WhatsApp (signed link, no admin login).
+  app.use(approveLink);
   app.use('/api', notFound);
 
   // The admin web panel (plain files, no build step).

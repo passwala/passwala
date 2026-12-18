@@ -59,16 +59,17 @@ class _VendorCreateEventScreenState extends State<VendorCreateEventScreen> {
     super.initState();
     if (widget.draft != null) {
       _organizerController.text = widget.draft!.businessName;
-      _cityController.text = widget.draft!.primaryCity.isNotEmpty
-          ? widget.draft!.primaryCity
-          : widget.draft!.city;
       _contactController.text = widget.draft!.businessContactMobile.isNotEmpty
           ? widget.draft!.businessContactMobile
           : widget.draft!.businessContactEmail;
     }
-    if (_cityController.text.isEmpty) {
-      _cityController.text = VendorSync.instance.shopCity;
-    }
+    // The city is the vendor's own city from their profile. The draft's
+    // default ("Ahmedabad") is not used, so a vendor in another city does not
+    // get Ahmedabad by mistake.
+    final profileCity = VendorApi.instance.profile?.city?.trim() ?? '';
+    _cityController.text = profileCity.isNotEmpty
+        ? profileCity
+        : VendorSync.instance.shopCity.trim();
     VendorSync.instance
         .categoryNames('event', VendorEventStore.defaultEventCategories)
         .then((names) {

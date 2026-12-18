@@ -119,16 +119,14 @@ router.patch('/orders/:id/status', handle(async (req, res) => {
 
   if (status === 'cancelled') {
     if (updated.kind === 'event') {
-      await db.rpc('app_release_event_seats', { p_event_id: updated.event_id, p_qty: updated.quantity });
+      // A ticket type keeps its own seats; otherwise the event's seats are used.
+      if (updated.ticket_id) await db.rpc('app_release_ticket_seats', { p_ticket_id: updated.ticket_id, p_qty: updated.quantity });
+      else await db.rpc('app_release_event_seats', { p_event_id: updated.event_id, p_qty: updated.quantity });
     }
-    if (updated.payment_method === 'wallet' && updated.payment_status === 'paid' && Number(updated.total) > 0) {
-      const { error } = await db.rpc('app_apply_wallet_change', {
-        p_user_id: updated.user_id, p_amount: Number(updated.total), p_type: 'refund',
-        p_description: `Refund for ${updated.reference} (cancelled by seller)`, p_booking_id: updated.id,
-      });
-      if (error) console.error('vendor-cancel refund failed for', updated.reference, error.message);
-      else await db.from('app_bookings').update({ payment_status: 'refunded' }).eq('id', updated.id);
-    }
+    const refund = await db.rpc('app_refund_booking', {
+      p_booking_id: updated.id, p_description: `Refund for ${updated.reference} (cancelled by seller)`,
+    });
+    if (refund.error) console.error('vendor-cancel refund failed for', updated.reference, refund.error.message);
   }
 
   const [title, body] = CUSTOMER_TEXT[status](updated.reference, req.vendor.business_name, updated.kind, reason);

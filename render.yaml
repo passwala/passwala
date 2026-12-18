@@ -43,6 +43,21 @@ services:
       # "supabase": Supabase Auth sends the email codes with its own SMTP settings.
       - key: EMAIL_CODES_VIA
         value: supabase
+      # Real payment gateway (automatic wallet top-up). Set these in the Render dashboard.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      # Fallback without a gateway: own wallet payments: customers pay this UPI ID, admins approve in the admin panel.
+      - key: PASSWALA_UPI_ID
+        sync: false
+      - key: PASSWALA_UPI_NAME
+        value: Passwala
+      # Secret for the SMS-forwarder app that reports bank credits (auto-match).
+      - key: BANK_FEED_KEY
+        sync: false
 
   # Passwala Business (vendor app) API. Same Supabase project as above, so
   # what vendors add shows up in the customer app. Run

@@ -13,7 +13,8 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   app.use(securityHeaders);
-  app.use(express.json({ limit: '100kb' }));
+  // The raw bytes are kept for webhooks: their signature is over the exact body.
+  app.use(express.json({ limit: '100kb', verify: (req, res, buf) => { req.rawBody = buf; } }));
 
   app.get('/', (req, res) => res.json({ name: 'Passwala App API', status: 'online' }));
   app.use('/api/app', api);

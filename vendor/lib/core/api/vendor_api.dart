@@ -680,6 +680,22 @@ class VendorApi extends ChangeNotifier {
     (await _send('POST', '/tickets/check-in', body: {'code': code}))['ticket'],
   );
 
+  // ----------------------------------------------------------------- team
+  Future<List<Map<String, dynamic>>> teamMembers() async =>
+      _list((await _send('GET', '/team'))['members']);
+
+  Future<Map<String, dynamic>> addTeamMember(Map<String, dynamic> body) async =>
+      _map((await _send('POST', '/team', body: body))['member']);
+
+  Future<Map<String, dynamic>> updateTeamMember(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map((await _send('PATCH', '/team/$id', body: body))['member']);
+
+  Future<void> removeTeamMember(String id) async {
+    await _send('DELETE', '/team/$id');
+  }
+
   Future<Map<String, dynamic>> dashboard() async =>
       _map((await _send('GET', '/dashboard'))['dashboard']);
 

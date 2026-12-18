@@ -79,20 +79,22 @@ class ApiService {
     String path, {
     Map<String, dynamic>? body,
     Map<String, String>? query,
+    Map<String, String>? headers,
   }) async {
     final uri = Uri.parse(
       '$_baseUrl/api/app$path',
     ).replace(queryParameters: (query == null || query.isEmpty) ? null : query);
     final token = await _getToken();
     final deviceId = await _deviceId();
-    final headers = {
+    final allHeaders = {
       'Content-Type': 'application/json',
+      ...?headers,
       if (token != null) 'Authorization': 'Bearer $token',
       if (deviceId.isNotEmpty) 'X-Device-Id': deviceId,
     };
 
     try {
-      final req = http.Request(method, uri)..headers.addAll(headers);
+      final req = http.Request(method, uri)..headers.addAll(allHeaders);
       if (body != null) req.body = jsonEncode(body);
       final streamed = await req.send().timeout(_timeout);
       final res = await http.Response.fromStream(streamed);
@@ -461,6 +463,30 @@ class ApiService {
       request('POST', '/bookings/$id/cancel');
 
   Future<ApiResult> getWallet() => request('GET', '/wallet');
+
+  /// Starts adding money. The same [key] always gives the same payment, so a
+  /// double tap or a retry never starts two.
+  Future<ApiResult> startTopup(double amount, String key) => request(
+    'POST',
+    '/wallet/topup',
+    body: {'amount': amount},
+    headers: {'Idempotency-Key': key},
+  );
+  Future<ApiResult> getPayment(String id) => request('GET', '/payments/$id');
+  Future<ApiResult> cancelPayment(String id) =>
+      request('POST', '/payments/$id/cancel');
+  Future<ApiResult> submitUtr(String id, String utr) =>
+      request('POST', '/payments/$id/utr', body: {'utr': utr});
+  Future<ApiResult> sandboxPay(String id) =>
+      request('POST', '/payments/$id/sandbox-pay');
+  Future<ApiResult> lookupReceiver(String phone) =>
+      request('GET', '/wallet/lookup', query: {'phone': phone});
+  Future<ApiResult> sendMoney(String phone, double amount, String? note) =>
+      request(
+        'POST',
+        '/wallet/transfer',
+        body: {'phone': phone, 'amount': amount, 'note': ?note},
+      );
 
   Future<ApiResult> getSaved() => request('GET', '/saved');
   Future<ApiResult> saveItem(String type, String id) =>

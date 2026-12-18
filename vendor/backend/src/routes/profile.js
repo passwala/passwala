@@ -17,6 +17,7 @@ import { requireVendor } from '../middleware/auth.js';
 import { otpSendLimiter, otpVerifyLimiter } from '../middleware/rateLimits.js';
 import { sendEmailCode } from '../services/mailer.js';
 import { supabaseSendEmailCode, supabaseVerifyEmailCode } from '../services/supabaseEmailOtp.js';
+import { alertAdminsOfSubmission } from '../services/admin-alerts.js';
 
 const EMAIL_CODE_TTL_SECONDS = 10 * 60;
 const EMAIL_CODE_RESEND_SECONDS = 60;
@@ -72,6 +73,8 @@ router.post('/me/submit', requireVendor, handle(async (req, res) => {
   if (approvalOf(v).state !== 'incomplete') return res.json({ success: true, vendor: publicVendor(v) });
   const data = check(await db.from('app_vendors').update({ submitted_at: new Date().toISOString() })
     .eq('id', v.id).select('*').single());
+  // Tell the admins on WhatsApp (one-tap approve). Never delays or fails the submit.
+  alertAdminsOfSubmission(data);
   res.json({ success: true, vendor: publicVendor(data) });
 }));
 

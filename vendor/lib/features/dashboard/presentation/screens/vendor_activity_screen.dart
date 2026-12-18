@@ -16,6 +16,8 @@ import '../../../ticket_orders/presentation/screens/vendor_ticket_orders_screen.
 import '../../../ticket_orders/presentation/screens/vendor_ticket_scan_screen.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../widgets/dashboard_empty_state.dart';
+import '../widgets/vendor_bottom_navigation.dart';
+import '../widgets/vendor_tab_router.dart';
 
 enum VendorActivityKind { order, booking, ticket }
 
@@ -133,6 +135,10 @@ class _VendorActivityScreenState extends State<VendorActivityScreen> {
     final kinds = {for (final a in all) a.kind};
 
     return Scaffold(
+      bottomNavigationBar: VendorBottomNavigation(
+        currentIndex: 2,
+        onTabSelected: (i) => openVendorTab(context, i, widget.draft),
+      ),
       backgroundColor: VendorColors.surfaceSubtle,
       appBar: AppBar(
         backgroundColor: Colors.white,

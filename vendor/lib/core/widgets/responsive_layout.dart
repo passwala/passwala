@@ -45,6 +45,27 @@ class ResponsiveLayout extends StatelessWidget {
       ),
     );
 
+    // A page whose child already scrolls (a SingleChildScrollView or a list)
+    // must not be wrapped in a second scroll view: the two fight and the
+    // lower part of the page is lost. Give that child the screen's height
+    // and let it scroll by itself.
+    final childScrolls = child is ScrollView || child is SingleChildScrollView;
+    if (childScrolls) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final body = Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Padding(padding: resolved, child: child),
+            ),
+          );
+          if (!constraints.hasBoundedHeight) return body;
+          return SizedBox(height: constraints.maxHeight, child: body);
+        },
+      );
+    }
+
     if (scrollable) {
       return LayoutBuilder(
         builder: (context, constraints) {

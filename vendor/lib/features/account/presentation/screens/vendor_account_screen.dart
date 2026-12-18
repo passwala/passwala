@@ -15,6 +15,8 @@ import '../../../team/presentation/screens/vendor_team_members_screen.dart';
 import '../../../support/presentation/screens/vendor_help_center_screen.dart';
 import '../../../settings/presentation/screens/vendor_security_privacy_screen.dart';
 import '../../../settings/presentation/screens/vendor_app_settings_screen.dart';
+import '../../../dashboard/presentation/widgets/vendor_bottom_navigation.dart';
+import '../../../dashboard/presentation/widgets/vendor_tab_router.dart';
 
 /// SCREEN 91 – VENDOR ACCOUNT OVERVIEW
 /// Comprehensive vendor profile overview with identity details, verification badge,
@@ -63,6 +65,10 @@ class _VendorAccountScreenState extends State<VendorAccountScreen> {
               : 'Registered Business');
 
     return Scaffold(
+      bottomNavigationBar: VendorBottomNavigation(
+        currentIndex: 3,
+        onTabSelected: (i) => openVendorTab(context, i, _draft),
+      ),
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(

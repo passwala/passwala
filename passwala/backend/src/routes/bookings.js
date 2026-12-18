@@ -242,14 +242,10 @@ router.post('/bookings/:id/cancel', requireUser, handle(async (req, res) => {
   if (cancelled.kind === 'event') {
     await releaseEventSeats(cancelled);
   }
-  if (cancelled.payment_method === 'wallet' && cancelled.payment_status === 'paid' && Number(cancelled.total) > 0) {
-    const { error } = await db.rpc('app_apply_wallet_change', {
-      p_user_id: req.user.id, p_amount: Number(cancelled.total), p_type: 'refund',
-      p_description: `Refund for ${cancelled.reference}`, p_booking_id: cancelled.id,
-    });
-    if (error) console.error('APK refund failed for', cancelled.reference, error.message);
-    else await db.from('app_bookings').update({ payment_status: 'refunded' }).eq('id', cancelled.id);
-  }
+  const refund = await db.rpc('app_refund_booking', {
+    p_booking_id: cancelled.id, p_description: `Refund for ${cancelled.reference}`,
+  });
+  if (refund.error) console.error('APK refund failed for', cancelled.reference, refund.error.message);
   await notify(req.user.id, 'Booking cancelled', `${cancelled.reference} has been cancelled.`, 'orders', { bookingId: cancelled.id });
 
   const full = check(await db.from('app_bookings').select(BOOKING_SELECT).eq('id', id).single());

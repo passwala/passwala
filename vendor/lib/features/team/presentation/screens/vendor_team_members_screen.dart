@@ -31,6 +31,7 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
   void initState() {
     super.initState();
     _store.addListener(_onStoreChanged);
+    _store.load();
   }
 
   @override
@@ -221,22 +222,36 @@ class _VendorTeamMembersScreenState extends State<VendorTeamMembersScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {
-                            if (formKey.currentState!.validate()) {
-                              _store.addMemberPreview(
+                          onPressed: () async {
+                            if (!formKey.currentState!.validate()) return;
+                            final messenger = ScaffoldMessenger.of(context);
+                            final navigator = Navigator.of(ctx);
+                            try {
+                              await _store.addMember(
                                 name: nameController.text.trim(),
                                 email: emailController.text.trim(),
                                 phone: phoneController.text.trim(),
                                 role: selectedRole,
                               );
-                              Navigator.of(ctx).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
+                              navigator.pop();
+                              messenger.showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     'Team member added.',
                                     style: GoogleFonts.poppins(fontSize: 13),
                                   ),
                                   backgroundColor: VendorColors.primaryOrange,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            } catch (e) {
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    VendorTeamStore.errorText(e),
+                                    style: GoogleFonts.poppins(fontSize: 13),
+                                  ),
+                                  backgroundColor: const Color(0xFFDC2626),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );

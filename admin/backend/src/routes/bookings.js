@@ -79,19 +79,14 @@ router.patch('/bookings/:id/status', handle(async (req, res) => {
   let refunded = false;
   if (status === 'cancelled') {
     if (updated.kind === 'event' && updated.event_id) {
-      await db.rpc('app_release_event_seats', { p_event_id: updated.event_id, p_qty: updated.quantity });
+      if (updated.ticket_id) await db.rpc('app_release_ticket_seats', { p_ticket_id: updated.ticket_id, p_qty: updated.quantity });
+      else await db.rpc('app_release_event_seats', { p_event_id: updated.event_id, p_qty: updated.quantity });
     }
-    if (updated.payment_method === 'wallet' && updated.payment_status === 'paid' && Number(updated.total) > 0) {
-      const { error } = await db.rpc('app_apply_wallet_change', {
-        p_user_id: updated.user_id, p_amount: Number(updated.total), p_type: 'refund',
-        p_description: `Refund for ${updated.reference} (cancelled by Passwala)`, p_booking_id: updated.id,
-      });
-      if (error) console.error('admin-cancel refund failed for', updated.reference, error.message);
-      else {
-        refunded = true;
-        await db.from('app_bookings').update({ payment_status: 'refunded' }).eq('id', updated.id);
-      }
-    }
+    const refund = await db.rpc('app_refund_booking', {
+      p_booking_id: updated.id, p_description: `Refund for ${updated.reference} (cancelled by Passwala)`,
+    });
+    if (refund.error) console.error('admin-cancel refund failed for', updated.reference, refund.error.message);
+    else refunded = refund.data === 'REFUNDED';
   }
   const [title, body] = TEXT[status](updated.reference, updated.kind, reason);
   await notify(updated.user_id, title, body,

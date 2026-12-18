@@ -37,6 +37,18 @@ export const env = {
   // "supabase": Supabase Auth mails and checks the email codes (its own SMTP
   // settings), "server" (default): this server mails them with mailer.js.
   emailCodesVia: (process.env.EMAIL_CODES_VIA || 'server').toLowerCase().trim(),
+  payments: {
+    // Your own UPI ID (e.g. passwala@okaxis): customers pay it, admins approve.
+    upiId: (process.env.PASSWALA_UPI_ID || '').trim(),
+    // Secret the SMS-forwarder app sends, so only your phone can report bank credits.
+    bankFeedKey: (process.env.BANK_FEED_KEY || '').trim(),
+    upiName: (process.env.PASSWALA_UPI_NAME || 'Passwala').trim(),
+    razorpayKeyId: (process.env.RAZORPAY_KEY_ID || '').trim(),
+    razorpayKeySecret: (process.env.RAZORPAY_KEY_SECRET || '').trim(),
+    razorpayWebhookSecret: (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim(),
+    // Fake gateway for local testing only. Ignored when NODE_ENV=production.
+    sandbox: process.env.PAYMENTS_SANDBOX === 'true',
+  },
   whatsappProvider: (process.env.WHATSAPP_PROVIDER || 'mock').toLowerCase().trim(),
 };
 

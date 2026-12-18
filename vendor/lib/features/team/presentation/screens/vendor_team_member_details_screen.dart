@@ -58,19 +58,36 @@ class _VendorTeamMemberDetailsScreenState
     });
   }
 
-  void _savePermissions() {
+  Future<void> _savePermissions() async {
     if (_member == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final name = _member!.name;
 
-    _store.updateMemberPermissions(
-      id: _member!.id,
-      role: _currentRole,
-      permissions: _currentPermissions,
-    );
+    try {
+      await _store.updateMemberPermissions(
+        id: _member!.id,
+        role: _currentRole,
+        permissions: _currentPermissions,
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            VendorTeamStore.errorText(e),
+            style: GoogleFonts.poppins(fontSize: 13),
+          ),
+          backgroundColor: const Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
-          'Role & permissions updated for ${_member!.name}.',
+          'Role & permissions updated for $name.',
           style: GoogleFonts.poppins(fontSize: 13),
         ),
         backgroundColor: VendorColors.primaryOrange,
@@ -78,7 +95,7 @@ class _VendorTeamMemberDetailsScreenState
       ),
     );
 
-    Navigator.of(context).pop();
+    navigator.pop();
   }
 
   void _confirmRemoveMember() {
@@ -118,11 +135,29 @@ class _VendorTeamMemberDetailsScreenState
               ),
             ),
             ElevatedButton(
-              onPressed: () {
-                _store.removeMember(_member!.id);
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
+                final dialogNav = Navigator.of(ctx);
+                try {
+                  await _store.removeMember(_member!.id);
+                } catch (e) {
+                  dialogNav.pop();
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        VendorTeamStore.errorText(e),
+                        style: GoogleFonts.poppins(fontSize: 13),
+                      ),
+                      backgroundColor: const Color(0xFFDC2626),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                dialogNav.pop();
+                navigator.pop();
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text(
                       'Team member removed.',

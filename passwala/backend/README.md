@@ -151,3 +151,21 @@ Endpoints marked 🔒 need the header `Authorization: Bearer <token>`.
   atomic. Every query is limited to the logged-in user's own data.
 - **Answers.** Responses use no-store, nosniff and DENY framing headers, and
   error messages never include database details.
+
+## Passwala Pay (wallet top-up and send money)
+
+Built like Hyperswitch's idea of a payment switch: routes call `src/payments/`, which picks a connector (`connectors/razorpay.js`, `connectors/sandbox.js`). A new gateway = one new file there.
+
+- `POST /api/app/wallet/topup` `{amount}` + header `Idempotency-Key` → payment with a hosted pay page (`redirect_url`)
+- `GET /api/app/payments/:id` — status; also asks the gateway, so the wallet is credited even if the webhook is late
+- `POST /api/app/payments/webhook/razorpay` — signed webhook (HMAC-SHA256 of the raw body)
+- `GET /api/app/wallet/lookup?phone=` and `POST /api/app/wallet/transfer` — send money to another Passwala user
+- Crediting is one database function (`app_payment_settle`) that only ever credits once.
+- Without `RAZORPAY_KEY_ID/SECRET`, add money is switched off (the app hides it). `PAYMENTS_SANDBOX=true` gives a fake gateway for local tests only; it is ignored in production.
+- Run `database/migrations/2026-12-18_payments.sql` and `2026-12-18_atomic_refund.sql` in Supabase before deploying.
+
+### Own UPI payments (no gateway)
+Set `PASSWALA_UPI_ID`. Add Money opens the customer's UPI app (`upi://pay`), the customer sends the 12 digit UTR (`POST /payments/:id/utr`), and an admin approves it in the admin panel under **Wallet payments** after checking the bank. Run `2026-12-18_upi_payments.sql` too. Own UPI takes priority over Razorpay when `PASSWALA_UPI_ID` is set.
+
+### Auto-match (no admin needed)
+Each UPI payment gets its own paise (e.g. ₹200.37). Set `BANK_FEED_KEY`, then on the phone that gets your bank SMS install an SMS-forwarder app (MacroDroid, Tasker, "SMS Forwarder"...) that, for every SMS from the bank, sends `POST https://<api>/api/app/payments/bank-feed` with header `X-Feed-Key: <BANK_FEED_KEY>` and JSON `{"text": "<the SMS>"}`. A credit with the exact amount of one open payment adds the money at once; anything else is stored in `app_bank_credits` and the admin can still approve by hand. Run `2026-12-18_bank_feed.sql`.

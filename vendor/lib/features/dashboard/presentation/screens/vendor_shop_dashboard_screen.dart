@@ -19,6 +19,8 @@ import '../../../offers/presentation/screens/vendor_offers_screen.dart';
 import '../../../reviews/presentation/screens/vendor_reviews_screen.dart';
 import '../../../communications/presentation/screens/vendor_inbox_screen.dart';
 import '../../../analytics/presentation/screens/vendor_analytics_overview_screen.dart';
+import '../widgets/vendor_bottom_navigation.dart';
+import '../widgets/vendor_tab_router.dart';
 
 /// SCREEN 27 – SHOP / RETAIL DASHBOARD
 /// Dedicated operational hub preview for retail vendors, storefront stock, and order fulfillment.
@@ -51,6 +53,10 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
         draft.customBusinessCategory ?? draft.businessCategory;
 
     return Scaffold(
+      bottomNavigationBar: VendorBottomNavigation(
+        currentIndex: 1,
+        onTabSelected: (i) => openVendorTab(context, i, draft),
+      ),
       appBar: AppBar(
         title: Text(
           'Shop & Retail Hub',

@@ -634,12 +634,14 @@ class _VendorSecurityPrivacyScreenState
                             color: VendorColors.primaryOrange,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'Data Access & Security Principles',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primaryText,
+                          Expanded(
+                            child: Text(
+                              'Data Access & Security Principles',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: VendorColors.primaryText,
+                              ),
                             ),
                           ),
                         ],

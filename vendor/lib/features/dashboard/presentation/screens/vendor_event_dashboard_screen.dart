@@ -22,6 +22,8 @@ import '../widgets/dashboard_preview_banner.dart';
 import '../widgets/dashboard_quick_action_card.dart';
 import '../widgets/dashboard_summary_card.dart';
 import 'vendor_business_overview_screen.dart';
+import '../widgets/vendor_bottom_navigation.dart';
+import '../widgets/vendor_tab_router.dart';
 
 /// SCREEN 29 – EVENT ORGANIZER DASHBOARD
 /// Dedicated operational hub preview for festival producers, event coordinators, and ticketed gatherings.
@@ -55,6 +57,10 @@ class _VendorEventDashboardScreenState
         draft.customBusinessCategory ?? draft.businessCategory;
 
     return Scaffold(
+      bottomNavigationBar: VendorBottomNavigation(
+        currentIndex: 1,
+        onTabSelected: (i) => openVendorTab(context, i, draft),
+      ),
       appBar: AppBar(
         title: Text(
           'Events & Festivals Hub',

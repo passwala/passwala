@@ -23,13 +23,10 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../../../vendor_registration/data/models/vendor_registration_draft.dart';
 import '../widgets/dashboard_empty_state.dart';
 import '../widgets/vendor_bottom_navigation.dart';
+import '../widgets/vendor_tab_router.dart';
 import 'vendor_activity_screen.dart';
 import '../../../ticket_orders/presentation/screens/vendor_ticket_scan_screen.dart';
-import 'vendor_event_dashboard_screen.dart';
-import 'vendor_service_dashboard_screen.dart';
-import 'vendor_shop_dashboard_screen.dart';
 import '../../../finance/presentation/screens/vendor_earnings_screen.dart';
-import '../../../account/presentation/screens/vendor_account_screen.dart';
 import '../../../account/data/vendor_account_store.dart';
 
 /// SCREEN 26 – MAIN VENDOR DASHBOARD
@@ -46,7 +43,6 @@ class VendorMainDashboardScreen extends StatefulWidget {
 
 class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
   late VendorRegistrationDraft _draft;
-  int _currentNavIndex = 0;
 
   @override
   void initState() {
@@ -87,35 +83,11 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
   }
 
   void _navigateToCategoryDashboard() {
-    Widget destination;
-    switch (_draft.vendorType) {
-      case VendorCategoryType.retailShop:
-        destination = VendorShopDashboardScreen(draft: _draft);
-        break;
-      case VendorCategoryType.localServices:
-        destination = VendorServiceDashboardScreen(draft: _draft);
-        break;
-      case VendorCategoryType.eventOrganizer:
-        destination = VendorEventDashboardScreen(draft: _draft);
-        break;
-    }
-
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => destination));
+    openVendorTab(context, 1, _draft);
   }
 
   void _navigateToAccountScreen() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => VendorAccountScreen(draft: _draft),
-      ),
-    );
-    if (mounted) {
-      setState(() {
-        _draft = VendorAccountStore.instance.activeDraft;
-      });
-    }
+    openVendorTab(context, 3, _draft);
   }
 
   void _showNotificationModal() {
@@ -316,23 +288,12 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
         ),
       ),
       bottomNavigationBar: VendorBottomNavigation(
-        currentIndex: _currentNavIndex,
+        currentIndex: 0,
         onTabSelected: (index) async {
-          if (index == 0) return;
-          setState(() => _currentNavIndex = index);
-          if (index == 1) {
-            _navigateToCategoryDashboard();
-          } else if (index == 2) {
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => VendorActivityScreen(draft: _draft),
-              ),
-            );
-          } else if (index == 3) {
-            _navigateToAccountScreen();
+          await openVendorTab(context, index, _draft);
+          if (mounted) {
+            setState(() => _draft = VendorAccountStore.instance.activeDraft);
           }
-          // Back on the dashboard: Home is the open tab again.
-          if (mounted) setState(() => _currentNavIndex = 0);
         },
       ),
     );

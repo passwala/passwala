@@ -329,7 +329,7 @@
 
   // ---------------------------------------------------------------- shell
   const NAV = [
-    ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders']]],
+    ['', [['dashboard', 'Dashboard', 'dashboard'], ['bookings', 'Bookings', 'bookings', 'openOrders'], ['payments', 'Wallet payments', 'wallet', 'waitingPayments']]],
     ['PEOPLE', [['users', 'Customers', 'users'], ['vendors', 'Businesses', 'vendors', 'waitingVendors']]],
     ['LISTINGS', [['shops', 'Shops', 'shops'], ['products', 'Products', 'products'], ['services', 'Services', 'services'], ['events', 'Events', 'events']]],
     ['CARE', [['tickets', 'Support', 'tickets', 'openTickets'], ['reviews', 'Reviews', 'reviews'], ['categories', 'Categories', 'categories'], ['festivals', 'Festivals', 'festivals'], ['messages', 'Send message', 'messages']]],
@@ -379,7 +379,7 @@
     } catch { /* shown elsewhere */ }
   }
   function setCounts(d) {
-    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets, waitingVendors: d.waitingVendors };
+    state.counts = { openOrders: d.openOrders, openTickets: d.openTickets, waitingVendors: d.waitingVendors, waitingPayments: d.waitingPayments };
     for (const el of document.querySelectorAll('[data-count]')) {
       const n = state.counts[el.dataset.count] || 0;
       el.hidden = n === 0;
@@ -766,9 +766,9 @@
           h('div', { class: 'rows' }, d.addresses.map((a) => h('div', { class: 'row' }, h('div', { class: 'thumb' }, icon('pin', 'sm')),
             h('div', { class: 'grow' }, h('b', {}, `${a.label}${a.is_default ? ' · Default' : ''}`), h('small', {}, [a.full_address, a.city, a.postal_code].filter(Boolean).join(', '))))))) : null,
         d.wallet.length ? h('div', {}, h('p', { class: 'section-title' }, 'Wallet history'),
-          h('div', { class: 'rows' }, d.wallet.map((w) => h('div', { class: 'row' }, h('div', { class: `thumb ${w.type === 'debit' ? 't-red' : 't-green'}` }, icon('wallet', 'sm')),
+          h('div', { class: 'rows' }, d.wallet.map((w) => h('div', { class: 'row' }, h('div', { class: `thumb ${['debit', 'transfer_out'].includes(w.type) ? 't-red' : 't-green'}` }, icon('wallet', 'sm')),
             h('div', { class: 'grow' }, h('b', {}, w.description || w.type), h('small', {}, dateTime(w.created_at))),
-            h('div', { class: 'num-cell', style: `font-weight:700;color:var(--${w.type === 'debit' ? 'red' : 'green'})` }, `${w.type === 'debit' ? '-' : '+'}${money(w.amount)}`))))) : null,
+            h('div', { class: 'num-cell', style: `font-weight:700;color:var(--${['debit', 'transfer_out'].includes(w.type) ? 'red' : 'green'})` }, `${['debit', 'transfer_out'].includes(w.type) ? '-' : '+'}${money(w.amount)}`))))) : null,
         d.tickets.length ? h('div', {}, h('p', { class: 'section-title' }, 'Support requests'),
           h('div', { class: 'rows' }, d.tickets.map((t) => h('div', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, t.subject), h('small', {}, `${t.reference} · ${date(t.created_at)}`)), badge(TICKET_STATUS[t.status]))))) : null,
       ],
@@ -957,6 +957,54 @@
       ],
     }).el);
   };
+
+
+  // ---------------------------------------------------------------- wallet payments (own UPI)
+  const WALLET_PAY_STATUS = { created: ['Not paid yet', 't-amber'], processing: ['Check bank', 't-blue'], succeeded: ['Approved', 't-green'], failed: ['Rejected', 't-red'], cancelled: ['Cancelled', 't-amber'], expired: ['Expired', 't-amber'] };
+  PAGES.payments = (root) => {
+    setTitle('Wallet payments', 'Customers paid your UPI ID and sent the UTR. Check it in your bank app, then approve.');
+    root.append(listView({
+      endpoint: '/payments', key: 'payments', empty: 'No payments here.', emptyIcon: 'wallet',
+      searchPlaceholder: 'Search reference or UTR',
+      filters: [{ type: 'chips', key: 'status', value: state.counts?.waitingPayments ? 'waiting' : '', options: [['waiting', 'Check bank'], ['succeeded', 'Approved'], ['failed', 'Rejected'], ['', 'All']] }],
+      columns: [
+        { label: 'Amount', cls: 'num-cell', render: (p) => twoLine(money(p.amount), p.reference) },
+        { label: 'Customer', hideSm: true, render: (p) => twoLine(p.user?.full_name || 'Customer', phoneFmt(p.user?.phone)) },
+        { label: 'UTR', hideSm: true, render: (p) => p.utr || '-' },
+        { label: 'Sent', hideSm: true, render: (p) => ago(p.utr_submitted_at || p.created_at) },
+        { label: 'Status', render: (p) => badge(WALLET_PAY_STATUS[p.status]) },
+      ],
+      onRow: (p, reload) => openPayment(p, reload),
+    }).el);
+  };
+
+  function openPayment(p, reload) {
+    const amount = h('input', { class: 'input', type: 'number', step: '0.01', placeholder: `Type ${p.amount} to approve` });
+    const done = p.status === 'succeeded' || p.status === 'failed';
+    const approve = h('button', { class: 'btn success', onclick: async (e) => {
+      const out = await act(e.currentTarget, () => api('POST', `/payments/${p.id}/approve`, { amount: Number(amount.value) }), 'Approved. Wallet credited.');
+      if (out) { closeDrawer(); reload?.(); refreshCounts(); }
+    } }, 'Approve & add to wallet');
+    const reject = h('button', { class: 'btn danger', onclick: async (e) => {
+      const r = await modal({ title: 'Reject this payment?', text: 'The customer is told it could not be verified.', confirm: 'Reject', danger: true,
+        fields: [{ name: 'reason', label: 'Reason (shown to the customer)', max: 200 }] });
+      if (r && await act(e.currentTarget, () => api('POST', `/payments/${p.id}/reject`, { reason: r.reason }), 'Rejected.')) { closeDrawer(); reload?.(); refreshCounts(); }
+    } }, 'Reject');
+    drawer({
+      title: money(p.amount), subtitle: `${p.reference} · ${dateTime(p.created_at)}`,
+      head: h('div', { class: 'thumb', style: 'width:46px;height:46px' }, icon('wallet')),
+      body: [
+        h('div', { class: 'chips' }, badge(WALLET_PAY_STATUS[p.status])),
+        h('div', { class: 'row' }, h('div', { class: 'avatar' }, initials(p.user?.full_name)),
+          h('div', { class: 'grow' }, h('b', {}, p.user?.full_name || 'Customer'), h('small', {}, phoneFmt(p.user?.phone)))),
+        h('div', {}, h('p', { class: 'section-title' }, 'UTR (bank reference)'), h('div', { class: 'note-box' }, p.utr || 'Not sent yet')),
+        p.failure_reason ? h('div', {}, h('p', { class: 'section-title' }, 'Reason'), h('div', { class: 'note-box' }, p.failure_reason)) : null,
+        !done && p.utr ? h('div', { class: 'note-box' }, `Open your bank / UPI app and find a credit of ${money(p.amount)} with this UTR. Only approve if both match.`) : null,
+        !done && p.utr ? h('label', { class: 'field' }, 'Amount you received (₹)', amount) : null,
+      ],
+      foot: done ? null : [p.utr ? approve : null, reject],
+    });
+  }
 
   // ---------------------------------------------------------------- support
   PAGES.tickets = (root) => {
