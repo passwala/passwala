@@ -8,13 +8,15 @@ import {
 import { requireUser } from '../middleware/auth.js';
 import { env } from '../config/env.js';
 import { mailConfigured } from '../services/mailer.js';
+import { whatsappConfig } from '../services/whatsapp.js';
 
 const router = express.Router();
 router.get('/health', handle(async (req, res) => {
   check(await db.from('app_categories').select('id').limit(1));
   // Which way email codes go (no secrets): 'supabase', 'server' or 'off'.
   const emailCodes = env.emailCodesVia === 'supabase' ? 'supabase' : (mailConfigured() ? 'server' : 'off');
-  res.json({ success: true, status: 'ok', emailCodes });
+  // Which WhatsApp provider is really in use (no secrets): 'mock' means OTPs are NOT sent.
+  res.json({ success: true, status: 'ok', emailCodes, whatsapp: (await whatsappConfig()).provider });
 }));
 
 export default router;

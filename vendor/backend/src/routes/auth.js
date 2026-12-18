@@ -100,7 +100,7 @@ router.post('/auth/send-otp', otpSendLimiter, handle(async (req, res) => {
   // Sign-up details are checked before the OTP goes out, so a typo does not waste it.
   if (purpose === 'register' && req.body?.registration) await readRegistration(req.body.registration);
 
-  const code = crypto.randomInt(100000, 1000000).toString();
+  const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_vendor_otp_issue', {
     p_phone: phone, p_hash: hashOtp(phone, code), p_ttl_seconds: OTP_TTL_SECONDS,
     p_resend_seconds: OTP_RESEND_SECONDS, p_max_per_hour: OTP_MAX_PER_HOUR,

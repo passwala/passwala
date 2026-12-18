@@ -277,12 +277,14 @@ async function userByPhone(phone) {
 
 // Shows a masked name so the sender can confirm the right person before paying.
 router.get('/wallet/lookup', requireUser, lookupLimiter, handle(async (req, res) => {
+  if (env.otpTestCode) fail(403, 'Send money is switched off while OTP test mode is on.');
   const user = await userByPhone(req.query.phone);
   if (user.id === req.user.id) fail(400, 'You cannot send money to yourself.');
   res.json({ success: true, receiver: { name: maskName(user.full_name), phone: `******${user.phone.slice(-4)}` } });
 }));
 
 router.post('/wallet/transfer', requireUser, transferLimiter, handle(async (req, res) => {
+  if (env.otpTestCode) fail(403, 'Send money is switched off while OTP test mode is on.');
   const amount = cleanAmount(req.body?.amount, 1, LIMITS.maxTransfer);
   const receiver = await userByPhone(req.body?.phone);
   if (receiver.id === req.user.id) fail(400, 'You cannot send money to yourself.');

@@ -177,7 +177,7 @@ async function newPhone(req) {
 
 router.post('/me/phone/send-otp', requireUser, otpSendLimiter, handle(async (req, res) => {
   const phone = await newPhone(req);
-  const code = crypto.randomInt(100000, 1000000).toString();
+  const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_otp_issue', {
     p_phone: phone, p_hash: hashOtp(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
     p_resend_seconds: 60, p_max_per_hour: 5,
@@ -239,7 +239,7 @@ router.post('/me/delete/send-code', requireUser, otpSendLimiter, handle(async (r
 
   if (channel.via === 'whatsapp') {
     const phone = req.user.phone;
-    const code = crypto.randomInt(100000, 1000000).toString();
+    const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
     const { data: status, error } = await db.rpc('app_otp_issue', {
       p_phone: phone, p_hash: deleteOtpHash(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
       p_resend_seconds: 60, p_max_per_hour: 5,
@@ -339,7 +339,7 @@ router.post('/web/delete/send-code', otpSendLimiter, handle(async (req, res) => 
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
   const user = check(await db.from('app_users').select('id').eq('phone', phone).maybeSingle());
   if (!user) return res.json({ success: true, message: WEB_DELETE_SENT });
-  const code = crypto.randomInt(100000, 1000000).toString();
+  const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_otp_issue', {
     p_phone: phone, p_hash: deleteOtpHash(phone, code), p_ttl_seconds: PHONE_OTP_TTL_SECONDS,
     p_resend_seconds: 60, p_max_per_hour: 5,

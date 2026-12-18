@@ -79,9 +79,10 @@ router.post('/auth/login', loginLimiter, handle(async (req, res) => {
   // Second step: a code on WhatsApp, when login code numbers are set.
   const security = await securitySettings();
   const provider = (await whatsappConfig()).provider;
-  if (!loginCodeActive(security, provider, env.isProduction)) return res.json(await openSession(req, admin));
+  // Test mode still asks for the (fixed) code, even if no WhatsApp provider is set.
+  if (!loginCodeActive(security, env.otpTestCode ? 'test' : provider, env.isProduction)) return res.json(await openSession(req, admin));
 
-  const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+  const code = env.otpTestCode || String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
   const id = crypto.randomUUID();
   check(await db.from('app_admin_login_codes').insert({
     id,
@@ -100,7 +101,7 @@ router.post('/auth/login', loginLimiter, handle(async (req, res) => {
     }
   }
   if (!sentTo.length) fail(502, 'Could not send the login code on WhatsApp. Try again in a minute.');
-  const mock = !env.isProduction && provider === 'mock';
+  const mock = !env.isProduction && provider === 'mock' && !env.otpTestCode;
   res.json({ success: true, needCode: true, challengeId: id, sentTo, ...(mock ? { devCode: code } : {}) });
 }));
 

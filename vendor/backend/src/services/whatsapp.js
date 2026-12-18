@@ -175,6 +175,8 @@ async function deliver(cfg, phone, text, otp) {
 
 /** Sends a login OTP. */
 export async function sendOtp(phone, otp, brand = OTP_BRAND) {
+  // Test mode (OTP_TEST_MODE=true): the code is fixed, so there is nothing to send.
+  if (process.env.OTP_TEST_MODE === 'true') return { provider: 'mock' };
   const text = `${otp} is your ${brand} OTP. Valid for 5 minutes. Do not share it with anyone.`;
   return deliver(await whatsappConfig(), phone, text, otp);
 }

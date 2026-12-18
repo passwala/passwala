@@ -11,6 +11,9 @@ services:
     startCommand: npm start
     healthCheckPath: /api/app/health
     envVars:
+      # TEST ONLY: every OTP is 666666 and none are sent. REMOVE before real users.
+      - key: OTP_TEST_MODE
+        value: "true"
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL
@@ -72,6 +75,9 @@ services:
     startCommand: npm start
     healthCheckPath: /api/vendor/health
     envVars:
+      # TEST ONLY: every OTP is 666666 and none are sent. REMOVE before real users.
+      - key: OTP_TEST_MODE
+        value: "true"
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL
@@ -105,6 +111,9 @@ services:
     startCommand: npm start
     healthCheckPath: /api/admin/health
     envVars:
+      # TEST ONLY: every OTP is 666666 and none are sent. REMOVE before real users.
+      - key: OTP_TEST_MODE
+        value: "true"
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL

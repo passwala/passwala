@@ -69,7 +69,7 @@ router.post('/auth/send-otp', otpSendLimiter, handle(async (req, res) => {
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
   await checkPurpose(phone, otpPurpose(req.body), signupEmail(req.body));
 
-  const code = crypto.randomInt(100000, 1000000).toString();
+  const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_otp_issue', {
     p_phone: phone, p_hash: hashOtp(phone, code), p_ttl_seconds: OTP_TTL_SECONDS,
     p_resend_seconds: OTP_RESEND_SECONDS, p_max_per_hour: OTP_MAX_PER_HOUR,

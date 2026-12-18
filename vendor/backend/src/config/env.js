@@ -20,6 +20,10 @@ const real = (v) => (v && !/your-project-id|x{8,}/.test(v) ? v : undefined);
 
 export const env = {
   isProduction,
+  // TEST ONLY: when OTP_TEST_MODE=true every login OTP is 666666 and nothing is
+  // sent. Anyone who knows a phone number can then log in as that user, so turn
+  // it off (remove the variable) before real customers use the apps.
+  otpTestCode: process.env.OTP_TEST_MODE === 'true' ? '666666' : '',
   port: Number(process.env.PORT) || 5060,
   supabaseUrl: real(process.env.SUPABASE_URL),
   supabaseSecretKey: real(process.env.SUPABASE_SECRET_KEY),
@@ -48,4 +52,8 @@ if (!env.supabaseUrl || !env.supabaseSecretKey) {
 }
 if (env.supabaseSecretKey?.startsWith('sb_publishable_')) {
   console.error('❌ SUPABASE_SECRET_KEY is a publishable (public) key. Use the sb_secret_... key.');
+}
+
+if (env.otpTestCode) {
+  console.warn('⚠️  OTP_TEST_MODE is ON: every OTP is 666666 and none are sent. Not for real users.');
 }
