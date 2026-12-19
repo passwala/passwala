@@ -1,0 +1,102 @@
+name: iOS test (build + launch in simulator)
+
+# Runs on every push that touches the apps, on a Mac in the cloud, so iOS can be
+# tested without owning an iPhone or a Mac. It builds both apps for the iOS
+# simulator, opens each one, takes a screenshot and checks it did not crash.
+# Failure messages are written as annotations (visible on the run page / API).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'passwala/**'
+      - 'vendor/**'
+      - '.github/workflows/ios-test.yml'
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: ${{ matrix.name }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Passwala (customer)
+            dir: passwala
+            bundle: com.passwala.passwala
+            defines: --dart-define=API_BASE_URL=https://passwala-app-api.onrender.com
+          - name: Passwala Business (vendor)
+            dir: vendor
+            bundle: com.passwala.passwalaVendor
+            defines: --dart-define=VENDOR_API_URL=https://passwala-vendor-api.onrender.com/api/vendor
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        shell: bash
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Analyze
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee analyze.log || {
+            echo "::error title=flutter analyze failed (${{ matrix.dir }})::$(tail -n 25 analyze.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+
+      - name: Pods
+        shell: bash
+        working-directory: ${{ matrix.dir }}/ios
+        run: |
+          set -o pipefail
+          pod install --repo-update 2>&1 | tee ../pods.log || {
+            echo "::error title=pod install failed (${{ matrix.dir }})::$(tail -n 30 ../pods.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+
+      - name: Build for iOS simulator
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build ios --simulator --debug ${{ matrix.defines }} 2>&1 | tee build.log || {
+            echo "::error title=iOS build failed (${{ matrix.dir }})::$(tail -n 40 build.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+
+      - name: Open the app in the simulator and check it stays running
+        shell: bash
+        run: |
+          set -o pipefail
+          APP=$(ls -d build/ios/iphonesimulator/*.app | head -1)
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone (1[5-9]|[2-9][0-9])" | grep -v "Pro Max\|Plus" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          [ -n "$DEV" ] || DEV=$(xcrun simctl list devices available | grep iPhone | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "simulator: $DEV"
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" ${{ matrix.bundle }}
+          sleep 25
+          xcrun simctl io "$DEV" screenshot "$GITHUB_WORKSPACE/${{ matrix.dir }}/launch.png"
+          if xcrun simctl spawn "$DEV" launchctl list | grep -q "${{ matrix.bundle }}"; then
+            echo "::notice title=${{ matrix.dir }} iOS::App launched and was still running after 25 seconds."
+          else
+            LOG=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1)
+            echo "::error title=${{ matrix.dir }} crashed on launch::The app is not running 25 s after launch. ${LOG:-no crash report found}"
+            [ -n "$LOG" ] && head -c 3000 "$LOG"
+            exit 1
+          fi
+
+      - name: Save screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.dir }}-ios-launch
+          path: ${{ matrix.dir }}/launch.png
+          if-no-files-found: ignore
+          retention-days: 14
