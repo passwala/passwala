@@ -53,7 +53,7 @@ jobs:
         run: |
           set -o pipefail
           flutter analyze --no-fatal-infos 2>&1 | tee analyze.log || {
-            echo "::error title=flutter analyze failed (${{ matrix.dir }})::$(tail -n 25 analyze.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            echo "::error title=flutter analyze failed (${{ matrix.dir }})::$(tail -n 25 analyze.log | awk '{printf "%s%%0A", $0}')"; exit 1; }
 
       - name: Pods
         shell: bash
@@ -61,14 +61,14 @@ jobs:
         run: |
           set -o pipefail
           pod install --repo-update 2>&1 | tee ../pods.log || {
-            echo "::error title=pod install failed (${{ matrix.dir }})::$(tail -n 30 ../pods.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            echo "::error title=pod install failed (${{ matrix.dir }})::$(tail -n 30 ../pods.log | awk '{printf "%s%%0A", $0}')"; exit 1; }
 
       - name: Build for iOS simulator
         shell: bash
         run: |
           set -o pipefail
           flutter build ios --simulator --debug ${{ matrix.defines }} 2>&1 | tee build.log || {
-            echo "::error title=iOS build failed (${{ matrix.dir }})::$(tail -n 40 build.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            echo "::error title=iOS build failed (${{ matrix.dir }})::$(tail -n 40 build.log | awk '{printf "%s%%0A", $0}')"; exit 1; }
 
       - name: Open the app in the simulator and check it stays running
         shell: bash
@@ -103,11 +103,11 @@ jobs:
           STATUS=$?
           cat it.log
           if [ "$STATUS" -ne 0 ]; then
-            MSG=$(grep -v 'available)' it.log | cut -c1-260 | tail -n 70 | sed ':a;N;$!ba;s/\n/%0A/g')
+            MSG=$(grep -v 'available)' it.log | cut -c1-260 | tail -n 70 | awk '{printf "%s%%0A", $0}')
             echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$MSG"
             exit 1
           fi
-          RES=$(grep -E "^(location service|tel:)" it.log | sed ':a;N;$!ba;s/\n/ | /g')
+          RES=$(grep -E "^(location service|tel:)" it.log | awk '{printf "%s | ", $0}')
           echo "::notice title=${{ matrix.dir }} iOS phone features::All phone-feature tests passed. ${RES}"
 
       - name: Existing app tests (vendor)
@@ -116,7 +116,7 @@ jobs:
         run: |
           set -o pipefail
           flutter test 2>&1 | tee tests.log || {
-            echo "::error title=vendor tests failed::$(tail -n 40 tests.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            echo "::error title=vendor tests failed::$(tail -n 40 tests.log | awk '{printf "%s%%0A", $0}')"; exit 1; }
           echo "::notice title=vendor tests::$(tail -n 1 tests.log)"
 
       - name: Save screenshot
