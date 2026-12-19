@@ -217,6 +217,30 @@ class VendorTheme {
         thickness: 1,
         space: 1,
       ),
+      // ---- Shared look (same in the customer and vendor apps): clean white,
+      // soft borders, rounded 16 px cards, orange pill actions.
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white,
+        selectedColor: VendorColors.primaryOrange.withValues(alpha: 0.12),
+        side: const BorderSide(color: VendorColors.border),
+        shape: const StadiumBorder(),
+        labelStyle: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.primaryText),
+        secondaryLabelStyle: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: VendorColors.primaryOrange),
+        checkmarkColor: VendorColors.primaryOrange,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: false,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titleTextStyle: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: VendorColors.primaryText),
+      ),
     );
   }
 }
