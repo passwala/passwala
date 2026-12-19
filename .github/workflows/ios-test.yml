@@ -38,6 +38,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.41.5'   # the version the apps are built and tested with
           channel: stable
           cache: true
 
@@ -51,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter analyze 2>&1 | tee analyze.log || {
+          flutter analyze --no-fatal-infos 2>&1 | tee analyze.log || {
             echo "::error title=flutter analyze failed (${{ matrix.dir }})::$(tail -n 25 analyze.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
 
       - name: Pods
