@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -414,14 +415,19 @@ class _VendorServiceDashboardScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Client Appointments Queue',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.primaryText,
+                    Flexible(
+                      child: Text(
+                        'Client Appointments Queue',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: VendorColors.primaryText,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     TextButton(
                       onPressed: () {
                         Navigator.of(context)

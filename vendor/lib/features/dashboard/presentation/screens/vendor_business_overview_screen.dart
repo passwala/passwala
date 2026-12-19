@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -145,14 +146,17 @@ class _VendorBusinessOverviewScreenState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Profile Setup Progress',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: VendorColors.primaryText,
+                          Flexible(
+                            child: Text(
+                              'Profile Setup Progress',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: VendorColors.primaryText,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
+import '../../../../core/widgets/app_text_scale.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -119,32 +121,36 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Local Preview Banner
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: VendorColors.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VendorColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.cloud_off_rounded,
-                      size: 18,
-                      color: VendorColors.secondaryText,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Bookings go live once your business is verified.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11.5,
-                          color: VendorColors.secondaryText,
-                          height: 1.35,
+              // Notes like this are hidden on short screens / large fonts so the lists keep their room.
+              Visibility(
+                visible: !needsScroll(context, shorterThan: 720),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: VendorColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: VendorColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        size: 18,
+                        color: VendorColors.secondaryText,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Bookings go live once your business is verified.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            color: VendorColors.secondaryText,
+                            height: 1.35,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
@@ -157,7 +163,7 @@ class _VendorAppointmentsScreenState extends State<VendorAppointmentsScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.6,
+                mainAxisExtent: tileHeight(context, 112),
                 children: [
                   AppointmentSummaryCard(
                     title: 'Total Bookings',

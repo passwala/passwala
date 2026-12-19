@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_account.dart';
 import '../../../../core/state/vendor_sync.dart';
@@ -216,14 +217,19 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Order #${o.id}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.primaryText,
+                    Flexible(
+                      child: Text(
+                        'Order #${o.id}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: VendorColors.primaryText,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '₹${o.totalAmount.toStringAsFixed(2)}',
                       style: GoogleFonts.poppins(
@@ -314,14 +320,19 @@ class _VendorOrderHandoverScreenState extends State<VendorOrderHandoverScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${item.quantity}x ${item.productName}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: VendorColors.primaryText,
+                      Flexible(
+                        child: Text(
+                          '${item.quantity}x ${item.productName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: VendorColors.primaryText,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '₹${item.totalPrice.toStringAsFixed(2)}',
                         style: GoogleFonts.poppins(

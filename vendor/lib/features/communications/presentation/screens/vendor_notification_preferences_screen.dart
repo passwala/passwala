@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/services/notifier.dart';
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -45,6 +47,36 @@ class _VendorNotificationPreferencesScreenState
     _customerInquiries = s.customerInquiries;
     _reviewAlerts = s.reviewAlerts;
     _marketingTips = s.marketingTips;
+  }
+
+  Future<void> _askPermission() async {
+    final ok = await Notifier.instance.requestPermission();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(
+            ok
+                ? 'Notifications are on.'
+                : 'Notifications are blocked. Turn them on in phone Settings.',
+          ),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _sendTest() async {
+    final ok = await Notifier.instance.requestPermission();
+    if (!mounted) return;
+    if (!ok) {
+      _askPermission();
+      return;
+    }
+    await Notifier.instance.show(
+      tr('Notifications work'),
+      tr('You will see alerts like this for new orders.'),
+    );
   }
 
   void _savePreferences() {
@@ -158,6 +190,20 @@ class _VendorNotificationPreferencesScreenState
                   ),
                 ),
 
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _sendTest,
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: const Text('Send test notification'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: VendorColors.primaryOrange,
+                    side: const BorderSide(color: VendorColors.primaryOrange),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 18),
 
                 // Delivery Channels Section
@@ -213,7 +259,10 @@ class _VendorNotificationPreferencesScreenState
                         ),
                         value: _pushAlerts,
                         activeTrackColor: VendorColors.primaryOrange,
-                        onChanged: (val) => setState(() => _pushAlerts = val),
+                        onChanged: (val) {
+                          setState(() => _pushAlerts = val);
+                          if (val) _askPermission();
+                        },
                       ),
                       const Divider(
                         height: 1,

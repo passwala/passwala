@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/photo_picker.dart';
@@ -28,12 +29,14 @@ class BusinessLogoPlaceholder extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Business Logo / Store Emblem',
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: VendorColors.primaryText,
+            Flexible(
+              child: Text(
+                'Business Logo / Store Emblem',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.primaryText,
+                ),
               ),
             ),
             Text(

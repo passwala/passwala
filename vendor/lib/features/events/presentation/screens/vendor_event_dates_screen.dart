@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/api/vendor_api.dart';
@@ -33,7 +34,10 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
   @override
   void initState() {
     super.initState();
-    _type = (VendorSync.instance.eventExtras[widget.eventId]?['eventType'] as String?) ?? 'single';
+    _type =
+        (VendorSync.instance.eventExtras[widget.eventId]?['eventType']
+            as String?) ??
+        'single';
     _dates = VendorEventStore.instance.datesFor(widget.eventId)
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   }
@@ -64,13 +68,21 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
     final place = await _askVenueCity();
     if (place == null || !mounted) return;
     setState(() {
-      _dates.add(VendorEventDate(
-        id: 'D-${DateTime.now().millisecondsSinceEpoch}',
-        eventId: widget.eventId,
-        startsAt: DateTime(day.year, day.month, day.day, time.hour, time.minute),
-        venue: place.$1,
-        city: place.$2,
-      ));
+      _dates.add(
+        VendorEventDate(
+          id: 'D-${DateTime.now().millisecondsSinceEpoch}',
+          eventId: widget.eventId,
+          startsAt: DateTime(
+            day.year,
+            day.month,
+            day.day,
+            time.hour,
+            time.minute,
+          ),
+          venue: place.$1,
+          city: place.$2,
+        ),
+      );
       _dates.sort((a, b) => a.startsAt.compareTo(b.startsAt));
     });
   }
@@ -82,16 +94,28 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
     return showDialog<(String, String)>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Venue and city', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Venue and city',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: venueCtrl, decoration: const InputDecoration(labelText: 'Venue')),
-            TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: 'City')),
+            TextField(
+              controller: venueCtrl,
+              decoration: const InputDecoration(labelText: 'Venue'),
+            ),
+            TextField(
+              controller: cityCtrl,
+              decoration: const InputDecoration(labelText: 'City'),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               final venue = venueCtrl.text.trim();
@@ -133,7 +157,10 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
     final multi = _type != 'single';
     return Scaffold(
       appBar: AppBar(
-        title: Text('Event Type & Dates', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+        title: Text(
+          'Event Type & Dates',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        ),
       ),
       body: AppBackground(
         showAmbientGlow: false,
@@ -141,7 +168,14 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: ListView(
             children: [
-              Text('Event type', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: VendorColors.secondaryText)),
+              Text(
+                'Event type',
+                style: GoogleFonts.poppins(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.secondaryText,
+                ),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -149,7 +183,10 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
                 children: [
                   for (final e in _types.entries)
                     ChoiceChip(
-                      label: Text(e.value, style: GoogleFonts.poppins(fontSize: 12.5)),
+                      label: Text(
+                        e.value,
+                        style: GoogleFonts.poppins(fontSize: 12.5),
+                      ),
                       selected: _type == e.key,
                       onSelected: (_) => setState(() => _type = e.key),
                     ),
@@ -159,10 +196,19 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
               if (!multi)
                 Text(
                   'A single event uses the start time and city from the event form. Choose "Multiple days" or "Tour" to add dates.',
-                  style: GoogleFonts.poppins(fontSize: 12.5, color: VendorColors.secondaryText),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.5,
+                    color: VendorColors.secondaryText,
+                  ),
                 )
               else ...[
-                Text('Dates (${_dates.length})', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700)),
+                Text(
+                  'Dates (${_dates.length})',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 for (final d in _dates)
                   Container(
@@ -179,8 +225,20 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(_fmt(d.startsAt), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
-                              Text('${d.venue}, ${d.city}', style: GoogleFonts.poppins(fontSize: 12, color: VendorColors.secondaryText)),
+                              Text(
+                                _fmt(d.startsAt),
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${d.venue}, ${d.city}',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: VendorColors.secondaryText,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -195,7 +253,10 @@ class _VendorEventDatesScreenState extends State<VendorEventDatesScreen> {
                 TextButton.icon(
                   onPressed: _addDate,
                   icon: const Icon(Icons.add_rounded),
-                  label: Text('Add date', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                  label: Text(
+                    'Add date',
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
               const SizedBox(height: 24),

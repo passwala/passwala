@@ -1,5 +1,6 @@
 package com.passwala.passwala_vendor
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// local_auth (fingerprint / face) needs a FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

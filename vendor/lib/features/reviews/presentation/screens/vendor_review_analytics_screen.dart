@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -222,14 +223,17 @@ class _VendorReviewAnalyticsScreenState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  replied.toString(),
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: VendorColors.success,
+                                Flexible(
+                                  child: Text(
+                                    replied.toString(),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      color: VendorColors.success,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 const Icon(
                                   Icons.check_circle_outline_rounded,
                                   size: 18,
@@ -273,14 +277,17 @@ class _VendorReviewAnalyticsScreenState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  pending.toString(),
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: VendorColors.warning,
+                                Flexible(
+                                  child: Text(
+                                    pending.toString(),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      color: VendorColors.warning,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 const Icon(
                                   Icons.hourglass_top_rounded,
                                   size: 18,

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../i18n/app_i18n.dart';
 import '../../features/vendor_registration/data/city_centres.dart';
 
 import '../../features/account/data/vendor_account_store.dart';

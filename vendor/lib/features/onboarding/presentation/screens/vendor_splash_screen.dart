@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/awning.dart';
 import '../../../../core/widgets/shop_mark_glyph.dart';

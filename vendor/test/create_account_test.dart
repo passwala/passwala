@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:passwala_vendor/core/api/vendor_api.dart';
 import 'package:passwala_vendor/core/state/vendor_session.dart';
+import 'package:passwala_vendor/core/state/vendor_sync.dart';
 import 'package:passwala_vendor/core/theme/vendor_theme.dart';
 import 'package:passwala_vendor/core/utils/id_validators.dart';
 import 'package:passwala_vendor/core/widgets/vendor_category_card.dart';
@@ -256,6 +257,8 @@ void main() {
       // Today's numbers come from the server.
       expect(find.text('₹450'), findsOneWidget);
 
+      // The dashboard watches for new orders on a timer; stop it.
+      VendorSync.instance.reset();
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 70));
     },

@@ -110,6 +110,13 @@ class VendorCommunicationStore extends ChangeNotifier {
     }
   }
 
+  /// Adds a real notification (new order, booking...) to the top of the list.
+  void addNotification(VendorNotificationItem item) {
+    if (_notifications.any((n) => n.id == item.id)) return;
+    _notifications.insert(0, item);
+    notifyListeners();
+  }
+
   void markNotificationRead(String id) {
     final index = _notifications.indexWhere((n) => n.id == id);
     if (index != -1) {

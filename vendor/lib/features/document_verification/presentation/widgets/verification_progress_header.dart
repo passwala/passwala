@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 
@@ -38,15 +39,20 @@ class VerificationProgressHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'VERIFICATION • STEP $currentStep OF $totalSteps: ${_getStepLabel(currentStep).toUpperCase()}',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: VendorColors.primaryOrange,
+            Flexible(
+              child: Text(
+                'VERIFICATION • STEP $currentStep OF $totalSteps: ${_getStepLabel(currentStep).toUpperCase()}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: VendorColors.primaryOrange,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${(progress * 100).toInt()}%',
               style: GoogleFonts.poppins(

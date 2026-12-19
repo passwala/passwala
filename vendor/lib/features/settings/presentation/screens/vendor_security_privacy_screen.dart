@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/api/vendor_api.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/services/biometric_service.dart';
 import '../../data/vendor_settings_store.dart';
 import '../widgets/settings_group_card.dart';
 
@@ -36,6 +38,34 @@ class _VendorSecurityPrivacyScreenState
 
   void _onSettingsChanged() {
     if (mounted) setState(() {});
+  }
+
+  Future<void> _setBiometric(bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (on) {
+      final bio = BiometricService.instance;
+      if (!await bio.isAvailable()) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              tr('Set up a fingerprint, face or screen lock in your phone Settings first.'),
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+      // Prove it works before turning it on, so nobody gets locked out.
+      final ok = await bio.authenticate(tr('Confirm to turn on app lock'));
+      if (!ok) return;
+    }
+    _settingsStore.toggleBiometrics(on);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(tr(on ? 'App lock is on.' : 'App lock is off.')),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _showChangePasswordModal() {
@@ -429,7 +459,7 @@ class _VendorSecurityPrivacyScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Security preferences in this view are UI placeholders. Backend authentication & biometric keys operate on production deployment.',
+                          'App lock uses your phone fingerprint, face or screen lock. It asks every time the app opens or returns after a while.',
                           style: GoogleFonts.poppins(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
@@ -484,9 +514,7 @@ class _VendorSecurityPrivacyScreenState
                     SwitchListTile.adaptive(
                       value: security.biometricLoginEnabled,
                       activeTrackColor: VendorColors.primaryOrange,
-                      onChanged: (val) {
-                        _settingsStore.toggleBiometrics(val);
-                      },
+                      onChanged: _setBiometric,
                       secondary: Container(
                         width: 36,
                         height: 36,
@@ -509,7 +537,7 @@ class _VendorSecurityPrivacyScreenState
                         ),
                       ),
                       subtitle: Text(
-                        'Fingerprint / Face unlock preference',
+                        'Ask for fingerprint, face or screen lock when the app opens',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: VendorColors.secondaryText,

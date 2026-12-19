@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import '../../../../core/widgets/awning.dart';
 import '../../../../core/widgets/shop_mark_glyph.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -659,10 +660,16 @@ class _DashboardHeader extends StatelessWidget {
                         shadow: false,
                       ),
                       const SizedBox(width: 10),
-                      const PasswalaWordmark(
-                        fontSize: 17,
-                        onOrange: true,
-                        stacked: false,
+                      const Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: PasswalaWordmark(
+                            fontSize: 17,
+                            onOrange: true,
+                            stacked: false,
+                          ),
+                        ),
                       ),
                       const Spacer(),
                       _HeaderButton(

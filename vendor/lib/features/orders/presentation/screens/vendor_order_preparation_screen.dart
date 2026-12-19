@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_account.dart';
 import '../../../../core/state/vendor_sync.dart';
@@ -240,14 +241,19 @@ class _VendorOrderPreparationScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Preparation Checklist',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: VendorColors.primaryText,
+              Flexible(
+                child: Text(
+                  'Preparation Checklist',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: VendorColors.primaryText,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '$preparedCount / $totalCount Items Packed',
                 style: GoogleFonts.poppins(

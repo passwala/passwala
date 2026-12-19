@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show Directionality;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -78,6 +79,6 @@ void main() {
     app.main();
     await tester.pump(const Duration(seconds: 4));
     expect(tester.takeException(), isNull);
-    expect(find.byType(Object), findsWidgets);
+    expect(find.byType(Directionality), findsWidgets); // something was drawn
   });
 }

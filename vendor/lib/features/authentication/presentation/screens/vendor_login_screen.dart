@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../widgets/vendor_auth_header.dart';
@@ -364,12 +365,16 @@ class _VendorLoginScreenState extends State<VendorLoginScreen> {
                           color: VendorColors.primaryText,
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          'Continue with Phone Number',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: VendorColors.primaryText,
+                        Flexible(
+                          child: Text(
+                            'Continue with Phone Number',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: VendorColors.primaryText,
+                            ),
                           ),
                         ),
                       ],

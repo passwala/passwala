@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -292,14 +293,19 @@ class _VendorReviewReplyScreenState extends State<VendorReviewReplyScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Your Public Response *',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: VendorColors.primaryText,
+                      Flexible(
+                        child: Text(
+                          'Your Public Response *',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: VendorColors.primaryText,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '${_replyController.text.length} / $_maxChars',
                         style: GoogleFonts.poppins(

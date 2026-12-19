@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_sync.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -420,14 +421,19 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Store Orders',
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: VendorColors.primaryText,
+                    Flexible(
+                      child: Text(
+                        'Store Orders',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: VendorColors.primaryText,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () {
                         Navigator.of(context).push(
@@ -619,21 +625,28 @@ class _VendorShopDashboardScreenState extends State<VendorShopDashboardScreen> {
       children: [
         Icon(icon, size: 18, color: VendorColors.primaryOrange),
         const SizedBox(width: 10),
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: VendorColors.secondaryText,
+        Flexible(
+          flex: 3,
+          child: Text(
+            label,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: VendorColors.secondaryText,
+            ),
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: VendorColors.primaryText,
+        const SizedBox(width: 8),
+        Flexible(
+          flex: 4,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: VendorColors.primaryText,
+            ),
           ),
         ),
       ],

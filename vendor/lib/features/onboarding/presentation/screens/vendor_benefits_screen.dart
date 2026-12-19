@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/onboarding_page.dart';
@@ -64,8 +65,14 @@ class VendorBenefitsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           for (var r = 0; r < 2; r++) ...[
+            // Taller when the font is bigger, so the text always fits.
             SizedBox(
-              height: 168,
+              height:
+                  168 *
+                      MediaQuery.textScalerOf(
+                        context,
+                      ).scale(1).clamp(1.0, 1.25) +
+                  8,
               child: Row(
                 children: [
                   Expanded(child: _BenefitTile(item: _items[r * 2])),

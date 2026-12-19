@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../data/models/vendor_service_draft.dart';
@@ -26,14 +27,19 @@ class ServicePreviewCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                service.categoryName,
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.secondaryText,
+              Flexible(
+                child: Text(
+                  service.categoryName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               ServiceDraftStatusBadge(status: service.draftStatus),
             ],
           ),

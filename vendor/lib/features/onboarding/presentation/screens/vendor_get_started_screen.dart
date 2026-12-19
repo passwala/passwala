@@ -1,6 +1,6 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
+import '../../../../core/widgets/app_text_scale.dart';
 import '../../../../core/widgets/awning.dart';
 import '../../../../core/widgets/shop_mark_glyph.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,8 +25,8 @@ class VendorGetStartedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     final type = VendorSession.instance.type;
-    final compactIos =
-        !kIsWeb && Platform.isIOS && MediaQuery.sizeOf(context).height < 640;
+    // A short screen or a bigger font (any phone): scroll instead of overflowing.
+    final compactIos = needsScroll(context);
 
     final hero = ClipPath(
       clipper: const ScallopClipper(scallop: 44, depth: 16),
@@ -45,10 +45,7 @@ class VendorGetStartedScreen extends StatelessWidget {
             Positioned(
               right: -60,
               top: top - 20,
-              child: Opacity(
-                opacity: 0.10,
-                child: ShopMarkGlyph(size: 230),
-              ),
+              child: Opacity(opacity: 0.10, child: ShopMarkGlyph(size: 230)),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(24, top + 16, 24, 38),

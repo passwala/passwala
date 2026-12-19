@@ -1,6 +1,6 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
+import '../../../../core/widgets/app_text_scale.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/state/vendor_session.dart';
 import '../../../../core/theme/vendor_colors.dart';
@@ -58,11 +58,11 @@ class _VendorWelcomeScreenState extends State<VendorWelcomeScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final compactIos =
-                  !kIsWeb && Platform.isIOS && constraints.maxHeight < 620;
+                  needsScroll(context, shorterThan: 640) ||
+                  constraints.maxHeight < 620;
               final content = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize:
-                    compactIos ? MainAxisSize.min : MainAxisSize.max,
+                mainAxisSize: compactIos ? MainAxisSize.min : MainAxisSize.max,
                 children: [
                   const SizedBox(height: 18),
                   const Row(

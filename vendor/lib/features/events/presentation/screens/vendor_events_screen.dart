@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
+import '../../../../core/widgets/app_text_scale.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -251,31 +253,35 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Local Draft Banner
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: VendorColors.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VendorColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.festival_outlined,
-                      size: 18,
-                      color: VendorColors.secondaryText,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Ticket sales start once your account is approved.',
-                        style: GoogleFonts.poppins(
-                          fontSize: 11.5,
-                          color: VendorColors.secondaryText,
+              // Notes like this are hidden on short screens / large fonts so the lists keep their room.
+              Visibility(
+                visible: !needsScroll(context, shorterThan: 720),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: VendorColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: VendorColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.festival_outlined,
+                        size: 18,
+                        color: VendorColors.secondaryText,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Ticket sales start once your account is approved.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            color: VendorColors.secondaryText,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
@@ -288,7 +294,7 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.6,
+                mainAxisExtent: tileHeight(context, 112),
                 children: [
                   _buildSummaryTile(
                     title: 'Total Events',
@@ -556,14 +562,19 @@ class _VendorEventsScreenState extends State<VendorEventsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.secondaryText,
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: VendorColors.secondaryText,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(

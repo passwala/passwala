@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/vendor_colors.dart';
 
@@ -123,13 +124,17 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                           Icon(widget.icon, size: 20, color: textColor),
                           const SizedBox(width: 8),
                         ],
-                        Text(
-                          widget.text,
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                            color: textColor,
+                        Flexible(
+                          child: Text(
+                            widget.text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              color: textColor,
+                            ),
                           ),
                         ),
                       ],

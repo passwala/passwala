@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../product_catalog/data/models/vendor_product_draft.dart';
@@ -98,16 +99,21 @@ class StockAlertCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                product.isStockConfigured
-                    ? 'Current: ${product.stockQuantity} ${product.unit.label}'
-                    : 'Initial Stock: Not Configured',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: VendorColors.primaryText,
+              Flexible(
+                child: Text(
+                  product.isStockConfigured
+                      ? 'Current: ${product.stockQuantity} ${product.unit.label}'
+                      : 'Initial Stock: Not Configured',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: VendorColors.primaryText,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: onAdjust,
                 icon: const Icon(Icons.edit_note_rounded, size: 16),

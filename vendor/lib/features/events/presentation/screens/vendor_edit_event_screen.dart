@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/api/vendor_api.dart';
 import '../../../../core/state/vendor_account.dart';
@@ -427,14 +428,19 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Event Status',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: VendorColors.primaryText,
+                        Flexible(
+                          child: Text(
+                            'Event Status',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: VendorColors.primaryText,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         DropdownButtonHideUnderline(
                           child: DropdownButton<EventDraftStatus>(
                             value: _status,
@@ -769,14 +775,19 @@ class _VendorEditEventScreenState extends State<VendorEditEventScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: VendorColors.primaryText,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: VendorColors.primaryText,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Icon(icon, size: 16, color: VendorColors.primaryOrange),
           ],
         ),

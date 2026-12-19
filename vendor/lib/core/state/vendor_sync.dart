@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../i18n/app_i18n.dart';
+import '../services/notifier.dart';
+import '../../features/communications/data/models/vendor_notification.dart';
+import '../../features/communications/data/vendor_communication_store.dart';
 
 import '../../features/appointments/data/models/vendor_appointment_draft.dart';
 import '../../features/appointments/data/vendor_appointment_store.dart';
 import '../../features/attendees/data/vendor_attendee_store.dart';
 import '../../features/account/data/vendor_account_store.dart';
-import '../../features/communications/data/vendor_communication_store.dart';
 import '../../features/finance/data/models/vendor_transaction.dart';
 import '../../features/finance/data/vendor_finance_store.dart';
 import '../../features/offers/data/vendor_offer_store.dart';
@@ -42,7 +46,91 @@ class VendorSync extends ChangeNotifier {
   void _onSessionChanged() {
     final loggedIn = _api.isLoggedIn;
     if (_wasLoggedIn && !loggedIn) reset();
+    if (loggedIn && !_wasLoggedIn) _startWatching();
+    if (!loggedIn) _stopWatching();
     _wasLoggedIn = loggedIn;
+  }
+
+  // ------------------------------------------------- new order alerts
+  Timer? _watch;
+  final Set<String> _knownOrderIds = {};
+  bool _ordersSeeded = false;
+
+  /// Checks for new orders / bookings / ticket sales every 30 seconds and
+  /// raises a phone notification for each new one.
+  void _startWatching() {
+    _watch?.cancel();
+    _watch = Timer.periodic(const Duration(seconds: 30), (_) => _checkNew());
+    Notifier.instance.requestPermission();
+  }
+
+  void _stopWatching() {
+    _watch?.cancel();
+    _watch = null;
+    _knownOrderIds.clear();
+    _ordersSeeded = false;
+  }
+
+  Future<void> _checkNew() async {
+    if (!_api.isLoggedIn || loading) return;
+    try {
+      final rows = await _api.orders();
+      _applyOrders(rows);
+      notifyListeners();
+      _loadStats().then((_) => notifyListeners()).ignore();
+    } catch (_) {}
+  }
+
+  /// Compares the latest rows with the ones already seen. The first load only
+  /// remembers them, so old orders never ring when the app opens.
+  void _announceNew(List<Map<String, dynamic>> rows) {
+    final fresh = <Map<String, dynamic>>[];
+    for (final r in rows) {
+      final id = '${r['id']}';
+      if (_knownOrderIds.add(id) && _ordersSeeded) {
+        final status = '${r['status'] ?? 'pending'}';
+        if (status == 'pending' || status == 'new') fresh.add(r);
+      }
+    }
+    _ordersSeeded = true;
+    if (fresh.isEmpty) return;
+
+    final prefs = VendorCommunicationStore.instance.settings;
+    for (final r in fresh) {
+      final kind = '${r['kind']}';
+      final allowed = prefs.pushAlerts &&
+          switch (kind) {
+            'service' => prefs.appointmentReminders,
+            'event' => prefs.ticketSales,
+            _ => prefs.orderUpdates,
+          };
+      if (!allowed) continue;
+      final title = switch (kind) {
+        'service' => tr('New booking'),
+        'event' => tr('New ticket sale'),
+        _ => tr('New order'),
+      };
+      final total = _num(r['total']);
+      final body = [
+        _customerName(r),
+        if (total != null && total > 0) '₹${total.toStringAsFixed(0)}',
+        if ('${r['reference'] ?? ''}'.isNotEmpty) '${r['reference']}',
+      ].join(' · ');
+      Notifier.instance.show(title, body);
+      VendorCommunicationStore.instance.addNotification(
+        VendorNotificationItem(
+          id: 'N-${r['id']}',
+          category: switch (kind) {
+            'service' => NotificationCategory.appointments,
+            'event' => NotificationCategory.events,
+            _ => NotificationCategory.orders,
+          },
+          title: title,
+          body: body,
+          timestamp: DateTime.now(),
+        ),
+      );
+    }
   }
 
   /// The vendor's shop (the first one), as the server sends it.
@@ -81,6 +169,7 @@ class VendorSync extends ChangeNotifier {
     VendorOfferStore.instance.clear();
     VendorReviewStore.instance.clear();
     VendorCommunicationStore.instance.clear();
+    _stopWatching();
     VendorSettingsStore.instance.clear();
     VendorSupportStore.instance.clear();
     VendorTeamStore.instance.clear();
@@ -93,6 +182,7 @@ class VendorSync extends ChangeNotifier {
   /// [lastError].
   Future<void> loadAll() async {
     if (!_api.isLoggedIn || loading) return;
+    if (_watch == null) _startWatching();
     loading = true;
     lastError = null;
     notifyListeners();
@@ -237,6 +327,7 @@ class VendorSync extends ChangeNotifier {
   }
 
   void _applyOrders(List<Map<String, dynamic>> rows) {
+    _announceNew(rows);
     final shopOrders = <VendorOrder>[];
     final appointments = <VendorAppointmentDraft>[];
     final tickets = <VendorTicketOrder>[];

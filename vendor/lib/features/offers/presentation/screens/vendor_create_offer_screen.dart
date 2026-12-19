@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -274,16 +275,18 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                                           : VendorColors.secondaryText,
                                     ),
                                     const SizedBox(width: 10),
-                                    Text(
-                                      type.label,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 13.5,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? VendorColors.primaryText
-                                            : VendorColors.secondaryText,
+                                    Flexible(
+                                      child: Text(
+                                        type.label,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: isSelected
+                                              ? VendorColors.primaryText
+                                              : VendorColors.secondaryText,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -471,6 +474,7 @@ class _VendorCreateOfferScreenState extends State<VendorCreateOfferScreen> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<VendorCategoryType?>(
                     initialValue: _selectedCategory,
+                    isExpanded: true,
                     decoration: _inputDecoration(
                       hint: 'All Categories',
                       prefixIcon: Icons.category_outlined,

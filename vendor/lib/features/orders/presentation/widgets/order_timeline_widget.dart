@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../../../core/i18n/app_i18n.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/vendor_colors.dart';
 import '../../data/models/vendor_order.dart';
@@ -107,18 +108,23 @@ class OrderTimelineWidget extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      step['title'] as String,
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: isCurrent
-                            ? FontWeight.w700
-                            : (isDone ? FontWeight.w600 : FontWeight.w500),
-                        color: isDone
-                            ? VendorColors.primaryText
-                            : VendorColors.secondaryText,
+                    Flexible(
+                      child: Text(
+                        step['title'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: isCurrent
+                              ? FontWeight.w700
+                              : (isDone ? FontWeight.w600 : FontWeight.w500),
+                          color: isDone
+                              ? VendorColors.primaryText
+                              : VendorColors.secondaryText,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     if (isCurrent)
                       Container(
                         padding: const EdgeInsets.symmetric(

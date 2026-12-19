@@ -434,10 +434,8 @@ class VendorRegistrationDraft {
     this.licenceNumber,
     this.aadhaarLast4,
   }) : weeklySchedule = weeklySchedule ?? DaySchedule.defaultWeek(),
-       serviceLocalities =
-           serviceLocalities ?? [],
-       coveredCities =
-           coveredCities ?? [];
+       serviceLocalities = serviceLocalities ?? [],
+       coveredCities = coveredCities ?? [];
 
   String get fullAddress {
     final parts = [
