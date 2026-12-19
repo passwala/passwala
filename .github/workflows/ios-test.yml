@@ -96,11 +96,17 @@ jobs:
       - name: Phone-feature tests on the iOS simulator (storage, location, permissions, links, server, app start)
         shell: bash
         run: |
-          set -o pipefail
+          set +e
           DEV=$(xcrun simctl list devices booted | grep -E "Booted" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "simulator: $DEV"
-          flutter test integration_test/ios_smoke_test.dart -d "$DEV" 2>&1 | tee it.log || {
-            { echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$(grep -v 'available)' it.log | cut -c1-260 | tail -n 70 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          flutter test integration_test/ios_smoke_test.dart -d "$DEV" > it.log 2>&1
+          STATUS=$?
+          cat it.log
+          if [ "$STATUS" -ne 0 ]; then
+            MSG=$(grep -v 'available)' it.log | cut -c1-260 | tail -n 70 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$MSG"
+            exit 1
+          fi
           RES=$(grep -E "^(location service|tel:)" it.log | sed ':a;N;$!ba;s/\n/ | /g')
           echo "::notice title=${{ matrix.dir }} iOS phone features::All phone-feature tests passed. ${RES}"
 
