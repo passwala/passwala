@@ -93,6 +93,26 @@ jobs:
             exit 1
           fi
 
+      - name: Phone-feature tests on the iOS simulator (storage, location, permissions, links, server, app start)
+        shell: bash
+        run: |
+          set -o pipefail
+          DEV=$(xcrun simctl list devices booted | grep -E "Booted" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "simulator: $DEV"
+          flutter test integration_test/ios_smoke_test.dart -d "$DEV" 2>&1 | tee it.log || {
+            echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$(tail -n 45 it.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          RES=$(grep -E "^(location service|tel:)" it.log | sed ':a;N;$!ba;s/\n/ | /g')
+          echo "::notice title=${{ matrix.dir }} iOS phone features::All phone-feature tests passed. ${RES}"
+
+      - name: Existing app tests (vendor)
+        if: matrix.dir == 'vendor'
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test 2>&1 | tee tests.log || {
+            echo "::error title=vendor tests failed::$(tail -n 40 tests.log | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          echo "::notice title=vendor tests::$(tail -n 1 tests.log)"
+
       - name: Save screenshot
         if: always()
         uses: actions/upload-artifact@v4
