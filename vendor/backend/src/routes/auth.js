@@ -31,7 +31,7 @@ const PASSWORD_LOCK_MINUTES = 30;
 const router = express.Router();
 
 const findByPhone = async (phone) =>
-  check(await db.from('app_vendors').select('*').eq('phone', phone).maybeSingle());
+  check(await db.from('app_vendors').select('*').eq('phone', phone).is('owner_id', null).maybeSingle());
 
 /** Checks every sign-up field; returns the row to insert (without phone). */
 async function readRegistration(raw) {
@@ -48,7 +48,7 @@ async function readRegistration(raw) {
   };
   if (r.acceptedTerms !== true) fail(400, 'Please accept the terms to create an account.');
   if (row.email) {
-    const taken = check(await db.from('app_vendors').select('id').eq('email', row.email).maybeSingle());
+    const taken = check(await db.from('app_vendors').select('id').eq('email', row.email).is('owner_id', null).maybeSingle());
     if (taken) fail(409, 'This email is already used by another business account.');
   }
   return row;
@@ -164,7 +164,7 @@ router.post('/auth/login-email', otpVerifyLimiter, handle(async (req, res) => {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, 'Enter a valid email address.');
   if (!password) fail(400, 'Enter your password.');
 
-  const vendor = check(await db.from('app_vendors').select('*').eq('email', email).maybeSingle());
+  const vendor = check(await db.from('app_vendors').select('*').eq('email', email).is('owner_id', null).maybeSingle());
   if (!vendor) fail(404, 'No business account uses this email. Log in with your mobile number.');
   if (vendor.status !== 'active') fail(403, 'This business account is suspended. Please contact Passwala support.');
   if (!vendor.email_verified_at) fail(400, 'This email is not verified yet. Log in with your mobile number and verify it in Account.');

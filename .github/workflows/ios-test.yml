@@ -100,7 +100,7 @@ jobs:
           DEV=$(xcrun simctl list devices booted | grep -E "Booted" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "simulator: $DEV"
           flutter test integration_test/ios_smoke_test.dart -d "$DEV" 2>&1 | tee it.log || {
-            echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$( (L=$(grep -n '(failed)' it.log | head -1 | cut -d: -f1); S=$((L>70 ? L-70 : 1)); sed -n "${S},$((L+3))p" it.log | grep -v 'available)' | cut -c1-300) | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            { echo "::error title=iOS phone-feature tests failed (${{ matrix.dir }})::$(grep -v 'available)' it.log | cut -c1-260 | tail -n 70 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           RES=$(grep -E "^(location service|tel:)" it.log | sed ':a;N;$!ba;s/\n/ | /g')
           echo "::notice title=${{ matrix.dir }} iOS phone features::All phone-feature tests passed. ${RES}"
 

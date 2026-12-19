@@ -501,6 +501,49 @@ class VendorApi extends ChangeNotifier {
     return p;
   }
 
+  // ------------------------------------------------- several businesses
+  /// All businesses under this login (the first one and the added ones).
+  Future<List<VendorAccountInfo>> accounts() async {
+    final data = await _send('GET', '/accounts');
+    return _list(data['accounts']).map(VendorAccountInfo.fromJson).toList();
+  }
+
+  /// Adds another business (shop, service or event). Returns its id; switch to
+  /// it with [switchAccount]. It still needs its photo and a submit, then it
+  /// opens by admin approval or by itself after the waiting time.
+  Future<String> addBusiness({
+    required String vendorType,
+    required String businessName,
+    required String addressLine,
+    required String city,
+    String? state,
+    required String pincode,
+  }) async {
+    final data = await _send(
+      'POST',
+      '/accounts',
+      body: {
+        'vendorType': vendorType,
+        'businessName': businessName,
+        'address': {
+          'addressLine': addressLine,
+          'city': city,
+          'state': ?state,
+          'pincode': pincode,
+        },
+      },
+    );
+    return '${_map(data['vendor'])['id']}';
+  }
+
+  /// Opens another of this login's businesses on this phone.
+  Future<VendorProfile> switchAccount(String id) async {
+    final data = await _send('POST', '/accounts/$id/switch');
+    final profile = VendorProfile.fromJson(_map(data['vendor']));
+    await _saveSession('${data['token']}', profile);
+    return profile;
+  }
+
   /// Sends the finished (100%) profile to Passwala for approval.
   Future<VendorProfile> submitProfile() async {
     final data = await _send('POST', '/me/submit');
@@ -626,7 +669,11 @@ class VendorApi extends ChangeNotifier {
     String eventId,
     List<Map<String, dynamic>> dates,
   ) async {
-    final data = await _send('PUT', '/events/$eventId/dates', body: {'dates': dates});
+    final data = await _send(
+      'PUT',
+      '/events/$eventId/dates',
+      body: {'dates': dates},
+    );
     return (data['dates'] as List? ?? [])
         .map((t) => Map<String, dynamic>.from(t as Map))
         .toList();
@@ -705,14 +752,16 @@ class VendorApi extends ChangeNotifier {
       _map(await _send('GET', '/wallet'));
 
   /// Asks to withdraw [amount] to the business's own UPI ID.
-  Future<Map<String, dynamic>> requestPayout(double amount, String upiId) async =>
-      _map(
-        await _send(
-          'POST',
-          '/wallet/payout',
-          body: {'amount': amount, 'upiId': upiId},
-        ),
-      );
+  Future<Map<String, dynamic>> requestPayout(
+    double amount,
+    String upiId,
+  ) async => _map(
+    await _send(
+      'POST',
+      '/wallet/payout',
+      body: {'amount': amount, 'upiId': upiId},
+    ),
+  );
 
   // ---------------------------------------------------------------- photos
   /// Uploads a photo from this phone and returns its web link.
@@ -735,4 +784,45 @@ class VendorApi extends ChangeNotifier {
     );
     return data['url'] as String?;
   }
+}
+
+/// One business under the logged-in login (see [VendorApi.accounts]).
+class VendorAccountInfo {
+  final String id;
+  final String businessName;
+
+  /// "shop" | "service" | "event"
+  final String vendorType;
+  final String? city;
+  final bool isMain;
+  final bool isCurrent;
+
+  /// "incomplete" | "pending" | "approved"
+  final String approval;
+  final DateTime? autoApproveAt;
+
+  const VendorAccountInfo({
+    required this.id,
+    required this.businessName,
+    required this.vendorType,
+    this.city,
+    required this.isMain,
+    required this.isCurrent,
+    required this.approval,
+    this.autoApproveAt,
+  });
+
+  factory VendorAccountInfo.fromJson(Map<String, dynamic> j) =>
+      VendorAccountInfo(
+        id: '${j['id']}',
+        businessName: '${j['businessName'] ?? ''}',
+        vendorType: '${j['vendorType'] ?? 'shop'}',
+        city: j['city'] as String?,
+        isMain: j['isMain'] == true,
+        isCurrent: j['isCurrent'] == true,
+        approval: '${j['approval'] ?? 'incomplete'}',
+        autoApproveAt: j['autoApproveAt'] == null
+            ? null
+            : DateTime.tryParse('${j['autoApproveAt']}')?.toLocal(),
+      );
 }

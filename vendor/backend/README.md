@@ -67,3 +67,8 @@ status changes, refunds, seats and photo uploads.
 - `GET /api/vendor/wallet` (balance, history, withdrawals), `POST /api/vendor/wallet/payout` `{amount, upiId}` (min ₹100, up to 3 waiting). The amount leaves the balance at once.
 - The admin sends the money from their bank app and marks it paid in the admin panel under **Vendor payouts** (UTR needed), or rejects it and the balance returns.
 - No platform commission is taken (none was set). Run the migration in Supabase before deploying.
+
+## Several businesses under one login
+- Run `database/migrations/2026-12-19_multi_business.sql` in Supabase first. It adds `app_vendors.owner_id` and makes the mobile number / email unique among owner accounts only.
+- `GET /api/vendor/accounts` (the owner's businesses), `POST /api/vendor/accounts` (add one: type, name, address; name, mobile, email and ID come from the first account), `POST /api/vendor/accounts/:id/switch` (login token for that business). Up to 5; the first business must be approved before adding another.
+- Each extra business is its own `app_vendors` row with its own shop / services / events and its own approval: an admin approves it, or it opens by itself 30 minutes after it is submitted (same rule as the first one).

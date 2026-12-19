@@ -100,7 +100,7 @@ async function targetEmail(req) {
     if (!req.vendor.email) fail(400, 'Enter your email address.');
     return { email: req.vendor.email, isChange: false };
   }
-  const taken = check(await db.from('app_vendors').select('id').eq('email', asked).neq('id', req.vendor.id).maybeSingle());
+  const taken = check(await db.from('app_vendors').select('id').eq('email', asked).neq('id', req.vendor.id).is('owner_id', null).maybeSingle());
   if (taken) fail(409, 'This email is already used by another business account.');
   return { email: asked, isChange: true };
 }
@@ -181,7 +181,7 @@ async function newPhone(req) {
   const phone = cleanPhone(req.body?.phone);
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
   if (phone === req.vendor.phone) fail(400, 'This is already your mobile number.');
-  const taken = check(await db.from('app_vendors').select('id').eq('phone', phone).maybeSingle());
+  const taken = check(await db.from('app_vendors').select('id').eq('phone', phone).is('owner_id', null).maybeSingle());
   if (taken) fail(409, 'This mobile number already has a business account.');
   return phone;
 }
@@ -293,7 +293,7 @@ const WEB_DELETE_SENT = 'If a Passwala Business account uses this number, we sen
 router.post('/web/delete/send-code', otpSendLimiter, handle(async (req, res) => {
   const phone = cleanPhone(req.body?.phone);
   if (!phone) fail(400, 'Enter a valid 10 digit mobile number.');
-  const vendor = check(await db.from('app_vendors').select('id').eq('phone', phone).maybeSingle());
+  const vendor = check(await db.from('app_vendors').select('id').eq('phone', phone).is('owner_id', null).maybeSingle());
   if (!vendor) return res.json({ success: true, message: WEB_DELETE_SENT });
   const code = env.otpTestCode || crypto.randomInt(100000, 1000000).toString();
   const { data: status, error } = await db.rpc('app_vendor_otp_issue', {

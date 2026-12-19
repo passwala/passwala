@@ -8,6 +8,7 @@ import '../../../events/presentation/screens/vendor_create_event_screen.dart';
 import '../../../services/presentation/screens/vendor_add_service_screen.dart';
 import '../../../../core/api/vendor_api.dart';
 import '../../../../core/state/vendor_sync.dart';
+import '../../../accounts/presentation/widgets/vendor_accounts_strip.dart';
 import '../../../appointments/presentation/screens/vendor_appointments_screen.dart';
 import '../../../events/data/vendor_event_store.dart';
 import '../../../inventory/presentation/screens/vendor_inventory_screen.dart';
@@ -222,6 +223,7 @@ class _VendorMainDashboardScreenState extends State<VendorMainDashboardScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                 sliver: SliverList.list(
                   children: [
+                    const VendorAccountsStrip(),
                     if (VendorSync.instance.lastError != null) ...[
                       _SyncProblem(
                         message: VendorSync.instance.lastError!,
