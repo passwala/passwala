@@ -4,6 +4,7 @@ import express from 'express';
 import { db } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { check, fail, handle } from '../lib/http.js';
+import { isOwnPhotoUrl } from './uploads.js';
 import {
   aadhaar, businessName, optionalEmail, optionalGst, optionalLicence, isMissingColumn, personName, vendorAddress, vendorType,
 } from '../lib/ids.js';
@@ -44,9 +45,10 @@ router.patch('/me', requireVendor, handle(async (req, res) => {
   if (b.aadhaarNumber !== undefined) patch.aadhaar_last4 = aadhaar(b.aadhaarNumber).slice(-4); // only the last 4 are kept
   if (b.photoUrl !== undefined) {
     // Only a photo this vendor uploaded through POST /uploads.
-    const mine = `${env.supabaseUrl}/storage/v1/object/public/${env.mediaBucket}/${req.vendor.id}/`;
     const url = typeof b.photoUrl === 'string' ? b.photoUrl.trim() : '';
-    if (url && (!url.startsWith(mine) || url.length > 500 || /[\s"'<>]/.test(url))) fail(400, 'Please upload the business photo again.');
+    if (url && (url.length > 500 || /[\s"'<>]/.test(url) || !(await isOwnPhotoUrl(url, req.vendor.id)))) {
+      fail(400, 'Please upload the business photo again.');
+    }
     patch.photo_url = url || null;
   }
   if (b.email !== undefined && (optionalEmail(b.email) || null) !== (req.vendor.email || null)) {

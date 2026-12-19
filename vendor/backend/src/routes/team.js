@@ -49,7 +49,7 @@ function cleanEmail(v) {
 
 const missingTable = (error) => error && (error.code === '42P01' || error.code === 'PGRST205');
 function tableError(error) {
-  if (missingTable(error)) fail(503, 'Team is not turned on yet. Run the team members SQL migration in Supabase.');
+  if (missingTable(error)) fail(503, 'Team is not turned on yet. Run the team members SQL migration in your database.');
   return error;
 }
 

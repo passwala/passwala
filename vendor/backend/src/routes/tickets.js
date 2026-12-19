@@ -52,7 +52,7 @@ async function findTicket(code, vendorId) {
   const { column, value } = parseTicketCode(code);
   const { data, error } = await db.from('app_bookings').select(TICKET_SELECT)
     .eq(column, value).eq('kind', 'event').maybeSingle();
-  if (missingColumn(error)) fail(503, 'Ticket scanning is not turned on yet. Run vendor_schema.sql in Supabase.');
+  if (missingColumn(error)) fail(503, 'Ticket scanning is not turned on yet. Run database/vendor_database.sql.');
   const row = check({ data, error });
   if (!row || row.event?.vendor_id !== vendorId) {
     throw ticketError(404, 'No ticket with this code for your events.', 'NOT_FOUND');
@@ -79,7 +79,7 @@ router.post('/tickets/check-in', handle(async (req, res) => {
   const { data, error } = await db.from('app_bookings')
     .update({ checked_in_at: new Date().toISOString(), checked_in_by: req.vendor.id })
     .eq('id', row.id).is('checked_in_at', null).select(TICKET_SELECT).maybeSingle();
-  if (missingColumn(error)) fail(503, 'Ticket scanning is not turned on yet. Run vendor_schema.sql in Supabase.');
+  if (missingColumn(error)) fail(503, 'Ticket scanning is not turned on yet. Run database/vendor_database.sql.');
   const updated = check({ data, error });
   if (!updated) {
     const now = check(await db.from('app_bookings').select(TICKET_SELECT).eq('id', row.id).single());

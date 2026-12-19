@@ -16,6 +16,10 @@ services:
         value: "true"
       - key: NODE_ENV
         value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY
@@ -64,7 +68,7 @@ services:
 
   # Passwala Business (vendor app) API. Same Supabase project as above, so
   # what vendors add shows up in the customer app. Run
-  # vendor/backend/database/vendor_schema.sql in Supabase before the first deploy.
+  # database/vendor_database.sql in your database before the first deploy.
   - type: web
     name: passwala-vendor-api
     runtime: node
@@ -80,6 +84,10 @@ services:
         value: "true"
       - key: NODE_ENV
         value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY
@@ -100,7 +108,7 @@ services:
         value: vendor-media
 
   # Passwala admin panel: web pages + /api/admin, same Supabase project.
-  # Run admin/backend/database/admin_schema.sql in Supabase before the first deploy.
+  # Run database/admin_database.sql in your database before the first deploy.
   - type: web
     name: passwala-admin
     runtime: node
@@ -116,6 +124,10 @@ services:
         value: "true"
       - key: NODE_ENV
         value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY

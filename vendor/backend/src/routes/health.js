@@ -8,7 +8,7 @@ import { whatsappConfig } from '../services/whatsapp.js';
 
 const router = express.Router();
 router.get('/health', handle(async (req, res) => {
-  // Fails (500) until vendor_schema.sql has been run in Supabase.
+  // Fails (500) until vendor_database.sql has been run in your database.
   check(await db.from('app_vendors').select('id').limit(1));
   res.json({
     success: true,

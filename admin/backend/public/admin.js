@@ -1400,7 +1400,7 @@
       if (!s.ready) {
         root.append(h('section', { class: 'card' }, h('div', { class: 'card-body' },
           h('h3', {}, 'One step left'),
-          h('p', { class: 'muted' }, 'Run admin/backend/database/admin_schema.sql in Supabase (SQL Editor), then open this page again.'))));
+          h('p', { class: 'muted' }, 'Run database/admin_database.sql in your PostgreSQL (SQL editor), then open this page again.'))));
         return;
       }
       root.append(h('div', { class: 'grid-2 settings-grid' }, securityCard(s.security), whatsappCard(s.whatsapp, s.security)));

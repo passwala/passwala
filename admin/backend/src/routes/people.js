@@ -63,7 +63,7 @@ router.patch('/users/:id', handle(async (req, res) => {
 // ----------------------------------------------------------------- businesses
 const VENDOR_COLS = 'id, phone, email, full_name, business_name, vendor_type, gst_number, licence_number, '
   + 'aadhaar_last4, status, email_verified_at, address_line, city, state, pincode, last_login_at, created_at';
-// Added by the newer vendor_schema.sql; the panel still works without them.
+// Added by the newer vendor_database.sql; the panel still works without them.
 const APPROVAL_COLS = `${VENDOR_COLS}, photo_url, submitted_at, approved_at, approved_by`;
 const isMissingColumn = (e) => Boolean(e) && ['42703', 'PGRST204'].includes(e.code);
 
@@ -158,7 +158,7 @@ router.get('/vendors/:id', handle(async (req, res) => {
 router.post('/vendors/:id/approve', handle(async (req, res) => {
   const id = requireUuid(req.params.id, 'Business');
   const vendor = await oneVendor(id);
-  if (!('submitted_at' in vendor)) fail(503, 'Approvals need the new vendor_schema.sql. Run vendor/backend/database/vendor_schema.sql in Supabase.');
+  if (!('submitted_at' in vendor)) fail(503, 'Approvals need the new vendor_database.sql. Run database/vendor_database.sql in your database.');
   const state = approvalOf(vendor).state;
   if (state === 'approved') return res.json({ success: true, vendor: withApproval(vendor), already: true });
   if (state === 'incomplete') fail(400, 'This business has not finished its profile yet.');

@@ -20,11 +20,11 @@ const todays = (columns, today) => db.from('app_festivals').select(columns)
 router.get('/festivals/today', handle(async (req, res) => {
   const today = indianToday();
   let result = await todays(`${COLUMNS}, art`, today);
-  // festivals.sql not run yet: no greeting, the app carries on.
+  // main_database.sql not run yet: no greeting, the app carries on.
   if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) {
     return res.json({ success: true, today, festivals: [] });
   }
-  // Older festivals.sql without the picture column: greet without pictures.
+  // Older main_database.sql without the picture column: greet without pictures.
   if (result.error && ['42703', 'PGRST204'].includes(result.error.code)) {
     result = await todays(COLUMNS, today);
   }

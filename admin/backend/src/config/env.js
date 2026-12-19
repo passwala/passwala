@@ -25,6 +25,10 @@ export const env = {
   // it off (remove the variable) before real customers use the apps.
   otpTestCode: process.env.OTP_TEST_MODE === 'true' ? '666666' : '',
   port: Number(process.env.PORT) || 5070,
+  // Own PostgreSQL (preferred). Example: postgres://user:pass@host:5432/passwala
+  databaseUrl: real(process.env.DATABASE_URL),
+  databaseSsl: process.env.DATABASE_SSL === 'true',
+  databasePoolMax: Number(process.env.DATABASE_POOL_MAX) || 10,
   supabaseUrl: real(process.env.SUPABASE_URL),
   supabaseSecretKey: real(process.env.SUPABASE_SECRET_KEY),
   jwtSecret,
@@ -33,10 +37,12 @@ export const env = {
   bootstrapPassword: process.env.ADMIN_PASSWORD || '',
 };
 
-export const isConfigured = Boolean(env.supabaseUrl && env.supabaseSecretKey && env.jwtSecret);
+export const isConfigured = Boolean(
+  (env.databaseUrl || (env.supabaseUrl && env.supabaseSecretKey)) && env.jwtSecret,
+);
 
-if (!env.supabaseUrl || !env.supabaseSecretKey) {
-  console.warn('SUPABASE_URL / SUPABASE_SECRET_KEY not set. API routes will answer 503.');
+if (!env.databaseUrl && (!env.supabaseUrl || !env.supabaseSecretKey)) {
+  console.warn('DATABASE_URL (or SUPABASE_URL / SUPABASE_SECRET_KEY) not set. API routes will answer 503.');
 }
 if (env.supabaseSecretKey?.startsWith('sb_publishable_')) {
   console.error('SUPABASE_SECRET_KEY is a publishable (public) key. Use the sb_secret_... key.');

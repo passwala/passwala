@@ -1,3 +1,10 @@
+-- ============================================================================
+-- admin_database.sql  (RUN THIRD, after main_database.sql and vendor_database.sql)
+-- Admin accounts and roles (owner / staff), admin sessions, login codes,
+-- audit log of every admin action and the platform settings table.
+-- Same database as the other two files. Safe to run again.
+-- ============================================================================
+
 -- Passwala admin panel tables.
 -- Run in Supabase -> SQL Editor AFTER the customer schema.sql and the vendor
 -- vendor_schema.sql. Safe to run again: it only adds what is missing and
@@ -89,7 +96,6 @@ declare t text;
 begin
   foreach t in array array['app_admins', 'app_admin_sessions', 'app_admin_audit', 'app_settings', 'app_admin_login_codes'] loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
 end $$;
 
@@ -109,4 +115,4 @@ begin
       where id = p_admin_id;
   end if;
 end $$;
-revoke all on function public.app_admin_password_attempt(uuid, boolean, int, int) from public, anon, authenticated;
+revoke all on function public.app_admin_password_attempt(uuid, boolean, int, int) from public;

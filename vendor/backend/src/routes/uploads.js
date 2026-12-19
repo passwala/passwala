@@ -1,7 +1,8 @@
 // Photo upload for shops, products, services and events.
 // POST /uploads  { "image": "<base64>", "contentType": "image/jpeg" }  → { url }
-// The photo goes to a public Supabase Storage bucket (MEDIA_BUCKET, default
-// "vendor-media") under the vendor's own folder; the bucket is made on first use.
+// With DATABASE_URL the photo is kept in PostgreSQL (table app_media) and
+// served from GET /media/:id. Otherwise it goes to a public Supabase Storage
+// bucket (MEDIA_BUCKET, default "vendor-media") under the vendor's folder.
 import crypto from 'crypto';
 import express from 'express';
 import { db } from '../config/supabase.js';
@@ -35,6 +36,32 @@ async function ensureBucket() {
 }
 
 const router = express.Router();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when `url` is a photo this vendor uploaded (either storage kind). */
+export async function isOwnPhotoUrl(url, vendorId) {
+  if (env.databaseUrl) {
+    const m = /\/api\/vendor\/media\/([0-9a-f-]{36})$/i.exec(url);
+    if (!m) return false;
+    const r = await db.pool.query('select 1 from app_media where id = $1 and vendor_id = $2', [m[1], vendorId]);
+    return r.rowCount > 0;
+  }
+  return url.startsWith(`${env.supabaseUrl}/storage/v1/object/public/${env.mediaBucket}/${vendorId}/`);
+}
+
+// Public: the customer app and the web show these photos.
+router.get('/media/:id', handle(async (req, res) => {
+  if (!env.databaseUrl || !UUID.test(req.params.id)) fail(404, 'Photo not found.');
+  const r = await db.pool.query('select content_type, data from app_media where id = $1', [req.params.id]);
+  if (!r.rowCount) fail(404, 'Photo not found.');
+  res.set({
+    'Content-Type': r.rows[0].content_type,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.send(r.rows[0].data);
+}));
 
 // Photos are larger than normal requests, so this route reads its own body.
 router.post('/uploads', express.json({ limit: '3mb' }), requireVendor, handle(async (req, res) => {
@@ -47,6 +74,21 @@ router.post('/uploads', express.json({ limit: '3mb' }), requireVendor, handle(as
   if (buf.length > MAX_IMAGE_BYTES) fail(413, 'Photo is too large. Please use one under 2 MB.');
   const type = sniff(buf);
   if (!type) fail(400, 'Only JPG, PNG or WebP photos can be uploaded.');
+
+  if (env.databaseUrl) {
+    try {
+      const r = await db.pool.query(
+        'insert into app_media (vendor_id, content_type, data) values ($1, $2, $3) returning id',
+        [req.vendor.id, type, buf],
+      );
+      const base = (env.publicBaseUrl || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+      const id = r.rows[0].id;
+      return res.status(201).json({ success: true, url: `${base}/api/vendor/media/${id}`, path: id });
+    } catch (err) {
+      console.error('vendor photo save failed:', err?.message || err);
+      fail(502, 'Could not upload the photo right now. Please try again.');
+    }
+  }
 
   const path = `${req.vendor.id}/${crypto.randomUUID()}.${TYPES[type]}`;
   try {

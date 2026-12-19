@@ -9,7 +9,7 @@ Passwala web app or its server.
 ```
 backend/
 ├── database/
-│   └── schema.sql            # Run once in the Supabase SQL Editor
+│   (database files live in ../../database: main_database.sql, vendor_database.sql, admin_database.sql)
 ├── src/
 │   ├── server.js             # Starts the server
 │   ├── app.js                # Express app: headers, JSON, routes, errors
@@ -50,7 +50,7 @@ backend/
 ## Setup
 
 1. **Database.** In the APK Supabase project, open **SQL Editor → New query**.
-   Paste all of `database/schema.sql` and press **Run**. It is safe to run again.
+   Paste all of `../database/main_database.sql` (then `vendor_database.sql`, then `admin_database.sql`; one PostgreSQL database for all three servers) and press **Run**. It is safe to run again.
    Every table and function name starts with `app_` (`app_users`,
    `app_shops`, ...), so existing tables with plain names are not touched.
 2. **Settings.** Fill in `.env`. `JWT_SECRET` is already filled in.
@@ -162,7 +162,7 @@ Built like Hyperswitch's idea of a payment switch: routes call `src/payments/`, 
 - `GET /api/app/wallet/lookup?phone=` and `POST /api/app/wallet/transfer` — send money to another Passwala user
 - Crediting is one database function (`app_payment_settle`) that only ever credits once.
 - Without `RAZORPAY_KEY_ID/SECRET`, add money is switched off (the app hides it). `PAYMENTS_SANDBOX=true` gives a fake gateway for local tests only; it is ignored in production.
-- Run `database/migrations/2026-12-18_payments.sql` and `2026-12-18_atomic_refund.sql` in Supabase before deploying.
+- Payments, refunds and wallet are part of `database/main_database.sql`. Run it before deploying.
 
 ### Own UPI payments (no gateway)
 Set `PASSWALA_UPI_ID`. Add Money opens the customer's UPI app (`upi://pay`), the customer sends the 12 digit UTR (`POST /payments/:id/utr`), and an admin approves it in the admin panel under **Wallet payments** after checking the bank. Run `2026-12-18_upi_payments.sql` too. Own UPI takes priority over Razorpay when `PASSWALA_UPI_ID` is set.

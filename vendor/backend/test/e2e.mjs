@@ -2,7 +2,10 @@
 // stack Supabase runs), with the customer API running on the same database,
 // so it proves that what a vendor adds really shows up in the customer app.
 //
+//   npm test                       backends talk to PostgreSQL directly
+//                                  (DATABASE_URL); loads database/*.sql
 //   POSTGREST_BIN=C:/tools/postgrest.exe npm test
+//                                  the old Supabase path
 // Postgres itself comes from the embedded-postgres dev dependency.
 // Supabase Storage is stood in for by the proxy below (records uploads).
 import EmbeddedPostgres from 'embedded-postgres';
@@ -17,10 +20,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND = path.dirname(HERE);
 const CUSTOMER_BACKEND = path.resolve(BACKEND, '../../passwala/backend');
 const POSTGREST_BIN = process.env.POSTGREST_BIN;
-if (!POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN)) {
-  console.error('Set POSTGREST_BIN to the PostgREST executable. See the top of this file.');
-  process.exit(1);
-}
+const DIRECT = !POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN);
 const JWT_SECRET = 'test-secret-test-secret-test-secret-1234';
 const PG_PORT = 54339, REST_PORT = 54340, PROXY_PORT = 54341, VENDOR_PORT = 54342, CUSTOMER_PORT = 54343;
 
@@ -47,7 +47,7 @@ await pg.start();
 await pg.createDatabase('app');
 const client = pg.getPgClient('app');
 await client.connect();
-await client.query(`
+if (!DIRECT) await client.query(`
   create role anon nologin; create role authenticated nologin;
   create role service_role nologin bypassrls;
   create role authenticator login password 'pw' noinherit;
@@ -57,9 +57,10 @@ await client.query(`
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `);
-await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/schema.sql'), 'utf8'));
-await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/test_seed.sql'), 'utf8')); // test-only listings
-const vendorSchema = fs.readFileSync(path.join(BACKEND, 'database/vendor_schema.sql'), 'utf8');
+const ROOT_DB = path.resolve(BACKEND, '../../database');
+await client.query(fs.readFileSync(path.join(ROOT_DB, 'main_database.sql'), 'utf8'));
+await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'test/sql/test_seed.sql'), 'utf8')); // test-only listings
+const vendorSchema = fs.readFileSync(path.join(ROOT_DB, 'vendor_database.sql'), 'utf8');
 let schemaError = null;
 try {
   await client.query(vendorSchema);
@@ -70,15 +71,17 @@ const seeded = (await client.query('select (select count(*) from app_shops) s, (
 ok('customer data untouched by the vendor schema', seeded.s == 3 && seeded.p == 6, JSON.stringify(seeded));
 
 // ------------------------------------------- PostgREST + Supabase-like proxy
+const uploads = []; const buckets = [];
+let rest = { kill() {} }, proxy = { close() {} };
+if (!DIRECT) {
 fs.writeFileSync(path.join(dataDir, 'pgrst.conf'), `db-uri = "postgres://authenticator:pw@127.0.0.1:${PG_PORT}/app"
 db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "${JWT_SECRET}"
 server-port = ${REST_PORT}
 `);
-const rest = spawn(POSTGREST_BIN, [path.join(dataDir, 'pgrst.conf')], { stdio: 'ignore' });
-const uploads = []; const buckets = [];
-const proxy = http.createServer((req, res) => {
+rest = spawn(POSTGREST_BIN, [path.join(dataDir, 'pgrst.conf')], { stdio: 'ignore' });
+proxy = http.createServer((req, res) => {
   if (req.url.startsWith('/storage/v1/')) {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
@@ -107,9 +110,16 @@ const proxy = http.createServer((req, res) => {
 for (let i = 0; i < 50; i++) {
   try { await fetch(`http://127.0.0.1:${REST_PORT}/`); break; } catch { await new Promise((r) => setTimeout(r, 200)); }
 }
+}
 
-process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
-process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+if (DIRECT) {
+  process.env.DATABASE_URL = `postgres://postgres:pw@127.0.0.1:${PG_PORT}/app`;
+  process.env.SUPABASE_URL = '';
+  process.env.SUPABASE_SECRET_KEY = '';
+} else {
+  process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
+  process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+}
 process.env.JWT_SECRET = 'vendor-token-secret-for-tests-only-0123456789';
 process.env.WHATSAPP_PROVIDER = 'mock';
 process.env.EMAIL_CODES_VIA = 'server';
@@ -179,8 +189,10 @@ try {
   let r = await v('GET', '/health');
   ok('health', r.status === 200 && r.json.status === 'ok' && r.json.whatsapp === 'mock', show(r));
   ok('security headers', r.headers.get('cache-control') === 'no-store' && r.headers.get('x-content-type-options') === 'nosniff');
-  const anon = await fetch(`http://127.0.0.1:${PROXY_PORT}/rest/v1/app_vendors?select=*`);
-  ok('vendor table closed to the public (anon) key', anon.status === 401 || anon.status === 403, anon.status);
+  if (!DIRECT) {
+    const anon = await fetch(`http://127.0.0.1:${PROXY_PORT}/rest/v1/app_vendors?select=*`);
+    ok('vendor table closed to the public (anon) key', anon.status === 401 || anon.status === 403, anon.status);
+  }
 
   // ------------------------------------------------------------- sign up
   const PHONE = '9876501234';
@@ -314,7 +326,7 @@ try {
   r = await v('POST', '/uploads', { image: logoPng.toString('base64') }, token);
   ok('photo upload works before approval', r.status === 201, show(r));
   r = await v('PATCH', '/me', { photoUrl: r.json.url }, token);
-  ok('business photo saved: profile 100%', r.status === 200 && r.json.vendor.profile.percent === 100 && r.json.vendor.photoUrl.endsWith('.png'), show(r));
+  ok('business photo saved: profile 100%', r.status === 200 && r.json.vendor.profile.percent === 100 && (DIRECT ? r.json.vendor.photoUrl.includes('/media/') : r.json.vendor.photoUrl.endsWith('.png')), show(r));
   r = await v('POST', '/me/submit', null, token);
   const waitMs = new Date(r.json?.vendor?.approval?.autoApproveAt) - new Date(r.json?.vendor?.approval?.submittedAt);
   ok('submitted: waiting for approval, opens by itself 30 minutes later', r.status === 200 && r.json.vendor.approval.state === 'pending'
@@ -488,8 +500,15 @@ try {
   r = await v('POST', '/uploads', { image: Buffer.from('hello, not a photo').toString('base64') }, token);
   ok('non-image refused', r.status === 400, show(r));
   r = await v('POST', '/uploads', { image: `data:image/png;base64,${png.toString('base64')}` }, token);
-  ok('photo uploaded to the vendor folder', r.status === 201 && r.json.url.includes(`/vendor-media/${me.id}/`) && r.json.url.endsWith('.png')
-    && uploads.at(-1).size === png.length && buckets.includes('vendor-media'), show(r));
+  if (DIRECT) {
+    const got = r.status === 201 ? await fetch(r.json.url) : null;
+    const bytes = got ? Buffer.from(await got.arrayBuffer()) : Buffer.alloc(0);
+    ok('photo stored in PostgreSQL and served back unchanged', r.status === 201 && got.status === 200
+      && got.headers.get('content-type') === 'image/png' && bytes.equals(png), show(r));
+  } else {
+    ok('photo uploaded to the vendor folder', r.status === 201 && r.json.url.includes(`/vendor-media/${me.id}/`) && r.json.url.endsWith('.png')
+      && uploads.at(-1).size === png.length && buckets.includes('vendor-media'), show(r));
+  }
   r = await v('POST', '/uploads', { image: Buffer.concat([png, Buffer.alloc(2.1 * 1024 * 1024)]).toString('base64') }, token);
   ok('photo over 2 MB refused', r.status === 413, show(r));
   r = await v('POST', `/shops/${shop.id}/products`, { name: 'Photo test', price: 10, imageUrl: 'javascript:alert(1)' }, token);

@@ -1,3 +1,18 @@
+-- ============================================================================
+-- main_database.sql  (RUN FIRST)
+-- Customer side of the ONE Passwala PostgreSQL database, plus the tables that
+-- both apps share: users, categories, shops, services, events, bookings,
+-- wallet, payments, notifications, reviews, settings...
+--
+-- One database, three files, this order:
+--   1. main_database.sql    customers + shared tables
+--   2. vendor_database.sql  vendors, their business data (adds vendor_id
+--                           columns to shops / services / events / bookings)
+--   3. admin_database.sql   admin accounts, sessions, audit log, settings
+-- Every file is safe to run again (create ... if not exists).
+-- Works on plain PostgreSQL 14+ and on Supabase's Postgres.
+-- ============================================================================
+
 -- =====================================================================
 --  Passwala App (Android APK) — database schema
 --
@@ -411,7 +426,7 @@ begin
   return 'WRONG';
 end;
 $$;
-revoke all on function public.app_password_attempt(uuid, boolean, int, int) from public, anon, authenticated;
+revoke all on function public.app_password_attempt(uuid, boolean, int, int) from public;
 
 -- Store a new email code. Returns OK, WAIT (sent < p_resend_seconds ago)
 -- or HOURLY_LIMIT.
@@ -446,7 +461,7 @@ begin
   return 'OK';
 end;
 $$;
-revoke all on function public.app_email_code_issue(uuid, text, text, int, int, int) from public, anon, authenticated;
+revoke all on function public.app_email_code_issue(uuid, text, text, int, int, int) from public;
 
 -- Check an email code. On OK the user's email is marked verified.
 -- Returns OK, NO_CODE, EXPIRED, WRONG, TOO_MANY or EMAIL_CHANGED.
@@ -484,7 +499,7 @@ begin
   return 'OK';
 end;
 $$;
-revoke all on function public.app_email_code_check(uuid, text, text, int) from public, anon, authenticated;
+revoke all on function public.app_email_code_check(uuid, text, text, int) from public;
 
 -- Take seats from an event. Fails if there are not enough seats left.
 create or replace function public.app_reserve_event_seats(p_event_id uuid, p_qty int)
@@ -641,11 +656,11 @@ end;
 $$;
 
 -- Only the server (service_role) may call these.
-revoke all on function public.app_otp_issue(text, text, int, int, int) from public, anon, authenticated;
-revoke all on function public.app_otp_check(text, text, int, int) from public, anon, authenticated;
-revoke all on function public.app_reserve_event_seats(uuid, int) from public, anon, authenticated;
-revoke all on function public.app_release_event_seats(uuid, int) from public, anon, authenticated;
-revoke all on function public.app_apply_wallet_change(uuid, numeric, text, text, uuid) from public, anon, authenticated;
+revoke all on function public.app_otp_issue(text, text, int, int, int) from public;
+revoke all on function public.app_otp_check(text, text, int, int) from public;
+revoke all on function public.app_reserve_event_seats(uuid, int) from public;
+revoke all on function public.app_release_event_seats(uuid, int) from public;
+revoke all on function public.app_apply_wallet_change(uuid, numeric, text, text, uuid) from public;
 
 -- ---------------------------------------------------------------------
 --  Row Level Security: on everywhere, no public policies.
@@ -660,12 +675,11 @@ begin
                            'app_saved_items','app_reviews','app_notifications','app_support_tickets']
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on table public.%I from anon, authenticated', t);
   end loop;
 end $$;
 
-revoke execute on function public.passwala_set_updated_at() from public, anon, authenticated;
-revoke execute on function public.app_refresh_target_rating() from public, anon, authenticated;
+revoke execute on function public.passwala_set_updated_at() from public;
+revoke execute on function public.app_refresh_target_rating() from public;
 
 -- =====================================================================
 --  Categories (the only starter data). Shops, products, services and
@@ -871,8 +885,8 @@ begin
 end;
 $$;
 
-revoke all on function public.app_payment_settle(uuid, text) from public, anon, authenticated;
-revoke all on function public.app_wallet_transfer(uuid, uuid, numeric, text, numeric, numeric) from public, anon, authenticated;
+revoke all on function public.app_payment_settle(uuid, text) from public;
+revoke all on function public.app_wallet_transfer(uuid, uuid, numeric, text, numeric, numeric) from public;
 
 do $$
 declare t text;
@@ -880,7 +894,6 @@ begin
   foreach t in array array['app_payments', 'app_payment_events']
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on table public.%I from anon, authenticated', t);
   end loop;
 end $$;
 
@@ -918,7 +931,7 @@ begin
 end;
 $$;
 
-revoke all on function public.app_refund_booking(uuid, text) from public, anon, authenticated;
+revoke all on function public.app_refund_booking(uuid, text) from public;
 
 
 -- Own UPI payments (also in migrations/2026-12-18_upi_payments.sql)
@@ -947,4 +960,408 @@ create table if not exists public.app_bank_credits (
   created_at   timestamptz not null default now()
 );
 alter table public.app_bank_credits enable row level security;
-revoke all on table public.app_bank_credits from anon, authenticated;
+
+
+-- ===== 2026-12-16_event_tickets.sql =====
+-- Events with several ticket types (price + seats each), several dates
+-- (multi-day or tour stops) and an event type. Run once in Supabase.
+-- Events with no ticket rows keep working exactly as before (app_events.price).
+
+alter table public.app_events add column if not exists event_type text not null default 'single'
+  check (event_type in ('single', 'multi_day', 'tour'));
+
+create table if not exists public.app_event_tickets (
+  id              uuid primary key default gen_random_uuid(),
+  event_id        uuid not null references public.app_events(id) on delete cascade,
+  name            text not null check (char_length(name) between 1 and 60),
+  price           numeric(10,2) not null default 0 check (price >= 0),
+  total_seats     int check (total_seats >= 0),      -- null = unlimited
+  available_seats int check (available_seats >= 0),
+  sort_order      int not null default 0,
+  is_active       boolean not null default true,
+  created_at      timestamptz not null default now()
+);
+create index if not exists app_event_tickets_event_idx on public.app_event_tickets(event_id);
+
+create table if not exists public.app_event_dates (
+  id          uuid primary key default gen_random_uuid(),
+  event_id    uuid not null references public.app_events(id) on delete cascade,
+  starts_at   timestamptz not null,
+  ends_at     timestamptz,
+  venue       text,
+  city        text,
+  sort_order  int not null default 0,
+  created_at  timestamptz not null default now()
+);
+create index if not exists app_event_dates_event_idx on public.app_event_dates(event_id, starts_at);
+
+alter table public.app_bookings add column if not exists ticket_id uuid references public.app_event_tickets(id) on delete set null;
+alter table public.app_bookings add column if not exists event_date_id uuid references public.app_event_dates(id) on delete set null;
+alter table public.app_bookings add column if not exists ticket_name text;
+
+create or replace function public.app_reserve_ticket_seats(p_ticket_id uuid, p_qty int)
+returns void
+language plpgsql
+as $$
+declare
+  v_left int;
+begin
+  if p_qty is null or p_qty <= 0 then
+    raise exception 'INVALID_QUANTITY';
+  end if;
+  select available_seats into v_left
+    from public.app_event_tickets where id = p_ticket_id and is_active for update;
+  if not found then
+    raise exception 'TICKET_NOT_FOUND';
+  end if;
+  if v_left is not null then
+    if v_left < p_qty then
+      raise exception 'NOT_ENOUGH_SEATS';
+    end if;
+    update public.app_event_tickets set available_seats = available_seats - p_qty where id = p_ticket_id;
+  end if;
+end;
+$$;
+
+create or replace function public.app_release_ticket_seats(p_ticket_id uuid, p_qty int)
+returns void
+language plpgsql
+as $$
+begin
+  update public.app_event_tickets
+     set available_seats = available_seats + p_qty
+   where id = p_ticket_id and available_seats is not null;
+end;
+$$;
+
+alter table public.app_event_tickets enable row level security;
+alter table public.app_event_dates enable row level security;
+revoke all on table public.app_event_tickets from public;
+revoke all on table public.app_event_dates from public;
+revoke all on function public.app_reserve_ticket_seats(uuid, int) from public;
+revoke all on function public.app_release_ticket_seats(uuid, int) from public;
+
+
+-- ===== 2026-12-16_single_device.sql =====
+-- One phone per customer account at a time.
+-- Run once in the Supabase SQL editor (existing sessions keep device_id = null
+-- and do not block logins until they expire or log out).
+alter table public.app_sessions add column if not exists device_id text;
+create index if not exists app_sessions_user_device_idx
+  on public.app_sessions(user_id, device_id) where revoked_at is null;
+
+
+-- ===== 2026-12-18_atomic_refund.sql =====
+-- Refund a cancelled wallet booking in ONE step: the money goes back and the
+-- booking is marked refunded together, and it can only happen once.
+-- (Before, these were two calls: if the second failed the booking stayed "paid".)
+-- Returns REFUNDED or NOTHING (not a paid wallet booking / not cancelled / already refunded).
+create or replace function public.app_refund_booking(p_booking_id uuid, p_description text)
+returns text
+language plpgsql
+as $$
+declare
+  v_b       public.app_bookings%rowtype;
+  v_balance numeric;
+begin
+  select * into v_b from public.app_bookings where id = p_booking_id for update;
+  if not found then
+    raise exception 'BOOKING_NOT_FOUND';
+  end if;
+  if v_b.status <> 'cancelled' or v_b.payment_method <> 'wallet'
+     or v_b.payment_status <> 'paid' or v_b.total <= 0 then
+    return 'NOTHING';
+  end if;
+  select wallet_balance into v_balance from public.app_users where id = v_b.user_id for update;
+  if not found then
+    return 'NOTHING';
+  end if;
+  update public.app_users set wallet_balance = v_balance + v_b.total where id = v_b.user_id;
+  insert into public.app_wallet_transactions (user_id, booking_id, type, amount, balance_after, description)
+  values (v_b.user_id, v_b.id, 'refund', v_b.total, v_balance + v_b.total, p_description);
+  update public.app_bookings set payment_status = 'refunded' where id = v_b.id;
+  return 'REFUNDED';
+end;
+$$;
+
+revoke all on function public.app_refund_booking(uuid, text) from public;
+
+
+-- ===== 2026-12-18_bank_feed.sql =====
+-- Auto-match for own UPI payments: bank credit SMS forwarded to the server.
+-- Each open UPI payment gets its own amount (paise), so a credit of that exact
+-- amount can only belong to one payment.
+create unique index if not exists app_payments_open_upi_amount_idx on public.app_payments(amount)
+  where connector = 'upi' and status in ('created', 'processing');
+
+create table if not exists public.app_bank_credits (
+  id           uuid primary key default gen_random_uuid(),
+  fingerprint  text not null unique,          -- hash of the SMS text: the same SMS is never used twice
+  amount       numeric(12,2),
+  utr          text,
+  payment_id   uuid references public.app_payments(id) on delete set null,
+  outcome      text not null,                 -- credited | no_match | utr_mismatch | not_a_credit
+  created_at   timestamptz not null default now()
+);
+alter table public.app_bank_credits enable row level security;
+
+
+-- ===== 2026-12-18_payments.sql =====
+-- Passwala Pay: wallet top-ups through a payment connector, wallet-to-wallet
+-- transfers, and the ledger columns they need. Safe to run more than once.
+-- Run in the Supabase SQL editor (also included at the end of schema.sql).
+
+-- ---------------------------------------------------------------------
+--  Payments (one row per payment attempt, like a Hyperswitch payment intent)
+-- ---------------------------------------------------------------------
+create table if not exists public.app_payments (
+  id                    uuid primary key default gen_random_uuid(),
+  reference             text not null unique,            -- shown to the user, e.g. PAY-7K2Q9X
+  user_id               uuid not null references public.app_users(id) on delete cascade,
+  purpose               text not null default 'wallet_topup' check (purpose in ('wallet_topup')),
+  amount                numeric(12,2) not null check (amount > 0),
+  currency              text not null default 'INR',
+  status                text not null default 'created'
+                        check (status in ('created', 'processing', 'succeeded', 'failed', 'cancelled', 'expired')),
+  connector             text not null,                   -- 'razorpay' | 'sandbox'
+  connector_ref         text,                            -- the connector's own id (payment link / order)
+  connector_payment_id  text,                            -- the connector's payment id once paid
+  redirect_url          text,                            -- hosted checkout page, when the connector has one
+  idempotency_key       text,
+  failure_reason        text,
+  expires_at            timestamptz not null default (now() + interval '30 minutes'),
+  settled_at            timestamptz,
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+create index if not exists app_payments_user_idx on public.app_payments(user_id, created_at desc);
+create unique index if not exists app_payments_idem_idx on public.app_payments(user_id, idempotency_key)
+  where idempotency_key is not null;
+create unique index if not exists app_payments_connector_ref_idx on public.app_payments(connector, connector_ref)
+  where connector_ref is not null;
+
+drop trigger if exists app_payments_updated on public.app_payments;
+create trigger app_payments_updated before update on public.app_payments
+  for each row execute function public.passwala_set_updated_at();
+
+-- Webhook events already handled, so a connector that retries cannot credit twice.
+create table if not exists public.app_payment_events (
+  connector   text not null,
+  event_id    text not null,
+  payment_id  uuid references public.app_payments(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  primary key (connector, event_id)
+);
+
+-- ---------------------------------------------------------------------
+--  Wallet ledger: new entry types and links
+-- ---------------------------------------------------------------------
+alter table public.app_wallet_transactions drop constraint if exists app_wallet_transactions_type_check;
+alter table public.app_wallet_transactions add constraint app_wallet_transactions_type_check
+  check (type in ('credit', 'debit', 'refund', 'topup', 'transfer_in', 'transfer_out'));
+alter table public.app_wallet_transactions add column if not exists payment_id uuid
+  references public.app_payments(id) on delete set null;
+alter table public.app_wallet_transactions add column if not exists counterparty_id uuid
+  references public.app_users(id) on delete set null;
+create index if not exists app_wallet_tx_payment_idx on public.app_wallet_transactions(payment_id)
+  where payment_id is not null;
+
+-- ---------------------------------------------------------------------
+--  Money movement (all-or-nothing, rows locked)
+-- ---------------------------------------------------------------------
+
+-- A payment was confirmed by the connector: mark it paid and add the money.
+-- Safe to call many times (webhook retries, app polling): only the first call credits.
+-- Returns CREDITED or ALREADY.
+create or replace function public.app_payment_settle(
+  p_payment_id uuid,
+  p_connector_payment_id text default null
+)
+returns text
+language plpgsql
+as $$
+declare
+  v_pay     public.app_payments%rowtype;
+  v_balance numeric;
+begin
+  select * into v_pay from public.app_payments where id = p_payment_id for update;
+  if not found then
+    raise exception 'PAYMENT_NOT_FOUND';
+  end if;
+  if v_pay.status = 'succeeded' then
+    return 'ALREADY';
+  end if;
+  -- Money really reached the connector, so even a payment we gave up on is credited.
+  update public.app_payments
+     set status = 'succeeded', settled_at = now(), failure_reason = null,
+         connector_payment_id = coalesce(p_connector_payment_id, connector_payment_id)
+   where id = p_payment_id;
+
+  select wallet_balance into v_balance from public.app_users where id = v_pay.user_id for update;
+  if not found then
+    raise exception 'USER_NOT_FOUND';
+  end if;
+  update public.app_users set wallet_balance = v_balance + v_pay.amount where id = v_pay.user_id;
+  insert into public.app_wallet_transactions (user_id, payment_id, type, amount, balance_after, description)
+  values (v_pay.user_id, v_pay.id, 'topup', v_pay.amount, v_balance + v_pay.amount,
+          'Added money to wallet (' || v_pay.reference || ')');
+  return 'CREDITED';
+end;
+$$;
+
+-- Send money from one wallet to another. Both rows are locked in id order so
+-- two opposite transfers can never deadlock. Returns the sender's new balance.
+-- Errors: INVALID_AMOUNT, SAME_USER, USER_NOT_FOUND, INSUFFICIENT_BALANCE,
+--         DAILY_LIMIT, RECEIVER_LIMIT
+create or replace function public.app_wallet_transfer(
+  p_from uuid,
+  p_to uuid,
+  p_amount numeric,
+  p_note text,
+  p_daily_limit numeric default 25000,
+  p_balance_cap numeric default 100000
+)
+returns numeric
+language plpgsql
+as $$
+declare
+  v_from_bal numeric;
+  v_to_bal   numeric;
+  v_sent_24h numeric;
+  v_from_name text;
+  v_to_name   text;
+begin
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'INVALID_AMOUNT';
+  end if;
+  if p_from = p_to then
+    raise exception 'SAME_USER';
+  end if;
+
+  perform 1 from public.app_users where id in (p_from, p_to) order by id for update;
+  select wallet_balance, coalesce(nullif(full_name, ''), 'Passwala user')
+    into v_from_bal, v_from_name from public.app_users where id = p_from and is_active;
+  if not found then raise exception 'USER_NOT_FOUND'; end if;
+  select wallet_balance, coalesce(nullif(full_name, ''), 'Passwala user')
+    into v_to_bal, v_to_name from public.app_users where id = p_to and is_active;
+  if not found then raise exception 'USER_NOT_FOUND'; end if;
+
+  if v_from_bal < p_amount then
+    raise exception 'INSUFFICIENT_BALANCE';
+  end if;
+  select coalesce(sum(amount), 0) into v_sent_24h from public.app_wallet_transactions
+   where user_id = p_from and type = 'transfer_out' and created_at > now() - interval '24 hours';
+  if v_sent_24h + p_amount > p_daily_limit then
+    raise exception 'DAILY_LIMIT';
+  end if;
+  if v_to_bal + p_amount > p_balance_cap then
+    raise exception 'RECEIVER_LIMIT';
+  end if;
+
+  update public.app_users set wallet_balance = v_from_bal - p_amount where id = p_from;
+  update public.app_users set wallet_balance = v_to_bal + p_amount where id = p_to;
+  insert into public.app_wallet_transactions (user_id, counterparty_id, type, amount, balance_after, description)
+  values
+    (p_from, p_to, 'transfer_out', p_amount, v_from_bal - p_amount,
+     'Sent to ' || v_to_name || coalesce(' – ' || p_note, '')),
+    (p_to, p_from, 'transfer_in', p_amount, v_to_bal + p_amount,
+     'Received from ' || v_from_name || coalesce(' – ' || p_note, ''));
+  return v_from_bal - p_amount;
+end;
+$$;
+
+revoke all on function public.app_payment_settle(uuid, text) from public;
+revoke all on function public.app_wallet_transfer(uuid, uuid, numeric, text, numeric, numeric) from public;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['app_payments', 'app_payment_events']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+  end loop;
+end $$;
+
+
+-- ===== 2026-12-18_upi_payments.sql =====
+-- Own UPI payments: the customer pays your UPI ID and sends the UTR (bank
+-- reference); an admin checks it against the bank and approves.
+-- One UTR can only ever be used once, even after a rejection.
+alter table public.app_payments add column if not exists utr text;
+alter table public.app_payments add column if not exists utr_submitted_at timestamptz;
+create unique index if not exists app_payments_utr_idx on public.app_payments(utr) where utr is not null;
+
+
+-- ===== festivals.sql =====
+-- Festival greetings: the Passwala app shows a card on Home on these days.
+-- Run in Supabase SQL Editor after schema.sql. Safe to run again: it adds
+-- missing festivals and never changes ones the admin already edited.
+--
+-- Lunar festival dates move every year: add next year's dates from the
+-- admin panel (Festivals page). Dates below are from panchang calendars for
+-- India; regional observance can differ by a day.
+
+create table if not exists public.app_festivals (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (char_length(name) between 2 and 60),
+  greeting    text not null check (char_length(greeting) between 2 and 60),
+  message     text not null default '' check (char_length(message) <= 200),
+  emoji       text not null default '🎉' check (char_length(emoji) between 1 and 8),
+  theme       text not null default 'saffron'
+              check (theme in ('saffron', 'marigold', 'rose', 'royal', 'leaf', 'sky', 'tricolour')),
+  starts_on   date not null,
+  ends_on     date not null,
+  is_active   boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint app_festivals_dates check (ends_on >= starts_on and ends_on - starts_on <= 15),
+  constraint app_festivals_name_start unique (name, starts_on)
+);
+
+-- Picture on the card: one of the illustrations bundled in the app
+-- (passwala/assets/festivals/<art>.png). Empty: the emoji is shown.
+alter table public.app_festivals add column if not exists art text;
+alter table public.app_festivals drop constraint if exists app_festivals_art;
+alter table public.app_festivals add constraint app_festivals_art check (art is null or art ~ '^[a-z0-9_]{2,30}$');
+
+create index if not exists app_festivals_days on public.app_festivals (starts_on, ends_on) where is_active;
+
+drop trigger if exists app_festivals_updated_at on public.app_festivals;
+create trigger app_festivals_updated_at before update on public.app_festivals
+for each row execute function public.passwala_set_updated_at();
+
+alter table public.app_festivals enable row level security;
+
+insert into public.app_festivals (name, greeting, message, emoji, theme, starts_on, ends_on) values
+  ('Christmas',          'Merry Christmas',          'Joy, cake and warm wishes to you and your family.',                       '🎄', 'leaf',      '2026-12-25', '2026-12-25'),
+  ('New Year',           'Happy New Year 2027',      'A fresh start. Wishing you a healthy and happy year ahead.',              '🎉', 'royal',     '2027-01-01', '2027-01-01'),
+  ('Uttarayan',          'Happy Uttarayan',          'Kai po che! Clear skies and high kites to you.',                          '🪁', 'sky',       '2027-01-14', '2027-01-15'),
+  ('Republic Day',       'Happy Republic Day',       'Proud to be Indian. Jai Hind!',                                           '🇮🇳', 'tricolour', '2027-01-26', '2027-01-26'),
+  ('Vasant Panchami',    'Happy Vasant Panchami',    'May Maa Saraswati bless you with wisdom and joy.',                        '🌼', 'marigold',  '2027-02-11', '2027-02-11'),
+  ('Maha Shivratri',     'Happy Maha Shivratri',     'Har Har Mahadev! May Lord Shiva bless your home.',                        '🔱', 'royal',     '2027-03-06', '2027-03-06'),
+  ('Holi',               'Happy Holi',               'Rang, gulal and lots of smiles. Have a colourful Holi!',                 '🎨', 'rose',      '2027-03-21', '2027-03-22'),
+  ('Ram Navami',         'Happy Ram Navami',         'Jai Shri Ram! Wishing you peace and happiness.',                          '🏹', 'saffron',   '2027-04-15', '2027-04-15'),
+  ('Independence Day',   'Happy Independence Day',   'Celebrating freedom with pride. Jai Hind!',                               '🇮🇳', 'tricolour', '2027-08-15', '2027-08-15'),
+  ('Raksha Bandhan',     'Happy Raksha Bandhan',     'Celebrating the bond of love between brothers and sisters.',              '🪢', 'rose',      '2027-08-17', '2027-08-17'),
+  ('Janmashtami',        'Happy Janmashtami',        'Jai Shri Krishna! May Kanha fill your life with joy.',                    '🦚', 'sky',       '2027-08-25', '2027-08-25'),
+  ('Ganesh Chaturthi',   'Happy Ganesh Chaturthi',   'Ganpati Bappa Morya! May every new start be blessed.',                    '🐘', 'saffron',   '2027-09-04', '2027-09-04'),
+  ('Navratri',           'Happy Navratri',           'Nine nights of garba, devotion and joy. Jai Mata Di!',                    '💃', 'rose',      '2027-09-30', '2027-10-08'),
+  ('Gandhi Jayanti',     'Gandhi Jayanti',           'Remembering Bapu: truth, peace and kindness.',                            '🕊️', 'leaf',      '2027-10-02', '2027-10-02'),
+  ('Dussehra',           'Happy Dussehra',           'Victory of good over evil. Happy Vijayadashami!',                         '🏹', 'saffron',   '2027-10-09', '2027-10-09'),
+  ('Dhanteras',          'Happy Dhanteras',          'Wishing you health, wealth and good fortune.',                            '🪙', 'marigold',  '2027-10-27', '2027-10-27'),
+  ('Diwali',             'Happy Diwali',             'May the festival of lights bring joy and prosperity to your home.',       '🪔', 'marigold',  '2027-10-28', '2027-10-29'),
+  ('Gujarati New Year',  'Saal Mubarak',             'Nutan Varshabhinandan! Wishing you a wonderful new year.',                '✨', 'saffron',   '2027-10-30', '2027-10-30'),
+  ('Bhai Dooj',          'Happy Bhai Dooj',          'Love and blessings to every brother and sister.',                         '🪔', 'rose',      '2027-10-31', '2027-10-31'),
+  ('Christmas',          'Merry Christmas',          'Joy, cake and warm wishes to you and your family.',                       '🎄', 'leaf',      '2027-12-25', '2027-12-25')
+on conflict (name, starts_on) do nothing;
+
+-- A picture for every festival above (only where none was picked yet).
+update public.app_festivals f set art = v.art
+from (values
+  ('Christmas', 'christmas'), ('New Year', 'newyear'), ('Uttarayan', 'uttarayan'), ('Republic Day', 'republic'),
+  ('Vasant Panchami', 'vasant'), ('Maha Shivratri', 'shivratri'), ('Holi', 'holi'), ('Ram Navami', 'ramnavami'),
+  ('Independence Day', 'independence'), ('Raksha Bandhan', 'raksha'), ('Janmashtami', 'janmashtami'),
+  ('Ganesh Chaturthi', 'ganesh'), ('Navratri', 'navratri'), ('Gandhi Jayanti', 'gandhi'), ('Dussehra', 'dussehra'),
+  ('Dhanteras', 'dhanteras'), ('Diwali', 'diwali'), ('Gujarati New Year', 'saalmubarak'), ('Bhai Dooj', 'bhaidooj')
+) as v(name, art)
+where f.name = v.name and f.art is null;

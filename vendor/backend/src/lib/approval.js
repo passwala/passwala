@@ -26,7 +26,7 @@ export function missingSteps(v) {
   return PROFILE_STEPS.filter((s) => !done[s]);
 }
 
-/** True when the database has the approval columns (vendor_schema.sql was run). */
+/** True when the database has the approval columns (vendor_database.sql was run). */
 export const hasApprovalColumns = (v) => Object.prototype.hasOwnProperty.call(v, 'submitted_at');
 
 /**

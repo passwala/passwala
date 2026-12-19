@@ -1,7 +1,12 @@
 // End-to-end test against a real Postgres + PostgREST (the same stack Supabase runs).
 //
-// Needs the PostgREST binary (https://github.com/PostgREST/postgrest/releases):
+// Two ways to run it:
+//   npm test                       the backend talks to PostgreSQL directly
+//                                  (DATABASE_URL, src/config/pgdb.js) and the
+//                                  three database/*.sql files are loaded.
 //   POSTGREST_BIN=C:/tools/postgrest.exe npm test
+//                                  the old Supabase path (needs the PostgREST
+//                                  binary) and the old schema.sql.
 // Postgres itself is started by the embedded-postgres dev dependency.
 import EmbeddedPostgres from 'embedded-postgres';
 import { spawn } from 'child_process';
@@ -14,10 +19,7 @@ import { fileURLToPath } from 'url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND = path.dirname(HERE);
 const POSTGREST_BIN = process.env.POSTGREST_BIN;
-if (!POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN)) {
-  console.error('Set POSTGREST_BIN to the PostgREST executable. See the top of this file.');
-  process.exit(1);
-}
+const DIRECT = !POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN);
 const JWT_SECRET = 'test-secret-test-secret-test-secret-1234';
 const PG_PORT = 54329, REST_PORT = 54330, PROXY_PORT = 54331, API_PORT = 54332;
 
@@ -39,8 +41,8 @@ await pg.createDatabase('app');
 const client = pg.getPgClient('app');
 await client.connect();
 
-// Roles and default grants the way Supabase sets them up.
-await client.query(`
+// Roles and default grants the way Supabase sets them up (not needed for plain PostgreSQL).
+if (!DIRECT) await client.query(`
   create role anon nologin; create role authenticated nologin;
   create role service_role nologin bypassrls;
   create role authenticator login password 'pw' noinherit;
@@ -54,14 +56,15 @@ await client.query(`
 const OLD = ['users', 'shops', 'products', 'services', 'events', 'notifications', 'wallet_transactions'];
 for (const t of OLD) await client.query(`create table public.${t} (id serial primary key, note text); insert into public.${t}(note) values ('old')`);
 await client.query(`create function public.set_updated_at() returns trigger language plpgsql as 'begin return new; end'`);
-const schema = fs.readFileSync(path.join(BACKEND, 'database/schema.sql'), 'utf8');
+const ROOT_DB = path.join(BACKEND, '..', '..', 'database');
+const schema = ['main', 'vendor', 'admin'].map((n) => fs.readFileSync(path.join(ROOT_DB, `${n}_database.sql`), 'utf8')).join('\n');
 await client.query(schema);
 await client.query(schema); // must be safe to run twice
 const listingCount = async () => (await client.query(`select (select count(*) from app_shops) + (select count(*) from app_products)
   + (select count(*) from app_services) + (select count(*) from app_events) n`)).rows[0].n;
 ok('real schema adds no made-up shops, products, services or events', Number(await listingCount()) === 0);
 // Test-only listings (never run in the real project).
-const testSeed = fs.readFileSync(path.join(BACKEND, 'database/test_seed.sql'), 'utf8');
+const testSeed = fs.readFileSync(path.join(BACKEND, 'test/sql/test_seed.sql'), 'utf8');
 await client.query(testSeed);
 await client.query(testSeed);
 const counts = (await client.query(`select (select count(*) from app_shops) s, (select count(*) from app_products) p,
@@ -71,14 +74,16 @@ ok('existing tables with the same names left untouched', Number(oldLeft) === OLD
 ok('schema runs twice without duplicating seed data', counts.s == 3 && counts.p == 6 && counts.v == 4 && counts.e == 3 && counts.c == 29, JSON.stringify(counts));
 
 // PostgREST + a proxy that adds Supabase's /rest/v1 prefix.
+let rest = { kill() {} }, proxy = { close() {} };
+if (!DIRECT) {
 fs.writeFileSync(path.join(HERE, '.data', 'pgrst.conf'), `db-uri = "postgres://authenticator:pw@127.0.0.1:${PG_PORT}/app"
 db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "${JWT_SECRET}"
 server-port = ${REST_PORT}
 `);
-const rest = spawn(POSTGREST_BIN, [path.join(HERE, '.data', 'pgrst.conf')], { stdio: 'ignore' });
-const proxy = http.createServer((req, res) => {
+rest = spawn(POSTGREST_BIN, [path.join(HERE, '.data', 'pgrst.conf')], { stdio: 'ignore' });
+proxy = http.createServer((req, res) => {
   const p = http.request({ host: '127.0.0.1', port: REST_PORT, method: req.method, headers: req.headers,
     path: req.url.replace(/^\/rest\/v1/, '') }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
   p.on('error', () => { res.writeHead(502); res.end(); });
@@ -87,9 +92,16 @@ const proxy = http.createServer((req, res) => {
 for (let i = 0; i < 50; i++) {
   try { await fetch(`http://127.0.0.1:${REST_PORT}/`); break; } catch { await new Promise((r) => setTimeout(r, 200)); }
 }
+}
 
-process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
-process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+if (DIRECT) {
+  process.env.DATABASE_URL = `postgres://postgres:pw@127.0.0.1:${PG_PORT}/app`;
+  process.env.SUPABASE_URL = '';
+  process.env.SUPABASE_SECRET_KEY = '';
+} else {
+  process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
+  process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+}
 process.env.JWT_SECRET = 'apk-token-secret-for-tests-only-0123456789';
 process.env.WHATSAPP_PROVIDER = 'mock';
 process.env.SMTP_HOST = ''; // never send real email from tests
@@ -339,7 +351,8 @@ try {
   r = await call('POST', `/bookings/${order.id}/cancel`, null, t2); ok('other user cannot cancel my booking', r.status === 404);
   r = await call('DELETE', `/me/addresses/${home}`, null, t2); ok('other user cannot delete my address', r.status === 404);
 
-  // ---- anon key is locked out (RLS)
+  // ---- anon key is locked out (RLS). Only exists with PostgREST.
+  if (!DIRECT) {
   const anon = jwt({ role: 'anon' });
   const ar = await fetch(`http://127.0.0.1:${PROXY_PORT}/rest/v1/app_users?select=*`, { headers: { apikey: anon, Authorization: `Bearer ${anon}` } });
   const arows = await ar.json();
@@ -348,6 +361,7 @@ try {
     headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_user_id: me.id, p_amount: 100000, p_type: 'credit', p_description: 'hack' }) });
   ok('public anon key cannot add wallet money', rpc.status >= 400, String(rpc.status));
+  }
 
   // ---- OTP brute force: 20 parallel guesses
   r = await freshOtp('9000011111');
@@ -384,7 +398,7 @@ try {
   ok('edited token rejected', r.status === 401);
 
   // ---- removing the old made-up listings from a real project
-  const removeDemo = fs.readFileSync(path.join(BACKEND, 'database/remove_demo_data.sql'), 'utf8');
+  const removeDemo = fs.readFileSync(path.join(BACKEND, 'test/sql/remove_demo_data.sql'), 'utf8');
   const booked = (await client.query(`select distinct shop_id from app_bookings where shop_id is not null`)).rows.map((x) => x.shop_id);
   await client.query(removeDemo);
   await client.query(removeDemo); // safe to run again
@@ -399,7 +413,8 @@ try {
   // ---- festival greeting
   r = await call('GET', '/festivals/today');
   ok('festivals: works before festivals.sql is run', r.status === 200 && r.json.festivals.length === 0, JSON.stringify(r.json));
-  const festivalsSql = fs.readFileSync(path.join(BACKEND, 'database/festivals.sql'), 'utf8');
+  let festivalsSql = fs.readFileSync(path.join(BACKEND, 'test/sql/festivals_legacy.sql'), 'utf8');
+  if (DIRECT) festivalsSql = festivalsSql.replace(/^.*from anon, authenticated;\s*$/gm, ''); // plain PostgreSQL has no such roles
   await client.query(festivalsSql);
   await client.query(festivalsSql); // safe to run twice
   await client.query(`notify pgrst, 'reload schema'`);

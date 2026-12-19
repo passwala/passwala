@@ -2,7 +2,10 @@
 // stack Supabase runs), with the customer and vendor APIs on the same
 // database, so it proves that admin actions really reach both apps.
 //
+//   npm test                       backends talk to PostgreSQL directly
+//                                  (DATABASE_URL); loads database/*.sql
 //   POSTGREST_BIN=C:/tools/postgrest.exe npm test
+//                                  the old Supabase path
 //   SERVE=1 ... keeps all three servers running (for the web page checks).
 import EmbeddedPostgres from 'embedded-postgres';
 import { spawn } from 'child_process';
@@ -18,10 +21,7 @@ const ROOT = path.resolve(BACKEND, '../..');
 const CUSTOMER_BACKEND = path.join(ROOT, 'passwala/backend');
 const VENDOR_BACKEND = path.join(ROOT, 'vendor/backend');
 const POSTGREST_BIN = process.env.POSTGREST_BIN;
-if (!POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN)) {
-  console.error('Set POSTGREST_BIN to the PostgREST executable. See the top of this file.');
-  process.exit(1);
-}
+const DIRECT = !POSTGREST_BIN || !fs.existsSync(POSTGREST_BIN);
 const JWT_SECRET = 'test-secret-test-secret-test-secret-1234';
 const PG_PORT = 54350, REST_PORT = 54351, PROXY_PORT = 54352, ADMIN_PORT = 54353, CUSTOMER_PORT = 54354, VENDOR_PORT = 54355;
 const OWNER = { email: 'owner@passwala.test', password: 'Owner-pass-2026' };
@@ -49,7 +49,7 @@ await pg.start();
 await pg.createDatabase('app');
 const client = pg.getPgClient('app');
 await client.connect();
-await client.query(`
+if (!DIRECT) await client.query(`
   create role anon nologin; create role authenticated nologin;
   create role service_role nologin bypassrls;
   create role authenticator login password 'pw' noinherit;
@@ -59,10 +59,12 @@ await client.query(`
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `);
-await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/schema.sql'), 'utf8'));
-await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/test_seed.sql'), 'utf8'));
-await client.query(fs.readFileSync(path.join(VENDOR_BACKEND, 'database/vendor_schema.sql'), 'utf8'));
-const adminSchema = fs.readFileSync(path.join(BACKEND, 'database/admin_schema.sql'), 'utf8');
+const ROOT_DB = path.join(ROOT, 'database');
+const dbFile = (n) => fs.readFileSync(path.join(ROOT_DB, `${n}_database.sql`), 'utf8');
+await client.query(dbFile('main'));
+await client.query(fs.readFileSync(path.join(CUSTOMER_BACKEND, 'test/sql/test_seed.sql'), 'utf8'));
+await client.query(dbFile('vendor'));
+const adminSchema = dbFile('admin');
 let schemaError = null;
 try {
   await client.query(adminSchema);
@@ -71,14 +73,16 @@ try {
 ok('admin schema runs (twice) on top of the customer and vendor schemas', !schemaError, schemaError);
 
 // ------------------------------------------- PostgREST + Supabase-like proxy
+let rest = { kill() {} }, proxy = { close() {} };
+if (!DIRECT) {
 fs.writeFileSync(path.join(dataDir, 'pgrst.conf'), `db-uri = "postgres://authenticator:pw@127.0.0.1:${PG_PORT}/app"
 db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "${JWT_SECRET}"
 server-port = ${REST_PORT}
 `);
-const rest = spawn(POSTGREST_BIN, [path.join(dataDir, 'pgrst.conf')], { stdio: 'ignore' });
-const proxy = http.createServer((req, res) => {
+rest = spawn(POSTGREST_BIN, [path.join(dataDir, 'pgrst.conf')], { stdio: 'ignore' });
+proxy = http.createServer((req, res) => {
   if (req.url.startsWith('/storage/v1/')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); }
   const p = http.request({ host: '127.0.0.1', port: REST_PORT, method: req.method, headers: req.headers,
     path: req.url.replace(/^\/rest\/v1/, '') }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
@@ -88,9 +92,16 @@ const proxy = http.createServer((req, res) => {
 for (let i = 0; i < 50; i++) {
   try { await fetch(`http://127.0.0.1:${REST_PORT}/`); break; } catch { await new Promise((r) => setTimeout(r, 200)); }
 }
+}
 
-process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
-process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+if (DIRECT) {
+  process.env.DATABASE_URL = `postgres://postgres:pw@127.0.0.1:${PG_PORT}/app`;
+  process.env.SUPABASE_URL = '';
+  process.env.SUPABASE_SECRET_KEY = '';
+} else {
+  process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`;
+  process.env.SUPABASE_SECRET_KEY = jwt({ role: 'service_role' });
+}
 process.env.JWT_SECRET = 'admin-token-secret-for-tests-only-0123456789';
 process.env.ADMIN_EMAIL = OWNER.email;
 process.env.ADMIN_PASSWORD = OWNER.password;
@@ -179,7 +190,9 @@ async function seedActivity() {
   return { vToken, shop, dal, event, cToken, me, order, tickets, support, review, waiting, filling };
 }
 
-const festivalsSql = fs.readFileSync(path.join(CUSTOMER_BACKEND, 'database/festivals.sql'), 'utf8');
+// Plain PostgreSQL has no anon / authenticated roles.
+const festivalsSql = fs.readFileSync(path.join(CUSTOMER_BACKEND, 'test/sql/festivals_legacy.sql'), 'utf8')
+  .replace(DIRECT ? /^.*from anon, authenticated;\s*$/gm : /$^/g, '');
 async function loadFestivals() {
   await client.query(festivalsSql);
   await client.query(`notify pgrst, 'reload schema'`);
@@ -205,7 +218,7 @@ try {
   ok('web page only runs its own scripts', csp.includes("script-src 'self'") && csp.includes("frame-ancestors 'none'"), csp);
   ok('web page is not indexed by search engines', page.headers.get('x-robots-tag') === 'noindex, nofollow');
   ok('panel script and styles are served', (await fetch(`${SITE}/admin.js`)).status === 200 && (await fetch(`${SITE}/admin.css`)).status === 200);
-  for (const t of ['app_admins', 'app_admin_sessions', 'app_admin_audit']) {
+  for (const t of DIRECT ? [] : ['app_admins', 'app_admin_sessions', 'app_admin_audit']) {
     const anon = await fetch(`http://127.0.0.1:${PROXY_PORT}/rest/v1/${t}?select=*`);
     ok(`${t} closed to the public (anon) key`, anon.status === 401 || anon.status === 403, anon.status);
   }
@@ -466,7 +479,8 @@ try {
 
   // ------------------------------------------------------------- festivals
   r = await a('GET', '/festivals', null, token);
-  ok('festivals: clear message before festivals.sql is run', r.status === 503 && /festivals\.sql/.test(r.json?.error), show(r));
+  if (!DIRECT) ok('festivals: clear message before festivals.sql is run', r.status === 503 && /festivals\.sql/.test(r.json?.error), show(r));
+  else ok('festivals: already part of main_database.sql', r.status === 200, show(r));
   await loadFestivals();
   r = await a('GET', '/festivals?when=all', null, token);
   ok('festivals: the 2026-27 list is there', r.status === 200 && r.json.festivals.some((f) => f.name === 'Diwali' && f.starts_on === '2027-10-28' && f.art === 'diwali'), show(r));

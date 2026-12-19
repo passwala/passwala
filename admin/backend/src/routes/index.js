@@ -21,7 +21,7 @@ const router = express.Router();
 router.use(requireConfigured);
 router.use(limitWrites);
 
-// Fails (500) until admin_schema.sql has been run in Supabase.
+// Fails (500) until admin_database.sql has been run in your database.
 router.get('/health', handle(async (req, res) => {
   check(await db.from('app_admins').select('id').limit(1));
   res.json({ success: true, status: 'ok' });

@@ -142,7 +142,7 @@ router.post('/auth/verify-otp', otpVerifyLimiter, handle(async (req, res) => {
     const row = { ...newRow, phone, last_login_at: new Date().toISOString() };
     let { data, error: insertError } = await db.from('app_vendors').insert(row).select('*').single();
     if (isMissingColumn(insertError)) {
-      // The address columns are not in this database yet (vendor_schema.sql
+      // The address columns are not in this database yet (vendor_database.sql
       // not re-run): create the account without the address.
       const { address_line: _a, city: _c, state: _s, pincode: _p, ...rest } = row;
       ({ data, error: insertError } = await db.from('app_vendors').insert(rest).select('*').single());

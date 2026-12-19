@@ -8,8 +8,7 @@ customer app at once, and customer bookings show up here as orders.
 ## Set up
 
 1. **Database** (once): Supabase → SQL Editor → New query → paste
-   `database/vendor_schema.sql` → Run. The customer schema
-   (`passwala/backend/database/schema.sql`) must already be there.
+   `database/vendor_database.sql` (repo root) → Run. `main_database.sql` must already be there.
    Safe to run again.
 2. **Settings:** copy `.env.example` to `.env` and fill it in. Use the same
    `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and WhatsApp provider keys as the
@@ -63,12 +62,12 @@ sign-up, login, email OTP, listings showing in the customer app, orders,
 status changes, refunds, seats and photo uploads.
 
 ## Earnings & withdrawals (Passwala Pay, vendor side)
-- A wallet-paid order / booking / ticket is added to the business balance when it is marked **completed** (database trigger in `migrations/2026-12-19_vendor_wallet.sql`, once per booking). Cash orders are not counted (the vendor already holds the cash).
+- A wallet-paid order / booking / ticket is added to the business balance when it is marked **completed** (database trigger in `database/vendor_database.sql`).
 - `GET /api/vendor/wallet` (balance, history, withdrawals), `POST /api/vendor/wallet/payout` `{amount, upiId}` (min ₹100, up to 3 waiting). The amount leaves the balance at once.
 - The admin sends the money from their bank app and marks it paid in the admin panel under **Vendor payouts** (UTR needed), or rejects it and the balance returns.
 - No platform commission is taken (none was set). Run the migration in Supabase before deploying.
 
 ## Several businesses under one login
-- Run `database/migrations/2026-12-19_multi_business.sql` in Supabase first. It adds `app_vendors.owner_id` and makes the mobile number / email unique among owner accounts only.
+- Needs `database/vendor_database.sql` (multi-business section). It adds `app_vendors.owner_id` and makes the mobile number / email unique among owner accounts only.
 - `GET /api/vendor/accounts` (the owner's businesses), `POST /api/vendor/accounts` (add one: type, name, address; name, mobile, email and ID come from the first account), `POST /api/vendor/accounts/:id/switch` (login token for that business). Up to 5; the first business must be approved before adding another.
 - Each extra business is its own `app_vendors` row with its own shop / services / events and its own approval: an admin approves it, or it opens by itself 30 minutes after it is submitted (same rule as the first one).

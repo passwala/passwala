@@ -17,7 +17,7 @@ app (`passwala/backend`) and the vendor app (`vendor/backend`).
 
 ## Set up
 
-1. Supabase → SQL Editor: run `database/admin_schema.sql` (after the customer
+1. Run `database/admin_database.sql` (repo root) in your PostgreSQL (after the customer
    and vendor schemas). Safe to run again.
 2. Render → New Web Service, root directory `admin/backend`,
    build `npm ci --omit=dev`, start `npm start`, health check `/api/admin/health`.

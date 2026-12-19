@@ -15,13 +15,13 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const indianToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
-/** The table is missing until festivals.sql has been run in Supabase. */
+/** The table is missing until main_database.sql has been run. */
 function checkTable(result) {
   if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) {
-    fail(503, 'Festivals are not set up yet. Run passwala/backend/database/festivals.sql in Supabase.');
+    fail(503, 'Festivals are not set up yet. Run database/main_database.sql in your database.');
   }
   if (result.error && ['42703', 'PGRST204'].includes(result.error.code)) {
-    fail(503, 'Festival pictures need the new festivals.sql. Run passwala/backend/database/festivals.sql in Supabase again.');
+    fail(503, 'Festival pictures need the new main_database.sql. Run database/main_database.sql in your database again.');
   }
   return check(result);
 }

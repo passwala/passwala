@@ -7,7 +7,7 @@ const tableMissing = (error) =>
 
 /**
  * Reads one setting. Returns { ready, value, updatedAt, updatedBy }:
- * ready is false until admin_schema.sql has created the table.
+ * ready is false until admin_database.sql has created the table.
  */
 export async function readSetting(key) {
   const { data, error } = await db.from('app_settings').select('value, updated_at, updated_by').eq('key', key).maybeSingle();
@@ -20,7 +20,7 @@ export async function writeSetting(key, value, adminEmail) {
   const { error } = await db.from('app_settings').upsert({
     key, value, updated_by: adminEmail ?? null, updated_at: new Date().toISOString(),
   });
-  if (tableMissing(error)) fail(503, 'Run admin_schema.sql in Supabase first.');
+  if (tableMissing(error)) fail(503, 'Run database/admin_database.sql first.');
   check({ data: null, error });
 }
 
