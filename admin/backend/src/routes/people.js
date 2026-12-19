@@ -67,6 +67,23 @@ const VENDOR_COLS = 'id, phone, email, full_name, business_name, vendor_type, gs
 const APPROVAL_COLS = `${VENDOR_COLS}, photo_url, submitted_at, approved_at, approved_by`;
 const isMissingColumn = (e) => Boolean(e) && ['42703', 'PGRST204'].includes(e.code);
 
+/**
+ * Several businesses under one login: which rows are "added" businesses and of
+ * whom. Quietly returns nothing when the database has no owner_id column yet.
+ */
+async function ownerInfo(ids) {
+  if (!ids.length) return new Map();
+  const { data, error } = await db.from('app_vendors').select('id, owner_id').in('id', ids);
+  if (error || !data) return new Map();
+  const ownerIds = [...new Set(data.map((r) => r.owner_id).filter(Boolean))];
+  const names = new Map();
+  if (ownerIds.length) {
+    const { data: owners } = await db.from('app_vendors').select('id, business_name').in('id', ownerIds);
+    for (const o of owners || []) names.set(o.id, o.business_name);
+  }
+  return new Map(data.map((r) => [r.id, r.owner_id ? { owner_id: r.owner_id, owner_business: names.get(r.owner_id) || null } : {}]));
+}
+
 /** A business row plus its approval state and profile progress. */
 function withApproval(v) {
   const a = approvalOf(v);
@@ -102,7 +119,12 @@ router.get('/vendors', handle(async (req, res) => {
     if (!isMissingColumn(e.cause)) throw e;
     out = await listed(build(VENDOR_COLS), p);
   }
-  res.json({ success: true, vendors: out.rows.map(withApproval), total: out.total, page: out.page, limit: out.limit });
+  const owners = await ownerInfo(out.rows.map((r) => r.id));
+  res.json({
+    success: true,
+    vendors: out.rows.map((r) => ({ ...withApproval(r), ...(owners.get(r.id) || {}) })),
+    total: out.total, page: out.page, limit: out.limit,
+  });
 }));
 
 async function oneVendor(id) {
@@ -121,8 +143,14 @@ router.get('/vendors/:id', handle(async (req, res) => {
     db.from('app_services').select('id, name, city, base_price, is_active, created_at').eq('vendor_id', id),
     db.from('app_events').select('id, title, city, starts_at, price, available_seats, total_seats, is_active').eq('vendor_id', id),
   ]);
-  res.json({ success: true, vendor: withApproval(vendor), shops: check(shops), services: check(services), events: check(events),
-    autoApproveMinutes: AUTO_APPROVE_MINUTES });
+  // The owner's other businesses (an owner has the login, the rest were added in the app).
+  const info = (await ownerInfo([id])).get(id) || {};
+  const ownerRootId = info.owner_id || id;
+  let others = [];
+  const fam = await db.from('app_vendors').select(`${APPROVAL_COLS}`).or(`id.eq.${ownerRootId},owner_id.eq.${ownerRootId}`).neq('id', id);
+  if (!fam.error) others = (fam.data || []).map((o) => ({ ...withApproval(o), isMain: o.id === ownerRootId }));
+  res.json({ success: true, vendor: { ...withApproval(vendor), ...info }, shops: check(shops), services: check(services), events: check(events),
+    otherBusinesses: others, autoApproveMinutes: AUTO_APPROVE_MINUTES });
 }));
 
 // Approve a business that sent its full profile. Without this, it opens by
