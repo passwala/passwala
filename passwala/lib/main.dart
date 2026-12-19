@@ -28,13 +28,20 @@ class PasswalaApp extends StatelessWidget {
       title: 'Passwala',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      builder: (!kIsWeb && Platform.isIOS)
-          ? (context, child) => GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                child: child ?? const SizedBox.shrink(),
-              )
-          : null,
+      builder: (context, child) {
+        // Text never grows past 120%: at "Large" font sizes screens overflow.
+        final scaled = MediaQuery.withClampedTextScaling(
+          minScaleFactor: 1.0,
+          maxScaleFactor: 1.2,
+          child: child ?? const SizedBox.shrink(),
+        );
+        if (kIsWeb || !Platform.isIOS) return scaled;
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: scaled,
+        );
+      },
       home: const SplashScreen(),
     );
   }
